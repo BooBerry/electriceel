@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
@@ -49,6 +50,8 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     private int mFeatureOptions;
     private int mSortingOptions;
     private Video mCurrentVideo;
+    // What AiSList still looks up for the results shown (see HiddenVideoResolver.resolveGroups)
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
 
     private SearchPresenter(Context context) {
         super(context);
@@ -95,6 +98,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        mLateLookups.clear();
     }
 
     @Override
@@ -212,6 +216,8 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         Log.d(TAG, "Start search for '%s'", searchText);
 
         disposeActions();
+        // Not with the actions: they end with the results still shown too (e.g. the search field focused)
+        mLateLookups.clear();
         getView().showProgressBar(true);
 
         ContentService contentService = getContentService();
@@ -219,7 +225,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         getView().clearSearch();
 
         mLoadAction = HiddenVideoResolver.resolveGroups(getContext(), contentService.getSearchObserve(searchText,
-                mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions), null)
+                mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions), null, mLateLookups)
                 .subscribe(
                         mediaGroups -> {
                             Log.d(TAG, "Receiving results for '%s'", searchText);
@@ -267,7 +273,8 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
         ContentService contentService = getContentService();
 
-        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), contentService.continueGroupObserve(mediaGroup), group.getSection())
+        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), contentService.continueGroupObserve(mediaGroup), group.getSection(),
+                        mLateLookups)
                 .subscribe(
                         continueMediaGroup -> {
                             VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);

@@ -358,6 +358,7 @@
   <string name="msg_player_error">Lejátszási hiba történt %s. A lejátszás újraindítása..</string>
   <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. A javításhoz indítsa újra az eszközt.</string>
   <string name="msg_attestation_sign_in">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be.</string>
+  <string name="msg_bot_check_vpn">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be, vagy kapcsolja ki a VPN-t.</string>
   <string name="msg_protected_media">Ez a videó DRM-védelemmel van ellátva, és ebben az alkalmazásban nem játszható le.</string>
   <string name="msg_refused_on_every_client">A YouTube minden kipróbált kliensen elutasította ezt a videót: %s. Próbálja újra később.</string>
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>
@@ -1001,6 +1002,7 @@
   <string name="sony_frame_drop_fix_desc">Javítja a késleltetést / késést a Sony TV-n és néhány más eszközön.</string>
   <string name="audio_language">Hang nyelve</string>
     <string name="audio_voice_boost">Beszédkiemelés</string>
+    <string name="video_ai_upscaled">MI-vel felskálázva</string>
   <string name="old_home_look">A Kezdőlap régi megjelenése</string>
   <string name="hide_shorts_everywhere">Rövid klipek elrejtése mindenhol</string>
   <string name="update_found">Frissítés</string>

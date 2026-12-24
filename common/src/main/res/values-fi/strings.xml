@@ -357,6 +357,7 @@
   <string name="msg_player_error">Soittimen virhe %s. Uudelleen käynnistetään toistoa…</string>
   <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Korjaa tämä käynnistämällä laite uudelleen.</string>
   <string name="msg_attestation_sign_in">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään toistaaksesi sen.</string>
+  <string name="msg_bot_check_vpn">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään tai poista VPN käytöstä toistaaksesi sen.</string>
   <string name="msg_protected_media">Tämä video on DRM-suojattu, eikä sitä voi toistaa tässä sovelluksessa.</string>
   <string name="msg_refused_on_every_client">YouTube hylkäsi tämän videon kaikissa kokeilluissa asiakkaissa: %s. Yritä myöhemmin uudelleen.</string>
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>
@@ -781,7 +782,7 @@
   <string name="master_volume">Äänenvoimakkuus</string>
   <string name="volume_limit">Äänenvoimakkuuden raja</string>
   <string name="play_video">Toista</string>
-  <string name="remember_position_of_short_videos">Muista lyhyiden videoiden sijainti (alle 10 min)</string>
+  <string name="remember_position_of_short_videos">Muista lyhyiden videoiden sijainti (alle 5 min)</string>
   <string name="player_show_tooltips">Näytä painikkeiden työkaluvihjeet</string>
   <string name="action_like_unset">Tykkää-toiminto on asettamatta</string>
   <string name="action_dislike_unset">En tykkää-toiminto on asettamatta</string>
@@ -998,6 +999,7 @@
   <string name="sony_frame_drop_fix_desc">Korjaa viiveet Sony TV:ssä ja joissakin muissa laitteissa. Huomautus: voi aiheuttaa ongelmia äänen synkronoinnissa</string>
   <string name="audio_language">Ääniraidan kieli</string>
     <string name="audio_voice_boost">Puheen korostus</string>
+    <string name="video_ai_upscaled">Tekoälyllä skaalattu</string>
   <string name="old_home_look">Päämenun vanha ulkoasu</string>
   <string name="hide_shorts_everywhere">Piilota Shorts-videot kaikkialta</string>
   <string name="update_found">Päivitä</string>

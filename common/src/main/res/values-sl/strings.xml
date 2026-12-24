@@ -547,6 +547,7 @@
   <string name="msg_player_error">Prišlo je do napake predvajalnika %s. Ponovni zagon predvajanja…</string>
   <string name="msg_device_refuses_audio">Naprava zavrača predvajanje zvoka. Za odpravo težave znova zaženite napravo.</string>
   <string name="msg_attestation_sign_in">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Prijavite se, da ga predvajate.</string>
+  <string name="msg_bot_check_vpn">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Če ga želite predvajati, se prijavite ali izklopite VPN.</string>
   <string name="msg_protected_media">Ta videoposnetek je zaščiten z DRM in ga v tej aplikaciji ni mogoče predvajati.</string>
   <string name="msg_refused_on_every_client">YouTube je zavrnil ta videoposnetek na vseh preizkušenih odjemalcih: %s. Poskusite znova pozneje.</string>
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
@@ -1094,6 +1095,7 @@
     <string name="added_to_home_rows">Dodano v Domov</string>
     <string name="removed_from_home_rows">Odstranjeno iz Domov</string>
     <string name="audio_voice_boost">Ojačitev glasu</string>
+    <string name="video_ai_upscaled">Povečano z UI</string>
     <string name="disable_history">Onemogoči zgodovino</string>
     <string name="enable_history">Omogoči zgodovino</string>
     <string name="clear_history">Počisti zgodovino</string>

@@ -1620,7 +1620,7 @@ public class VideoLoaderController extends BasePlayerController {
         mPickedClientVideoId = video.videoId;
         mIsPickedClientFallbackShown = false;
         YouTubeServiceManager.instance().pickClient(video.videoId, client);
-        reloadVideo(0, VideoStart.REASON_PICK_CLIENT);
+        reloadOnceFetched(VideoStart.REASON_PICK_CLIENT);
     }
 
     /**
@@ -1649,7 +1649,40 @@ public class VideoLoaderController extends BasePlayerController {
         mPickedStreamTypeVideoId = video.videoId;
         mIsPickedStreamTypeFallbackShown = false;
         YouTubeServiceManager.instance().pickStreamType(video.videoId, type);
-        reloadVideo(0, VideoStart.REASON_PICK_STREAM_TYPE);
+        reloadOnceFetched(VideoStart.REASON_PICK_STREAM_TYPE);
+    }
+
+    /**
+     * The user picked who's asked for the video playing: it plays on till their formats came, or failed to, then it's reloaded with them.
+     * QWCHB5R3: reloaded at once, a pick of TV left the screen black for 3.9 s while its poToken was made. One that doesn't play has
+     * nothing to play on. Another reload meanwhile, or another video, takes its place (see loadFormatInfo).
+     *
+     * @param reason see #reloadVideo(int, String)
+     */
+    private void reloadOnceFetched(String reason) {
+        PlaybackView player = getPlayer();
+
+        if (player == null || !player.isPlaying()) {
+            reloadVideo(0, reason);
+            return;
+        }
+
+        prefetchForReload();
+        Observable<MediaItemFormatInfo> formats = mReloadPrefetch;
+
+        if (formats == null) {
+            reloadVideo(0, reason);
+            return;
+        }
+
+        player.showProgressBar(true);
+        Runnable reload = () -> {
+            // Not taken by another reload, nor asked anew since (e.g. another pick)
+            if (mReloadPrefetch == formats && getPlayer() != null) {
+                reloadWithPrefetch(reason);
+            }
+        };
+        RxHelper.execute(formats, formatInfo -> reload.run(), error -> reload.run());
     }
 
     /**
@@ -2465,14 +2498,22 @@ public class VideoLoaderController extends BasePlayerController {
      * @return whether one was waiting
      */
     boolean runPendingReloadNow() {
+        return runPendingReloadIn(0);
+    }
+
+    /**
+     * As #runPendingReloadNow, but that long from now, or when it was due if that's sooner
+     */
+    boolean runPendingReloadIn(long delayMs) {
         long nowMs = SystemClock.elapsedRealtime();
 
         if (mReloadDueMs < 0 || nowMs >= mReloadDueMs) {
             return false;
         }
 
-        Utils.postDelayed(mReloadVideo, 0);
-        mReloadDueMs = nowMs;
+        long dueMs = Math.min(mReloadDueMs, nowMs + delayMs);
+        Utils.postDelayed(mReloadVideo, dueMs - nowMs);
+        mReloadDueMs = dueMs;
 
         return true;
     }

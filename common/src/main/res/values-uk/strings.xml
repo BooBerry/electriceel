@@ -384,6 +384,7 @@
     <string name="msg_player_error">У плеєрі виникла помилка %s. Перезапускаю відтворювання…</string>
     <string name="msg_device_refuses_audio">Пристрій відмовляється відтворювати звук. Перезапустіть пристрій, щоб це виправити.</string>
     <string name="msg_attestation_sign_in">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Увійдіть, щоб відтворити його.</string>
+    <string name="msg_bot_check_vpn">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Щоб відтворити його, увійдіть або вимкніть VPN.</string>
     <string name="msg_protected_media">Це відео захищене DRM і не може бути відтворене в цьому застосунку.</string>
     <string name="msg_refused_on_every_client">YouTube відхилив це відео на всіх випробуваних клієнтах: %s. Спробуйте пізніше.</string>
     <string name="msg_servers_unreachable">Сервери цього відео зараз недоступні з цієї мережі. Повторна спроба…</string>
@@ -1079,6 +1080,7 @@
     </string>
     <string name="audio_language">Мова аудіо</string>
     <string name="audio_voice_boost">Посилення голосу</string>
+    <string name="video_ai_upscaled">Збільшено ШІ</string>
     <string name="old_home_look">Старий вигляд розділу Головна</string>
     <string name="old_channel_look">Старий вигляд сторінки Каналу</string>
     <string name="hide_shorts_everywhere">Приховувати короткі відео з усіх розділів</string>

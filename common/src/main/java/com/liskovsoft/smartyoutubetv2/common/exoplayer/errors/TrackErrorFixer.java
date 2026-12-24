@@ -219,11 +219,12 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
                 continue;
             }
 
-            // Voice boost is opt-in. The new track becomes the origin for later matches. Not a codec its server failed lately (see
-            // #rememberFailedCodec): every one did, it's left to the loader's retries. RFH1606Q #53-#67: a live HLS stream's audio 503'd
-            // about once a minute, and the swaps went back and forth between its two AAC renditions, 6 times with a ~0.8 s rebuffer each.
+            // Voice boost and upscaled video are opt-in. The new track becomes the origin for later matches. Not a codec its server
+            // failed lately (see #rememberFailedCodec): every one did, it's left to the loader's retries. RFH1606Q #53-#67: a live HLS
+            // stream's audio 503'd about once a minute, and the swaps went back and forth between its two AAC renditions, 6 times with a
+            // ~0.8 s rebuffer each.
             if (isOtherCodec(currentTrack.format, track.format, isAudio)
-                    && !TrackSelectorUtil.isUnwantedVb(currentTrack.format, track.format) && !isFailedLately(track.format, isAudio)) {
+                    && !TrackSelectorUtil.isUnwantedVariant(currentTrack.format, track.format) && !isFailedLately(track.format, isAudio)) {
                 nextTrack = track;
                 break;
             }

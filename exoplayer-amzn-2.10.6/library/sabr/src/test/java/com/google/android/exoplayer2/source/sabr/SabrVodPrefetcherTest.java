@@ -1471,7 +1471,7 @@ public class SabrVodPrefetcherTest {
 
     private static SabrManifest manifest(String sabrUrl) {
         Format video = Format.createVideoContainerFormat(String.valueOf(ITAG), null, MimeTypes.VIDEO_WEBM, MimeTypes.VIDEO_VP9, null,
-                null, 4_000_000, 3_840, 2_160, 60, null, 0, 0, C.TIME_UNSET);
+                null, 4_000_000, 3_840, 2_160, 60, null, 0, 0, false, C.TIME_UNSET);
         Representation representation = Representation.newInstance(video, sabrUrl,
                 new SegmentTemplate(null, 1, 0, 0, C.INDEX_UNSET, 5_000_000L, null, null, null));
         Period period = new Period("test", 0,

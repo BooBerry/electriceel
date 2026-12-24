@@ -366,6 +366,7 @@
     <string name="msg_player_error">เกิดข้อผิดพลาดของเครื่องเล่น %s กำลังเริ่มเล่นใหม่…</string>
     <string name="msg_device_refuses_audio">อุปกรณ์ปฏิเสธการเล่นเสียง รีสตาร์ทอุปกรณ์เพื่อแก้ไข</string>
     <string name="msg_attestation_sign_in">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลงชื่อเข้าใช้เพื่อเล่น</string>
+    <string name="msg_bot_check_vpn">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลงชื่อเข้าใช้หรือปิด VPN เพื่อเล่น</string>
     <string name="msg_protected_media">วิดีโอนี้ได้รับการป้องกันด้วย DRM และไม่สามารถเล่นในแอปนี้ได้</string>
     <string name="msg_refused_on_every_client">YouTube ปฏิเสธวิดีโอนี้ในทุกไคลเอ็นต์ที่ลอง: %s ลองใหม่ภายหลัง</string>
     <string name="msg_servers_unreachable">เข้าถึงเซิร์ฟเวอร์ของวิดีโอนี้จากเครือข่ายนี้ไม่ได้ในขณะนี้ กำลังลองใหม่…</string>
@@ -1067,6 +1068,7 @@
     <string name="added_to_home_rows">เพิ่มลงในหน้าแรกแล้ว</string>
     <string name="removed_from_home_rows">นำออกจากหน้าแรกแล้ว</string>
     <string name="audio_voice_boost">เพิ่มเสียงพูด</string>
+    <string name="video_ai_upscaled">อัปสเกลด้วย AI</string>
     <string name="disable_history">ปิดประวัติ</string>
     <string name="enable_history">เปิดประวัติ</string>
     <string name="clear_history">ล้างประวัติ</string>

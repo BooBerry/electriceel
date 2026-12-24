@@ -30,7 +30,11 @@ public class VideoStateController extends BasePlayerController {
      */
     public static final long START_POSITION_MS = 100;
     private static final String TAG = VideoStateController.class.getSimpleName();
-    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 6 * 60 * 1000;
+    /**
+     * A video shorter than this is a short one, e.g. a music video: as long as the setting for them says (see
+     * R.string.remember_position_of_short_videos)
+     */
+    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 5 * 60 * 1000;
     private static final long RESTORE_LIVE_BUFFER_MS = 60_000;
     /**
      * Loaded past the position the live one is restored to (see restoreActualLivePosition): the player's buffer after a rebuffer
@@ -57,6 +61,15 @@ public class VideoStateController extends BasePlayerController {
      * (see getLiveJoinMs): inside LiveEdge's margin behind its buffer (5 s), with room left for the time the start takes
      */
     private static final long LIVE_JOIN_MAX_BACK_MS = 3_000;
+    /**
+     * Farther back than that, it's played from the start of the next segment, this far ahead at most (see getLiveJoinMs): what's left of
+     * a 5 s segment, the longest of a live stream
+     */
+    private static final long LIVE_JOIN_MAX_AHEAD_MS = 2_000;
+    /**
+     * And no nearer to the end of the window than this: two 5 s segments made already. Not with the buffer on streams off, then.
+     */
+    private static final long LIVE_JOIN_MIN_BUFFER_MS = 10_000;
     /**
      * Past the start of the segment as the timeline has it: the server's first keyframe of it may come a few frames later, and a
      * position before that one is in the segment before, decoded whole to get there
@@ -785,6 +798,9 @@ public class VideoStateController extends BasePlayerController {
      * position, unseen: 0.3-3.7 s for 37-287 frames (6BX0H5B1's 17 head starts; X1VT1GQG and MN33MSW2, 16 of 20 joins, e.g. a segment
      * from 15:00.6 joined at 15:01.8, 72 frames in 402 ms). A resume's keyframe go-back can't do it: it goes back from 500 ms saved
      * (see KeyframeResume), more than most of these. The position as it is when the segments aren't known.
+     * <p>
+     * From the start of the next segment when its own is farther back: JHX5G8QQ w8eTbPpaY6M, joined 4.1 s into its segment, decoded 247
+     * frames in 2.4 s of a 4.3 s start, PYFF31BJ c660thEPeeY 121 in 0.5 s, each 0.9 s before the next one's start.
      */
     private long getLiveJoinMs(Video video, long positionMs) {
         long segmentUs = video.videoId != null && video.videoId.equals(mLiveSegmentsVideoId) ? mLiveSegmentDurationUs : -1;
@@ -798,7 +814,15 @@ public class VideoStateController extends BasePlayerController {
         long joinMs = (segmentStartUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
         long backMs = positionMs - joinMs;
 
-        return backMs > 0 && backMs <= LIVE_JOIN_MAX_BACK_MS ? joinMs : positionMs;
+        if (backMs <= LIVE_JOIN_MAX_BACK_MS) {
+            return backMs > 0 ? joinMs : positionMs;
+        }
+
+        long nextJoinMs = (segmentStartUs + segmentUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
+        long aheadMs = nextJoinMs - positionMs;
+
+        return aheadMs > 0 && aheadMs <= LIVE_JOIN_MAX_AHEAD_MS && getLiveBuffer() - aheadMs >= LIVE_JOIN_MIN_BUFFER_MS
+                ? nextJoinMs : positionMs;
     }
 
     /**

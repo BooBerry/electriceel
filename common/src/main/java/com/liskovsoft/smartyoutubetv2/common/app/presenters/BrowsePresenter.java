@@ -95,6 +95,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 
@@ -118,6 +119,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final AppDataSourceManager mDataSourcePresenter;
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
+    // What AiSList still looks up for the cards of the section shown (see HiddenVideoResolver.resolveGroups)
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
     // The rows added to Home in its last load: they're not YouTube's (see HomeRowsData, cleared as Home loads)
     private final Map<MediaGroup, Row> mAddedHomeRows = Collections.synchronizedMap(new IdentityHashMap<>());
     // The rows of channels of the last load of Home, with the channel: their cards don't name it (see findAddedHomeRowChannelId)
@@ -159,6 +162,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private Video mSearchVideo;
     // Apart from the loads of the section: a search that finds nothing leaves the section as it is
     private Disposable mSearchAction;
+    // As mLateLookups, for the pages it read: also of the ones read before, whose videos the next search may show
+    private final CompositeDisposable mSearchLateLookups = new CompositeDisposable();
     // The pages of the section read by its searches, while it's shown (see SectionSearch), and the section's id
     private SectionSearch mSectionSearch;
     private int mSectionSearchId = -1;
@@ -868,6 +873,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewDestroyed();
         disposeActions();
         RxHelper.disposeActions(mSearchAction);
+        mSearchLateLookups.clear();
         CardSelection.instance().end();
         saveSelectedItems();
     }
@@ -1429,7 +1435,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                     Observable<MediaGroup> group = Observable.just(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER));
 
                     return HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(group),
-                            results.section).map(unused -> found);
+                            results.section, mSearchLateLookups).map(unused -> found);
                 })
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
@@ -1484,7 +1490,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
         mSearchAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(page),
-                        results.section)
+                        results.section, mSearchLateLookups)
                 .subscribe(
                         mediaGroup -> {
                             int from = sectionSearch.size();
@@ -1641,6 +1647,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void resetSectionSearch() {
         RxHelper.disposeActions(mSearchAction);
+        mSearchLateLookups.clear();
         boolean isShown = mSearchQuery != null;
         mSearchQuery = null;
         mSearchVideo = null;
@@ -1833,7 +1840,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // The rows of this load share it: a video is kept by the first row that has it
         DuplicateFilter duplicateFilter = DuplicatesData.instance(getContext()).isSectionEnabled(section.getId()) ? new DuplicateFilter() : null;
 
-        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(), VideoCategoryManager.instance(getContext()).resolveGroups(groups), section)
+        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(), VideoCategoryManager.instance(getContext()).resolveGroups(groups), section,
+                        mLateLookups)
                 // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
                 // kept as they are (see isHiddenRow).
                 .concatMap(mediaGroups -> {
@@ -2028,7 +2036,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // isn't an empty section, the end of that reading is (see continueGroup)
         AtomicBoolean isReadOn = new AtomicBoolean();
 
-        Disposable updateAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(group), section)
+        Disposable updateAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(group), section,
+                        mLateLookups)
                 .subscribe(
                         mediaGroup -> {
                             if (getView() == null) {
@@ -2173,7 +2182,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         //}
 
         return HiddenVideoResolver.resolveGroup(getContext(),
-                VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(mediaGroup)), group.getSection());
+                VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(mediaGroup)), group.getSection(),
+                mLateLookups);
     }
 
     private void authCheck(boolean check, Runnable callback) {
@@ -2218,6 +2228,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        // The section's cards go with them
+        mLateLookups.clear();
         Utils.removeCallbacks(mRefreshSection);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();

@@ -78,6 +78,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.DisplayLimit;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackInfoFormatter2;
@@ -194,6 +195,10 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private int mSurfaceLosses;
     private long mLastSurfaceLossMs = -1;
+    /**
+     * When it last came back after a loss, -1 for never since the source was prepared
+     */
+    private long mLastSurfaceBackMs = -1;
     private long mSurfaceLostAtMs = -1;
     /**
      * The video decoder's counters, from its enabling (see AnalyticsListener#onDecoderEnabled), and the frames dropped told of them so
@@ -327,6 +332,10 @@ public class ExoPlayerController implements Player.EventListener {
                 mSurfaceLostAtMs = nowMs;
                 mLastSurfaceLossMs = nowMs;
             } else if (hasSurface) {
+                if (!mHasSurface && mLastSurfaceLossMs >= 0) {
+                    mLastSurfaceBackMs = nowMs;
+                }
+
                 mSurfaceLostAtMs = -1;
             }
 
@@ -539,6 +548,11 @@ public class ExoPlayerController implements Player.EventListener {
     private boolean mIsEmbed;
 
     /**
+     * The source playing has no video the device decodes, and the listener was told (see PlayerEngineEventListener#onNoPlayableVideo)
+     */
+    private boolean mIsNoPlayableVideoTold;
+
+    /**
      * Of the embed player's controller, right after it's made
      */
     public void setEmbed(boolean isEmbed) {
@@ -578,6 +592,7 @@ public class ExoPlayerController implements Player.EventListener {
         VideoTrack.sIsAltPresetsEnabled = playerTweaksData.isAltPresetsEnabled();
         MediaTrack.setAvcOverVp9Preferred(playerTweaksData.isAvcOverVp9Preferred());
         TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
+        TrackSelectorUtil.setUpscaledMark(context.getString(R.string.video_ai_upscaled));
     }
 
     /**
@@ -1161,6 +1176,7 @@ public class ExoPlayerController implements Player.EventListener {
         if (mSurfaceLosses > 0) {
             failure.detail("surfaceLosses", mSurfaceLosses);
             failure.detail("surfaceLostAgoMs", Math.max(0, sample.nowMs - mLastSurfaceLossMs));
+            failure.detail("surfaceBackAgoMs", mLastSurfaceBackMs >= 0 ? Math.max(0, sample.nowMs - mLastSurfaceBackMs) : null);
         }
 
         failure.detail("sampleLateMs", sample.tickLateMs >= 0 ? sample.tickLateMs : null);
@@ -1171,8 +1187,8 @@ public class ExoPlayerController implements Player.EventListener {
     /**
      * The frame drops reported came with the device held in their window (see PlaybackHealth#getDropsWindow): a main-thread hold of
      * DROPS_HOLD_MS or more (see MainThreadHolds#addDetails, added to the failure before), a playback-thread hold of
-     * DROPS_PLAYBACK_HOLD_MS or more (see PlaybackThreadHolds#addDetails, added before too), a surface lost in the window, a sample late
-     * by a second or more, or the picture standing still (see PlaybackHealth#isDropsAtStillOrLate).
+     * DROPS_PLAYBACK_HOLD_MS or more (see PlaybackThreadHolds#addDetails, added before too), a surface lost or back in the window, a
+     * sample late by a second or more, or the picture standing still (see PlaybackHealth#isDropsAtStillOrLate).
      */
     private boolean isDropsAtHold(PlayerFailure failure, long nowMs) {
         if (mHealth.isDropsAtStillOrLate(nowMs)) {
@@ -1199,7 +1215,7 @@ public class ExoPlayerController implements Player.EventListener {
         // The surface was lost in the window: the decoder was handed another when it came back, and its frames caught up after.
         // MJVAAQGF #1: 46 of the window's 53 drops in its last 0.57 s at the end screen, the surface lost 2.7 s before the report; taken
         // for the codec's, the next AVC video was given the VP9 decoder (see MediaCodecRenderer#onInputFormatChanged).
-        if (mLastSurfaceLossMs >= 0 && nowMs - mLastSurfaceLossMs <= lookBackMs) {
+        if (isSurfaceChangedWithin(nowMs, lookBackMs)) {
             return true;
         }
 
@@ -1348,9 +1364,19 @@ public class ExoPlayerController implements Player.EventListener {
         long lookBackMs = mHealth.getDropsWindowMs(nowMs) + START_HOLD_LOOKBACK_MS;
 
         return mHealth.isDropsAtStillOrLate(nowMs) || mHealth.getLongestLateMs(nowMs) >= DROPS_HOLD_MS
-                || mLastSurfaceLossMs >= 0 && nowMs - mLastSurfaceLossMs <= lookBackMs
+                || isSurfaceChangedWithin(nowMs, lookBackMs)
                 || MainThreadHolds.getLongestHoldSince(nowMs - lookBackMs) >= DROPS_HOLD_MS
                 || PlaybackThreadHolds.getLongestHoldMs(lookBackMs) >= DROPS_PLAYBACK_HOLD_MS;
+    }
+
+    /**
+     * The surface was lost in the last ms given, or came back in them, however long before it was lost: the decoder begins at the keyframe
+     * before the position then, and drops its way up to it. JHX5G8QQ #1: 199 of 247 frames dropped in the 2 s after the picture came
+     * back from 12.2 s behind another screen.
+     */
+    private boolean isSurfaceChangedWithin(long nowMs, long withinMs) {
+        return mLastSurfaceLossMs >= 0 && nowMs - mLastSurfaceLossMs <= withinMs
+                || mLastSurfaceBackMs >= 0 && nowMs - mLastSurfaceBackMs <= withinMs;
     }
 
     private static JSONArray toJson(List<long[]> rows) {
@@ -1453,6 +1479,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         mTrackSelectorManager.setMergedSource(mediaSource instanceof MergingMediaSource);
         mTrackSelectorManager.invalidate();
+        mIsNoPlayableVideoTold = false;
         mOnSourceChanged = true;
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
@@ -1471,6 +1498,7 @@ public class ExoPlayerController implements Player.EventListener {
         // Of this source: one gone now is still told (see #addSamplingDetails)
         mSurfaceLosses = 0;
         mLastSurfaceLossMs = -1;
+        mLastSurfaceBackMs = -1;
         // A play of its own: whether the video is known silent is read again (see #checkSilentVideo)
         mSoundVideoId = null;
         mHasPlayedSource = false;
@@ -2179,6 +2207,13 @@ public class ExoPlayerController implements Player.EventListener {
     public boolean hasHiddenHdrFormats() {
         return mTrackSelectorManager.hasHiddenHdrFormats();
     }
+
+    /**
+     * See PlayerEngine#setDisplayLimit
+     */
+    public void setDisplayLimit(@Nullable DisplayLimit limit) {
+        mTrackSelectorManager.setDisplayLimit(limit);
+    }
     
     public List<FormatItem> getAudioFormats() {
         return ExoFormatItem.from(mTrackSelectorManager.getAudioTracks());
@@ -2203,6 +2238,7 @@ public class ExoPlayerController implements Player.EventListener {
 
                 if (rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO || rendererIndex == TrackSelectorManager.RENDERER_INDEX_AUDIO) {
                     mHealth.onFormatSwitched(rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO);
+                    FormatAttempts.onFormatPicked();
                 }
             }
         }
@@ -2324,6 +2360,12 @@ public class ExoPlayerController implements Player.EventListener {
         }
         
         setQualityInfo(mTrackFormatter.getQualityLabel());
+
+        // Once a source: its tracks change again with a pick (e.g. of the subtitles)
+        if (!mIsNoPlayableVideoTold && mTrackSelectorManager.hasNoPlayableVideo()) {
+            mIsNoPlayableVideoTold = true;
+            mEventListener.onNoPlayableVideo(mTrackSelectorManager.hasLockedVideoFormats());
+        }
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();

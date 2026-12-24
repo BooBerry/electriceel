@@ -5,6 +5,7 @@ import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.DisplayLimit;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.io.InputStream;
@@ -60,6 +61,13 @@ public interface PlayerEngine extends PlayerConstants {
      * The video has formats in HDR that getVideoFormats leaves out, as the device can't play them in HDR, and none it shows
      */
     boolean hasHiddenHdrFormats();
+    /**
+     * The kind of format the next videos don't start at, as it dropped frames on the display, smaller than it (see DisplayLimit)
+     *
+     * @param limit null for none
+     */
+    default void setDisplayLimit(@Nullable DisplayLimit limit) {
+    }
     List<FormatItem> getAudioFormats();
     List<FormatItem> getSubtitleFormats();
     void setFormat(FormatItem option);

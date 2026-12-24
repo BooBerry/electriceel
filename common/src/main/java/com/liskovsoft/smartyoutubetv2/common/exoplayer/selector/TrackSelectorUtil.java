@@ -44,7 +44,10 @@ public class TrackSelectorUtil {
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
     // Unicode chars: https://symbl.cc/en/search/?q=mark
     public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
+    private static final String[] HIGH_BITRATE_IDS = {"15", "356", "721"}; // see isHighBitrateFormat
+    private static final String PREMIUM_LABEL = "Premium";
     private static String sVoiceBoostMark = "";
+    private static String sUpscaledMark = "";
 
     // Try to amplify resolution of aspect ratios that differ from 16:9
     static {
@@ -71,7 +74,7 @@ public class TrackSelectorUtil {
         String trackName;
         if (MimeTypes.isVideo(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildResolutionShortString(format), buildFPSString(format), buildBitrateString(format),
-                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format));
+                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildUpscaledMark(format));
         } else if (MimeTypes.isAudio(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
                     extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format));
@@ -100,8 +103,17 @@ public class TrackSelectorUtil {
         return isHighBitrateFormat(format) ? HIGH_BITRATE_MARK : "";
     }
 
+    /**
+     * 1080p Premium. Over DASH and SABR by YouTube's quality label ("1080p Premium", "1080p60 Premium"), the format's label in both
+     * manifest parsers, or by the itag: 356 (VP9) and 721 (AV1), the two YouTube's own TV and web players have as their high bitrate
+     * formats. An HLS variant has neither: its id is its position in the playlist, "15" for the Premium one.
+     */
     public static boolean isHighBitrateFormat(Format format) {
-        return format != null && Helpers.equalsAny(format.id, "15");
+        if (format == null) {
+            return false;
+        }
+
+        return Helpers.equalsAny(format.id, HIGH_BITRATE_IDS) || (format.label != null && format.label.contains(PREMIUM_LABEL));
     }
 
     public static boolean isHlsFormat(Format format) {
@@ -206,7 +218,7 @@ public class TrackSelectorUtil {
         // webm hdr range: 330-337
         // mp4 hdr range: 694-701
 
-        int parsed = Helpers.parseInt(id);
+        int parsed = Helpers.parseInt(getITag(id));
 
         return (parsed >= 330 && parsed <= 337) || (parsed >= 694 && parsed <=701);
     }
@@ -310,8 +322,42 @@ public class TrackSelectorUtil {
     }
 
     /**
-     * Copies of the same itag: original, DRC or voice boost.<br/>
-     * SABR copies share the id. The MPD builder adds "-vb" and "-drc" to it.
+     * As the voice boost mark, a word of the string resources
+     */
+    public static void setUpscaledMark(String mark) {
+        sUpscaledMark = mark != null ? mark : "";
+    }
+
+    public static String buildUpscaledMark(Format format) {
+        return isSr(format) ? sUpscaledMark : "";
+    }
+
+    /**
+     * Upscaled by YouTube's servers from a lower resolution ("super resolution"), e.g. the 1080p of a video uploaded in 720p.<br/>
+     * The parsers set {@link Format#isSr}. A manifest built by the MPD builder marks it with "-sr" in the id.
+     */
+    public static boolean isSr(Format format) {
+        return format != null && (format.isSr || (format.id != null && format.id.endsWith("-sr")));
+    }
+
+    /**
+     * An upscaled video has no more detail than the real format it's made from. It's only wanted when the origin is upscaled too: the
+     * user picked one.
+     */
+    public static boolean isUnwantedSr(Format origin, Format format) {
+        return isSr(format) && !isSr(origin);
+    }
+
+    /**
+     * A copy the origin doesn't ask for: voice boost or upscaled
+     */
+    public static boolean isUnwantedVariant(Format origin, Format format) {
+        return isUnwantedVb(origin, format) || isUnwantedSr(origin, format);
+    }
+
+    /**
+     * Copies of the same itag: original, DRC or voice boost, or a video's real and upscaled ones.<br/>
+     * The parsers' copies share the id. The MPD builder adds "-sr", "-vb" and "-drc" to it.
      */
     public static boolean isSameITag(Format format1, Format format2) {
         if (format1 == null || format2 == null) {
@@ -328,7 +374,9 @@ public class TrackSelectorUtil {
 
         String result = id.endsWith("-drc") ? id.substring(0, id.length() - "-drc".length()) : id;
 
-        return result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+        result = result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+
+        return result.endsWith("-sr") ? result.substring(0, result.length() - "-sr".length()) : result;
     }
 
     /**
@@ -533,6 +581,16 @@ public class TrackSelectorUtil {
     @VisibleForTesting
     static boolean hasNoDecoder(@Nullable List<MediaCodecInfo> decoders, @Nullable List<MediaCodecInfo> avcDecoders) {
         return decoders != null && decoders.isEmpty() && avcDecoders != null && !avcDecoders.isEmpty();
+    }
+
+    /**
+     * What the device decodes can be told: its list has an AVC decoder, as each device does. One that has none, or can't be read, says
+     * nothing (see hasNoDecoder).
+     */
+    public static boolean areDecodersKnown() {
+        List<MediaCodecInfo> avcDecoders = getDecoderInfos(MimeTypes.VIDEO_H264);
+
+        return avcDecoders != null && !avcDecoders.isEmpty();
     }
 
     /**

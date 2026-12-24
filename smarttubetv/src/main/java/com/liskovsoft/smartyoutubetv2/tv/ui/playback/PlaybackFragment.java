@@ -78,6 +78,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DebugInfoManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.DisplayLimit;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
@@ -790,7 +791,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             @Override
             public boolean dispatchSetPlayWhenReady(Player player, boolean playWhenReady) {
                 if (player.getPlayWhenReady() != playWhenReady) {
-                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_APP, player.getCurrentPosition());
+                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_APP,
+                            VideoStarts.describeControlsCaller(Thread.currentThread().getStackTrace()), player.getCurrentPosition());
                 }
 
                 return super.dispatchSetPlayWhenReady(player, playWhenReady);
@@ -1501,8 +1503,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void loadStoryboard() {
-        if (mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
             ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(getVideo(), mExoPlayerController.getDurationMs());
+        }
+    }
+
+    @Override
+    public void loadLargeStoryboard() {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).initLarge();
         }
     }
 
@@ -1732,6 +1741,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public boolean hasHiddenHdrFormats() {
         return mExoPlayerController.hasHiddenHdrFormats();
+    }
+
+    @Override
+    public void setDisplayLimit(DisplayLimit limit) {
+        mExoPlayerController.setDisplayLimit(limit);
     }
 
     @Override

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
@@ -216,6 +217,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
 
     @Override
     public void loadStoryboard() {
+
+    }
+
+    @Override
+    public void loadLargeStoryboard() {
 
     }
 
@@ -628,9 +634,15 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     /**
-     * A preview may play: the fullscreen playback isn't running (a card in the player's suggestions doesn't play)
+     * A preview may play: the fullscreen playback isn't running (a card in the player's suggestions doesn't play), and the device isn't
+     * short of memory. A preview takes a decoder and its buffers: KBRKV6MW #2, a native crash during one on a stick told
+     * RUNNING_CRITICAL two minutes before.
      */
     public static boolean canOpen(Context context) {
+        if (LastState.isMemoryCritical()) {
+            return false;
+        }
+
         PlaybackPresenter presenter = PlaybackPresenter.instance(context);
         PlaybackView view = presenter.getView();
         // Fix Android TV 12 playing on Home (top view check)

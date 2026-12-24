@@ -372,6 +372,7 @@
   <string name="msg_player_error">Error del reproductor %s. Reiniciando reproducción…</string>
   <string name="msg_device_refuses_audio">El dispositivo se niega a reproducir sonido. Reinicia el dispositivo para solucionarlo.</string>
   <string name="msg_attestation_sign_in">YouTube detuvo este vídeo en todos los clientes para comprobar que no eres un bot. Inicia sesión para reproducirlo.</string>
+  <string name="msg_bot_check_vpn">YouTube detuvo este vídeo en todos los clientes para comprobar que no eres un bot. Para reproducirlo, inicia sesión o desactiva la VPN.</string>
   <string name="msg_protected_media">Este vídeo está protegido con DRM y no se puede reproducir en esta aplicación.</string>
   <string name="msg_refused_on_every_client">YouTube rechazó este vídeo en todos los clientes probados: %s. Vuelve a intentarlo más tarde.</string>
   <string name="msg_servers_unreachable">Los servidores de este vídeo no son accesibles desde esta red ahora mismo. Volviendo a intentarlo…</string>
@@ -797,7 +798,7 @@
   <string name="master_volume">Volumen principal</string>
   <string name="volume_limit">Límite de volumen</string>
   <string name="play_video">Reproducir</string>
-  <string name="remember_position_of_short_videos">Recuerde la posición de los vídeos cortos (menos de 10 minutos)</string>
+  <string name="remember_position_of_short_videos">Recuerde la posición de los vídeos cortos (menos de 5 minutos)</string>
   <string name="player_show_tooltips">Mostrar información sobre los botones</string>
   <string name="action_like_unset">\"Me gusta\" removido</string>
   <string name="action_dislike_unset">\"No me gusta\" removido</string>
@@ -1004,6 +1005,7 @@
   <string name="sony_frame_drop_fix_desc">Soluciona los retrasos en Sony TV y algunos otros dispositivos. Nota: posibles problemas con la sincronización de audio.</string>
   <string name="audio_language">Idioma de audio</string>
     <string name="audio_voice_boost">Realce de voz</string>
+    <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antiguo de la sección Inicio</string>
   <string name="hide_shorts_everywhere">Ocultar Shorts en todas partes</string>
   <string name="update_found">Actualizar</string>

@@ -132,6 +132,10 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
     private volatile String poToken;
     private final ClientInfo clientInfo;
     private final Map<Integer, SabrStream> sabrStreams;
+    /**
+     * The host each track's stream went back from last while the other track's stayed (see #maybeMoveBack), by the track's type
+     */
+    private final Map<Integer, String> movedBackHosts = new HashMap<>();
     private int sabrRequestNumber = -1;
     private final FormatSelector emptySelector;
     @Nullable private SessionRefresher sessionRefresher;
@@ -416,16 +420,24 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
      * signed URL. A failure from an earlier in-flight request is also retryable
      * after another track has already advanced the selector.
      */
-    public synchronized boolean maybeUseNextCdn(String failedUrl) {
+    public boolean maybeUseNextCdn(String failedUrl) {
+        return maybeUseNextCdn(failedUrl, HostFailure.CONNECTION);
+    }
+
+    /**
+     * @param failure why its host is left: what it may move to depends on it (see SabrCdnSelector#maybeAdvance)
+     */
+    public synchronized boolean maybeUseNextCdn(String failedUrl, HostFailure failure) {
         if (maybeMoveBack(failedUrl)) {
             return true;
         }
 
-        if (!cdnSelector.maybeAdvance(failedUrl)) {
+        if (!cdnSelector.maybeAdvance(failedUrl, failure)) {
             return !cdnSelector.isCandidate(failedUrl) && maybeLeaveRedirectTarget(failedUrl);
         }
 
         String nextUrl = cdnSelector.getCurrentUrl();
+        movedBackHosts.clear(); // they go on together
 
         for (SabrStream sabrStream : sabrStreams.values()) {
             sabrStream.setServerAbrStreamingUrl(nextUrl);
@@ -459,22 +471,24 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
     }
 
     /**
-     * The failed host is the one a track went to alone (see #moveToHost): it goes on where the other is
+     * The failed host is the one a track went to alone (see #moveToHost): it goes on where the other is. Not one a redirect sent there,
+     * whose URL is the redirect's, not the signed one: see SabrCdnSelector#maybeAdvance.
      */
     private boolean maybeMoveBack(String failedUrl) {
         String failedHost = GoogleVideoHosts.getHost(failedUrl);
+        String movedUrl = failedHost != null ? cdnSelector.getUrl(failedHost) : null;
         String url = cdnSelector.getCurrentUrl();
 
-        if (failedHost == null || url == null || !cdnSelector.isCandidate(failedUrl)
-                || failedHost.equalsIgnoreCase(GoogleVideoHosts.getHost(url))) {
+        if (movedUrl == null || movedUrl.equals(url)) {
             return false;
         }
 
         boolean isMoved = false;
 
-        for (SabrStream sabrStream : sabrStreams.values()) {
-            if (failedHost.equalsIgnoreCase(GoogleVideoHosts.getHost(sabrStream.getUrl()))) {
-                sabrStream.setServerAbrStreamingUrl(url);
+        for (Map.Entry<Integer, SabrStream> entry : sabrStreams.entrySet()) {
+            if (movedUrl.equals(entry.getValue().getUrl())) {
+                entry.getValue().setServerAbrStreamingUrl(url);
+                movedBackHosts.put(entry.getKey(), failedHost);
                 isMoved = true;
             }
         }
@@ -491,6 +505,38 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
      */
     public synchronized List<String> toHosts(String url) {
         return cdnSelector.toHosts(url);
+    }
+
+    /**
+     * The host the streams were moved off (see #maybeUseNextCdn) answered after all: the ones still where they were moved to go back.
+     * One a redirect sent elsewhere since stays there. Before, they all stayed at the next host, and the first media requests waited for
+     * its lookup and its connect with the first host connected and answering: BPD3603V, 1.4-1.6 s of lookup, then a TLS handshake that
+     * never ended (zPNfXds21bc, left after 5.7 s); 21 more starts on 7 devices. A track that went back from it alone returns alone: the
+     * other's stream was never moved off it.
+     *
+     * @param trackType of the request that was answered
+     */
+    public synchronized void returnToCdn(int trackType, String answeredUrl) {
+        String answeredHost = GoogleVideoHosts.getHost(answeredUrl);
+
+        if (answeredHost != null && answeredHost.equalsIgnoreCase(movedBackHosts.remove(trackType))) {
+            moveToHost(trackType, answeredHost);
+            return;
+        }
+
+        String movedToHost = GoogleVideoHosts.getHost(cdnSelector.getCurrentUrl());
+
+        if (!cdnSelector.returnTo(answeredUrl)) {
+            return;
+        }
+
+        String url = cdnSelector.getCurrentUrl();
+
+        for (SabrStream sabrStream : sabrStreams.values()) {
+            if (movedToHost != null && movedToHost.equalsIgnoreCase(GoogleVideoHosts.getHost(sabrStream.getUrl()))) {
+                sabrStream.setServerAbrStreamingUrl(url);
+            }
+        }
     }
 
     /**
@@ -809,6 +855,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
      */
     public synchronized void refreshSession(String serverAbrStreamingUrl, String videoPlaybackUstreamerConfig, @Nullable String poToken) {
         cdnSelector = new SabrCdnSelector(serverAbrStreamingUrl);
+        movedBackHosts.clear();
         this.videoPlaybackUstreamerConfig = videoPlaybackUstreamerConfig;
         this.poToken = poToken;
         String url = cdnSelector.getCurrentUrl();

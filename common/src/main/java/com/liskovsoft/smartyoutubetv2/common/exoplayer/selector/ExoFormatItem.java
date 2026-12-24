@@ -39,6 +39,7 @@ public class ExoFormatItem implements FormatItem {
     private boolean mIsPreset;
     private boolean mIsDrc;
     private boolean mIsVb;
+    private boolean mIsSr;
 
     public static List<FormatItem> from(Set<MediaTrack> mediaTracks) {
         if (mediaTracks == null) {
@@ -96,6 +97,7 @@ public class ExoFormatItem implements FormatItem {
                 formatItem.mFormatId = format.id;
                 formatItem.mIsDrc = format.isDrc;
                 formatItem.mIsVb = TrackSelectorUtil.isVb(format);
+                formatItem.mIsSr = TrackSelectorUtil.isSr(format);
             }
         } else {
             formatItem.mIsDefault = true; // fake auto track
@@ -124,6 +126,7 @@ public class ExoFormatItem implements FormatItem {
         int bitrate = -1;
         boolean isDrc = false;
         boolean isVb = false;
+        boolean isSr = false;
 
         if (mTrack != null) {
             rendererIndex = mTrack.rendererIndex;
@@ -139,12 +142,17 @@ public class ExoFormatItem implements FormatItem {
                 bitrate = format.bitrate;
                 isDrc = format.isDrc;
                 isVb = TrackSelectorUtil.isVb(format);
+                isSr = TrackSelectorUtil.isSr(format);
             }
         }
 
         String spec = String.format("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s", mType, rendererIndex, id, codecs, width, height, frameRate, language, isPreset, bitrate, isDrc);
 
-        // Older versions accept only 11 fields. Add the voice boost field only when it's set.
+        // Older versions accept only 11 fields. Add the voice boost and the upscaled video fields only when they're set.
+        if (isSr) {
+            return spec + "," + isVb + ",true";
+        }
+
         return isVb ? spec + ",true" : spec;
     }
 
@@ -161,6 +169,7 @@ public class ExoFormatItem implements FormatItem {
                         return mType == formatItem.mType
                                 && mIsDrc == formatItem.mIsDrc                      // drc audio
                                 && mIsVb == formatItem.mIsVb                        // voice boost audio
+                                && mIsSr == formatItem.mIsSr                        // upscaled video
                                 && Helpers.contains(SubtitleTrack.trim(mLanguage),  // dubbed audio
                                     SubtitleTrack.trim(formatItem.mLanguage))
                                 && Helpers.equals(mFormatId, formatItem.mFormatId); // instead of compare by bitrate
@@ -169,6 +178,7 @@ public class ExoFormatItem implements FormatItem {
                             && mType == formatItem.mType
                             && mIsDrc == formatItem.mIsDrc
                             && mIsVb == formatItem.mIsVb
+                            && mIsSr == formatItem.mIsSr
                             && mFrameRate == formatItem.mFrameRate
                             && mWidth == formatItem.mWidth
                             && mHeight == formatItem.mHeight
@@ -191,6 +201,12 @@ public class ExoFormatItem implements FormatItem {
     public static ExoFormatItem from(int type, int rendererIndex, String id, String codecs,
                                      int width, int height, float frameRate, String language,
                                      boolean isPreset, int bitrate, boolean isDrc, boolean isVb) {
+        return from(type, rendererIndex, id, codecs, width, height, frameRate, language, isPreset, bitrate, isDrc, isVb, false);
+    }
+
+    public static ExoFormatItem from(int type, int rendererIndex, String id, String codecs,
+                                     int width, int height, float frameRate, String language,
+                                     boolean isPreset, int bitrate, boolean isDrc, boolean isVb, boolean isSr) {
         MediaTrack mediaTrack = MediaTrack.forRendererIndex(rendererIndex);
 
         if (mediaTrack == null) {
@@ -209,7 +225,7 @@ public class ExoFormatItem implements FormatItem {
             case TYPE_VIDEO:
                 mediaTrack.format = Format.createVideoSampleFormat(
                         id, null, codecs, -1, -1, width, height,
-                        frameRate, null, null);
+                        frameRate, null, null, isSr);
                 break;
             case TYPE_AUDIO:
                 mediaTrack.format = Format.createAudioSampleFormat(
@@ -245,7 +261,11 @@ public class ExoFormatItem implements FormatItem {
             split = Helpers.appendArray(split, new String[]{"false"}); // isVb
         }
 
-        if (split.length != 12) {
+        if (split.length == 12) {
+            split = Helpers.appendArray(split, new String[]{"false"}); // isSr
+        }
+
+        if (split.length != 13) {
             return null;
         }
 
@@ -261,8 +281,9 @@ public class ExoFormatItem implements FormatItem {
         int bitrate = Helpers.parseInt(split[9]);
         boolean isDrc = Helpers.parseBoolean(split[10]);
         boolean isVb = Helpers.parseBoolean(split[11]);
+        boolean isSr = Helpers.parseBoolean(split[12]);
 
-        return from(type, rendererIndex, id, codecs, width, height, frameRate, language, isPreset, bitrate, isDrc, isVb);
+        return from(type, rendererIndex, id, codecs, width, height, frameRate, language, isPreset, bitrate, isDrc, isVb, isSr);
     }
 
     /**

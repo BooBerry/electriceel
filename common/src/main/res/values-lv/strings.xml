@@ -381,6 +381,7 @@
     <string name="msg_player_error">Radās atskaņotāja kļūda %s. Atskaņošana tiek restartēta…</string>
     <string name="msg_device_refuses_audio">Ierīce atsakās atskaņot skaņu. Lai to novērstu, restartējiet ierīci.</string>
     <string name="msg_attestation_sign_in">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Pierakstieties, lai to atskaņotu.</string>
+    <string name="msg_bot_check_vpn">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Lai to atskaņotu, pierakstieties vai izslēdziet VPN.</string>
     <string name="msg_protected_media">Šis video ir aizsargāts ar DRM, un šajā lietotnē to nevar atskaņot.</string>
     <string name="msg_refused_on_every_client">YouTube noraidīja šo video visos izmēģinātajos klientos: %s. Mēģiniet vēlāk vēlreiz.</string>
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
@@ -1084,6 +1085,7 @@
     <string name="added_to_home_rows">Pievienots sadaļai Sākums</string>
     <string name="removed_from_home_rows">Noņemts no sadaļas Sākums</string>
     <string name="audio_voice_boost">Balss pastiprināšana</string>
+    <string name="video_ai_upscaled">Palielināts ar MI</string>
     <string name="disable_history">Atspējot vēsturi</string>
     <string name="enable_history">Iespējot vēsturi</string>
     <string name="clear_history">Notīrīt vēsturi</string>

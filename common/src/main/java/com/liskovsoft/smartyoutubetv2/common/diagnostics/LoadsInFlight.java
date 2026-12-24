@@ -154,6 +154,26 @@ public final class LoadsInFlight {
         return result;
     }
 
+    /**
+     * How much longer the newest request of the load (e.g. "video chunk") is too young to say it doesn't help: one with no answer till it
+     * has waited the ms given, one answered till its speed is told (see #getReadKbps). 0 for none being loaded, or one past it.
+     */
+    public static synchronized long getTooYoungMs(String load, long unansweredMs) {
+        long now = sClock.now();
+
+        for (int i = sLoads.size() - 1; i >= 0; i--) {
+            Load item = sLoads.get(i);
+
+            if (load.equals(item.load)) {
+                long openedMs = item.openedMs;
+
+                return Math.max(0, openedMs < 0 ? unansweredMs - (now - item.startMs) : READ_RATE_MIN_MS - (now - openedMs));
+            }
+        }
+
+        return 0;
+    }
+
     @VisibleForTesting
     static synchronized void reset() {
         sLoads.clear();

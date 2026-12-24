@@ -11,6 +11,7 @@ public class TrackInfoFormatter2 {
     private String mSpeedStr;
     private String mChannelsStr;
     private String mHighBitrateStr;
+    private String mUpscaledStr;
     private boolean mEnableBitrate;
     private String mDrcStr;
     private String mVbStr;
@@ -44,6 +45,7 @@ public class TrackInfoFormatter2 {
         mHdrStr = TrackSelectorUtil.buildHDRString(format);
 
         mHighBitrateStr = TrackSelectorUtil.buildHighBitrateMark(format);
+        mUpscaledStr = TrackSelectorUtil.buildUpscaledMark(format);
     }
 
     public void setAudioFormat(Format format) {
@@ -62,7 +64,8 @@ public class TrackInfoFormatter2 {
     }
 
     public String getQualityLabel() {
-        return combine(mResolutionStr, mFpsStr, mCodecStr, mBitrateStr, mHdrStr, mChannelsStr, mSpeedStr, mHighBitrateStr, mDrcStr, mVbStr);
+        return combine(mResolutionStr, mFpsStr, mCodecStr, mBitrateStr, mHdrStr, mChannelsStr, mSpeedStr, mHighBitrateStr, mUpscaledStr,
+                mDrcStr, mVbStr);
     }
 
     private static String combine(String... items) {

@@ -423,6 +423,7 @@ public class DashManifestParser2 {
         String label = mediaFormat.getQualityLabel();
         boolean isDrc = mediaFormat.isDrc();
         boolean isVb = mediaFormat.isVb();
+        boolean isSr = mediaFormat.isSr();
         long lastModified = Helpers.parseLong(mediaFormat.getLmt());
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -444,6 +445,7 @@ public class DashManifestParser2 {
                         codecs,
                         isDrc,
                         isVb,
+                        isSr,
                         lastModified);
 
         SegmentBase segmentBase = null;
@@ -486,6 +488,7 @@ public class DashManifestParser2 {
         String label = sub.getName();
         boolean isDrc = false;
         boolean isVb = false;
+        boolean isSr = false;
         long lastModified = Format.NO_VALUE;
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -509,6 +512,7 @@ public class DashManifestParser2 {
                         codecs,
                         isDrc,
                         isVb,
+                        isSr,
                         lastModified);
 
         SegmentBase segmentBase = new SingleSegmentBase();
@@ -586,6 +590,7 @@ public class DashManifestParser2 {
             String codecs,
             boolean isDrc,
             boolean isVb,
+            boolean isSr,
             long lastModified) {
         String sampleMimeType = getSampleMimeType(containerMimeType, codecs);
         if (sampleMimeType != null) {
@@ -604,6 +609,7 @@ public class DashManifestParser2 {
                         /* initializationData= */ null,
                         selectionFlags,
                         roleFlags,
+                        isSr,
                         lastModified);
             } else if (MimeTypes.isAudio(sampleMimeType)) {
                 return Format.createAudioContainerFormat(

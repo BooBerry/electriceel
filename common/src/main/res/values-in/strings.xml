@@ -374,6 +374,7 @@
   <string name="msg_player_error">Terjadi eror pemutar %s. Memulai ulang pemutaran…</string>
   <string name="msg_device_refuses_audio">Perangkat menolak memutar suara. Mulai ulang perangkat untuk memperbaikinya.</string>
   <string name="msg_attestation_sign_in">YouTube menghentikan video ini di semua klien untuk memeriksa bahwa Anda bukan bot. Masuk untuk memutarnya.</string>
+  <string name="msg_bot_check_vpn">YouTube menghentikan video ini di semua klien untuk memeriksa bahwa Anda bukan bot. Untuk memutarnya, masuk atau matikan VPN.</string>
   <string name="msg_protected_media">Video ini dilindungi DRM dan tidak dapat diputar di aplikasi ini.</string>
   <string name="msg_refused_on_every_client">YouTube menolak video ini di semua klien yang dicoba: %s. Coba lagi nanti.</string>
   <string name="msg_servers_unreachable">Server video ini sedang tidak dapat dijangkau dari jaringan ini. Mencoba lagi…</string>
@@ -1029,6 +1030,7 @@
   <string name="sony_frame_drop_fix_desc">Memperbaiki lag pada TV Sony dan beberapa perangkat lain. Catatan: kemungkinan masalah dengan sinkronisasi suara.</string>
   <string name="audio_language">Bahasa suara</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="video_ai_upscaled">Ditingkatkan AI</string>
   <string name="old_home_look">Tampilan lama bagian Beranda</string>
   <string name="old_channel_look">tampilan lama halaman Channel</string>
   <string name="hide_shorts_everywhere">Sembunyikan Shorts di mana saja</string>

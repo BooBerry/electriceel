@@ -368,6 +368,7 @@
   <string name="msg_player_error">播放器發生錯誤 %s。正在重新啟動播放…</string>
   <string name="msg_device_refuses_audio">裝置拒絕播放聲音。重新啟動裝置即可修正。</string>
   <string name="msg_attestation_sign_in">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請登入後播放。</string>
+  <string name="msg_bot_check_vpn">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請登入或關閉 VPN 後播放。</string>
   <string name="msg_protected_media">這部影片受 DRM 保護，無法在此應用程式中播放。</string>
   <string name="msg_refused_on_every_client">YouTube 在嘗試過的所有用戶端都拒絕了這部影片：%s。請稍後再試。</string>
   <string name="msg_servers_unreachable">目前無法從此網路連上這部影片的伺服器。正在重試…</string>
@@ -982,6 +983,7 @@
   <string name="sony_frame_drop_fix_desc">修復 Sony 電視和其他一些設備上的延遲問題。注意：可能會出現音訊同步問題。</string>
   <string name="audio_language">音軌語言</string>
     <string name="audio_voice_boost">人聲增強</string>
+    <string name="video_ai_upscaled">AI 升頻</string>
   <string name="old_home_look">舊版首頁區塊外觀</string>
   <string name="hide_shorts_everywhere">在所有地方隱藏 Shorts</string>
   <string name="update_found">有可用更新</string>

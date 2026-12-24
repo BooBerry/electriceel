@@ -17,6 +17,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
+import com.liskovsoft.youtubeapi.videoinfo.V2.WebStoryboardLookup;
+import com.liskovsoft.youtubeapi.videoinfo.V2.WebStoryboardLookup.Lookup;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -193,6 +195,7 @@ public class DiagnosticsContractTest {
         // Its comments' loads and its /next requests: checked too
         assertTrue(starts.contains("\"comments\""));
         assertTrue(starts.contains("\"nextRequests\""));
+        assertTrue(starts.contains("\"largePreviews\""));
         assertTrue(starts.contains("\"unauthorizedMs\""));
         assertTrue(starts.contains("\"pauseCounts\""));
         assertTrue(starts.contains("\"sender\":\"android KEYCODE_MEDIA_PAUSE\""));
@@ -398,6 +401,19 @@ public class DiagnosticsContractTest {
         Plays.onCommentsDone(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_OK, 20, null, null);
         Plays.onCommentsAsked(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_MORE);
         Plays.onCommentsDone(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_EMPTY, 0, "no itemSectionContinuation", null);
+        // Its larger seek previews: each way a lookup goes
+        for (Lookup lookup : Arrays.asList(
+                new Lookup(VideoStartFixture.VIDEO_ID, VideoStartFixture.T0, 249, WebStoryboardLookup.RESULT_OK, "320x180", null, null),
+                new Lookup(VideoStartFixture.VIDEO_ID, VideoStartFixture.T0, 147, WebStoryboardLookup.RESULT_NONE, null,
+                        "LOGIN_REQUIRED: Sign in to confirm your age", null),
+                new Lookup(VideoStartFixture.VIDEO_ID, VideoStartFixture.T0, 190, WebStoryboardLookup.RESULT_REFUSED, null,
+                        "HTTP 429 (www.youtube.com)", null),
+                new Lookup(VideoStartFixture.VIDEO_ID, VideoStartFixture.T0, 20_000, WebStoryboardLookup.RESULT_FAILED, null, null,
+                        new IllegalStateException(new UnknownHostException("www.youtube.com"))),
+                new Lookup(VideoStartFixture.VIDEO_ID, VideoStartFixture.T0, -1, WebStoryboardLookup.RESULT_PAUSED, null, null, null))) {
+            Plays.onLargePreviews(VideoStartFixture.VIDEO_ID, LargePreviews.toJson(lookup), LargePreviews.isFailure(lookup));
+        }
+
         NextRequests.Request refused = new NextRequests.Request(VideoStartFixture.T0 + 1_000, "metadata", VideoStartFixture.VIDEO_ID,
                 NextRequests.RESULT_HTTP_ERROR);
         refused.ms = 9_704;

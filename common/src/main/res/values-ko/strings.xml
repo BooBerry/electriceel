@@ -372,6 +372,7 @@
   <string name="msg_player_error">플레이어 오류 %s이(가) 발생했습니다. 다시 재생하는 중…</string>
   <string name="msg_device_refuses_audio">기기가 소리 재생을 거부하고 있습니다. 기기를 다시 시작하면 해결됩니다.</string>
   <string name="msg_attestation_sign_in">YouTube가 봇이 아닌지 확인하려고 모든 클라이언트에서 이 동영상을 중지했습니다. 재생하려면 로그인하세요.</string>
+  <string name="msg_bot_check_vpn">YouTube가 봇이 아닌지 확인하려고 모든 클라이언트에서 이 동영상을 중지했습니다. 재생하려면 로그인하거나 VPN을 끄세요.</string>
   <string name="msg_protected_media">이 동영상은 DRM으로 보호되어 이 앱에서 재생할 수 없습니다.</string>
   <string name="msg_refused_on_every_client">YouTube가 시도한 모든 클라이언트에서 이 동영상을 거부했습니다: %s. 나중에 다시 시도하세요.</string>
   <string name="msg_servers_unreachable">지금 이 네트워크에서 이 동영상의 서버에 연결할 수 없습니다. 다시 시도하는 중…</string>
@@ -1031,6 +1032,7 @@
   <string name="sony_frame_drop_fix_desc">소니 TV 및 일부 다른 장치의 지연을 수정합니다. 참고: 오디오 동기화에 문제가 있을 수 있습니다.</string>
   <string name="audio_language">오디오 언어</string>
     <string name="audio_voice_boost">음성 강화</string>
+    <string name="video_ai_upscaled">AI 업스케일</string>
   <string name="old_home_look">홈 섹션의 이전 모습</string>
   <string name="old_channel_look">체널 페이지의 이전 모습</string>
   <string name="hide_shorts_everywhere">모든 곳에서 쇼츠 숨기기</string>

@@ -362,6 +362,7 @@
   <string name="msg_player_error">प्लेयर त्रुटि %s हुई,पुनः आरम्भ हो रहा है… </string>
   <string name="msg_device_refuses_audio">डिवाइस ध्वनि चलाने से इनकार कर रहा है। इसे ठीक करने के लिए डिवाइस को पुनः आरंभ करें।</string>
   <string name="msg_attestation_sign_in">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें।</string>
+  <string name="msg_bot_check_vpn">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें या VPN बंद करें।</string>
   <string name="msg_protected_media">यह वीडियो DRM से सुरक्षित है और इस ऐप में नहीं चलाया जा सकता।</string>
   <string name="msg_refused_on_every_client">YouTube ने यह वीडियो आज़माए गए हर क्लाइंट पर अस्वीकार किया: %s. बाद में फिर कोशिश करें।</string>
   <string name="msg_servers_unreachable">इस वीडियो के सर्वर अभी इस नेटवर्क से नहीं मिल रहे। फिर से कोशिश की जा रही है…</string>
@@ -831,7 +832,7 @@
   <string name="master_volume">मुख्य ध्वनि</string>
   <string name="volume_limit">ध्वनि सीमा</string>
   <string name="play_video">प्ले</string>
-  <string name="remember_position_of_short_videos">लघु वीडियो की स्थिति याद रखें (10 मिनट से कम)</string>
+  <string name="remember_position_of_short_videos">लघु वीडियो की स्थिति याद रखें (5 मिनट से कम)</string>
   <string name="player_show_tooltips">बटन टूलटिप्स दिखाएं</string>
   <string name="action_like_unset">लाइक बंद है</string>
   <string name="action_dislike_unset">डिस्लाइक बंद है</string>
@@ -1032,6 +1033,7 @@
   <string name="old_home_look">होम अनुभाग का पुराना स्वरुप</string>
   <string name="audio_language">ऑडियो भाषा</string>
     <string name="audio_voice_boost">आवाज़ बूस्ट</string>
+    <string name="video_ai_upscaled">AI से अपस्केल</string>
   <string name="content_block_exclude_channel">इस चैनल को SponsorBlock से बाहर करें</string>
   <string name="content_block_stop_excluding_channel">इस चैनल को SponsorBlock में जोड़े</string>
   <string name="header_shorts">शॉर्ट्स</string>

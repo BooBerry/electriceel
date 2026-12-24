@@ -172,7 +172,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private long mAfrSwitchTimeMs;
     private List<String> mLastAudioLanguages;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
-    private final Runnable mReplaceHiddenHdrPreset = this::replaceHiddenHdrPreset;
+    private final Runnable mReplaceUnplayablePreset = this::replaceUnplayablePreset;
     private boolean mIsLegacyCodecsForced;
     private boolean mIsAudioDelayEnabled;
 
@@ -208,25 +208,26 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         initSubtitleStyles();
         initDefaultFormats();
         restoreState();
-        replaceHiddenHdrPreset();
+        replaceUnplayablePreset();
     }
 
     /**
-     * A saved HDR preset the device can't play in HDR (e.g. vp9+hdr on a Shield, saved before such presets were hidden, see
-     * Utils#isHdrUndecodable) becomes the SDR one of its size and frame rate: the one it plays, now shown checked among the
-     * presets. Saved with the next change, as the legacy sound off is (see restoreState): a save unasked would write the values
-     * never saved too, and the storage sync would take them for changes (see PendingSave). Each time the saved one is read again
-     * (see onProfileChanged, onProfileDataSynced).
+     * A saved preset the device can't play (e.g. vp9+hdr on a Shield, saved before such presets were hidden, or av01 in a backup of a
+     * device that has AV1) becomes the one the player plays for it (see Utils#getPlayablePreset), now shown checked among the presets.
+     * Saved with the next change, as the legacy sound off is (see restoreState): a save unasked would write the values never saved too,
+     * and the storage sync would take them for changes (see PendingSave). Each time the saved one is read again (see onProfileChanged,
+     * onProfileDataSynced). At once: a list of the presets may be what made this instance, and shows the one checked right after. What
+     * the device decodes was read at the app's start (see DeviceHelpers#prefetchCodecCapabilities).
      */
-    private void replaceHiddenHdrPreset() {
+    private void replaceUnplayablePreset() {
         if (PlayerTweaksData.instance(mPrefs.getContext()).isAllFormatsUnlocked()) {
             return;
         }
 
-        FormatItem sdrPreset = Utils.getSdrPreset(mVideoFormat);
+        FormatItem playable = Utils.getPlayablePreset(mVideoFormat);
 
-        if (sdrPreset != null) {
-            mVideoFormat = sdrPreset;
+        if (playable != null) {
+            mVideoFormat = playable;
         }
     }
 
@@ -727,12 +728,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void enableSubtitlesPerChannel(String channelId) {
-        mEnabledSubtitlesPerChannel.add(channelId);
+        // Once: every pick of a language added the channel again, and turning the subtitles off took one of them out. They came back
+        // with the next load.
+        if (!mEnabledSubtitlesPerChannel.contains(channelId)) {
+            mEnabledSubtitlesPerChannel.add(channelId);
+        }
+
         persistState();
     }
 
     public void disableSubtitlesPerChannel(String channelId) {
-        mEnabledSubtitlesPerChannel.remove(channelId);
+        // All: settings saved before have it more than once
+        mEnabledSubtitlesPerChannel.removeAll(Collections.singleton(channelId));
         persistState();
     }
 
@@ -1373,7 +1380,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         restoreState();
         clearKeptModeIfOff();
         // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
-        Utils.post(mReplaceHiddenHdrPreset);
+        Utils.post(mReplaceUnplayablePreset);
     }
 
     /**
@@ -1406,7 +1413,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             mPersistStateInt.cancel();
             restoreState();
             // The same profile, its unlock already read (and not synced, see SyncedSettings)
-            replaceHiddenHdrPreset();
+            replaceUnplayablePreset();
             onDataChange();
         }
     }

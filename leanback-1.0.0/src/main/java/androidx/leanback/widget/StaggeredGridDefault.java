@@ -326,6 +326,9 @@ final class StaggeredGridDefault extends StaggeredGrid {
 
     @Override
     protected boolean prependVisibleItemsWithoutCache(int toLimit, boolean oneColumnMode) {
+        // MOD: as SingleRow. It isn't 0 in the pass before a layout that takes items out: IndexOutOfBoundsException: Invalid item
+        // position -1(-1), which cut that pass short (see GridLayoutManager.onLayoutChildren)
+        final int minIndex = mProvider.getMinIndex();
         int itemIndex;
         int rowIndex;
         int edgeLimit;
@@ -381,7 +384,7 @@ final class StaggeredGridDefault extends StaggeredGrid {
             // the previous lowest row.
             for (; rowIndex >= 0; rowIndex--) {
                 // fill one item to a row
-                if (itemIndex < 0 || (!oneColumnMode && checkPrependOverLimit(toLimit))) {
+                if (itemIndex < minIndex || (!oneColumnMode && checkPrependOverLimit(toLimit))) {
                     return filledOne;
                 }
                 int location = mReversedFlow ? getRowMax(rowIndex) : getRowMin(rowIndex);
@@ -406,7 +409,7 @@ final class StaggeredGridDefault extends StaggeredGrid {
                 if (edgeLimitIsValid) {
                     while (mReversedFlow ? location + size < edgeLimit :
                             location - size > edgeLimit) {
-                        if (itemIndex < 0 || (!oneColumnMode && checkPrependOverLimit(toLimit))) {
+                        if (itemIndex < minIndex || (!oneColumnMode && checkPrependOverLimit(toLimit))) {
                             return filledOne;
                         }
                         location = location + (mReversedFlow ? size + mSpacing : -size - mSpacing);

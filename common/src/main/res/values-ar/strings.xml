@@ -373,6 +373,7 @@
   <string name="msg_player_error">حدث خطأ في المشغل %s. جارٍ إعادة التشغيل…</string>
   <string name="msg_device_refuses_audio">الجهاز يرفض تشغيل الصوت. أعد تشغيل الجهاز لإصلاح ذلك.</string>
   <string name="msg_attestation_sign_in">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. سجّل الدخول لتشغيله.</string>
+  <string name="msg_bot_check_vpn">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. سجّل الدخول أو أوقف الـ VPN لتشغيله.</string>
   <string name="msg_protected_media">هذا الفيديو محمي بتقنية DRM ولا يمكن تشغيله في هذا التطبيق.</string>
   <string name="msg_refused_on_every_client">رفض YouTube هذا الفيديو على كل العملاء الذين تمت تجربتهم: %s. حاول مرة أخرى لاحقًا.</string>
   <string name="msg_servers_unreachable">لا يمكن الوصول إلى خوادم هذا الفيديو من هذه الشبكة الآن. جارٍ إعادة المحاولة…</string>
@@ -1040,6 +1041,7 @@
   <string name="sony_frame_drop_fix_desc">إصلاح التأخير في أجهزة تلفاز Sony وبعض الأجهزة الأخرى. ملاحظة: قد تحدث مشكلات في مزامنة الصوت.</string>
   <string name="audio_language">لغة الصوت</string>
     <string name="audio_voice_boost">تعزيز الكلام</string>
+    <string name="video_ai_upscaled">ترقية بالذكاء الاصطناعي</string>
   <string name="old_home_look">المظهر القديم لقسم الصفحة الرئيسية</string>
   <string name="hide_shorts_everywhere">إخفاء فيديوهات Shorts في كل مكان</string>
   <string name="update_found">تحديث</string>

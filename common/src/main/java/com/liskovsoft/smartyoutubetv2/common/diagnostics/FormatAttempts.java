@@ -160,6 +160,10 @@ public final class FormatAttempts {
      */
     private static final long SEEK_BUFFERING_MS = 2_000;
     /**
+     * A buffering that begins this soon after a format was picked is the pick's (see #onFormatPicked)
+     */
+    private static final long PICK_BUFFERING_MS = 2_000;
+    /**
      * Of an attempt's stalls, the last ones kept with when they began (see Attempt#recentStalls)
      */
     private static final int MAX_RECENT_STALLS = 32;
@@ -247,6 +251,12 @@ public final class FormatAttempts {
      * It hasn't played since its last seek (see #onSeek, #onPlaying): a buffering told meanwhile is still the seek's (see #onBuffering)
      */
     private static boolean sIsSeekUnplayed;
+    /**
+     * When a format was last picked in the player that plays, -1 for never (see #onFormatPicked), and whether it hasn't played since the
+     * buffering of it
+     */
+    private static long sLastPickMs = -1;
+    private static boolean sIsPickBuffering;
     /**
      * Another for each format tried (see #getAttemptId)
      */
@@ -613,6 +623,9 @@ public final class FormatAttempts {
             // (ZZ56RGVF #4, #5: VP9 720p60 picked again after its drops read as after_failure)
             String selected = takeSelectedReason();
             attempt.reason = selected != null ? selected : last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : REASON_FORMATS_CHANGED;
+        } else if (REASON_DISPLAY_SIZE.equals(sSelectedReason)) {
+            // The video's first ones, lower than asked for from its start (see ErrorFixerController#noteStartedAtDisplaySize)
+            attempt.reason = takeSelectedReason();
         }
 
         if (isPreview) {
@@ -1565,6 +1578,15 @@ public final class FormatAttempts {
     }
 
     /**
+     * The format tried's video plays on at this speed: a request of it that reads as fast (see LoadsInFlight#getReadKbps) is all it needs
+     */
+    public static boolean isFastEnough(long kbps) {
+        int neededKbps = getNeededKbps(getLast());
+
+        return neededKbps > 0 && kbps >= neededKbps;
+    }
+
+    /**
      * The format tried has played LONG_PLAY_MS or more, and its segments came LONG_PLAY_FAST_RATIO times faster than it plays or more
      * over all of that: slower than it plays now (see #isTooSlow), the stream slowed, not the line (see
      * ErrorFixerController#onHealthFailure). AQ20EQG9 #1, QC3559PG #1-#2: 25.5 and 21 Mbps over 45 min and 2.5 h of a 4.3 Mbps
@@ -1763,6 +1785,7 @@ public final class FormatAttempts {
 
         if (isPlaying) {
             sIsSeekUnplayed = false; // its seek's buffering is over
+            sIsPickBuffering = false;
         }
 
         Attempt last = getLast();
@@ -1901,7 +1924,11 @@ public final class FormatAttempts {
         // third "stall" of a 16 min play, which was lowered a size for it.
         boolean isSeekBuffering = sLastSeekMs >= 0 && (now - sLastSeekMs < SEEK_BUFFERING_MS || sIsSeekUnplayed && !wasPlaying);
 
-        if (!last.hasPlayed || last.stallSince >= 0 || isSeekBuffering) {
+        // Nor is a format switch's, till it plays again: the track picked has nothing buffered. JHX5G8QQ #3: the user picked the sound's
+        // language four times in 22 s, and four stalls of 0.3-1.9 s were told, with 38 s ahead at 22 Mbps.
+        sIsPickBuffering |= sLastPickMs >= 0 && now - sLastPickMs < PICK_BUFFERING_MS;
+
+        if (!last.hasPlayed || last.stallSince >= 0 || isSeekBuffering || sIsPickBuffering) {
             return;
         }
 
@@ -1914,6 +1941,20 @@ public final class FormatAttempts {
         }
 
         sIsChangedSinceFailure = true;
+    }
+
+    /**
+     * Another video or audio format was picked in the player that plays (see ExoPlayerController#selectFormat): its buffering isn't a
+     * stall. One going on goes on: the pick may be its fix. Not the formats picked for a start, which hasn't played: a stall just after it
+     * is one.
+     */
+    public static void onFormatPicked() {
+        Attempt last = getLast();
+
+        // One switched to while it played plays from then, told so or not (see #onTracks)
+        if (last != null && (last.hasPlayed || last.playingSince >= 0)) {
+            sLastPickMs = sClock.now();
+        }
     }
 
     public static void onSeek() {
@@ -2311,6 +2352,8 @@ public final class FormatAttempts {
         sOfferedAudio.clear();
         sLastSeekMs = -1;
         sIsSeekUnplayed = false;
+        sLastPickMs = -1;
+        sIsPickBuffering = false;
         sAttemptId++;
         sVideoId = null;
         sStretchStart = -1;

@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
 import android.app.Application;
 import android.app.ApplicationStartInfo;
+import android.content.ComponentCallbacks2;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build.VERSION;
@@ -59,6 +60,7 @@ public final class LastState {
      */
     @VisibleForTesting
     static final long MIN_INTERVAL_MS = 30_000;
+    private static final long MEMORY_CRITICAL_MS = 5 * 60 * 1_000;
     private static final Set<String> sServices = new LinkedHashSet<>();
     private static boolean sHasPlayer;
     private static boolean sIsPlaying;
@@ -66,10 +68,10 @@ public final class LastState {
      * The activity on top and its state, e.g. "ModernPlaybackActivity resumed". Null before one is created.
      */
     @Nullable
-    private static String sActivity;
+    private static volatile String sActivity;
     @Nullable
     private static String sActivityName;
-    private static boolean sIsPip;
+    private static volatile boolean sIsPip;
     /**
      * What started the process (Android 15+), e.g. "launcher" or "job". Null when not known.
      */
@@ -199,6 +201,22 @@ public final class LastState {
         save(context, true);
     }
 
+    /**
+     * The heap was looked at with no player (see HeapWatch): nothing else saves the state of a process that only waits
+     */
+    static void onHeapWatched(Context context) {
+        save(context);
+    }
+
+    /**
+     * Something of the app is in front, or in picture-in-picture
+     */
+    static boolean isShown() {
+        String activity = sActivity;
+
+        return sIsPip || activity != null && (activity.endsWith(" resumed") || activity.endsWith(" paused"));
+    }
+
     public static void onServiceStopped(Context context, String service) {
         sServices.remove(service);
         save(context);
@@ -228,6 +246,13 @@ public final class LastState {
         sTrimLevel = level;
         sTrimMs = sClock.now();
         save(context, true);
+    }
+
+    /**
+     * Android told the app in front, in the last MEMORY_CRITICAL_MS, that the device is about to kill what isn't (RUNNING_CRITICAL)
+     */
+    public static boolean isMemoryCritical() {
+        return sTrimLevel == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL && sClock.now() - sTrimMs < MEMORY_CRITICAL_MS;
     }
 
     /**
@@ -293,6 +318,7 @@ public final class LastState {
 
             // What started the process, the workers running and the last one's heap: a process with no screen has nothing else to tell
             BackgroundWork.addTo(state);
+            HeapWatch.addTo(state);
             sBase = state.toString();
             putDynamic(context, state);
             // Its age by the boot's clock, the wall clock may be set since (see #getAgeMs)

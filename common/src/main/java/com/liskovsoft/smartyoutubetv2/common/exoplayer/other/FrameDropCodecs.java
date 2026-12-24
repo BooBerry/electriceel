@@ -41,13 +41,15 @@ import java.util.regex.Pattern;
  * Proeletronic's 720p60 to AVC 720p30 over VP9 720p30 (H39TZ5YD #1, EQ82C19S #2, #3).
  */
 public final class FrameDropCodecs {
-    private static final String PREFS = "frame_drop_kinds";
+    private static final String PREFS = "frame_drop_counts";
     /**
      * Cleared once (see #getPrefs). Of the apps that kept the kinds by the video's own frame rate, whatever the speed (see above): what
      * they kept isn't known to be of 1x. Of the apps that counted the drops of a device that held (see above): what they kept is mostly
-     * those, kept 30 days, and a codec a start's burst put here would have been left on its next drops.
+     * those, kept 30 days, and a codec a start's burst put here would have been left on its next drops. Of the apps that counted the drops
+     * of a playback-thread hold and of a surface that was lost or came back: JHX5G8QQ #2's put AVC 720p30 here, which plays there with no
+     * trouble, and #5's 1080p60 went to 720p30, not 720p60, for one such count.
      */
-    private static final String[] OLD_PREFS = {"frame_drop_codecs", "frame_drop_rates"};
+    private static final String[] OLD_PREFS = {"frame_drop_codecs", "frame_drop_rates", "frame_drop_kinds"};
     private static boolean sIsOldCleared;
     @VisibleForTesting
     static final long KEEP_MS = 30L * 24 * 60 * 60 * 1_000;

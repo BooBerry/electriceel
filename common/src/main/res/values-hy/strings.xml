@@ -379,6 +379,7 @@
     <string name="msg_player_error">Տեղի ունեցավ նվագարկիչի սխալ %s: Նվագարկումը վերսկսվում է…</string>
     <string name="msg_device_refuses_audio">Սարքը հրաժարվում է ձայն նվագարկել։ Ուղղելու համար վերագործարկեք սարքը։</string>
     <string name="msg_attestation_sign_in">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Մուտք գործեք՝ այն նվագարկելու համար։</string>
+    <string name="msg_bot_check_vpn">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Այն նվագարկելու համար մուտք գործեք կամ անջատեք VPN-ը։</string>
     <string name="msg_protected_media">Այս տեսանյութը պաշտպանված է DRM-ով և չի կարող նվագարկվել այս հավելվածում։</string>
     <string name="msg_refused_on_every_client">YouTube-ը մերժեց այս տեսանյութը բոլոր փորձված կլիենտներում․ %s։ Փորձեք ավելի ուշ։</string>
     <string name="msg_servers_unreachable">Այս տեսանյութի սերվերները հիմա հասանելի չեն այս ցանցից։ Նոր փորձ…</string>
@@ -1075,6 +1076,7 @@
     <string name="added_to_home_rows">Ավելացվեց Գլխավոր էջին</string>
     <string name="removed_from_home_rows">Հեռացվեց Գլխավոր էջից</string>
     <string name="audio_voice_boost">Ձայնի ուժեղացում</string>
+    <string name="video_ai_upscaled">Մեծացված AI-ով</string>
     <string name="disable_history">Անջատել պատմությունը</string>
     <string name="enable_history">Միացնել պատմությունը</string>
     <string name="clear_history">Մաքրել պատմությունը</string>

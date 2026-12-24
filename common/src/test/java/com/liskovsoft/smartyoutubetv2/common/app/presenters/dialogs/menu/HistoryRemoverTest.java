@@ -21,8 +21,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /**
  * Remove from history and Remove several from history: what YouTube is asked to remove, and what's told of it
@@ -43,11 +45,15 @@ public class HistoryRemoverTest {
      */
     @Test
     public void onlyTheVideosOfTheAccountAreAskedAbout() {
+        Video first = video("a", "token-a");
         Video noItem = video("c", null);
         noItem.mediaItem = null;
+        Video last = video("d", "token-d");
+        Map<Video, String> tokens = HistoryRemover.getTokens(Arrays.asList(first, video("b", null), noItem, last));
 
-        assertEquals(Arrays.asList("token-a", "token-d"),
-                HistoryRemover.getTokens(Arrays.asList(video("a", "token-a"), video("b", null), noItem, video("d", "token-d"))));
+        assertEquals(2, tokens.size());
+        assertEquals("token-a", tokens.get(first));
+        assertEquals("token-d", tokens.get(last));
     }
 
     @Test
@@ -56,10 +62,11 @@ public class HistoryRemoverTest {
         Video refused = video("b", "token-b");
         Video local = video("c", null);
         List<Video> videos = Arrays.asList(taken, refused, local);
+        Map<Video, String> tokens = HistoryRemover.getTokens(videos);
 
-        assertEquals(Arrays.asList(taken, local), HistoryRemover.getRemoved(videos, Collections.singletonList("token-a")));
-        assertEquals(Collections.singletonList(local), HistoryRemover.getRemoved(videos, Collections.emptyList()));
-        assertEquals(videos, HistoryRemover.getRemoved(videos, Arrays.asList("token-b", "token-a")));
+        assertEquals(Arrays.asList(taken, local), HistoryRemover.getRemoved(videos, tokens, Collections.singletonList("token-a")));
+        assertEquals(Collections.singletonList(local), HistoryRemover.getRemoved(videos, tokens, Collections.emptyList()));
+        assertEquals(videos, HistoryRemover.getRemoved(videos, tokens, Arrays.asList("token-b", "token-a")));
     }
 
     /**
@@ -75,11 +82,14 @@ public class HistoryRemoverTest {
         group.addLocal(localOnly);
         group.addLocal(localToo);
 
-        assertEquals(Collections.singletonList("history-a"), HistoryRemover.getTokens(Collections.singletonList(localToo)));
-        assertEquals(Collections.emptyList(), HistoryRemover.getTokens(Collections.singletonList(localOnly)));
-        assertEquals(Collections.singletonList("history-a"), HistoryRemover.getTokens(Collections.singletonList(account)));
+        Map<Video, String> tokens = HistoryRemover.getTokens(Arrays.asList(localToo, localOnly, account));
+
+        assertEquals("history-a", tokens.get(localToo));
+        assertFalse(tokens.containsKey(localOnly));
+        assertEquals("history-a", tokens.get(account));
         // Nothing YouTube has to take out: it's removed here
-        assertEquals(Collections.singletonList(localOnly), HistoryRemover.getRemoved(Collections.singletonList(localOnly), Collections.emptyList()));
+        assertEquals(Collections.singletonList(localOnly),
+                HistoryRemover.getRemoved(Collections.singletonList(localOnly), tokens, Collections.emptyList()));
     }
 
     @Test

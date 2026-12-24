@@ -384,6 +384,7 @@
     <string name="msg_player_error">Nastala chyba prehrávača %s. Reštartujem prehrávanie…</string>
     <string name="msg_device_refuses_audio">Zariadenie odmieta prehrávať zvuk. Opravíte to reštartovaním zariadenia.</string>
     <string name="msg_attestation_sign_in">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Prihláste sa, aby ste ho prehrali.</string>
+    <string name="msg_bot_check_vpn">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Aby ste ho prehrali, prihláste sa alebo vypnite VPN.</string>
     <string name="msg_protected_media">Toto video je chránené pomocou DRM a v tejto aplikácii ho nemožno prehrať.</string>
     <string name="msg_refused_on_every_client">YouTube toto video odmietol na všetkých vyskúšaných klientoch: %s. Skúste to neskôr.</string>
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
@@ -1078,6 +1079,7 @@
     <string name="sony_frame_drop_fix_desc">Opravuje sekanie na Sony TV a iných zariadeniach. Poznámka: môžu nastať problémy so synchronizáciou audia.</string>
     <string name="audio_language">Jazyk zvuku</string>
     <string name="audio_voice_boost">Zosilnenie hlasu</string>
+    <string name="video_ai_upscaled">Zväčšené pomocou AI</string>
     <string name="old_home_look">Starý vzhľad sekcie Domov</string>
     <string name="old_channel_look">Starý vzhľad sekcie Kanály</string>
     <string name="hide_shorts_everywhere">Skryť Shorts všade</string>

@@ -1,9 +1,11 @@
 package com.google.android.exoplayer2.source.sabr.manifest;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,8 +15,25 @@ import java.util.List;
  * fallback's (see preferRedirectEnd). Never the redirector: SABR requests are POSTs, which a redirect turns into GETs.
  */
 final class SabrCdnSelector {
+    /**
+     * From the last host back to the first (see #canStartOver): this long after the time before at the soonest, and this many times in
+     * START_OVER_WINDOW_MS. With every host dead, the load's error goes to the player's policy as before, not round the hosts for good.
+     */
+    @VisibleForTesting
+    static final long MIN_START_OVER_GAP_MS = 5_000;
+    @VisibleForTesting
+    static final int MAX_START_OVERS = 3;
+    private static final long START_OVER_WINDOW_MS = 60_000;
     private final List<String> candidateUrls = new ArrayList<>();
     private int selectedIndex;
+    /**
+     * When the last ones were, the oldest first
+     */
+    private final ArrayDeque<Long> startOverTimes = new ArrayDeque<>();
+    /**
+     * The one the stream was moved back from last (from the last host to the first, or by #returnTo), -1 for none or its stale failure seen
+     */
+    private int leftIndex = -1;
 
     public SabrCdnSelector(@Nullable String initialUrl) {
         if (initialUrl == null) {
@@ -65,14 +84,24 @@ final class SabrCdnSelector {
         return candidateUrls.isEmpty() ? null : candidateUrls.get(selectedIndex);
     }
 
+    @VisibleForTesting
+    synchronized boolean maybeAdvance(@Nullable String failedUrl) {
+        return maybeAdvance(failedUrl, HostFailure.CONNECTION);
+    }
+
     /**
      * Advances after a failure on the current network. If another track already
-     * advanced, a stale failure from an earlier network remains retryable.
+     * moved the stream, a stale failure from the network it left remains retryable.
+     * <p>
+     * From the last host to the first again when it can't be connected to or doesn't answer (see #canStartOver): the first was left for
+     * less, often for being slow once. RZ64QH3B #4, #5: the first host's response crawled, the second was unreachable within 30 ms, and
+     * the stream asked it 8 times in 25 s till the buffer ran out; 7BXY6FG3 #2, #4: 7 loads in 19 s on a host that dropped each TLS
+     * handshake, with spare connections to the first one ready; 3VXG8AVE #1.
      */
-    public synchronized boolean maybeAdvance(@Nullable String failedUrl) {
+    public synchronized boolean maybeAdvance(@Nullable String failedUrl, HostFailure failure) {
         int failedIndex = findCandidateIndex(failedUrl);
 
-        if (failedIndex < 0 || failedIndex > selectedIndex) {
+        if (failedIndex < 0) {
             return false;
         }
 
@@ -80,18 +109,84 @@ final class SabrCdnSelector {
             return true;
         }
 
+        if (failedIndex > selectedIndex) {
+            // The other track's request, made before the stream was moved back from there. Any other is of a stream a redirect sent there,
+            // left to the player's policy as before: taken back to the host that redirects, it would go round with no wait between.
+            boolean isStale = failedIndex == leftIndex;
+            leftIndex = -1;
+
+            return isStale;
+        }
+
+        boolean isLast = selectedIndex + 1 >= candidateUrls.size();
+        int nextIndex = !isLast ? selectedIndex + 1 : canStartOver(failure) ? 0 : -1;
+
+        // Only waited for longer than usual: not onto a network left for its crawl or its failures minutes ago, where this one may still
+        // answer. 3VXG8AVE #2: 0.42 s into a late handshake, the stream moved to the host a stall's reload had just left, which dropped
+        // 8 handshakes in 10 s; the first host answered at 1.06 s.
+        if (failure == HostFailure.UNANSWERED && nextIndex >= 0 && GoogleVideoHosts.isNetworkAvoided(candidateUrls.get(nextIndex))) {
+            return false;
+        }
+
         GoogleVideoHosts.markNetworkFailed(failedUrl);
 
-        if (selectedIndex + 1 >= candidateUrls.size()) {
+        if (isLast) {
             // The last one failed too: with every host failed, the next selection starts again from the first (see
             // skipFailedNetworks). Before, the first stayed skipped for half an hour, and the next playbacks went to the one that
             // failed last (AWHPECZK).
             forgetFailuresIfAllFailed();
+        }
+
+        if (nextIndex < 0) {
             return false;
         }
 
-        selectedIndex++;
+        if (isLast) {
+            startOverTimes.addLast(nowMs());
+            leftIndex = selectedIndex;
+        }
+
+        selectedIndex = nextIndex;
         return true;
+    }
+
+    private boolean canStartOver(HostFailure failure) {
+        if (failure == HostFailure.SLOW || candidateUrls.size() < 2) {
+            return false;
+        }
+
+        long nowMs = nowMs();
+
+        while (!startOverTimes.isEmpty() && nowMs - startOverTimes.peekFirst() > START_OVER_WINDOW_MS) {
+            startOverTimes.removeFirst();
+        }
+
+        return startOverTimes.isEmpty()
+                || startOverTimes.size() < MAX_START_OVERS && nowMs - startOverTimes.peekLast() >= MIN_START_OVER_GAP_MS;
+    }
+
+    /**
+     * Back to a host the stream was moved off while a request there was still waited for, and which answered after all: it's connected, and
+     * the one moved to may not be.
+     *
+     * @return whether the stream was elsewhere
+     */
+    public synchronized boolean returnTo(@Nullable String answeredUrl) {
+        int answeredIndex = findCandidateIndex(answeredUrl);
+
+        if (answeredIndex < 0 || answeredIndex == selectedIndex) {
+            return false;
+        }
+
+        GoogleVideoHosts.clearNetworkFailed(answeredUrl);
+        leftIndex = selectedIndex;
+        selectedIndex = answeredIndex;
+
+        return true;
+    }
+
+    private static long nowMs() {
+        return System.nanoTime() / 1_000_000; // monotonic, no Android dependency
     }
 
     /**

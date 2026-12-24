@@ -70,6 +70,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -150,7 +151,7 @@ public class Utils {
             new float[] {0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f};
     private static Boolean sGlobalVolumeFixed;
     private static int sCurrentVolume = -1;
-    private static final Runnable sForceFinishTheApp = () -> Runtime.getRuntime().exit(0);
+    private static final Runnable sForceFinishTheApp = Utils::awaitWritesAndExit;
 
     public static void displayShareVideoDialog(Context context, String videoId) {
         displayShareVideoDialog(context, videoId, 0);
@@ -890,40 +891,73 @@ public class Utils {
     }
 
     /**
-     * The SDR preset of the same codec, size and frame rate as an HDR preset no hardware decoder plays in HDR (see
-     * isHdrUndecodable): the one the player plays for it, e.g. (4K) 2160p 60fps vp9 for its vp9+hdr on a Shield. Null for any other
-     * format, and when the SDR one isn't supported either.
+     * The preset the player plays for one the device can't play (see isPresetSupported), e.g. (4K) 2160p 60fps vp9 for its vp9+hdr on a
+     * Shield, and for its av01 on a device without an AV1 decoder (a backup of another device). Of the ones it can, at the same frame
+     * rate: the same size or the next one down, then the one closest to it (see isCloserPreset). Null for one it can play, for any other
+     * format, and when the device's decoders can't be read.
      */
     @Nullable
-    public static FormatItem getSdrPreset(@Nullable FormatItem format) {
+    public static FormatItem getPlayablePreset(@Nullable FormatItem format) {
         if (format == null || !format.isPreset()) {
             return null;
         }
 
         VideoPreset[] presets = AppDataSourceManager.instance().getVideoPresets();
-        VideoPreset hdrPreset = null;
+        VideoPreset chosen = null;
 
         for (VideoPreset preset : presets) {
-            if (preset.isHdrPreset() && format.equals(preset.format)) {
-                hdrPreset = preset;
+            if (format.equals(preset.format)) {
+                chosen = preset;
                 break;
             }
         }
 
-        if (hdrPreset == null || !isHdrUndecodable(hdrPreset)) {
+        // The list of the decoders last: it's read only for a preset the device can't play
+        if (chosen == null || isPresetSupported(chosen) || !TrackSelectorUtil.areDecodersKnown()) {
             return null;
         }
 
+        VideoPreset result = null;
+
         for (VideoPreset preset : presets) {
-            if (preset.format != null && !preset.isHdrPreset() && preset.isVP9Preset() == hdrPreset.isVP9Preset()
-                    && preset.isAV1Preset() == hdrPreset.isAV1Preset() && preset.getWidth() == hdrPreset.getWidth()
-                    && preset.getHeight() == hdrPreset.getHeight() && preset.format.getFrameRate() == hdrPreset.format.getFrameRate()
-                    && isPresetSupported(preset)) {
-                return preset.format;
+            if (preset.format == null || preset.getHeight() > chosen.getHeight()
+                    || preset.format.getFrameRate() != chosen.format.getFrameRate()
+                    || (preset.isHdrPreset() && !chosen.isHdrPreset()) || !isPresetSupported(preset)) {
+                continue;
+            }
+
+            if (result == null || isCloserPreset(preset, result, chosen)) {
+                result = preset;
             }
         }
 
-        return null;
+        return result != null ? result.format : null;
+    }
+
+    /**
+     * Closer to the chosen one than the other is: bigger (neither is bigger than the chosen), then of its codec, then in HDR (only for one
+     * in HDR), then of the codec the player prefers
+     */
+    private static boolean isCloserPreset(VideoPreset preset, VideoPreset other, VideoPreset chosen) {
+        if (preset.getHeight() != other.getHeight()) {
+            return preset.getHeight() > other.getHeight();
+        }
+
+        boolean isSameCodec = isSameCodec(preset, chosen);
+
+        if (isSameCodec != isSameCodec(other, chosen)) {
+            return isSameCodec;
+        }
+
+        if (preset.isHdrPreset() != other.isHdrPreset()) {
+            return preset.isHdrPreset();
+        }
+
+        return MediaTrack.preferByCodec(preset.format.getTrack(), other.format.getTrack());
+    }
+
+    private static boolean isSameCodec(VideoPreset preset, VideoPreset other) {
+        return preset.isVP9Preset() == other.isVP9Preset() && preset.isAV1Preset() == other.isAV1Preset();
     }
 
     /**
@@ -1072,6 +1106,22 @@ public class Utils {
     public static void forceFinishTheApp(Context context) {
         persistData(context);
         postDelayed(sForceFinishTheApp, 1_000);
+    }
+
+    /**
+     * What's still being written a second after persistData, on a slow disk, is waited for: the exit ends the writes going on, and the
+     * setting changed last, or where the last video was left, was lost. The preferences last: the ones before write to them too.
+     */
+    private static void awaitWritesAndExit() {
+        VideoStateService stateService = VideoStateService.instance(null);
+
+        if (stateService != null) {
+            stateService.awaitWrites();
+        }
+
+        MediaServiceData.instance().awaitWrites();
+        SharedPreferencesBase.awaitWrites();
+        Runtime.getRuntime().exit(0);
     }
 
     public static void cancelFinishTheApp(Context context) {

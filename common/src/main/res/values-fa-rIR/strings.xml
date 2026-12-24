@@ -365,6 +365,7 @@
   <string name="msg_player_error">خطایی در پخش کننده%s رخ داده است. در حال راه‌اندازی مجدد…</string>
   <string name="msg_device_refuses_audio">دستگاه از پخش صدا خودداری می‌کند. برای رفع آن، دستگاه را مجددا راه‌اندازی کنید.</string>
   <string name="msg_attestation_sign_in">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید.</string>
+  <string name="msg_bot_check_vpn">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید یا VPN را خاموش کنید.</string>
   <string name="msg_protected_media">این ویدیو با DRM محافظت شده است و در این برنامه قابل پخش نیست.</string>
   <string name="msg_refused_on_every_client">یوتیوب این ویدیو را روی همه کلاینت‌های امتحان‌شده رد کرد: %s. بعداً دوباره امتحان کنید.</string>
   <string name="msg_servers_unreachable">سرورهای این ویدیو در حال حاضر از این شبکه در دسترس نیستند. تلاش دوباره…</string>
@@ -789,7 +790,7 @@
   <string name="master_volume">صدا اصلی</string>
   <string name="volume_limit">محدودیت صدا</string>
   <string name="play_video">پخش</string>
-  <string name="remember_position_of_short_videos">به خاطر سپردن موقعیت ویدیوهای کوتاه (کمتر از ۱۰ دقیقه)</string>
+  <string name="remember_position_of_short_videos">به خاطر سپردن موقعیت ویدیوهای کوتاه (کمتر از ۵ دقیقه)</string>
   <string name="player_show_tooltips">نمایش راهنمای دکمه‌ها</string>
   <string name="action_like_unset">پسندیدن تنظیم نشده</string>
   <string name="action_dislike_unset">نپسندیدن تنظیم نشده</string>
@@ -1003,6 +1004,7 @@
   <string name="sony_frame_drop_fix_desc">رفع مشکل تاخیر در تلویزیون‌های سونی و برخی دستگاه‌های دیگر. توجه: ممکن است مشکلات همگام‌سازی صدا وجود داشته باشد.</string>
   <string name="audio_language">زبان صدا</string>
     <string name="audio_voice_boost">تقویت گفتار</string>
+    <string name="video_ai_upscaled">ارتقایافته با هوش مصنوعی</string>
   <string name="old_home_look">ظاهر قدیمی بخش صفحه اصلی</string>
   <string name="hide_shorts_everywhere">پنهان کردن کوته ویدیوها در همه جا</string>
   <string name="update_found">بروزرسانی</string>

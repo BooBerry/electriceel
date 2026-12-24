@@ -380,6 +380,7 @@
     <string name="msg_player_error">Wiedergabefehler %s. Neu starten…</string>
     <string name="msg_device_refuses_audio">Das Gerät verweigert die Tonwiedergabe. Starten Sie das Gerät neu, um das zu beheben.</string>
     <string name="msg_attestation_sign_in">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Melden Sie sich an, um es abzuspielen.</string>
+    <string name="msg_bot_check_vpn">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Melden Sie sich an oder schalten Sie das VPN aus, um es abzuspielen.</string>
     <string name="msg_protected_media">Dieses Video ist DRM-geschützt und kann in dieser App nicht abgespielt werden.</string>
     <string name="msg_refused_on_every_client">YouTube hat dieses Video auf allen versuchten Clients abgelehnt: %s. Versuchen Sie es später erneut.</string>
     <string name="msg_servers_unreachable">Die Server dieses Videos sind von diesem Netzwerk aus gerade nicht erreichbar. Neuer Versuch…</string>
@@ -1060,6 +1061,7 @@
     <string name="sony_frame_drop_fix_desc">Behebt Verzögerungen/Lags auf Sony-TV und einigen anderen Geräten. Hinweis: Mögliche Probleme mit der Audio-Synchronisation.</string>
     <string name="audio_language">Audio-Sprache</string>
     <string name="audio_voice_boost">Stimmverstärkung</string>
+    <string name="video_ai_upscaled">KI-hochskaliert</string>
     <string name="old_home_look">Altes Aussehen der Startseite</string>
     <string name="old_channel_look">Altes Aussehen der Kanalseite</string>
     <string name="hide_shorts_everywhere">Shorts überall ausblenden</string>

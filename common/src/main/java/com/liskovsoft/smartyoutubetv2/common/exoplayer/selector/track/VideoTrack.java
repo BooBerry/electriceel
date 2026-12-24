@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track;
 
 import com.google.android.exoplayer2.Format;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 
 public class VideoTrack extends MediaTrack {
@@ -145,29 +144,33 @@ public class VideoTrack extends MediaTrack {
         String codecs2 = track2.format.codecs;
         int bitrate1 = format.bitrate;
         int bitrate2 = track2.format.bitrate;
+        // A real format and an upscaled one may share it (see TrackSelectorUtil#isSr). Of the two, the origin's kind is taken (see
+        // MediaTrack#preferByVariant).
+        boolean isSameITag = TrackSelectorUtil.isSameITag(format, track2.format);
+        // Fix same id between normal videos and shorts
+        boolean isSameTrack = isSameITag && size1 == size2 && TrackSelectorUtil.isSr(format) == TrackSelectorUtil.isSr(track2.format);
 
         int result;
 
         if (type == COMPARE_TYPE_IN_BOUNDS) {
-            result = inBounds(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2);
+            result = inBounds(isSameTrack, id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2);
         } else if (type == COMPARE_TYPE_IN_BOUNDS_NO_FPS) {
-            result = inBounds(id1, id2, size1, size2, -1, -1, codecs1, codecs2, bitrate1, bitrate2);
+            result = inBounds(isSameTrack, id1, id2, size1, size2, -1, -1, codecs1, codecs2, bitrate1, bitrate2);
         } else if (type == COMPARE_TYPE_IN_BOUNDS_PRESET) {
-            result = inBoundsPreset(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2);
+            result = inBoundsPreset(isSameTrack, id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2);
         } else if (type == COMPARE_TYPE_IN_BOUNDS_PRESET_NO_FPS) {
-            result = inBoundsPreset(id1, id2, size1, size2, -1, -1, codecs1, codecs2);
+            result = inBoundsPreset(isSameTrack, id1, id2, size1, size2, -1, -1, codecs1, codecs2);
         } else {
-            result = compare(id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2);
+            result = compare(isSameITag, id1, id2, size1, size2, frameRate1, frameRate2, codecs1, codecs2, bitrate1, bitrate2);
         }
 
         return result;
     }
 
-    private int inBounds(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2, int bitrate1, int bitrate2) {
+    private int inBounds(boolean isSameTrack, String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2, int bitrate1, int bitrate2) {
         int result = -1;
 
-        // Fix same id between normal videos and shorts
-        if (Helpers.equals(id1, id2) && (size1 == size2)) {
+        if (isSameTrack) {
             result = 0;
         //} else if (sizeLessOrEquals(size2, size1) && fpsLessOrEquals(frameRate2, frameRate1) && bitrateLessOrEquals(bitrate2, bitrate1)) {
         } else if (sizeLessOrEquals(size2, size1) && fpsLessOrEquals(frameRate2, frameRate1)) { // NOTE: Removed bitrate check to fix shorts?
@@ -181,9 +184,8 @@ public class VideoTrack extends MediaTrack {
         return result;
     }
 
-    private int inBoundsPreset(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2) {
-        // Fix same id between normal videos and shorts
-        if (Helpers.equals(id1, id2) && (size1 == size2)) {
+    private int inBoundsPreset(boolean isSameTrack, String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2) {
+        if (isSameTrack) {
             return 0;
         }
 
@@ -232,8 +234,8 @@ public class VideoTrack extends MediaTrack {
     //    return result;
     //}
 
-    private int compare(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2, int bitrate1, int bitrate2) {
-        if (Helpers.equals(id1, id2)) {
+    private int compare(boolean isSameITag, String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2, int bitrate1, int bitrate2) {
+        if (isSameITag) {
             return 0;
         }
 

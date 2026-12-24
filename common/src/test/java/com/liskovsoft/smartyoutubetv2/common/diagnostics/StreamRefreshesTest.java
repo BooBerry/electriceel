@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
@@ -19,16 +21,21 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class StreamRefreshesTest {
     private final AtomicLong mNow = new AtomicLong(1_000_000);
+    private int mSavedEngine;
 
     @Before
     public void setUp() {
         StreamRefreshes.resetForTesting();
         StreamRefreshes.sClock = mNow::get;
+        // Cronet can't load under Robolectric
+        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
         StreamRefreshes.resetForTesting();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 
     /**

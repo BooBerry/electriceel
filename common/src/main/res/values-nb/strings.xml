@@ -457,6 +457,7 @@
     <string name="msg_player_error">Avspillerfeil %s. Starter avspilling på nytt …</string>
     <string name="msg_device_refuses_audio">Enheten nekter å spille av lyd. Start enheten på nytt for å fikse det.</string>
     <string name="msg_attestation_sign_in">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Logg på for å spille den av.</string>
+    <string name="msg_bot_check_vpn">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Logg på eller slå av VPN for å spille den av.</string>
     <string name="msg_protected_media">Denne videoen er DRM-beskyttet og kan ikke spilles av i denne appen.</string>
     <string name="msg_refused_on_every_client">YouTube avviste denne videoen på alle klientene som ble prøvd: %s. Prøv igjen senere.</string>
     <string name="msg_servers_unreachable">Serverne til denne videoen kan ikke nås fra dette nettverket akkurat nå. Prøver igjen…</string>
@@ -1058,6 +1059,7 @@
     <string name="sony_frame_drop_fix_desc">Fikser hakking på Sony TV og noen andre enheter. Merk: mulige problemer med lydsynkronisering.</string>
     <string name="audio_language">Lydspråk</string>
     <string name="audio_voice_boost">Stemmeforsterkning</string>
+    <string name="video_ai_upscaled">KI-oppskalert</string>
     <string name="old_home_look">Gammelt utseende for Hjem-seksjonen</string>
     <string name="old_channel_look">Gammelt utseende for Kanalsiden</string>
     <string name="hide_shorts_everywhere">Skjul Shorts overalt</string>

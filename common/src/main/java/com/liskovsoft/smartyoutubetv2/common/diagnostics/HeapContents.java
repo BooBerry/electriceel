@@ -7,6 +7,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.upstream.Allocator;
 import com.google.android.exoplayer2.upstream.DefaultAllocator;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -153,6 +154,13 @@ public final class HeapContents {
     }
 
     /**
+     * A player made and not released yet
+     */
+    static synchronized boolean hasOpenPlayer() {
+        return sMade > sReleased;
+    }
+
+    /**
      * @param rows null for none
      */
     public static void setRows(@Nullable Rows rows) {
@@ -174,7 +182,8 @@ public final class HeapContents {
      * the next (see DefaultAllocator#getTotalBytesPooled): both are the heap's. players: made since the process started, open (made
      * and not released), and alive (not collected yet, released or not: a released one stays till the collector comes, one that
      * stays for good is kept by something). threads, and threadGroups, the names with the most of them (see #buildThreads). rows and
-     * rowVideos: the rows of videos the screens keep and the videos in them, left out before the first row is made.
+     * rowVideos: the rows of videos the screens keep and the videos in them, left out before the first row is made. rxOverflow: who gave
+     * the task pool more than it takes in the last minute (see RxHelper#describeOverflow), left out for none.
      */
     public static JSONObject build() throws JSONException {
         JSONObject result = new JSONObject();
@@ -255,6 +264,12 @@ public final class HeapContents {
 
         result.put("threads", names.size());
         result.put("threadGroups", threadGroups);
+        String overflow = RxHelper.describeOverflow();
+
+        if (overflow != null) {
+            result.put("rxOverflow", overflow);
+        }
+
         Integer poolCount = counts.get(groupName(RX_POOL_NAME + "-1"));
 
         if (poolCount != null && poolCount >= RX_POOL_TOLD) {
@@ -294,7 +309,8 @@ public final class HeapContents {
     /**
      * Of the task pool's threads (see RX_POOL_NAME), MAX_RX_POOL_SAMPLED at most, where each is: its state, then the app's first two
      * frames (see #describeFrames), e.g. "WAITING at FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo". Read only with many
-     * of them, and kept RX_POOL_SAMPLE_MS: only their stacks are read, not every thread's.
+     * of them, and kept RX_POOL_SAMPLE_MS: only their stacks are read, not every thread's. The ones that run or wait for a lock first:
+     * KBRKV6MW's and 3VXG8AVE's first ones were all idle in the pool ("Unsafe.park"), and said nothing.
      */
     private static synchronized List<String> describePoolThreads() {
         long nowMs = SystemClock.elapsedRealtime();
@@ -303,16 +319,22 @@ public final class HeapContents {
             return sRxPoolSample;
         }
 
-        List<String> result = new ArrayList<>();
+        List<Thread> threads = new ArrayList<>();
+        int busy = 0;
 
         for (Thread thread : getThreads()) {
             if (thread.getName() != null && thread.getName().startsWith(RX_POOL_NAME)) {
-                result.add(thread.getState() + " at " + describeFrames(thread.getStackTrace()));
-
-                if (result.size() >= MAX_RX_POOL_SAMPLED) {
-                    break;
-                }
+                Thread.State state = thread.getState();
+                boolean isBusy = state == Thread.State.RUNNABLE || state == Thread.State.BLOCKED;
+                threads.add(isBusy ? busy++ : threads.size(), thread);
             }
+        }
+
+        List<String> result = new ArrayList<>();
+
+        for (int i = 0; i < threads.size() && i < MAX_RX_POOL_SAMPLED; i++) {
+            Thread thread = threads.get(i);
+            result.add(thread.getState() + " at " + describeFrames(thread.getStackTrace()));
         }
 
         sRxPoolSample = result;

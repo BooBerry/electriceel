@@ -357,6 +357,7 @@
   <string name="msg_player_error">Viga %s. Uuesti laadimine…</string>
   <string name="msg_device_refuses_audio">Seade keeldub heli esitamast. Parandamiseks taaskäivitage seade.</string>
   <string name="msg_attestation_sign_in">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Selle esitamiseks logi sisse.</string>
+  <string name="msg_bot_check_vpn">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Selle esitamiseks logi sisse või lülita VPN välja.</string>
   <string name="msg_protected_media">See video on DRM-kaitsega ja seda ei saa selles rakenduses esitada.</string>
   <string name="msg_refused_on_every_client">YouTube keeldus seda videot esitamast kõigil proovitud klientidel: %s. Proovi hiljem uuesti.</string>
   <string name="msg_servers_unreachable">Selle video servereid ei saa sellest võrgust praegu kätte. Proovitakse uuesti…</string>
@@ -1029,6 +1030,7 @@
   <string name="sony_frame_drop_fix_desc">Paranda viivitused Sony teleris ja mõnes muus seadmes. Märkus: võimalikud probleemid heli sünkroonimisega.</string>
   <string name="audio_language">Heli keel</string>
     <string name="audio_voice_boost">Hääle võimendus</string>
+    <string name="video_ai_upscaled">TI-ga suurendatud</string>
   <string name="old_home_look">Kodu jaotise vana välimus</string>
   <string name="hide_shorts_everywhere">Peida lühivideod kõikjalt</string>
   <string name="update_found">Uuenda</string>

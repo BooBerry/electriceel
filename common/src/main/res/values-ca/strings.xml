@@ -370,6 +370,7 @@
   <string name="msg_player_error">S\'ha produït un error del jugador %s . S\'està reiniciant la reproducció…</string>
   <string name="msg_device_refuses_audio">El dispositiu es nega a reproduir so. Reinicieu el dispositiu per solucionar-ho.</string>
   <string name="msg_attestation_sign_in">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Inicia la sessió per reproduir-lo.</string>
+  <string name="msg_bot_check_vpn">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Per reproduir-lo, inicia la sessió o desactiva la VPN.</string>
   <string name="msg_protected_media">Aquest vídeo està protegit amb DRM i no es pot reproduir en aquesta aplicació.</string>
   <string name="msg_refused_on_every_client">YouTube ha rebutjat aquest vídeo a tots els clients provats: %s. Torna-ho a provar més tard.</string>
   <string name="msg_servers_unreachable">Els servidors d\'aquest vídeo no són accessibles des d\'aquesta xarxa ara mateix. Tornant-ho a provar…</string>
@@ -1484,6 +1485,7 @@
     <string name="added_to_home_rows">Afegit a Inici</string>
     <string name="removed_from_home_rows">Eliminat d\'Inici</string>
     <string name="audio_voice_boost">Realç de la veu</string>
+    <string name="video_ai_upscaled">Ampliat amb IA</string>
     <string name="modern_who_is_watching">Qui està mirant?</string>
     <string name="modern_add_account">Afegeix un compte</string>
     <string name="modern_watch_as_guest">Mira com a convidat</string>

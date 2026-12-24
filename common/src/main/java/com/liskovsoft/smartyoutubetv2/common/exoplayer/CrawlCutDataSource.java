@@ -41,10 +41,10 @@ import java.util.Map;
  * after 13m28s of 4K at 43.6 Mbps, one video response brought 1.29 MB in 43 s (240 kbps of a 6.0 Mbps format), its bytes never 4 s apart
  * (the read timeout), the picture stopped 23 s into it, and the stall's fix lowered the video to 360p. The reload's connection loaded at
  * 17 Mbps, and the user's 4K played the last 7 minutes with no stall.<br/>
- * Crawls: over its last CRAWL_WINDOW_MS, from its first byte on, its bytes kept coming (see MAX_WINDOW_GAP_MS) slower than its format
- * plays (the format's average bitrate times the speed) and CRAWL_RATIO times slower than this source's responses came before (at least
- * MIN_PROVEN_RESPONSES of them). A line slower than the format isn't cut: its responses all come that slowly, and the stall's fixes are
- * for it. A body held before its first byte is left to the read timeout. Nor is one that comes at MAX_CRAWL_KBPS or faster.<br/>
+ * Crawls: over its last CRAWL_WINDOW_MS, from its first byte on, its bytes kept coming (see MAX_WINDOW_GAP_MS) well slower than its
+ * format plays (CRAWL_NEEDED_PERCENT of the format's average bitrate times the speed), slower than MAX_CRAWL_KBPS, and CRAWL_RATIO times
+ * slower than this source's responses came before (at least MIN_PROVEN_RESPONSES of them). A line slower than the format isn't cut: its
+ * responses all come that slowly, and the stall's fixes are for it. A body held before its first byte is left to the read timeout.<br/>
  * Trickles: over its last TRICKLE_WINDOW_MS it brought as little, whatever the gaps between its bytes, unless it goes on at the format's
  * speed now (see #isTrickling). YB67TAES #2: after two cuts, a video response brought 295 KB in 20.5 s (115 kbps on a line proven at
  * 23.9 Mbps), its bytes more than MAX_WINDOW_GAP_MS apart and never the read timeout's 4 s, uncut, and the buffer ran out.<br/>
@@ -91,6 +91,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      */
     @VisibleForTesting
     static final long MAX_CRAWL_KBPS = 8_000;
+    /**
+     * Slower than this percent of what the format needs: nearer to it, the buffer lasts while the response goes on, and the cut's new
+     * request costs more than it brings. 14HBHJ4Y #1: cut at 6015 kbps of a 6151 kbps average, the new request unopened 3.0 s later and
+     * the buffer gone; #2: at 2898 of 3858 kbps, reloaded for 9.8 s. The ones a cut helped came at 4-40% (P7RH14PQ, KQTV8EAX, YB67TAES).
+     */
+    private static final int CRAWL_NEEDED_PERCENT = 60;
     /**
      * A source's responses before it, to tell how fast the line is
      */
@@ -378,7 +384,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
 
         try {
             if (nextHost != null) {
-                isMoved = nextHost.moveToNextHost(url) != null;
+                isMoved = nextHost.leaveSlowHost(url) != null;
 
                 // Moved or not: a stream on its last host has none to go to, and is marked all the same (see SabrCdnSelector#maybeAdvance)
                 if (!isRepeated && !wasFailed) {
@@ -671,7 +677,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     }
 
     private static boolean isSlow(long kbps, long neededKbps, long provenKbps) {
-        return kbps >= 0 && kbps < MAX_CRAWL_KBPS && kbps < neededKbps && kbps * CRAWL_RATIO < provenKbps;
+        return kbps >= 0 && kbps < MAX_CRAWL_KBPS && kbps * 100 < neededKbps * CRAWL_NEEDED_PERCENT && kbps * CRAWL_RATIO < provenKbps;
     }
 
     /**

@@ -26,8 +26,9 @@ import io.reactivex.subjects.BehaviorSubject;
 /**
  * Finds the videos YouTube labels as made with AI, for the YouTube's AI label list of AI filtering
  * (see AiSListFilterData.LIST_YOUTUBE_LABEL). Unlike AiSList's lists the label is the video's own, not its channel's.<br/>
- * No card and no feed tells it, only the video's own data. So it's looked up before the cards are shown (see HiddenVideoResolver),
- * a request per video sent without the account, in the sections the list applies to (see AiSListManager.isLabelEnabled).
+ * No card and no feed tells it, only the video's own data. So it's looked up before the cards are shown (see HiddenVideoResolver) or,
+ * when that takes long, after (see AiSListLookups), a request per video sent without the account, in the sections the list applies to
+ * (see AiSListManager.isLabelEnabled).
  * A video that's opened tells it too (see {@link #onMetadata}), whatever the list is set to.<br/>
  * It's kept on disk by the video id and looked up once. A label added or taken off later is found when the video is opened.
  */
@@ -85,7 +86,7 @@ public class AiLabelManager {
     }
 
     /**
-     * Holds until the videos are known (see HiddenVideoResolver).
+     * Completes once the videos are known (see AiSListLookups).
      * A failed lookup doesn't hold the cards back: they're shown unmarked, and it's tried again with the next ones.
      */
     public Observable<Boolean> resolve(Collection<String> videoIds) {

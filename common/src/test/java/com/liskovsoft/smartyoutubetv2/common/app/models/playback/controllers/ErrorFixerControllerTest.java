@@ -2467,6 +2467,77 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * Every client's request was refused: the player's title says why and by which host, a message too, once a run. It stayed black,
+     * saying nothing. Waited for as the network.
+     */
+    @Test
+    public void anEmptyFetchSaysWhyWithItsHost() throws Exception {
+        ClientAttempts.clear("refused");
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("TV", new ConnectException("ECONNREFUSED")));
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("WEB", new ConnectException("ECONNREFUSED")));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("refused"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+
+        String shown = "loadFormatInfo error: refused (www.youtube.com)";
+        assertEquals(Arrays.asList(shown, shown), titles);
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals(shown, ShadowToast.getTextOfLatestToast());
+        assertEquals("network_wait", getActions(mLog.readAll().get(0)).get(0));
+    }
+
+    /**
+     * No request failed: there's nothing to say, as before
+     */
+    @Test
+    public void anEmptyFetchWithoutAReasonShowsNothing() throws Exception {
+        ClientAttempts.clear("empty");
+        ClientAttempts.record("empty", ClientAttempts.Attempt.nullResponse("TV"));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("empty"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null"));
+
+        assertEquals(Collections.emptyList(), titles);
+        assertEquals(0, ShadowToast.shownToastCount());
+    }
+
+    /**
+     * What the clients said of the video goes before the request that failed: it's unplayable, not a format error
+     */
+    @Test
+    public void anUnplayableVideosFailedRequestIsntItsReason() throws Exception {
+        ClientAttempts.clear("blocked");
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.unplayable("TV", "UNPLAYABLE", "This live stream recording is not available."));
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("blocked"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: TLS failed (www.google.com)"));
+
+        assertEquals("unplayable", mLog.readAll().get(0).getString("kind"));
+        assertEquals(Collections.singletonList("This live stream recording is not available."), titles);
+    }
+
+    /**
+     * @param titles the player's, in order, as they're set
+     */
+    private static PlaybackView titledPlayerStub(List<Object> titles) {
+        PlaybackView stub = playerStub();
+
+        return (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("setTitle".equals(method.getName())) {
+                        titles.add(args[0]);
+                    }
+
+                    return method.invoke(stub, args);
+                });
+    }
+
+    /**
      * One that failed otherwise has its error
      */
     @Test
@@ -2681,6 +2752,38 @@ public class ErrorFixerControllerTest {
             List<JSONObject> events = mLog.readAll();
             assertEquals(1, events.size());
             assertEquals(Arrays.asList("behind_head_refetch", "refetch_formats", "reload_video"), getActions(events.get(0)));
+            assertEquals(1, controller.mReloads.size());
+        } finally {
+            LiveHeadWaits.resetForTesting();
+        }
+    }
+
+    /**
+     * Rewound from the head, where its server had told a wait 2 s before (xCLTpcx9aO8, 2026-12-21): a 4K segment that takes over 2 s to
+     * load isn't a stream that ended. Reloaded for it, it went back to its live end.
+     */
+    @Test
+    public void aRewindFromTheHeadIsntReloadedForAWaitBeforeIt() throws Exception {
+        Video live = video("xCLTpcx9aO8");
+        live.isLive = true;
+        TestController controller = new TestController(live, null, playerStub(atMs(85_741_000, 86_417_000)));
+
+        try {
+            controller.onPlay();
+            LiveHeadWaits.onWait(C.TRACK_TYPE_AUDIO, 1_250);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+            controller.onBuffering();
+            controller.onSeekEnd();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5));
+
+            assertEquals(0, mLog.readAll().size());
+            assertEquals(0, controller.mReloads.size());
+
+            // One told there since: its segments don't come where they exist
+            LiveHeadWaits.onWait(C.TRACK_TYPE_VIDEO, 1_250);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3));
+
+            assertEquals(Arrays.asList("behind_head_refetch", "refetch_formats", "reload_video"), getActions(mLog.readAll().get(0)));
             assertEquals(1, controller.mReloads.size());
         } finally {
             LiveHeadWaits.resetForTesting();
@@ -3122,6 +3225,67 @@ public class ErrorFixerControllerTest {
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
+    }
+
+    /**
+     * Not to a size upscaled by YouTube's servers, unless the video was lowered from an upscaled one
+     */
+    @Test
+    public void aLoweredVideoIsntRaisedToAnUpscaledSize() throws Exception {
+        FormatItem upscaled1440 = upscaledFormat(8_900_000, 2560, 1440);
+        List<FormatItem> formats = Arrays.asList(BITRATES.get(0), upscaled1440, BITRATES.get(3), BITRATES.get(4));
+        FormatItem[] playing = {BITRATES.get(0)};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(formats, playing));
+
+        try {
+            playingAt(18_000_000, 2_500);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(720, playing[0].getHeight());
+
+            // Enough for the upscaled 1440p, not for the real 4K
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+            loadsLatelyAt(18_000_000, 20_000);
+            controller.checkRaise();
+            assertEquals(720, playing[0].getHeight());
+
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+            loadsLatelyAt(18_000_000, 30_000);
+            controller.checkRaise();
+            assertEquals(2160, playing[0].getHeight());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    @Test
+    public void aVideoLoweredFromAnUpscaledSizeIsRaisedToIt() throws Exception {
+        FormatItem upscaled1080 = upscaledFormat(4_000_000, 1920, 1080);
+        FormatItem[] playing = {upscaled1080};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null,
+                playingPlayerStub(Arrays.asList(upscaled1080, BITRATES.get(3), BITRATES.get(4)), playing));
+
+        try {
+            playingAt(4_000_000, 2_500);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(720, playing[0].getHeight());
+
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+            loadsLatelyAt(2_000_000, 20_000);
+            controller.checkRaise();
+            assertEquals(upscaled1080, playing[0]);
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    private static FormatItem upscaledFormat(int bitrate, int width, int height) {
+        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        track.format = Format.createVideoSampleFormat(null, "video/x-vnd.on2.vp9", "vp09.00.41.08", bitrate, Format.NO_VALUE, width,
+                height, 25, null, null, true);
+
+        return ExoFormatItem.from(track);
     }
 
     /**
@@ -4612,7 +4776,7 @@ public class ErrorFixerControllerTest {
     }
 
     private static void clearDropKinds() {
-        RuntimeEnvironment.getApplication().getSharedPreferences("frame_drop_kinds", 0).edit().clear().commit();
+        RuntimeEnvironment.getApplication().getSharedPreferences("frame_drop_counts", 0).edit().clear().commit();
     }
 
     /**
@@ -5650,6 +5814,7 @@ public class ErrorFixerControllerTest {
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
                 new HttpDataSourceException("Unable to connect", new UnknownHostException("Unable to resolve host"), dataSpec(),
                         HttpDataSourceException.TYPE_OPEN));
+        controller.mHasNetwork = true;
         controller.onNetworkReturned();
         controller.onNetworkReturned();
 
