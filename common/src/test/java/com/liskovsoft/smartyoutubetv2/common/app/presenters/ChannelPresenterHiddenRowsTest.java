@@ -9,6 +9,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -51,6 +53,9 @@ public class ChannelPresenterHiddenRowsTest {
     // The keys asked for, in order, and the answers still to come
     private final List<String> mRequests = new ArrayList<>();
     private final Map<String, PublishSubject<MediaGroup>> mPages = new HashMap<>();
+    private final List<PublishSubject<List<MediaGroup>>> mMenus = new ArrayList<>();
+    private final List<PublishSubject<MediaGroup>> mSearches = new ArrayList<>();
+    private final PublishSubject<List<MediaGroup>> mRows = PublishSubject.create();
 
     @Before
     public void setUp() {
@@ -59,6 +64,20 @@ public class ChannelPresenterHiddenRowsTest {
         mView = Robolectric.buildActivity(FakeView.class).setup().get();
         ContentService service = (ContentService) Proxy.newProxyInstance(getClass().getClassLoader(), new Class[] {ContentService.class},
                 (proxy, method, args) -> {
+                    if ("getChannelSortingOptionsObserve".equals(method.getName())) {
+                        mMenus.add(PublishSubject.create());
+                        return mMenus.get(mMenus.size() - 1);
+                    }
+
+                    if ("getChannelSearchObserve".equals(method.getName())) {
+                        mSearches.add(PublishSubject.create());
+                        return mSearches.get(mSearches.size() - 1);
+                    }
+
+                    if ("getChannelObserve".equals(method.getName())) {
+                        return mRows;
+                    }
+
                     if (!"continueGroupObserve".equals(method.getName())) {
                         throw new UnsupportedOperationException(method.getName());
                     }
@@ -260,6 +279,85 @@ public class ChannelPresenterHiddenRowsTest {
         assertTrue(mPages.get("o2").hasObservers());
         mPresenter.clear();
         assertFalse(mPages.get("o2").hasObservers());
+    }
+
+    /**
+     * The sort menu asked for, or a search, and another channel opened before the answer: neither shows. Nor the channel's rows still
+     * to come. The menu asked for again, or another search: only the last one.
+     */
+    @Test
+    public void whatWasAskedForTheChannelBeforeIsntShown() {
+        openChannel("UCa");
+        mPresenter.onSearchSettingsClicked();
+        mPresenter.onSearchSettingsClicked();
+        assertFalse(mMenus.get(0).hasObservers());
+        assertTrue(mMenus.get(1).hasObservers());
+        mPresenter.onSearchSubmit("a");
+        mPresenter.onSearchSubmit("ab");
+        assertFalse(mSearches.get(0).hasObservers());
+        assertTrue(mSearches.get(1).hasObservers());
+
+        openChannel("UCb");
+
+        assertFalse("Late options, or a late error", mMenus.get(1).hasObservers());
+        assertFalse(mSearches.get(1).hasObservers());
+
+        mPresenter.setChannelId("UCb");
+        mPresenter.onViewInitialized();
+        assertTrue(mRows.hasObservers());
+        openChannel("UCc");
+        assertFalse(mRows.hasObservers());
+
+        mPresenter.onSearchSettingsClicked();
+        mPresenter.onSearchSubmit("c");
+        mPresenter.onViewDestroyed();
+        assertFalse(mMenus.get(2).hasObservers());
+        assertFalse(mSearches.get(2).hasObservers());
+    }
+
+    /**
+     * The menu left open while another channel opened: an order picked in it does nothing, in the new channel's own it does
+     */
+    @Test
+    public void aSortMenuIsOfItsChannel() {
+        openChannel("UCa");
+        List<OptionItem> menu = openSortMenu();
+        assertTrue(menu.get(0).isSelected());
+        menu.get(2).onSelect(true);
+        answer("oldest", page("o2", "Public"));
+        assertTrue(openSortMenu().get(2).isSelected());
+
+        // In the same view (see MediaServiceManager)
+        openChannel("UCb");
+        mRequests.clear();
+        menu.get(1).onSelect(true);
+        assertEquals(Collections.emptyList(), mRequests);
+
+        List<OptionItem> next = openSortMenu();
+        assertTrue("The default order, not the one of the channel before", next.get(0).isSelected());
+        assertFalse(next.get(2).isSelected());
+        next.get(1).onSelect(true);
+        assertEquals(Collections.singletonList("popular"), mRequests);
+    }
+
+    /**
+     * As MediaServiceManager does, over the one before
+     */
+    private void openChannel(String channelId) {
+        Video channel = new Video();
+        channel.channelId = channelId;
+        mPresenter.clear();
+        mPresenter.setChannel(channel);
+        mPresenter.updateRows(Collections.singletonList(page("c2", "Public")));
+    }
+
+    private List<OptionItem> openSortMenu() {
+        List<OptionCategory> categories = AppDialogPresenter.instance(RuntimeEnvironment.getApplication()).buildUnseen(() -> {
+            mPresenter.onSearchSettingsClicked();
+            mMenus.get(mMenus.size() - 1).onNext(Arrays.asList(page("latest", "Latest"), page("popular", "Popular"), page("oldest", "Oldest")));
+        });
+
+        return categories.get(0).options;
     }
 
     private void answer(String key, MediaGroup page) {

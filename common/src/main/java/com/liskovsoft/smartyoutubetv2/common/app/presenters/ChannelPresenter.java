@@ -58,6 +58,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
     private Disposable mHiddenRowAction;
     private Disposable mSortAction;
+    // The sort menu's orders, and the search inside the channel (see onSearchSubmit)
+    private Disposable mSortMenuAction;
+    private Disposable mSearchAction;
     // What AiSList still looks up for the rows shown (see HiddenVideoResolver.resolveGroups)
     private final CompositeDisposable mLateLookups = new CompositeDisposable();
     // The pages of a row read on past while each of their videos is hidden
@@ -297,7 +300,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     private void disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction);
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortMenuAction, mSearchAction);
         disposeHiddenRows();
         // The rows go with them
         mLateLookups.clear();
@@ -546,8 +549,10 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         mIsSubscribed = null;
         mLateLookups.clear();
         disposeHiddenRows();
-        // FIX (fork): the next pages on their way too: a sorted row read on (see showSortedUploads) showed on the next channel's page
-        RxHelper.disposeActions(mSortAction, mScrollAction, mPreloadAction);
+        // FIX (fork): all that's on its way for this channel: it showed on the next one's page. Not the service manager's (see
+        // disposeActions): the next channel's rows are loading there.
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortMenuAction, mSearchAction);
+        mSortIdx = 0;
         if (getView() != null) {
             getView().clear();
         }
@@ -590,15 +595,21 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void onSearchSettingsClicked() {
-        Observable<List<MediaGroup>> sorting = getContentService().getChannelSortingOptionsObserve(getChannelId());
-        Disposable result = sorting.subscribe(
+        String channelId = getChannelId();
+        RxHelper.disposeActions(mSortMenuAction);
+        mSortMenuAction = getContentService().getChannelSortingOptionsObserve(channelId).subscribe(
                 items -> {
                     AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
                     List<OptionItem> options = new ArrayList<>();
                     int idx = 0;
                     for (MediaGroup group : items) {
                         final int tempIdx = idx;
-                        options.add(UiOptionItem.from(group.getTitle(), item -> sortUploads(group, tempIdx), mSortIdx == idx));
+                        options.add(UiOptionItem.from(group.getTitle(), item -> {
+                            // FIX (fork): the menu left open while another channel opened: its orders aren't this one's
+                            if (Helpers.equals(channelId, getChannelId())) {
+                                sortUploads(group, tempIdx);
+                            }
+                        }, mSortIdx == idx));
                         idx++;
                     }
                     dialogPresenter.appendRadioCategory(getContext().getString(R.string.search_sorting), options);
@@ -671,8 +682,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public boolean onSearchSubmit(String query) {
-        Observable<MediaGroup> search = getContentService().getChannelSearchObserve(getChannelId(), query);
-        Disposable result = search.subscribe(
+        RxHelper.disposeActions(mSearchAction);
+        mSearchAction = getContentService().getChannelSearchObserve(getChannelId(), query).subscribe(
                 items -> {
                     if (getView() == null) {
                         return;
