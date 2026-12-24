@@ -24,6 +24,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
@@ -338,6 +340,159 @@ public class ChannelPresenterHiddenRowsTest {
         assertFalse(next.get(2).isSelected());
         next.get(1).onSelect(true);
         assertEquals(Collections.singletonList("popular"), mRequests);
+    }
+
+    /**
+     * Another search inside the channel: a next page of the results before isn't added to its own. Of the other rows it is.
+     */
+    @Test
+    public void aSearchIsntMixedWithTheOneBefore() {
+        for (boolean isScroll : new boolean[] {true, false}) {
+            openChannel("UCa");
+            VideoGroup first = search("a1");
+            scroll(first, isScroll);
+            assertTrue(mPages.get("a1").hasObservers());
+
+            // Nothing found: the results before stay, and go on
+            mPresenter.onSearchSubmit("nothing");
+            YouTubeMediaGroup nothing = new YouTubeMediaGroup(MediaGroup.TYPE_SEARCH);
+            nothing.setMediaItems(new ArrayList<>());
+            mSearches.get(mSearches.size() - 1).onNext(nothing);
+            answer("a1", page("a2", "Public"));
+            assertEquals(2, first.getSize());
+
+            // Its page first, then the other search
+            scroll(first, isScroll);
+            mPresenter.onSearchSubmit("b");
+            assertTrue(mPages.get("a2").hasObservers());
+            VideoGroup second = answerSearch("b1");
+            int updates = mView.mUpdates.size();
+
+            assertFalse(mPages.get("a2").hasObservers());
+            answer("a2", page("a3", "Public"));
+            assertEquals(updates, mView.mUpdates.size());
+            assertEquals(1, second.getSize());
+
+            // Its own pages load at once
+            scroll(second, isScroll);
+            answer("b1", page("b2", "Public"));
+            assertEquals(2, second.getSize());
+        }
+    }
+
+    @Test
+    public void aSearchOrASortOrderLeavesTheOtherRowsLoading() {
+        for (boolean isScroll : new boolean[] {true, false}) {
+            openChannel("UCa");
+            search("a1");
+            mPresenter.sortUploads(page("popular", "Popular"), 1);
+            answer("popular", page("p2", "Public"));
+            scroll(mView.mUpdates.get(0), isScroll);
+
+            search("b1");
+            mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+            answer("oldest", page("o2", "Public"));
+
+            assertTrue(mPages.get("c2").hasObservers());
+            mView.mUpdates.clear();
+        }
+    }
+
+    /**
+     * Another channel opened while the rows of the one before wait to be shown (see updateRowsLater): neither they nor its subscription
+     * are the new one's
+     */
+    @Test
+    public void waitingRowsAreOfTheirChannel() {
+        openChannelLater("UCa", true);
+        openChannelLater("UCb", false);
+        // Its next ones
+        mPresenter.updateRowsLater(Collections.singletonList(subscribed(page("d2", "Public"), false)));
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertEquals(2, mView.mUpdates.size());
+        assertEquals("UCb", mView.mUpdates.get(0).getTitle());
+        assertFalse(mPresenter.isSubscribed());
+
+        // Opened by its id alone
+        openChannelLater("UCa", true);
+        mPresenter.openChannel("UCc");
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        assertEquals(2, mView.mUpdates.size());
+
+        // The page left
+        openChannelLater("UCa", true);
+        mPresenter.onFinish();
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        assertEquals(2, mView.mUpdates.size());
+
+        // The view of a page left before goes only now
+        openChannelLater("UCd", true);
+        mPresenter.onViewDestroyed();
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        assertEquals(3, mView.mUpdates.size());
+        assertTrue(mPresenter.isSubscribed());
+    }
+
+    /**
+     * The same for the rows that wait for the page to open
+     */
+    @Test
+    public void rowsWaitingForThePageAreOfTheirChannel() {
+        mView.finish();
+        openChannelLater("UCa", true);
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        openChannelLater("UCb", false);
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertEquals(0, mView.mUpdates.size());
+
+        mView = Robolectric.buildActivity(FakeView.class).setup().get();
+        mPresenter.setView(mView);
+        mPresenter.onViewInitialized();
+
+        assertEquals(1, mView.mUpdates.size());
+        assertEquals("UCb", mView.mUpdates.get(0).getTitle());
+        assertFalse(mPresenter.isSubscribed());
+    }
+
+    private void openChannelLater(String channelId, boolean isSubscribed) {
+        Video channel = new Video();
+        channel.channelId = channelId;
+        YouTubeMediaGroup row = subscribed(page("c2", "Public"), isSubscribed);
+        row.setTitle(channelId);
+        mPresenter.clear();
+        mPresenter.setChannel(channel);
+        mPresenter.updateRowsLater(Collections.singletonList(row));
+    }
+
+    private static YouTubeMediaGroup subscribed(MediaGroup page, boolean isSubscribed) {
+        YouTubeMediaGroup row = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL) {
+            @Override
+            public Boolean isChannelSubscribed() {
+                return isSubscribed;
+            }
+        };
+        row.setMediaItems(page.getMediaItems());
+        return row;
+    }
+
+    private VideoGroup search(String nextKey) {
+        mPresenter.onSearchSubmit(nextKey);
+        return answerSearch(nextKey);
+    }
+
+    private VideoGroup answerSearch(String nextKey) {
+        mSearches.get(mSearches.size() - 1).onNext(page(nextKey, "Public"));
+        return mView.mUpdates.get(mView.mUpdates.size() - 1);
+    }
+
+    private void scroll(VideoGroup row, boolean isScroll) {
+        if (isScroll) {
+            mPresenter.onScrollEnd(row.get(0));
+        } else {
+            mPresenter.onScrollNearEnd(row.get(0));
+        }
     }
 
     /**

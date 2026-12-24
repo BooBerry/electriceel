@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -220,6 +221,26 @@ public class ChannelUploadsPresenterSearchTest {
         search("minecraft");
 
         assertEquals(Arrays.asList(PLAYLIST_ID, "PLother"), mReads);
+    }
+
+    /**
+     * Another playlist opened, or the page left, while the first page of the one before waits to be shown (see updateLater)
+     */
+    @Test
+    public void aWaitingPageIsOfItsPlaylist() {
+        mPresenter.clear();
+        mPresenter.updateLater(group(item("v1", "Minecraft survival", "Builder")));
+        mPresenter.clear();
+        mPresenter.updateLater(group(item("v2", "Cooking pasta", "Chef")));
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, mView.mUpdates.size());
+        assertEquals(Collections.singletonList("v2"), ids(mView.last().getVideos()));
+
+        mPresenter.updateLater(group(item("v3", "Minecraft cooking", "Chef")));
+        mPresenter.onFinish();
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        assertEquals(1, mView.mUpdates.size());
     }
 
     /**

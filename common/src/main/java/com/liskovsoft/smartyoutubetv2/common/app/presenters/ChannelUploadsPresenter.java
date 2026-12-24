@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import io.reactivex.Observable;
@@ -62,6 +63,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
+    // The list opened, counted: the group that waits to be shown is of one (see updateLater)
+    private int mOpenedCount;
     // The pages read on past while each of their videos is hidden (see continueHiddenPage)
     private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
     // Search inside the playlist (see PlaylistSearch). The playlist is read whole once, for each search while it's open.
@@ -140,6 +143,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         disposeActions();
         mLateLookups.clear();
+        mOpenedCount++;
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
@@ -389,6 +393,21 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                 );
     }
 
+    /**
+     * The group of the list opened (see MediaServiceManager.loadChannelPresenter), shown a moment later.
+     * NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
+     */
+    public void updateLater(MediaGroup mediaGroup) {
+        int opened = mOpenedCount;
+
+        Utils.postDelayed(() -> {
+            // FIX (fork): another one opened, or the page left meanwhile: that one's videos were added to it
+            if (opened == mOpenedCount) {
+                update(mediaGroup);
+            }
+        }, 100);
+    }
+
     public void update(MediaGroup mediaGroup) {
         // The view could be running in the background
         getViewManager().startView(ChannelUploadsView.class);
@@ -494,6 +513,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         if (getView() != null) {
             getView().clear();
         }
+        mOpenedCount++;
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;

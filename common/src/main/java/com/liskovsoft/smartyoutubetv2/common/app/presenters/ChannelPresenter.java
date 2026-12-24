@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenPageSkipper;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -54,6 +55,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mScrollAction;
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
     private Disposable mPreloadAction;
+    // The rows these two load for (see disposePages)
+    private VideoGroup mScrollRow;
+    private VideoGroup mPreloadRow;
     // The rows whose videos are all hidden, still to read on for one to show (see fillHiddenRows). Apart too, one after another.
     private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
     private Disposable mHiddenRowAction;
@@ -66,6 +70,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     // The pages of a row read on past while each of their videos is hidden
     private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
     private int mSortIdx;
+    // The rows of the order picked and of the search, as shown: another one takes the place of each
+    private VideoGroup mSortedRow;
+    private VideoGroup mSearchRow;
+    // The channel opened, counted: the rows that wait to be shown are of one (see updateRowsLater)
+    private int mOpenedCount;
     private Video mChannel;
     // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
     private Boolean mIsSubscribed;
@@ -134,7 +143,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         mChannelId = null;
-        mPendingGroups.clear();
+        forgetWaitingRows();
         disposeActions();
     }
 
@@ -228,6 +237,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void openChannelInt(String channelId) {
         disposeActions();
+        forgetWaitingRows();
 
         mChannelId = channelId;
         mIsSubscribed = null;
@@ -336,6 +346,30 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     public Observable<List<MediaGroup>> obtainChannelObservable(String channelId) {
         return getContentService().getChannelObserve(channelId);
+    }
+
+    /**
+     * The rows of the channel opened (see MediaServiceManager.loadChannelPresenter), shown a moment later.
+     * NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
+     */
+    public void updateRowsLater(List<MediaGroup> mediaGroups) {
+        int opened = mOpenedCount;
+
+        Utils.postDelayed(() -> {
+            // FIX (fork): another channel opened, or the page left meanwhile: they showed on that one's page, and set whether it's
+            // subscribed to
+            if (opened == mOpenedCount) {
+                updateRows(mediaGroups);
+            }
+        }, 100);
+    }
+
+    /**
+     * Not with the view destroyed: the one of a page left may go only once the next channel's rows wait here
+     */
+    private void forgetWaitingRows() {
+        mOpenedCount++;
+        mPendingGroups.clear();
     }
 
     public void updateRows(List<MediaGroup> mediaGroups) {
@@ -452,6 +486,29 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         mBrowseProcessor.process(newGroup);
     }
 
+    /**
+     * FIX (fork): another row takes the row's place, with the same id: a next page of it still on its way was added to that one, with all
+     * of its videos. The other rows' go on.
+     */
+    private void disposePages(VideoGroup row) {
+        if (row == null) {
+            return;
+        }
+
+        if (mPreloadRow == row) {
+            RxHelper.disposeActions(mPreloadAction);
+        }
+
+        if (mScrollRow == row && RxHelper.isAnyActionRunning(mScrollAction)) {
+            RxHelper.disposeActions(mScrollAction);
+
+            // Its end doesn't hide it now
+            if (getView() != null) {
+                getView().showProgressBar(false);
+            }
+        }
+    }
+
     private void continueGroup(VideoGroup group) {
         continueGroup(group, true);
     }
@@ -478,6 +535,12 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         if (showLoading) {
             getView().showProgressBar(true);
+        }
+
+        if (showLoading) {
+            mScrollRow = group;
+        } else {
+            mPreloadRow = group;
         }
 
         int shownBefore = HiddenPageSkipper.getShownCount(group);
@@ -553,6 +616,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         // disposeActions): the next channel's rows are loading there.
         RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortMenuAction, mSearchAction);
         mSortIdx = 0;
+        mScrollRow = null;
+        mPreloadRow = null;
+        mSortedRow = null;
+        mSearchRow = null;
+        forgetWaitingRows();
         if (getView() != null) {
             getView().clear();
         }
@@ -651,8 +719,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
-        // FIX (fork): the next page of the order before, on its way, was added to this one: they have the same id
-        RxHelper.disposeActions(mScrollAction, mPreloadAction);
+        disposePages(mSortedRow);
+        mSortedRow = row;
         row.setId(SORTED_ROW_ID);
         row.setPosition(0);
         row.setAction(VideoGroup.ACTION_REPLACE);
@@ -696,6 +764,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         return;
                     }
 
+                    disposePages(mSearchRow);
+                    mSearchRow = update;
                     update.setId(112);
                     update.setPosition(0);
                     update.setAction(VideoGroup.ACTION_REPLACE);
