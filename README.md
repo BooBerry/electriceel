@@ -127,9 +127,15 @@ If the installation fails, either your **disk space is full** or the update didn
     height="80">](https://buymeacoffee.com/edgan)
 
 ## Test hardware
-- [Nvidia Shield Pro 2019](https://www.bestbuy.com/product/nvidia-shield-android-tv-pro-16gb-4k-hdr-streaming-device-with-google-assistant-and-geforce-now-black/J3L2TZ9S46/sku/6370425) (3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet)
-- [FireTV Stick 4K MAX Gen2](https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16-gb-free-live-tv-black/J39HW6PCWK) (2gb RAM, 16gb storage, WiFi 6E)
-- [Onn 4k Pro](https://www.walmart.com/ip/4K-PRO-STREAMING/18382213962) (3gb RAM, 32gb storage, WiFi 6, 10/100 Ethernet)
+- [Nvidia Shield Pro 2017](https://www.nvidia.com/en-us/shield/shield-tv-pro/)
+  * 3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet
+  * Android 11
+- [FireTV Stick 4K MAX Gen2](https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16-gb-free-live-tv-black/J39HW6PCWK)
+  * 2gb RAM, 16gb storage, WiFi 6E
+  * Android 11
+- [Onn 4k Pro](https://www.walmart.com/ip/4K-PRO-STREAMING/18382213962)
+  * 3gb RAM, 32gb storage, WiFi 6, 10/100 Ethernet
+  * Android 14
 
 ## Device support
 > [!IMPORTANT]  
