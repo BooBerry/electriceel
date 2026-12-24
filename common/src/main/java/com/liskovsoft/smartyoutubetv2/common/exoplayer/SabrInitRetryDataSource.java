@@ -72,6 +72,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     static final long FIRST_TRY_MS = 2_500;
     /**
+     * A body that comes this long after its headers is held by its server (see #tellIfHeld): a cached one comes with them
+     */
+    private static final long HELD_MS = 300;
+    /**
      * While a first try waits, how often it's looked at for a reason to send it again sooner (see #getEarlyResend)
      */
     private static final long EARLY_CHECK_MS = 100;
@@ -231,6 +235,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOtherTrackAllowed = firstTryMs <= mFirstTryMs;
         Boolean isVideo = isInit && isOtherTrackAllowed ? isVideoLoad(Loader.getCurrentLoadable()) : null;
         String early = null;
+        boolean isHeld = false;
         // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
         long waitStartNs = System.nanoTime();
 
@@ -253,6 +258,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 if (early != null) {
                     break;
                 }
+
+                isHeld = tellIfHeld(first, isHeld);
             }
         } catch (InterruptedException e) {
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
@@ -409,6 +416,25 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             ended.abandon();
         }
+    }
+
+    /**
+     * Its server hadn't cached what it asks for: 12 of 12 videos never watched before had their headers at once and their first bytes
+     * after 0.4 to 24 s (2026-12-23)
+     *
+     * @param isHeld told already
+     * @return whether it's told now
+     */
+    private boolean tellIfHeld(Attempt first, boolean isHeld) {
+        SabrNextHost nextHost = mNextHost;
+
+        if (isHeld || nextHost == null || first.getOpenedForMs() < HELD_MS) {
+            return isHeld;
+        }
+
+        nextHost.onBodyHeld();
+
+        return true;
     }
 
     private static boolean isSameHost(DataSpec spec, DataSpec other) {
@@ -686,6 +712,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         IOException peekError;
         private volatile boolean mIsOpened;
+        private volatile long mOpenedMs;
         /**
          * When it ended (elapsed realtime), told before it's given to the queue
          */
@@ -732,6 +759,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             try {
                 length = source.open(dataSpec);
+                mOpenedMs = SystemClock.elapsedRealtime();
                 mIsOpened = true;
 
                 // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
@@ -778,6 +806,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          */
         boolean isOpened() {
             return mIsOpened;
+        }
+
+        /**
+         * @return how long ago its headers came, -1 before they did
+         */
+        long getOpenedForMs() {
+            return mIsOpened ? SystemClock.elapsedRealtime() - mOpenedMs : -1;
         }
 
         /**

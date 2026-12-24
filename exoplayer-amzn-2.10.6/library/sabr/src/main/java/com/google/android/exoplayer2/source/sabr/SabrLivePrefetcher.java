@@ -263,11 +263,68 @@ final class SabrLivePrefetcher {
         interface Check {
             /**
              * @return whether it's done: not run again
+             * @throws IOException to end the response where it got to
              */
-            boolean run();
+            boolean run() throws IOException;
+
+            /**
+             * Whether it ended the response itself, by its load's interrupt (see Loader#abortRead): the load wasn't canceled
+             */
+            default boolean isEnded() {
+                return false;
+            }
+
+            /**
+             * The request is about to be made
+             */
+            default void onOpening(DataSpec dataSpec) {
+            }
+
+            /**
+             * It failed before it was answered
+             *
+             * @return what's read instead, null for none: the load fails
+             */
+            @Nullable
+            default DataSource onOpenFailed() {
+                return null;
+            }
+
+            /**
+             * It was answered: its media is to come
+             */
+            default void onOpened() {
+            }
+
+            /**
+             * Its next bytes are about to be waited for
+             *
+             * @throws IOException to end the response where it got to
+             */
+            default void onReading() throws IOException {
+            }
+
+            /**
+             * @param count of its bytes, read now
+             */
+            default void onRead(int count) {
+            }
+
+            /**
+             * @return why the load fails
+             */
+            default IOException onReadFailed(IOException error) {
+                return error;
+            }
+
+            /**
+             * Its answer isn't read any more
+             */
+            default void onClosing() {
+            }
         }
 
-        private final DataSource upstream;
+        private DataSource upstream;
         private final Check check;
         private boolean isDone;
 
@@ -283,16 +340,49 @@ final class SabrLivePrefetcher {
 
         @Override
         public long open(DataSpec dataSpec) throws IOException {
-            return upstream.open(dataSpec);
+            check.onOpening(dataSpec);
+            long length;
+
+            try {
+                length = upstream.open(dataSpec);
+            } catch (IOException e) {
+                DataSource other = check.onOpenFailed();
+
+                if (other == null) {
+                    throw e;
+                }
+
+                try {
+                    upstream.close();
+                } catch (IOException ignored) {
+                    // it failed already
+                }
+
+                upstream = other;
+                length = upstream.open(dataSpec);
+            }
+
+            check.onOpened();
+
+            return length;
         }
 
         @Override
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
-            if (!isDone && !Thread.currentThread().isInterrupted()) {
+            if (!isDone && (!Thread.currentThread().isInterrupted() || check.isEnded())) {
                 isDone = check.run();
             }
 
-            return upstream.read(buffer, offset, readLength);
+            check.onReading();
+
+            try {
+                int count = upstream.read(buffer, offset, readLength);
+                check.onRead(Math.max(count, 0));
+
+                return count;
+            } catch (IOException e) {
+                throw check.onReadFailed(e);
+            }
         }
 
         @Nullable
@@ -308,6 +398,7 @@ final class SabrLivePrefetcher {
 
         @Override
         public void close() throws IOException {
+            check.onClosing();
             upstream.close();
         }
     }

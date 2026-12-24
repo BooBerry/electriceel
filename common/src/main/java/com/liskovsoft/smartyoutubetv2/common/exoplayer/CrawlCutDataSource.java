@@ -44,7 +44,7 @@ import java.util.Map;
  * Crawls: over its last CRAWL_WINDOW_MS, from its first byte on, its bytes kept coming (see MAX_WINDOW_GAP_MS) slower than its format
  * plays (the format's average bitrate times the speed) and CRAWL_RATIO times slower than this source's responses came before (at least
  * MIN_PROVEN_RESPONSES of them). A line slower than the format isn't cut: its responses all come that slowly, and the stall's fixes are
- * for it. A body held before its first byte is left to the read timeout.<br/>
+ * for it. A body held before its first byte is left to the read timeout. Nor is one that comes at MAX_CRAWL_KBPS or faster.<br/>
  * Trickles: over its last TRICKLE_WINDOW_MS it brought as little, whatever the gaps between its bytes, unless it goes on at the format's
  * speed now (see #isTrickling). YB67TAES #2: after two cuts, a video response brought 295 KB in 20.5 s (115 kbps on a line proven at
  * 23.9 Mbps), its bytes more than MAX_WINDOW_GAP_MS apart and never the read timeout's 4 s, uncut, and the buffer ran out.<br/>
@@ -82,6 +82,15 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      */
     @VisibleForTesting
     static final int CRAWL_RATIO = 4;
+    /**
+     * One that comes this fast or faster doesn't crawl, whatever its format needs: the crawls cut so far came at 0.1 to 5.5 Mbps. What an
+     * edge hasn't cached (a rarely watched video) comes in blocks of 2 MiB, one every 0.5 to 1 s, 10 to 28 Mbps on a line of several
+     * hundred: under a 4K60's bitrate and many times slower than the responses before, on every host and with every session. Cut, each
+     * lost about 4 s of loading for the next to come the same way (yuliskov/SmartTube #6700; several at a time add up, see
+     * SabrVodPrefetcher).
+     */
+    @VisibleForTesting
+    static final long MAX_CRAWL_KBPS = 8_000;
     /**
      * A source's responses before it, to tell how fast the line is
      */
@@ -662,7 +671,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     }
 
     private static boolean isSlow(long kbps, long neededKbps, long provenKbps) {
-        return kbps >= 0 && kbps < neededKbps && kbps * CRAWL_RATIO < provenKbps;
+        return kbps >= 0 && kbps < MAX_CRAWL_KBPS && kbps < neededKbps && kbps * CRAWL_RATIO < provenKbps;
     }
 
     /**

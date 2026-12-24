@@ -30,6 +30,7 @@ import com.google.android.exoplayer2.source.sabr.parser.results.ProcessStreamPro
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPDecoder;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPart;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
+import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
@@ -132,6 +133,10 @@ public class SabrStream {
      * init segment (see SabrExtractorInput)
      */
     private volatile boolean isInitRequest;
+    /**
+     * Of the response being read, -1 for its own last one (see #endResponseAfter)
+     */
+    private volatile long responseLastSequenceNumber = -1;
     @Nullable private volatile IOException responseError;
     @Nullable private static volatile BackoffListener backoffListener;
     @Nullable private static volatile ProtectionStatusListener protectionStatusListener;
@@ -382,6 +387,7 @@ public class SabrStream {
      */
     public void onResponseStart() {
         processor.onResponseStart();
+        responseLastSequenceNumber = -1;
         responseStartPolicyCount = nextRequestPolicyCount;
         initResponseParts = isInitRequest ? new StringBuilder() : null;
         initResponseMediaParts = 0;
@@ -539,6 +545,21 @@ public class SabrStream {
         return isInitRequest;
     }
 
+    /**
+     * The response being read isn't read past this segment's end: the next one was asked for apart, to come at the same time (see
+     * DefaultSabrChunkSource.VodAhead)
+     */
+    public void endResponseAfter(long sequenceNumber) {
+        responseLastSequenceNumber = sequenceNumber;
+    }
+
+    /**
+     * @return -1 for the response read to its end
+     */
+    public long getResponseLastSequenceNumber() {
+        return responseLastSequenceNumber;
+    }
+
     public int getBackoffTimeMs() {
         return processor.getBackoffTimeMs();
     }
@@ -552,6 +573,14 @@ public class SabrStream {
 
     public MediaHeader getInitializedFormat(int iTag) {
         return processor.getInitializedFormats().get(iTag);
+    }
+
+    /**
+     * See SabrProcessor#getFormatId
+     */
+    @Nullable
+    public FormatId getFormatId(int iTag) {
+        return processor.getFormatId(iTag);
     }
 
     /**
@@ -595,11 +624,11 @@ public class SabrStream {
     }
 
     /**
-     * See SabrProcessor#getNewestLiveHeader
+     * See SabrProcessor#getNewestHeader
      */
     @Nullable
-    public MediaHeader getNewestLiveHeader(int iTag) {
-        return processor.getNewestLiveHeader(iTag);
+    public MediaHeader getNewestHeader(int iTag) {
+        return processor.getNewestHeader(iTag);
     }
 
     public StreamerContext createStreamerContext() {

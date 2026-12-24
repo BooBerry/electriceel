@@ -161,6 +161,8 @@ public class ErrorFixerControllerTest {
         getPlayerData().setTempAudioFormat(null);
         // No segment loaded or loading
         VideoStarts.onPrepare();
+        // Nor a line proven fast by another test's responses (see FormatAttempts#getProvenLineKbps)
+        FormatAttempts.resetForTesting();
         // Nor a server asked of: another test's aren't this one's (see FormatAttempts#getHostNumber)
         FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "noHosts");
         FormatAttempts.onRequest("no.host.invalid");
