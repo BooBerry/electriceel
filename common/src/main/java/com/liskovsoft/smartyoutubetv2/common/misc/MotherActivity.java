@@ -758,6 +758,27 @@ public class MotherActivity extends FragmentActivity {
         }
     }
 
+    /**
+     * With the app's density (see initDpi), whatever Android did with the resources since. Making a WebView (e.g. the poToken's, seconds
+     * after the start) gives every activity's resources a new implementation, with the display's metrics: a UI scale was lost till the
+     * next resume, and the Classic sidebar mixed texts of the two sizes, by when each was made.
+     */
+    @Override
+    public Resources getResources() {
+        Resources resources = super.getResources();
+        DisplayMetrics appMetrics = sCachedDisplayMetrics;
+
+        if (resources != null && appMetrics != null) {
+            DisplayMetrics metrics = resources.getDisplayMetrics();
+
+            if (metrics.density != appMetrics.density || metrics.scaledDensity != appMetrics.scaledDensity) {
+                metrics.setTo(appMetrics);
+            }
+        }
+
+        return resources;
+    }
+
     private void initDpi() {
         getResources().getDisplayMetrics().setTo(getDisplayMetrics(this));
     }

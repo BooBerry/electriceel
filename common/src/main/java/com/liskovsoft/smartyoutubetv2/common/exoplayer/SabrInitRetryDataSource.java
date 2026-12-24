@@ -77,6 +77,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     static final long FIRST_TRY_MS = 2_500;
     /**
+     * A body that comes this long after its headers is held by its server (see #tellIfHeld): a cached one comes with them
+     */
+    private static final long HELD_MS = 300;
+    /**
      * While a first try waits, how often it's looked at for a reason to send it again sooner (see #getEarlyResend)
      */
     private static final long EARLY_CHECK_MS = 100;
@@ -245,6 +249,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOtherTrackAllowed = firstTryMs <= mFirstTryMs;
         Boolean isVideo = isInit && isOtherTrackAllowed ? isVideoLoad(Loader.getCurrentLoadable()) : null;
         String early = null;
+        boolean isHeld = false;
         // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
         long waitStartNs = System.nanoTime();
 
@@ -262,6 +267,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     break;
                 }
 
+                isHeld = tellIfHeld(first, isHeld);
                 early = getEarlyResend(first, isVideo, isConnectOnly);
 
                 if (early != null) {
@@ -428,6 +434,26 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             ended.abandon();
         }
+    }
+
+    /**
+     * Its server hadn't cached what it asks for: 12 of 12 videos never watched before had their headers at once and their first bytes
+     * after 0.4 to 24 s (2026-12-23)
+     *
+     * @param isHeld told already
+     * @return whether it's told now
+     */
+    private boolean tellIfHeld(Attempt first, boolean isHeld) {
+        SabrNextHost nextHost = mNextHost;
+
+        if (isHeld || nextHost == null || !first.isOpened()
+                || SystemClock.elapsedRealtime() - first.getOpenedMs() < HELD_MS) {
+            return isHeld;
+        }
+
+        nextHost.onBodyHeld();
+
+        return true;
     }
 
     /**

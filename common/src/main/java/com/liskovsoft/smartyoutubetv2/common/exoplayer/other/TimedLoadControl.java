@@ -28,6 +28,18 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
      */
     @VisibleForTesting
     static final long STARVED_LOAD_US = 10_000_000;
+    /**
+     * With less than this buffered of a track, it's loaded whatever the bytes: they're another's. A video of 53 Mbps with a keyframe every
+     * 30 s (q1hkPJvQDQ0, 2026-12-24) has segments of 195 MB. One filled the buffer (166 MB) till its end, as it's kept from its keyframe
+     * on, so the sound was never loaded again, and the playback stood still 16 s into it for good.
+     */
+    @VisibleForTesting
+    static final long MIN_LOADED_US = 5_000_000;
+    /**
+     * With less than this buffered while the bytes are the limit, what was played is let go (see #retainBackBufferFromKeyframe)
+     */
+    @VisibleForTesting
+    static final long SHORT_US = 10_000_000;
     private final LoadControl mLoadControl;
     /**
      * A hold isn't let through with this much in the buffer or more: the heap's share (see ExoPlayerInitializer#applyByteLimit)
@@ -50,6 +62,14 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
      */
     private int mStarvedLoadId = -1;
     private long mStarvedBufferedUs = C.TIME_UNSET;
+    /**
+     * It plays (see #onPlayerStateChanged). Told on the main thread, read on the playback one.
+     */
+    private volatile boolean mIsPlaying;
+    /**
+     * On the playback thread
+     */
+    private boolean mIsShort;
 
     TimedLoadControl(LoadControl loadControl) {
         this(loadControl, Long.MAX_VALUE);
@@ -76,6 +96,7 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
         }
 
         mIsStarving = isStarving;
+        mIsPlaying = playWhenReady && playbackState == Player.STATE_READY;
     }
 
     @Override
@@ -114,9 +135,13 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
         return mLoadControl.getBackBufferDurationUs();
     }
 
+    /**
+     * What's between the keyframe and the position is kept for a resume, which goes back to it while it starts (see
+     * ExoPlayerController#setResumePositionMs). Once it plays, not when its bytes keep what comes next from being loaded in time.
+     */
     @Override
     public boolean retainBackBufferFromKeyframe() {
-        return mLoadControl.retainBackBufferFromKeyframe();
+        return !(mIsShort && mIsPlaying) && mLoadControl.retainBackBufferFromKeyframe();
     }
 
     @Override
@@ -132,6 +157,12 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
             isLoading = true;
         }
         long allocatedBytes = mLoadControl.getAllocator().getTotalBytesAllocated();
+        mIsShort = !isLoading && allocatedBytes >= mMaxBufferBytes && bufferedDurationUs < SHORT_US;
+
+        if (mIsShort && bufferedDurationUs < MIN_LOADED_US) {
+            isLoading = true;
+        }
+
         // The control's own decision: a hold let through below is a hold still, its buffer is as full as its limits allow (see
         // ErrorFixerController#checkHeldLoad)
         LoadHolds.onDecision(isLoading, bufferedDurationUs, allocatedBytes);

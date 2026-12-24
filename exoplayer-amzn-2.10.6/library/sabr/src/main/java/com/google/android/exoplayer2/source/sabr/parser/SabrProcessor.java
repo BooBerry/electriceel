@@ -26,6 +26,7 @@ import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaHead
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessSabrSeekResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessStreamProtectionStatusResult;
+import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
@@ -78,10 +79,10 @@ public class SabrProcessor {
     private final Set<Integer> sabrContextsToSend;
     private final Map<Integer, MediaHeader> initializedFormats;
     /**
-     * Of a live stream, the newest media segment's header of each format as soon as it's read, its media still to come, with its
-     * start and duration (estimated when the header has none). Cleared by a reset (a seek). See getNewestLiveHeader.
+     * The newest media segment's header of each format as soon as it's read, its media still to come, with its start and duration (of a
+     * live stream, estimated when the header has none). Cleared by a reset (a seek). See getNewestHeader.
      */
-    private final Map<Integer, MediaHeader> newestLiveHeaders = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Integer, MediaHeader> newestHeaders = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * Of the response being read, the first media segment's header of each format that ended in it: a response can bring several
      * segments (0FGP15AC: a resume at 0:38 had its video chunk "from 0:42.5", its last segment's start). Cleared as a response begins
@@ -130,7 +131,7 @@ public class SabrProcessor {
         //captionFormatSelector = captionSelection;
 
         // IMPORTANT: initialized formats is assumed to contain only ACTIVE formats
-        selectedFormats = new HashMap<>();
+        selectedFormats = new java.util.concurrent.ConcurrentHashMap<>(); // read on other threads too (see #getFormatId)
 
         partialSegments = new HashMap<>();
         totalDurationMs = NO_VALUE;
@@ -241,11 +242,11 @@ public class SabrProcessor {
                     String.format("Cannot determine duration of segment %s (media_header=%s)", sequenceNumber, mediaHeader));
         }
 
-        // Known before its media: a live seek's prefetch goes on from it at once (initializedFormats has it only at its MEDIA_END)
+        // Known before its media: a prefetch goes on from it at once (initializedFormats has it only at its MEDIA_END)
         boolean hasStart = mediaHeader.hasStartMs() || timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale();
 
-        if (isLive() && !isInitSegment && hasStart) {
-            newestLiveHeaders.put(mediaHeader.getItag(), mediaHeader.toBuilder()
+        if (!isInitSegment && hasStart) {
+            newestHeaders.put(mediaHeader.getItag(), mediaHeader.toBuilder()
                     .setStartMs(startMs)
                     .setDurationMs(durationMs)
                     .build());
@@ -861,18 +862,14 @@ public class SabrProcessor {
 
     /**
      * The sequence number of the format's last segment, as its server said (FormatInitializationMetadata's end_segment_number), of the
-     * format whose segment was read last for the itag: -1 when not told, or before a segment of it. A video's segments are numbered
-     * from 1, so it's their count too (fix6370, fix56 logs: 26 formats loaded to their end, the last sequence number each time equal
-     * to it, none past it). A live stream's is its head's (see processLiveMetadata), not its end.
+     * format whose segment was read last for the itag, before one the format it was told of: -1 when not told. A video's segments are
+     * numbered from 1, so it's their count too (fix6370, fix56 logs: 26 formats loaded to their end, the last sequence number each time
+     * equal to it, none past it). A live stream's is its head's (see processLiveMetadata), not its end.
      */
     public long getEndSegmentNumber(int iTag) {
         MediaHeader mediaHeader = initializedFormats.get(iTag);
-
-        if (mediaHeader == null || !mediaHeader.hasFormatId()) {
-            return -1;
-        }
-
-        SelectedFormat format = selectedFormats.get(mediaHeader.getFormatId().toString());
+        SelectedFormat format = mediaHeader != null && mediaHeader.hasFormatId() ? selectedFormats.get(mediaHeader.getFormatId().toString())
+                : getSelectedFormat(iTag);
 
         return format != null && format.totalSegments > 0 ? format.totalSegments : -1;
     }
@@ -882,12 +879,47 @@ public class SabrProcessor {
     }
 
     /**
-     * Of a live stream, the newest media segment's header read for the format since the last reset, its media maybe still to come;
-     * null for none
+     * The newest media segment's header read for the format since the last reset, its media maybe still to come; null for none
      */
     @Nullable
-    public MediaHeader getNewestLiveHeader(int iTag) {
-        return newestLiveHeaders.get(iTag);
+    public MediaHeader getNewestHeader(int iTag) {
+        return newestHeaders.get(iTag);
+    }
+
+    /**
+     * The format's id as the server's metadata has it: a media header is of the format by it. Null before it came.
+     */
+    @Nullable
+    public FormatId getFormatId(int iTag) {
+        SelectedFormat format = getSelectedFormat(iTag);
+
+        return format != null ? format.formatId : null;
+    }
+
+    /**
+     * The sounds of a video in several languages (or with its voices boosted) have one itag, and the ones played before are kept: the one
+     * selected now
+     */
+    @Nullable
+    private SelectedFormat getSelectedFormat(int iTag) {
+        FormatId selectedId = formatSelector != null ? formatSelector.getSelectedFormatId() : null;
+        SelectedFormat result = null;
+        int count = 0;
+
+        for (SelectedFormat format : selectedFormats.values()) {
+            if (format.formatId == null || format.formatId.getItag() != iTag) {
+                continue;
+            }
+
+            if (selectedId != null && selectedId.getXtags().equals(format.formatId.getXtags())) {
+                return format;
+            }
+
+            result = format;
+            count++;
+        }
+
+        return count == 1 ? result : null;
     }
 
     /**
@@ -903,7 +935,7 @@ public class SabrProcessor {
     }
 
     public void reset(int iTag) {
-        newestLiveHeaders.remove(iTag);
+        newestHeaders.remove(iTag);
         responseFirstHeaders.remove(iTag);
         MediaHeader mediaHeader = initializedFormats.get(iTag);
 

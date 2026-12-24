@@ -6467,7 +6467,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The fetch of the formats gave none: RxHelper's error for a null result, which tells nothing of why
+     * The fetch of the formats gave none: RxHelper's error for a null result, with or without why (see ErrorMessages#isNullResult)
      */
     private static boolean isEmptyResult(@Nullable Throwable error) {
         return error != null && Helpers.containsAny(error.getMessage(), "fromNullable result is null");
@@ -6792,7 +6792,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // answered: YouTube was reached, and what failed to connect was another host (e.g. www.google.com, a poToken's, N888ND4C #25-#36).
         boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts);
 
-        if (!Helpers.containsAny(message, "fromNullable result is null")) {
+        // Not one that gave nothing and doesn't say why. One whose requests failed does, e.g. "refused (www.youtube.com)": the player
+        // stayed black with every client refused, saying nothing.
+        if (!ErrorMessages.isEmptyResult(error)) {
             // Why, and the host of the server it failed with (see ErrorMessages#describe), e.g. "loadFormatInfo error: timed out
             // (www.youtube.com)": the stack trace shown named a host only when its message had a URL. The log has the trace.
             String shownMsg = "loadFormatInfo error: " + ErrorMessages.describe(error);
