@@ -1,16 +1,37 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.2/ElectricEel_stable_32.99.2_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.2/ElectricEel_stable_32.99.2_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.2/ElectricEel_stable_32.99.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.2/ElectricEel_stable_32.99.2_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.2/ElectricEel_stable_32.99.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.2/ElectricEel_stable_32.99.2_armeabi-v7a.apk"
+    ]
+  },
+  "32.99.2": {
+    "versionCode": 2489,
+    "changelog": [
+      "Fixed Subtitle translations requests sometimes give 429 errors #214",
+      "Implemented Bulk removal from history #243",
+      "Implemented Unable to seek backward (rewind) or fast-forward during Live Streams #244",
+      "Implemented High-speed 60fps playback #246",
+      "Fixed Subtitle options menu unresponsive on XGIMI Z6X #247",
+      "Implemented The Modern skin loads thumbnails of the wrong size #248",
+      "Implemented Sharper seek previews (320x180) #249",
+      "Implemented Remove the made-up dislike count #250",
+      "Implemented Recongnize native 1080p Premium formats #251",
+      "Implemented Label AI-upscaled video, prefer the real one #252",
+      "Implemented AiSList: cap the wait at 5 seconds #253",
+      "Implemented Improve initial video loading #256",
+      "Implemented App icon shift #257",
+      "Implemented Add an settings to disable AI auto chapters #258",
+      "Fixed player volume steps sticking at 52%",
+      "Fixed updates crashing Android 14's installer when the app has an update owner"
     ]
   },
   "32.99.1": {
