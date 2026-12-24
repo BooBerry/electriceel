@@ -25,13 +25,12 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowBuild;
 import org.robolectric.util.ReflectionHelpers;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The Auto preset always selects a video track when the stream has one: no selection disables the video renderer (see
@@ -119,17 +118,15 @@ public class AutoQualitySelectionTest {
 
     /**
      * Default settings (the formats not unlocked), nothing the device plays: no selection, and it's told (see
-     * ErrorFixerController#applyNoPlayableVideo)
+     * ErrorFixerController#onNoPlayableVideo)
      */
     @Test
     public void nothingPlayable_told() {
-        AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
 
         Pair<Definition, MediaTrack> selection = select(new TrackGroupArray(new TrackGroup(hdr())));
 
         assertNull(selection);
-        assertEquals(1, told.get());
+        assertTrue(mManager.hasNoPlayableVideo());
     }
 
     /**
@@ -139,12 +136,10 @@ public class AutoQualitySelectionTest {
     public void aGlitchTrackOnly_told() {
         unlocked(() -> {
             gazelle();
-            AtomicInteger told = new AtomicInteger();
-            mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
 
             select(new TrackGroupArray(new TrackGroup(portraitAv1())));
 
-            assertEquals(1, told.get());
+            assertTrue(mManager.hasNoPlayableVideo());
         });
     }
 
@@ -153,13 +148,11 @@ public class AutoQualitySelectionTest {
      */
     @Test
     public void videoOff_notTold() {
-        AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
         mManager.selectTrack(FormatItem.NO_VIDEO.getTrack());
 
         select(new TrackGroupArray(new TrackGroup(hdr())));
 
-        assertEquals(0, told.get());
+        assertFalse(mManager.hasNoPlayableVideo());
     }
 
     /**
@@ -167,13 +160,11 @@ public class AutoQualitySelectionTest {
      */
     @Test
     public void somethingPlayable_notTold() {
-        AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
         Format usable = Format.createVideoSampleFormat("136", MimeTypes.VIDEO_H264, "avc1.4d401f", 2_000_000, Format.NO_VALUE, 1280,
                 720, 30, null, null);
 
         assertNotNull(select(new TrackGroupArray(new TrackGroup(usable))));
-        assertEquals(0, told.get());
+        assertFalse(mManager.hasNoPlayableVideo());
     }
 
     /**

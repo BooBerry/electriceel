@@ -147,12 +147,6 @@ public class ExoPlayerController implements Player.EventListener {
     private Format mLoadedSubtitlesFormat;
     private final PlayerEventListener mEventListener;
     private SimpleExoPlayer mPlayer;
-    // The source's video was told to have no track this device plays (see onNoPlayableVideo)
-    private boolean mIsNoPlayableVideoTold;
-    // FIX: the video tracks the selector found none to play of, told once the player has them (see onNoPlayableVideoTracks): a
-    // selection of a source replaced or released meanwhile never reaches it
-    @Nullable
-    private volatile TrackGroupArray mNoPlayableVideoGroups;
     private PlayerView mPlayerView;
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
@@ -569,6 +563,11 @@ public class ExoPlayerController implements Player.EventListener {
     private boolean mIsEmbed;
 
     /**
+     * The source playing has no video the device decodes, and the listener was told (see PlayerEngineEventListener#onNoPlayableVideo)
+     */
+    private boolean mIsNoPlayableVideoTold;
+
+    /**
      * Of the embed player's controller, right after it's made
      */
     public void setEmbed(boolean isEmbed) {
@@ -587,8 +586,6 @@ public class ExoPlayerController implements Player.EventListener {
         mContext = context.getApplicationContext();
         mMediaSourceFactory = new ExoMediaSourceFactory(context);
         mTrackSelectorManager = new TrackSelectorManager(context);
-        // On the player's thread: told on the main one
-        mTrackSelectorManager.setOnNoPlayableVideo(groups -> mNoPlayableVideoGroups = groups);
         mTrackFormatter = new TrackInfoFormatter2();
         mTrackFormatter.enableBitrate(PlayerTweaksData.instance(context).isQualityInfoBitrateEnabled());
         mTrackErrorFixer = new TrackErrorFixer(mTrackSelectorManager);
@@ -971,44 +968,6 @@ public class ExoPlayerController implements Player.EventListener {
 
         // Behind the position is none ahead
         return aheadUs != C.TIME_UNSET ? Math.max(0, aheadUs / 1_000) : -1;
-    }
-
-    /**
-     * The tracks the player has now (see onTracksChanged): of the selector's report, it's told. Its groups' tracks are the same objects
-     * only in the source they were selected for: a reload of the same video has its own.
-     */
-    @VisibleForTesting
-    void onNoPlayableVideoTracks(TrackGroupArray trackGroups) {
-        TrackGroupArray reported = mNoPlayableVideoGroups;
-
-        if (reported == null || reported.length == 0 || trackGroups.indexOf(reported.get(0)) < 0) {
-            return;
-        }
-
-        mNoPlayableVideoGroups = null;
-        onNoPlayableVideo();
-    }
-
-    /**
-     * The stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo): told once a source, the fix
-     * recorded with it (see ErrorFixerController#applyNoPlayableVideo)
-     */
-    private void onNoPlayableVideo() {
-        if (mIsNoPlayableVideoTold) {
-            return;
-        }
-
-        mIsNoPlayableVideoTold = true;
-        PlayerFailure failure = PlayerFailure.create(mContext, PlayerFailure.KIND_NO_PLAYABLE_VIDEO)
-                .video(getVideo())
-                .embed(mIsEmbed)
-                .source(FormatAttempts.getClient(), FormatAttempts.getProtocol());
-
-        try {
-            mEventListener.onHealthFailure(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, failure);
-        } finally {
-            failure.record();
-        }
     }
 
     /**
@@ -2076,7 +2035,6 @@ public class ExoPlayerController implements Player.EventListener {
     }
     
     public void release() {
-        mNoPlayableVideoGroups = null;
         mTrackSelectorManager.release();
         mMediaSourceFactory.release();
         releasePlayer();
@@ -2413,7 +2371,6 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         notifyOnVideoLoad();
-        onNoPlayableVideoTracks(trackGroups);
 
         // The tracks played now: none of a kind, its badges left out (e.g. audio only)
         Format videoFormat = null;
@@ -2441,6 +2398,12 @@ public class ExoPlayerController implements Player.EventListener {
         
         setQualityInfo(mTrackFormatter.getQualityLabel());
         setQualityBadges(QualityBadges.of(videoFormat, audioFormat));
+
+        // Once a source: its tracks change again with a pick (e.g. of the subtitles)
+        if (!mIsNoPlayableVideoTold && mTrackSelectorManager.hasNoPlayableVideo()) {
+            mIsNoPlayableVideoTold = true;
+            mEventListener.onNoPlayableVideo(mTrackSelectorManager.hasLockedVideoFormats());
+        }
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();

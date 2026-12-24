@@ -525,8 +525,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     /**
      * The live stream the user was told its head stands still (see runLongBufferingAction): once a video
      */
-    // The video whose formats were asked of the next client for having no video this device plays (see applyNoPlayableVideo)
-    private String mNoPlayableVideoId;
     private String mLiveHeadWaitVideoId;
     /**
      * The first stall of a live head stand (see holdLiveHeadStand), recorded once the stand ends with how many checks found it standing
@@ -891,6 +889,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mPickDropVideoId;
     /**
+     * The video none of whose formats the device decodes, asked of another client for that (see onNoPlayableVideo): once a video
+     */
+    @Nullable
+    private String mNoPlayableVideoId;
+    /**
      * The video whose fix was picked when a segment of it was refused, its buffer still playing (see onMediaRefused): of the source
      * opened at mRefusalFixSourceMs, picked at mRefusalFixMs (elapsed realtime). Its engine error only reloads it (see
      * applyPreparedRefusalFix). Null for none.
@@ -1218,38 +1221,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * FIX: the stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo), whatever the preset: it
-     * played as sound over a black screen. Its formats asked of the next client once a video (another client's may be others), else
-     * the user told.
-     */
-    private void applyNoPlayableVideo(PlayerFailure failure) {
-        Video video = getVideo();
-
-        // FIX: the formats the player has are another video's (the next one is loading): not this one's to retry or tell of
-        if (video == null || !mVideoLoaderController.isFormatOfVideo()) {
-            failure.action("ignored_formats_of_other_video");
-            return;
-        }
-
-        if (!Helpers.equals(video.videoId, mNoPlayableVideoId)) {
-            mNoPlayableVideoId = video.videoId;
-            String picked = mVideoLoaderController.pickNextClientForVideo();
-
-            if (picked != null) {
-                mVideoLoaderController.markPickNeedsVideoFrame();
-                failure.action("client_for_video:" + picked);
-                failure.action("reload_video");
-                mVideoLoaderController.reloadVideo(failure.getKind());
-                return;
-            }
-        }
-
-        mVideoLoaderController.forgetNoPlayableVideoClientPick();
-        failure.action("no_playable_video_message");
-        MessageHelpers.showLongMessage(getContext(), R.string.msg_no_playable_video);
-    }
-
-    /**
      * The playback goes wrong without an error (see PlaybackHealth), before its failure is recorded: it stalls again and again on a
      * connection slower than the format plays (J9T6DZWN #3, #4, #6: 4K60, 3 stalls in a minute each time, with no fix), or drops frames
      * at a frame rate no decoder declares for its size (J7VJY9TH #1: 4K60 on a decoder that declares 2160p30, 215 frames dropped).
@@ -1259,11 +1230,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Override
     public void onHealthFailure(String kind, PlayerFailure failure) {
-        if (PlayerFailure.KIND_NO_PLAYABLE_VIDEO.equals(kind)) {
-            applyNoPlayableVideo(failure);
-            return;
-        }
-
         if (PlaybackHealth.KIND_STALLS.equals(kind)) {
             // A raise waits for the line to play without them (see #checkRaise)
             mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS;
@@ -2842,6 +2808,70 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The device decodes none of the video's formats, e.g. VP9 and AV1 alone on a box without their decoders: its sound played over a
+     * black screen, with nothing said, nor recorded (PlaybackHealth checks a video format's picture, and none is selected). The next
+     * client is asked for this video first, once a video: it may have it in AVC, which every device decodes. The formats of that one
+     * not decoded either, or no client to ask: the sound plays on, and the user is told why there's no picture. A card's preview ends.
+     */
+    @Override
+    public void onNoPlayableVideo(boolean isLocked) {
+        if (getVideo() == null || getPlayer() == null) {
+            return;
+        }
+
+        PlayerFailure failure = newFailure(PlaybackHealth.KIND_NO_VIDEO).detail("noPlayableFormat", true);
+
+        try {
+            applyNoPlayableVideoAction(getVideo(), isLocked, failure);
+        } finally {
+            failure.record();
+        }
+    }
+
+    private void applyNoPlayableVideoAction(Video video, boolean isLocked, PlayerFailure failure) {
+        if (isEmbedPlayer()) {
+            failure.action("finish_embed");
+            getPlayer().finish();
+            return;
+        }
+
+        if (mVideoLoaderController.isFixPending()) {
+            failure.action("fix_pending");
+            return;
+        }
+
+        // FIX (fork): the formats the player has are another video's (the next one is loading): not this one's to retry or tell of
+        if (!mVideoLoaderController.isFormatOfVideo()) {
+            failure.action("ignored_formats_of_other_video");
+            return;
+        }
+
+        if (!Helpers.equals(video.videoId, mNoPlayableVideoId)) {
+            mNoPlayableVideoId = video.videoId;
+            String picked = mVideoLoaderController.pickNextClientForVideo();
+
+            if (picked != null) {
+                mVideoLoaderController.markPickNeedsVideoFrame();
+                failure.action("client_for_video:" + picked).action("reload_video");
+                mVideoLoaderController.reloadVideo(0, failure.getKind());
+                return;
+            }
+        }
+
+        failure.action("tell_no_picture");
+        // Its sound plays on the client asked for it: that isn't remembered as the one that plays the video (see
+        // VideoLoaderController#confirmClientPick), or it would be asked first for a week, with no picture either
+        mVideoLoaderController.forgetWallClientPick();
+        Context context = getContext();
+
+        if (context != null) {
+            MessageHelpers.showLongMessage(context, isLocked ?
+                    context.getString(R.string.msg_no_playable_video_locked, context.getString(R.string.unlock_all_formats)) :
+                    context.getString(R.string.msg_no_playable_video));
+        }
+    }
+
+    /**
      * The video's fix was picked when a segment of the source playing was refused (see onMediaRefused), and no source opened since
      */
     private boolean isRefusalFixPrepared(@Nullable Video video) {
@@ -3809,11 +3839,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Utils.removeCallbacks(mCheckLoadsAfterPause);
         // Before the formats tried are another video's: the stand's record has the ones it stood with
         endLiveHeadStand(item != null && Helpers.equals(item.videoId, mLiveHeadStandVideoId) ? "reload" : "other_video");
-        // FIX: another video asks the next client again, the reload of the same one doesn't (see applyNoPlayableVideo)
-        if (item == null || !Helpers.equals(item.videoId, mNoPlayableVideoId)) {
-            mNoPlayableVideoId = null;
-        }
-
         // The format left is of the video before
         mTrackedVideoFormat = null;
         FormatAttempts.onNewVideo(getContext(), item != null ? item.videoId : null);
@@ -3854,6 +3879,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mDecoderMemoryVideoId = null;
             mDecoderAvcVideoId = null;
             mCrawlReloadVideoId = null;
+            mNoPlayableVideoId = null;
             // After its fallbacks are cleared: the line's cap is the video's starting limit
             applyLineCap(item);
         }

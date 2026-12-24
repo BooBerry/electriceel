@@ -545,7 +545,7 @@ public class VideoLoaderControllerTest {
         // Told, then the sound plays (READY)
         setField(controller, "mPendingPick", "TV_SAMSUNG");
         setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE");
-        controller.forgetNoPlayableVideoClientPick();
+        controller.forgetWallClientPick();
         controller.onPlay();
         assertNull(VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
 
@@ -554,7 +554,7 @@ public class VideoLoaderControllerTest {
         setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE");
         controller.onPlay();
         assertEquals("confirmed as it played", "TV_SAMSUNG", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
-        controller.forgetNoPlayableVideoClientPick();
+        controller.forgetWallClientPick();
         assertNull(VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
     }
 

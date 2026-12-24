@@ -599,6 +599,16 @@ public class TrackSelectorUtil {
     }
 
     /**
+     * What the device decodes can be told: its list has an AVC decoder, as each device does. One that has none, or can't be read, says
+     * nothing (see hasNoDecoder).
+     */
+    public static boolean areDecodersKnown() {
+        List<MediaCodecInfo> avcDecoders = getDecoderInfos(MimeTypes.VIDEO_H264);
+
+        return avcDecoders != null && !avcDecoders.isEmpty();
+    }
+
+    /**
      * A hardware VP9 decoder takes profile 2, the one of YouTube's HDR in VP9 (itags 330-337, see isHdrFormat). A Shield's take
      * profile 0 only (shield2, a darcy on Android 11: OMX.Nvidia.vp9.decode and its .secure list 1/512, profile 0 at level 5.1),
      * and the player gave them the HDR anyway, as ExoPlayer 2.10 can't read a VP9 or AV1 profile (see

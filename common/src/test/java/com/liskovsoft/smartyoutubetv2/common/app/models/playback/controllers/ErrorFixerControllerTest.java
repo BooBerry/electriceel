@@ -244,7 +244,7 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * The stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo): its formats asked of the next
+     * The stream's video has no track this device plays (see TrackSelectorManager#hasNoPlayableVideo): its formats asked of the next
      * client, which may have others. Still none there: the user told, not reloaded again.
      */
     @Test
@@ -257,10 +257,9 @@ public class ErrorFixerControllerTest {
 
         List<JSONObject> events = mLog.readAll();
         assertEquals(Arrays.asList("client_for_video:TV_SAMSUNG", "reload_video"), getActions(events.get(0)));
-        assertEquals(Collections.singletonList("no_playable_video_message"), getActions(events.get(1)));
+        assertEquals(Collections.singletonList("tell_no_picture"), getActions(events.get(1)));
         assertEquals(1, controller.mReloads.size());
         assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
-        assertEquals("the client moved to isn't kept for it", 1, controller.mForgottenNoVideoPicks);
         assertEquals("confirmed by a video frame only", 1, controller.mMarkedPicks);
     }
 
@@ -277,7 +276,6 @@ public class ErrorFixerControllerTest {
 
         assertEquals(0, controller.mReloads.size());
         assertNull(ShadowToast.getTextOfLatestToast());
-        assertEquals(0, controller.mForgottenNoVideoPicks);
 
         // Its own formats came: its first failure asks the next client
         controller.mIsFormatOfVideo = true;
@@ -295,7 +293,7 @@ public class ErrorFixerControllerTest {
 
         noPlayableVideo(controller);
 
-        assertEquals(Collections.singletonList("no_playable_video_message"), getActions(mLog.readAll().get(0)));
+        assertEquals(Collections.singletonList("tell_no_picture"), getActions(mLog.readAll().get(0)));
         assertEquals(0, controller.mReloads.size());
         assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
     }
@@ -328,9 +326,7 @@ public class ErrorFixerControllerTest {
     }
 
     private static void noPlayableVideo(TestController controller) {
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_NO_PLAYABLE_VIDEO);
-        controller.onHealthFailure(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, failure);
-        failure.record();
+        controller.onNoPlayableVideo(false);
     }
 
     /**
@@ -8337,10 +8333,6 @@ public class ErrorFixerControllerTest {
          */
         private boolean mIsFormatOfVideo = true;
         /**
-         * See VideoLoaderController#forgetNoPlayableVideoClientPick
-         */
-        private int mForgottenNoVideoPicks;
-        /**
          * See VideoLoaderController#markPickNeedsVideoFrame
          */
         private int mMarkedPicks;
@@ -8458,11 +8450,6 @@ public class ErrorFixerControllerTest {
                 @Override
                 void markPickNeedsVideoFrame() {
                     mMarkedPicks++;
-                }
-
-                @Override
-                void forgetNoPlayableVideoClientPick() {
-                    mForgottenNoVideoPicks++;
                 }
 
                 @Override

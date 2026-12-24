@@ -38,10 +38,6 @@ public final class PlayerFailure {
     public static final String KIND_EMPTY_FORMATS = "empty_formats";
     public static final String KIND_STALL = "stall";
     public static final String KIND_TRACK_LOAD_ERROR = "track_load_error";
-    /**
-     * The stream's video has no track the device plays (see TrackSelectorManager#isNoPlayableVideo)
-     */
-    public static final String KIND_NO_PLAYABLE_VIDEO = "no_playable_video";
     public static final String PROTOCOL_DASH = "dash";
     public static final String PROTOCOL_SABR = "sabr";
     public static final String PROTOCOL_DASH_LIVE = "dash_live";

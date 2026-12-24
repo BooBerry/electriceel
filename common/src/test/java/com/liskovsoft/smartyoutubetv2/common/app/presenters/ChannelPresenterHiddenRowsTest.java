@@ -4,8 +4,8 @@ import android.app.Activity;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -13,7 +13,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
-import com.liskovsoft.youtubeapi.service.data.YouTubeMediaItem;
 
 import org.junit.After;
 import org.junit.Before;
@@ -75,10 +74,13 @@ public class ChannelPresenterHiddenRowsTest {
             protected ContentService getContentService() {
                 return service;
             }
+
+            @Override
+            Observable<MediaGroup> resolveGroup(Observable<MediaGroup> page, BrowseSection section) {
+                return page;
+            }
         };
         mPresenter.setView(mView);
-        // The lookups of the shared managers are other tests' (see HiddenVideoResolverTest)
-        mPresenter.mHiddenResolver = (context, page) -> page;
     }
 
     @After
@@ -124,20 +126,6 @@ public class ChannelPresenterHiddenRowsTest {
     }
 
     /**
-     * The filters changed while it's read on: its cards show, and a scroll asks for the same page
-     */
-    @Test
-    public void thePageOnItsWayIsntAskedAgain() {
-        mPresenter.updateRows(Collections.singletonList(page("a2", HIDDEN)));
-        Video card = new Video();
-        card.setGroup(mView.mUpdates.get(0));
-
-        mPresenter.onScrollEnd(card);
-
-        assertEquals(Collections.singletonList("a2"), mRequests);
-    }
-
-    /**
      * A channel's card alone doesn't show the row (see VideoGroup.showsNoVideo): read on till a video does
      */
     @Test
@@ -164,14 +152,18 @@ public class ChannelPresenterHiddenRowsTest {
         assertEquals(Arrays.asList("a2", "b2"), mRequests);
     }
 
+    /**
+     * Hidden to its end: read on for a few pages (see GroupFiller), then the next row
+     */
     @Test
-    public void aRepeatedKeyEndsTheRow() {
+    public void aRowHiddenToItsEndIsLeft() {
         mPresenter.updateRows(Arrays.asList(page("a2", HIDDEN), page("b2", HIDDEN)));
 
-        answer("a2", page("a3", HIDDEN));
-        answer("a3", page("a2", HIDDEN));
+        for (int i = 2; i <= 6; i++) {
+            answer("a" + i, page("a" + (i + 1), HIDDEN));
+        }
 
-        assertEquals(Arrays.asList("a2", "a3", "b2"), mRequests);
+        assertEquals(Arrays.asList("a2", "a3", "a4", "a5", "a6", "b2"), mRequests);
     }
 
     @Test
@@ -204,24 +196,21 @@ public class ChannelPresenterHiddenRowsTest {
     }
 
     /**
-     * A sort order picked whose first page is all hidden: read on before the others, which go on after it
+     * A sort order picked whose first page is all hidden: read on, not behind the other rows
      */
     @Test
-    public void aSortedRowIsReadOnFirst() {
+    public void aSortedRowIsReadOn() {
         mPresenter.updateRows(Arrays.asList(page("a2", HIDDEN), page("b2", HIDDEN)));
-        mPresenter.sortRow(page("popular", "Popular"), 1);
+        mPresenter.sortUploads(page("popular", "Popular"), 1);
         answer("popular", page("p2", HIDDEN));
         VideoGroup sorted = mView.mUpdates.get(2);
 
         assertEquals(Arrays.asList("a2", "popular", "p2"), mRequests);
         // Not replaced again by its next page
         assertEquals(VideoGroup.ACTION_APPEND, sorted.getAction());
-        assertFalse(mPages.get("a2").hasObservers());
         answer("p2", page("p3", "Public"));
         assertEquals(1, sorted.getSize());
-        assertEquals(Arrays.asList("a2", "popular", "p2", "a2"), mRequests);
-        answer("a2", page("a3", "Public"));
-        assertEquals(Arrays.asList("a2", "popular", "p2", "a2", "b2"), mRequests);
+        assertEquals(Arrays.asList("a2", "popular", "p2"), mRequests);
     }
 
     /**
@@ -230,10 +219,10 @@ public class ChannelPresenterHiddenRowsTest {
     @Test
     public void theLastSortOrderPickedIsShown() {
         mPresenter.updateRows(Collections.singletonList(page("c2", "Public")));
-        mPresenter.sortRow(page("popular", "Popular"), 1);
+        mPresenter.sortUploads(page("popular", "Popular"), 1);
         answer("popular", page("p2", HIDDEN));
-        mPresenter.sortRow(page("oldest", "Oldest"), 2);
-        mPresenter.sortRow(page("latest", "Latest"), 0);
+        mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+        mPresenter.sortUploads(page("latest", "Latest"), 0);
         int updates = mView.mUpdates.size();
 
         assertFalse(mPages.get("oldest").hasObservers());
@@ -241,7 +230,6 @@ public class ChannelPresenterHiddenRowsTest {
 
         assertFalse(mPages.get("p2").hasObservers());
         assertEquals(updates + 1, mView.mUpdates.size());
-        assertEquals(VideoGroup.ACTION_REPLACE, mView.mUpdates.get(updates).getAction());
         assertEquals(Arrays.asList("popular", "p2", "oldest", "latest"), mRequests);
     }
 
@@ -251,7 +239,7 @@ public class ChannelPresenterHiddenRowsTest {
     @Test
     public void aFailedSortOrderChangesNothing() {
         mPresenter.updateRows(Collections.singletonList(page("a2", HIDDEN)));
-        mPresenter.sortRow(page("popular", "Popular"), 1);
+        mPresenter.sortUploads(page("popular", "Popular"), 1);
 
         mPages.get("popular").onError(new IllegalStateException("HTTP 500"));
 
@@ -262,35 +250,16 @@ public class ChannelPresenterHiddenRowsTest {
     @Test
     public void aSortOrderEndsWithTheChannel() {
         mPresenter.updateRows(Collections.singletonList(page("c2", "Public")));
-        mPresenter.sortRow(page("popular", "Popular"), 1);
-
+        mPresenter.sortUploads(page("popular", "Popular"), 1);
         mPresenter.clear();
-
         assertFalse(mPages.get("popular").hasObservers());
-    }
 
-    /**
-     * With Hide shorts, a row of them is hidden to its end
-     */
-    @Test
-    public void aRowOfHiddenShortsIsntReadOn() {
-        YouTubeMediaItem item = new YouTubeMediaItem();
-        item.setVideoId("s1");
-        item.setTitle(HIDDEN);
-        item.setContentFlags(MediaItem.CONTENT_FLAG_SHORTS);
-        YouTubeMediaGroup shorts = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL);
-        shorts.setMediaItems(new ArrayList<>());
-        shorts.setAllMediaItems(new ArrayList<>(Collections.singletonList(item)));
-        shorts.setNextPageKey("s2");
-
-        mPresenter.updateRows(Collections.singletonList(shorts));
-        assertTrue(mView.mUpdates.get(0).hasHiddenVideos());
-        assertEquals(Collections.emptyList(), mRequests);
-
-        // Hidden by another filter: read on
-        item.setContentFlags(MediaItem.CONTENT_FLAG_MIX);
-        mPresenter.updateRows(Collections.singletonList(shorts));
-        assertEquals(Collections.singletonList("s2"), mRequests);
+        // Its next pages too
+        mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+        answer("oldest", page("o2", HIDDEN));
+        assertTrue(mPages.get("o2").hasObservers());
+        mPresenter.clear();
+        assertFalse(mPages.get("o2").hasObservers());
     }
 
     private void answer(String key, MediaGroup page) {

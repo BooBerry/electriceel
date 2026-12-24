@@ -392,6 +392,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onNoPlayableVideo(boolean isLocked) {
+        process(listener -> listener.onNoPlayableVideo(isLocked));
+    }
+
+    @Override
     public void onPlay() {
         process(PlayerEventListener::onPlay);
     }

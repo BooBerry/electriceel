@@ -50,16 +50,15 @@ public class SecondSubtitlesControllerTest {
     private static final List<MediaSubtitle> SUBTITLES = Arrays.asList(ENGLISH_AUTO, SPANISH, ENGLISH, FRENCH, GERMAN);
     private int mSavedEngine;
 
-    // FIX: Cronet can't load under Robolectric (a failure created reads the engine, see Utils.getEffectiveNetworkEngine)
     @Before
-    public void useOkHttp() {
-        PlayerTweaksData tweaks = PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
-        mSavedEngine = tweaks.getPlayerDataSource();
-        tweaks.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+    public void setUp() {
+        // Cronet can't load under Robolectric
+        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
-    public void restoreEngine() {
+    public void tearDown() {
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 

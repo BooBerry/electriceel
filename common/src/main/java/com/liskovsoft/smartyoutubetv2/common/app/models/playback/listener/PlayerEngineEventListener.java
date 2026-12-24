@@ -92,6 +92,15 @@ public interface PlayerEngineEventListener {
     default void onMediaRefused(PlayerFailure failure) {
         // NOP
     }
+    /**
+     * The device decodes none of the video's formats: its sound plays with no picture (see TrackSelectorManager#hasNoPlayableVideo).
+     * Once a source. Nothing by default.
+     *
+     * @param isLocked some of them would be tried with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+     */
+    default void onNoPlayableVideo(boolean isLocked) {
+        // NOP
+    }
     void onTrackChanged(FormatItem track);
     void onTrackSelected(FormatItem track);
 }

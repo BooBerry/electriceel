@@ -782,7 +782,7 @@
   <string name="master_volume">Äänenvoimakkuus</string>
   <string name="volume_limit">Äänenvoimakkuuden raja</string>
   <string name="play_video">Toista</string>
-  <string name="remember_position_of_short_videos">Muista lyhyiden videoiden sijainti (alle 10 min)</string>
+  <string name="remember_position_of_short_videos">Muista lyhyiden videoiden sijainti (alle 5 min)</string>
   <string name="player_show_tooltips">Näytä painikkeiden työkaluvihjeet</string>
   <string name="action_like_unset">Tykkää-toiminto on asettamatta</string>
   <string name="action_dislike_unset">En tykkää-toiminto on asettamatta</string>

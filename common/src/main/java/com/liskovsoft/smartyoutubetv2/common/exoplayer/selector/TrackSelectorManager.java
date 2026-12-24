@@ -6,8 +6,6 @@ import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.VisibleForTesting;
-
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -56,8 +54,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     private final Renderer[] mRenderers = new Renderer[3];
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
-    @Nullable
-    private volatile OnNoPlayableVideo mOnNoPlayableVideo;
     private boolean mIsMergedSource;
     // Set by the main thread, read by the playback one (see #limitToDisplay)
     @Nullable
@@ -232,6 +228,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                 }
 
                 if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
+                    renderer.hasLockedFormats = true;
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
                     renderer.hasHiddenHdr |= Utils.isHdrUndecodable(mediaTrack);
                     continue;
@@ -352,6 +349,49 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return true;
     }
 
+    /**
+     * The video is wanted, and each of its formats was left out as one the device doesn't decode (see initMediaTracks): the auto track,
+     * the only one left, turns its renderer off, so its sound plays with no picture. Not the video turned off by the user (see
+     * PlayerData#setVideoOff), nor a source with no video.
+     */
+    public boolean hasNoPlayableVideo() {
+        MediaTrack wantedTrack = mSelectedTracks[RENDERER_INDEX_VIDEO];
+
+        if (wantedTrack == null || wantedTrack.format == null) {
+            return false;
+        }
+
+        initRenderer(RENDERER_INDEX_VIDEO);
+
+        // Read once: the playback thread may rebuild it meanwhile (see #setSelection)
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        // The sorted tracks are set last (see initMediaTracks): its others are all there then
+        if (renderer == null || renderer.sortedTracks == null || renderer.mediaTracks.length == 0) {
+            return false;
+        }
+
+        for (MediaTrack[] trackGroup : renderer.mediaTracks) {
+            for (MediaTrack track : trackGroup) {
+                // FIX (fork): nor one it glitches on, which Auto never picks (see findAutoQuality)
+                if (track != null && !hasPlaybackGlitch(track)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Some of the video's formats left out show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+     */
+    public boolean hasLockedVideoFormats() {
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        return renderer != null && renderer.hasLockedFormats;
+    }
+
     private Pair<Definition, MediaTrack> createSelection(TrackGroupArray groups, MediaTrack selectedTrack) {
         if (selectedTrack == null) {
             Log.e(TAG, "Can't create selection. Selected track is null.");
@@ -441,12 +481,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         initRenderer(rendererIndex, groups, params);
         Renderer renderer = mRenderers[rendererIndex];
-
-        // FIX: the stream has video, and none of it plays here (see initMediaTracks): told, not left as sound over a black screen
-        if (rendererIndex == RENDERER_INDEX_VIDEO && mOnNoPlayableVideo != null && isNoPlayableVideo(groups)) {
-            mOnNoPlayableVideo.onNoPlayableVideo(groups);
-        }
-
         Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
 
         // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
@@ -583,49 +617,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         invalidate();
-    }
-
-    public interface OnNoPlayableVideo {
-        /**
-         * @param videoGroups the video renderer's groups selected for: their tracks, once the player has them, are the source's
-         */
-        void onNoPlayableVideo(TrackGroupArray videoGroups);
-    }
-
-    /**
-     * Told on the player's thread when a stream's video has no track this device plays (see isNoPlayableVideo), each time it's selected
-     */
-    public void setOnNoPlayableVideo(@Nullable OnNoPlayableVideo onNoPlayableVideo) {
-        mOnNoPlayableVideo = onNoPlayableVideo;
-    }
-
-    /**
-     * The stream has video tracks, video is asked for (not turned off: no format), and none of them is left to play (see initMediaTracks),
-     * or none this device doesn't glitch on (see hasPlaybackGlitch)
-     */
-    @VisibleForTesting
-    boolean isNoPlayableVideo(@Nullable TrackGroupArray groups) {
-        MediaTrack selected = mSelectedTracks[RENDERER_INDEX_VIDEO];
-        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
-
-        if (groups == null || groups.length == 0 || selected == null || selected.format == null || renderer == null
-                || renderer.mediaTracks == null) {
-            return false;
-        }
-
-        for (MediaTrack[] group : renderer.mediaTracks) {
-            if (group == null) {
-                continue;
-            }
-
-            for (MediaTrack track : group) {
-                if (track != null && !hasPlaybackGlitch(track)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -1080,6 +1071,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
          * Formats in HDR were left out: no hardware decoder plays them in HDR (see Utils#isHdrUndecodable)
          */
         public boolean hasHiddenHdr;
+        /**
+         * Formats were left out that show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+         */
+        public boolean hasLockedFormats;
         public TrackGroupArray trackGroups;
         public MediaTrack[][] mediaTracks;
         public SortedSet<MediaTrack> sortedTracks;

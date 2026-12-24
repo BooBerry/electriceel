@@ -6,11 +6,11 @@ import android.content.Context;
 import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -29,7 +29,9 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenPageSkipper;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
+import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
@@ -41,6 +43,8 @@ import java.util.List;
 
 public class ChannelPresenter extends BasePresenter<ChannelView> implements VideoGroupPresenter {
     private static final String TAG = ChannelPresenter.class.getSimpleName();
+    // The row of the uploads in the order picked (see sortUploads): one, another order takes its place
+    private static final int SORTED_ROW_ID = 144;
     @SuppressLint("StaticFieldLeak")
     private static ChannelPresenter sInstance;
     private final BrowseProcessorManager mBrowseProcessor;
@@ -50,19 +54,14 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mScrollAction;
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
     private Disposable mPreloadAction;
+    // The rows whose videos are all hidden, still to read on for one to show (see fillHiddenRows). Apart too, one after another.
+    private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
+    private Disposable mHiddenRowAction;
+    private Disposable mSortAction;
     // What AiSList still looks up for the rows shown (see HiddenVideoResolver.resolveGroups)
     private final CompositeDisposable mLateLookups = new CompositeDisposable();
     // The pages of a row read on past while each of their videos is hidden
     private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
-    // The rows whose first page is all hidden, to read on, one at a time (see continueHiddenRows). Apart: they never hold up a scroll.
-    private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
-    private VideoGroup mLoadingHiddenRow;
-    private Disposable mHiddenRowAction;
-    // The row of the sort order picked, and its first page on its way (see sortRow)
-    private VideoGroup mSortedRow;
-    private Disposable mSortAction;
-    // Holds a page of them until what hides its videos after a lookup is known (see HiddenVideoResolver). Replaced in tests.
-    ChannelUploadsPresenter.HiddenResolver mHiddenResolver = (context, page) -> HiddenVideoResolver.resolveGroup(context, page, null, mLateLookups);
     private int mSortIdx;
     private Video mChannel;
     // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
@@ -298,8 +297,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     private void disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction);
-        stopHiddenRows();
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction);
+        disposeHiddenRows();
         // The rows go with them
         mLateLookups.clear();
         getServiceManager().disposeActions();
@@ -319,7 +318,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         this::updateRows,
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
-                            getView().showProgressBar(false);
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
                         },
                         // Also with no rows at all (e.g. its page couldn't be read): the page shows, without the spinner
                         () -> {
@@ -360,100 +361,92 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             getView().update(group);
             mBrowseProcessor.process(group);
 
-            if (isHiddenPage(group)) {
+            if (group.showsNoVideo()) {
                 mHiddenRows.add(group);
             }
         }
 
         getView().showProgressBar(false);
-
-        continueHiddenRows();
+        fillHiddenRows();
     }
 
     /**
-     * Each video of the row is hidden, and it has a next page. Not a row hidden as a whole, nor one of shorts with Hide shorts: its
-     * next pages are hidden too.
+     * A row whose videos are all hidden (e.g. the members-only ones of its first page) isn't shown, so no card of it asks for its next
+     * page: its later videos never came. It reads on till one shows, for a few pages, as a row of Home does (see GroupFiller): a row
+     * can be hidden to its end (e.g. of members-only videos alone). One row at a time, behind what the user waits for.
      */
-    private static boolean isHiddenPage(VideoGroup group) {
-        return (group.isEmpty() || group.hasOnlyHiddenVideos()) && group.hasHiddenVideos() && !group.isHiddenRow()
-                && HiddenPageSkipper.getNextPageKey(group) != null && !isHiddenShorts(group.getMediaGroup());
-    }
-
-    /**
-     * The service left out each item of the page as a short (see MediaItem.getContentFlags)
-     */
-    static boolean isHiddenShorts(MediaGroup page) {
-        List<MediaItem> all = page.getAllMediaItems();
-
-        if (all == null || all.isEmpty() || (page.getMediaItems() != null && !page.getMediaItems().isEmpty())) {
-            return false;
-        }
-
-        for (MediaItem item : all) {
-            if (item != null && (item.getContentFlags() & MediaItem.CONTENT_FLAG_SHORTS) == 0) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * FIX (fork): a row whose first page is all hidden (e.g. members-only videos) isn't shown, so no card of it asks for the next page:
-     * its pages are read till one shows a card (see HiddenPageSkipper), one row after another
-     */
-    private void continueHiddenRows() {
+    private void fillHiddenRows() {
         if (RxHelper.isAnyActionRunning(mHiddenRowAction)) {
             return;
         }
 
-        mLoadingHiddenRow = null;
+        VideoGroup row = mHiddenRows.peek();
 
-        while (getView() != null && !mHiddenRows.isEmpty()) {
-            VideoGroup group = mHiddenRows.poll();
-
-            // The filters changed meanwhile: its cards ask for the next page now
-            if (isHiddenPage(group)) {
-                continueHiddenRow(group);
-                return;
-            }
+        while (row != null && !shouldFill(row)) {
+            mHiddenRows.poll();
+            row = mHiddenRows.peek();
         }
-    }
 
-    private void continueHiddenRow(VideoGroup group) {
-        mLoadingHiddenRow = group;
-        String keyBefore = HiddenPageSkipper.getNextPageKey(group);
+        if (row == null || getView() == null) {
+            return;
+        }
 
-        mHiddenRowAction = mHiddenResolver.resolve(getContext(), getContentService().continueGroupObserve(group.getMediaGroup()))
+        VideoGroup hiddenRow = row;
+        Log.d(TAG, "fillHiddenRows: each video of the row is hidden, its next page: " + hiddenRow.getTitle());
+
+        mHiddenRowAction = continueGroupObserve(hiddenRow)
                 .subscribe(
-                        continueMediaGroup -> {
-                            if (getView() == null) {
-                                return;
-                            }
-
-                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
-                            getView().update(newGroup);
-                            mBrowseProcessor.process(newGroup);
-                        },
+                        page -> appendPage(hiddenRow, page),
                         error -> {
-                            Log.e(TAG, "continueHiddenRow error: %s", error.getMessage());
-                            continueHiddenRows();
+                            Log.e(TAG, "fillHiddenRows error: %s", error.getMessage());
+                            mHiddenRows.remove(hiddenRow);
+                            fillHiddenRows();
                         },
-                        () -> {
-                            if (getView() != null && mHiddenPages.shouldContinueHiddenRow(group, keyBefore)) {
-                                continueHiddenRow(group);
-                            } else {
-                                continueHiddenRows();
-                            }
-                        }
+                        this::fillHiddenRows
                 );
     }
 
-    private void stopHiddenRows() {
+    /**
+     * Counts the page (see GroupFiller.shouldContinue): asked once for each
+     */
+    private boolean shouldFill(VideoGroup row) {
+        if (!row.showsNoVideo() || row.getNextPageKey() == null) {
+            return false;
+        }
+
+        // Its next pages are Shorts too
+        if (row.isShorts() && MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_SHORTS_CHANNEL)) {
+            return false;
+        }
+
+        return getServiceManager().shouldContinueRowGroup(getContext(), row);
+    }
+
+    private void disposeHiddenRows() {
         mHiddenRows.clear();
-        mLoadingHiddenRow = null;
-        mSortedRow = null;
-        RxHelper.disposeActions(mHiddenRowAction, mSortAction);
+        RxHelper.disposeActions(mHiddenRowAction);
+    }
+
+    private Observable<MediaGroup> continueGroupObserve(VideoGroup group) {
+        return resolveGroup(getContentService().continueGroupObserve(group.getMediaGroup()), group.getSection());
+    }
+
+    /**
+     * Replaced in tests: the lookups are of the shared managers
+     */
+    @VisibleForTesting
+    Observable<MediaGroup> resolveGroup(Observable<MediaGroup> page, BrowseSection section) {
+        return HiddenVideoResolver.resolveGroup(getContext(), page, section, mLateLookups);
+    }
+
+    private void appendPage(VideoGroup group, MediaGroup page) {
+        VideoGroup newGroup = VideoGroup.from(group, page);
+
+        if (getView() != null) {
+            getView().update(newGroup);
+        }
+
+        mBrowseProcessor.process(newGroup);
     }
 
     private void continueGroup(VideoGroup group) {
@@ -478,29 +471,18 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
-        // Its next page is on its way (see continueHiddenRows)
-        if (group == mLoadingHiddenRow) {
-            return;
-        }
-
         Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
 
         if (showLoading) {
             getView().showProgressBar(true);
         }
 
-        MediaGroup mediaGroup = group.getMediaGroup();
         int shownBefore = HiddenPageSkipper.getShownCount(group);
         String keyBefore = HiddenPageSkipper.getNextPageKey(group);
 
-        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection(),
-                        mLateLookups)
+        Disposable action = continueGroupObserve(group)
                 .subscribe(
-                        continueMediaGroup -> {
-                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
-                            getView().update(newGroup);
-                            mBrowseProcessor.process(newGroup);
-                        },
+                        page -> appendPage(group, page),
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
                             if (showLoading && getView() != null) {
@@ -561,10 +543,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void clear() {
-        // Another channel's rows come next (see MediaServiceManager)
-        stopHiddenRows();
         mIsSubscribed = null;
         mLateLookups.clear();
+        disposeHiddenRows();
+        // FIX (fork): the next pages on their way too: a sorted row read on (see showSortedUploads) showed on the next channel's page
+        RxHelper.disposeActions(mSortAction, mScrollAction, mPreloadAction);
         if (getView() != null) {
             getView().clear();
         }
@@ -615,71 +598,76 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                     int idx = 0;
                     for (MediaGroup group : items) {
                         final int tempIdx = idx;
-                        options.add(UiOptionItem.from(group.getTitle(), item -> {
-                            //dialogPresenter.closeDialog();
-                            sortRow(group, tempIdx);
-                        }, mSortIdx == idx));
+                        options.add(UiOptionItem.from(group.getTitle(), item -> sortUploads(group, tempIdx), mSortIdx == idx));
                         idx++;
                     }
                     dialogPresenter.appendRadioCategory(getContext().getString(R.string.search_sorting), options);
                     dialogPresenter.showDialog();
                 },
-                error -> Log.e(TAG, "onSearchSettingsClicked error: %s", error.getMessage())
+                error -> {
+                    Log.e(TAG, "onSearchSettingsClicked error: %s", error.getMessage());
+                    showError(error);
+                }
         );
     }
 
     /**
-     * The videos in the order picked, one of getChannelSortingOptions, as the first row. The last one picked, whichever answers first.
+     * The channel's uploads in the order picked, as a row on top of the others
      */
     @VisibleForTesting
-    void sortRow(MediaGroup option, int idx) {
+    void sortUploads(MediaGroup order, int orderIdx) {
         RxHelper.disposeActions(mSortAction);
-        mSortAction = mHiddenResolver.resolve(getContext(), getContentService().continueGroupObserve(option)).subscribe(
-                mediaGroup -> {
-                    if (getView() == null) {
-                        return;
-                    }
 
-                    VideoGroup replace = VideoGroup.from(mediaGroup);
-                    replace.setId(144);
-                    replace.setPosition(0);
-                    replace.setAction(VideoGroup.ACTION_REPLACE);
-                    getView().update(replace);
-                    //getView().setPosition(1);
-                    mSortIdx = idx;
-                    continueSortedRow(replace);
-                },
-                error -> Log.e(TAG, "sortRow error: %s", error.getMessage())
-        );
+        if (getView() != null) {
+            getView().showProgressBar(true);
+        }
+
+        mSortAction = resolveGroup(getContentService().continueGroupObserve(order), null)
+                .subscribe(
+                        mediaGroup -> showSortedUploads(VideoGroup.from(mediaGroup), orderIdx),
+                        error -> {
+                            Log.e(TAG, "sortUploads error: %s", error.getMessage());
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+                            showError(error);
+                        }
+                );
+    }
+
+    private void showSortedUploads(VideoGroup row, int orderIdx) {
+        if (getView() == null) {
+            return;
+        }
+
+        // FIX (fork): the next page of the order before, on its way, was added to this one: they have the same id
+        RxHelper.disposeActions(mScrollAction, mPreloadAction);
+        row.setId(SORTED_ROW_ID);
+        row.setPosition(0);
+        row.setAction(VideoGroup.ACTION_REPLACE);
+        getView().update(row);
+        // In its place now: its next pages are added to it
+        row.setAction(VideoGroup.ACTION_APPEND);
+        mBrowseProcessor.process(row);
+        mSortIdx = orderIdx;
+        getView().showProgressBar(false);
+
+        // Each video of its first page hidden: the row isn't shown, and no card of it asks for the next one. The user waits for this one,
+        // so it reads on as a row scrolled to its end does.
+        if (row.showsNoVideo() && row.getNextPageKey() != null) {
+            continueGroup(row);
+        }
     }
 
     /**
-     * FIX (fork): a sorted row whose first page is all hidden is read on as the others are (see continueHiddenRows), before them: it's
-     * the one asked for. The one it replaced isn't anymore.
+     * What the user asked for failed. One that only gave nothing says so.
      */
-    private void continueSortedRow(VideoGroup group) {
-        VideoGroup replaced = mSortedRow;
-        mSortedRow = group;
-        VideoGroup loading = mLoadingHiddenRow;
-        boolean isHidden = isHiddenPage(group);
-        mHiddenRows.remove(replaced);
-
-        if (loading != null && (isHidden || loading == replaced)) {
-            RxHelper.disposeActions(mHiddenRowAction);
-            mLoadingHiddenRow = null;
-
-            if (loading != replaced) {
-                mHiddenRows.addFirst(loading);
-            }
+    private void showError(Throwable error) {
+        if (ErrorMessages.isEmptyResult(error)) {
+            MessageHelpers.showMessage(getContext(), R.string.nothing_found);
+        } else {
+            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
         }
-
-        if (isHidden) {
-            // Replaced already: its next pages are added to it
-            group.setAction(VideoGroup.ACTION_APPEND);
-            mHiddenRows.addFirst(group);
-        }
-
-        continueHiddenRows();
     }
 
     public boolean onSearchSubmit(String query) {

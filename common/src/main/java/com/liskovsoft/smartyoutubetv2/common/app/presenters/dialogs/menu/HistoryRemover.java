@@ -4,7 +4,6 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -20,7 +19,6 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -28,20 +26,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.AsyncSubject;
-
 /**
  * Removes videos from History: Remove from history (see VideoMenuPresenter) and Remove several from history (see
  * BrowsePresenter.chooseHistoryItems)
  */
 public final class HistoryRemover {
     private static final String TAG = HistoryRemover.class.getSimpleName();
-    // The ones YouTube is asked about now: a button pressed twice before its menu is gone asks once. By reference, as the cards are.
-    private static final Set<Video> sRemoving = Collections.newSetFromMap(new IdentityHashMap<>());
-    // YouTube's answer to come for each token it's asked about: the other card of a video (the account's, or the one watched here) has
-    // the same one, and waits for it
-    private static final Map<String, Observable<Answer>> sAnswers = new HashMap<>();
+    // The ones that wait for YouTube's answers, in the order they were asked for. On the main thread, where the answers come too.
+    private static final List<Removal> sRemovals = new ArrayList<>();
 
     public interface OnFinish {
         /**
@@ -50,24 +42,36 @@ public final class HistoryRemover {
         void onFinish(List<Video> removed);
     }
 
-    interface Service {
-        Observable<List<String>> remove(List<String> tokens);
-    }
-
-    private static final class Answer {
-        final Set<String> removedTokens = new HashSet<>();
+    /**
+     * What the user asked for at once: done when YouTube answered for each of its videos, the ones asked about for a removal before it too
+     */
+    private static final class Removal {
+        private final Context context;
+        private final List<Video> videos;
+        /**
+         * What YouTube removes each video by, as it was when it was asked (see getTokens)
+         */
+        private final Map<Video, String> tokens;
         @Nullable
-        Throwable error;
+        private final OnFinish onFinish;
+        /**
+         * The tokens YouTube hasn't answered for yet
+         */
+        private final Set<String> unanswered;
+        private final Set<String> removedTokens = new HashSet<>();
+        /**
+         * Nothing was asked for it: the removals before it have all its videos, and tell the user
+         */
+        private boolean isRepeated;
+        @Nullable
+        private Throwable error;
 
-        Answer(Collection<String> removedTokens, @Nullable Throwable error) {
-            this.removedTokens.addAll(removedTokens);
-            this.error = error;
-        }
-
-        Answer add(Answer other) {
-            removedTokens.addAll(other.removedTokens);
-            error = error != null ? error : other.error;
-            return this;
+        private Removal(Context context, List<Video> videos, Map<Video, String> tokens, @Nullable OnFinish onFinish) {
+            this.context = context;
+            this.videos = videos;
+            this.tokens = tokens;
+            this.onFinish = onFinish;
+            this.unanswered = new HashSet<>(tokens.values());
         }
     }
 
@@ -76,133 +80,125 @@ public final class HistoryRemover {
 
     /**
      * From the account's history first, and the videos watched here with them, once YouTube took them out. The ones it didn't stay, and
-     * the user is told. The ones it's removing already are left to the request before.
-     * @param onFinish takes the cards out, on the main thread: none when they're all being removed already. Null when there are no
-     *                 cards: the user is told it's removed.
+     * the user is told. YouTube is asked once about a video: one it's removing already (e.g. a button pressed twice before its menu is
+     * gone, or chosen again) waits for that answer.
+     * @param onFinish takes the cards out, on the main thread, always called. Null when there are none: the user is told it's removed.
      */
     public static void remove(Context context, List<Video> videos, @Nullable OnFinish onFinish) {
-        remove(context, videos, onFinish, YouTubeServiceManager.instance().getSignInService().isSigned() ?
-                tokens -> YouTubeServiceManager.instance().getMediaItemService().removeFromHistoryObserve(tokens) : null);
+        // Signed out, History is the videos watched here
+        Map<Video, String> tokens = YouTubeServiceManager.instance().getSignInService().isSigned() ? getTokens(videos) : Collections.emptyMap();
+        Removal removal = new Removal(context, videos, tokens, onFinish);
+
+        if (tokens.isEmpty()) {
+            finish(removal);
+            return;
+        }
+
+        List<String> asked = getUnasked(videos, tokens);
+        removal.isRepeated = asked.isEmpty() && tokens.size() == videos.size();
+        sRemovals.add(removal);
+
+        if (asked.isEmpty()) {
+            return;
+        }
+
+        RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().removeFromHistoryObserve(asked),
+                removedTokens -> onAnswer(asked, removedTokens, null),
+                error -> {
+                    Log.e(TAG, "Remove from history error: %s", error.getMessage());
+                    onAnswer(asked, Collections.emptyList(), error);
+                });
     }
 
     /**
-     * @param service asks YouTube to remove the tokens, null when signed out
+     * The tokens to ask YouTube about, in the order of the videos: each once (the account's card and the one watched here of a video
+     * share it, see getToken), without the ones it's asked about already
      */
-    @VisibleForTesting
-    static void remove(Context context, List<Video> chosen, @Nullable OnFinish onFinish, @Nullable Service service) {
-        // FIX: only the new ones are asked about, and let go of once done: with one new video, the ones on their way were sent again
-        List<Video> videos = new ArrayList<>();
+    private static List<String> getUnasked(List<Video> videos, Map<Video, String> tokens) {
+        Set<String> result = new LinkedHashSet<>();
 
-        for (Video video : chosen) {
-            if (sRemoving.add(video)) {
-                videos.add(video);
-            }
-        }
-
-        if (videos.isEmpty()) {
-            if (onFinish != null) {
-                onFinish.onFinish(videos); // e.g. takes the progress bar away
-            }
-            return;
-        }
-
-        // Signed out, History is the videos watched here
-        // FIX (fork): each card's token is read once: a card can be in another group by the answer (History loaded again), and was taken
-        // for one YouTube wasn't asked about, removed here after a failed request, or for one it didn't remove
-        Map<Video, String> tokens = service != null ? getTokens(videos) : Collections.emptyMap();
-
-        if (tokens.isEmpty()) {
-            finish(context, videos, videos, null, onFinish);
-            return;
-        }
-
-        // FIX (fork): a token is asked about once: selected with the account's card, the one watched here sent it again
-        List<String> newTokens = new ArrayList<>();
-        Set<Observable<Answer>> answers = new LinkedHashSet<>();
-
-        // Two cards of a video have the same one
         for (Video video : videos) {
             String token = tokens.get(video);
 
-            if (token == null || newTokens.contains(token)) {
+            if (token != null) {
+                result.add(token);
+            }
+        }
+
+        for (Removal removal : sRemovals) {
+            result.removeAll(removal.unanswered);
+        }
+
+        return new ArrayList<>(result);
+    }
+
+    /**
+     * YouTube answered about the tokens, for each removal that waits for one of them
+     */
+    private static void onAnswer(List<String> asked, Collection<String> removedTokens, @Nullable Throwable error) {
+        List<Removal> done = new ArrayList<>();
+
+        for (Removal removal : sRemovals) {
+            if (!removal.unanswered.removeAll(asked)) {
                 continue;
             }
 
-            Observable<Answer> answer = sAnswers.get(token);
+            removal.removedTokens.addAll(removedTokens);
 
-            if (answer != null) {
-                answers.add(answer);
-            } else {
-                newTokens.add(token);
+            if (error != null) {
+                removal.error = error;
+            }
+
+            if (removal.unanswered.isEmpty()) {
+                done.add(removal);
             }
         }
 
-        AsyncSubject<Answer> newAnswer = AsyncSubject.create();
+        // Before any is told: what it does then may ask for another removal
+        sRemovals.removeAll(done);
 
-        if (!newTokens.isEmpty()) {
-            answers.add(newAnswer);
-
-            for (String token : newTokens) {
-                sAnswers.put(token, newAnswer);
-            }
-        }
-
-        RxHelper.execute(Observable.concat(answers).reduce(new Answer(Collections.emptyList(), null), Answer::add).toObservable(),
-                answer -> finish(context, videos, getRemoved(videos, tokens, answer.removedTokens), answer.error, onFinish),
-                error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()));
-
-        if (!newTokens.isEmpty()) {
-            RxHelper.execute(service.remove(newTokens),
-                    removedTokens -> onAnswer(newTokens, newAnswer, new Answer(removedTokens, null)),
-                    error -> {
-                        Log.e(TAG, "Remove from history error: %s", error.getMessage());
-                        onAnswer(newTokens, newAnswer, new Answer(Collections.emptyList(), error));
-                    });
+        for (Removal removal : done) {
+            finish(removal);
         }
     }
 
-    private static void onAnswer(List<String> tokens, AsyncSubject<Answer> subject, Answer answer) {
-        if (subject.hasComplete()) {
-            return;
-        }
-
-        // First: they can be tried again
-        sAnswers.keySet().removeAll(tokens);
-        subject.onNext(answer);
-        subject.onComplete();
-    }
-
-    private static void finish(Context context, List<Video> videos, List<Video> removed, @Nullable Throwable error, @Nullable OnFinish onFinish) {
-        for (Video video : videos) {
-            sRemoving.remove(video);
-        }
-
+    private static void finish(Removal removal) {
+        Context context = removal.context;
+        List<Video> removed = getRemoved(removal.videos, removal.tokens, removal.removedTokens);
         VideoStateService stateService = VideoStateService.instance(context);
 
         for (Video video : removed) {
             stateService.removeByVideoId(video.videoId);
         }
 
-        if (onFinish != null) {
-            onFinish.onFinish(removed);
+        if (removal.onFinish != null) {
+            removal.onFinish.onFinish(removed);
         }
 
-        int failedCount = videos.size() - removed.size();
+        if (removal.isRepeated) {
+            return;
+        }
+
+        int failedCount = removal.videos.size() - removed.size();
 
         if (failedCount > 0) {
-            MessageHelpers.showLongMessage(context, getMessage(context, removed.size(), failedCount, error));
-        } else if (videos.size() > 1) {
+            MessageHelpers.showLongMessage(context, getMessage(context, removed.size(), failedCount, removal.error));
+        } else if (removal.videos.size() > 1) {
             MessageHelpers.showMessage(context, getMessage(context, removed.size(), 0, null));
-        } else if (onFinish == null) {
+        } else if (removal.onFinish == null) {
             MessageHelpers.showMessage(context, R.string.removed_from_history);
         }
     }
 
     /**
-     * What YouTube removes the videos by. A video watched here that the account's history hasn't got has none.
+     * What YouTube removes the videos by. A video watched here that the account's history hasn't got has none.<br/>
+     * Read once, before it's asked: History can load again while it answers, and the account's card of a video watched here is gone from
+     * its group then (see getToken). Read again, such a video had no token, so it counted as one YouTube wasn't asked about: it was
+     * removed, with where it was left, also when the request failed.
+     * @return by reference, as the cards are: two of them can be of one video
      */
     static Map<Video, String> getTokens(List<Video> videos) {
-        Map<Video, String> result = new IdentityHashMap<>(); // by reference, as the cards are
+        Map<Video, String> result = new IdentityHashMap<>();
 
         for (Video video : videos) {
             String token = getToken(video);
@@ -216,7 +212,7 @@ public final class HistoryRemover {
     }
 
     /**
-     * @param tokens the videos' when YouTube was asked (see getTokens)
+     * @param tokens the ones the videos had when YouTube was asked (see getTokens)
      * @param removedTokens the ones YouTube removed (see MediaItemService.removeFromHistory)
      * @return the videos that are removed: the ones of the tokens, and the ones YouTube wasn't asked about
      */

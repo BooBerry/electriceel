@@ -373,7 +373,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         result.add(HiddenVideosData.HIDDEN_VIDEOS_DATA);
         result.add(HOME_SCREEN_PLAYLISTS_DATA);
         result.add(HOME_SCREEN_CHANNELS_DATA);
-        // FIX (fork): each account's too: lost with None picked first, or from a backup made without an account (#202)
+        // Not one of PROFILE_DATA_KEYS: the settings of another account copied leave the account's Home rows (see copyProfileData)
         result.add(HomeRowsData.HOME_ROWS_DATA);
         Collections.addAll(result, PROFILE_DATA_KEYS);
 
@@ -403,7 +403,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
         // Before the account's profile is selected: the ones left
         String noneSidebar = isFromNone ? getSidebarData() : null;
-        String noneHomeRows = isFromNone ? getProfileData(HomeRowsData.HOME_ROWS_DATA) : null;
         Map<String, String> noneSettings = isFromNone ? getSettings() : null;
         boolean isNoneNew = mIsNewProfile;
         String profileName = getProfileName();
@@ -416,7 +415,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         }
 
         takeNoneSidebar(noneSidebar);
-        takeNoneHomeRows(noneHomeRows);
         takeNoneSettings(noneSettings, isNoneNew);
         migrateHiddenStreams();
         onProfileChanged();
@@ -465,7 +463,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     /**
-     * The settings of the selected profile, as it reads them (see getProfileData). Empty: the defaults.
+     * The settings of the selected profile that an account signed in from it takes, as it reads them (see getProfileData): its Home
+     * rows too, without the ones of its subscription groups, which the account doesn't get (see takeNoneSettings). Empty: the defaults.
      */
     private Map<String, String> getSettings() {
         Map<String, String> result = new LinkedHashMap<>();
@@ -473,6 +472,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         for (String key : PROFILE_DATA_KEYS) {
             result.put(key, getProfileData(key));
         }
+
+        result.put(HomeRowsData.HOME_ROWS_DATA, HomeRowsData.removeChannelGroups(getProfileData(HomeRowsData.HOME_ROWS_DATA)));
 
         return result;
     }
@@ -504,9 +505,9 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     /**
-     * A new account picked while None was in use (e.g. the first one signed in) starts from None's settings, the ones set up
-     * before signing in, rather than the defaults: the app looks the same after signing in. Not the history, the channel groups
-     * or the hidden videos (and the sidebar is taken by takeNoneSidebar, Home rows by takeNoneHomeRows). An account that has settings of its own keeps them,
+     * A new account picked while None was in use (e.g. the first one signed in) starts from None's settings and Home rows, the ones set
+     * up before signing in, rather than the defaults: the app looks the same after signing in. Not the history, the channel groups
+     * or the hidden videos (and the sidebar is taken by takeNoneSidebar). An account that has settings of its own keeps them,
      * and an account picked from another account starts from the defaults (see getProfileData).
      *
      * @param noneSettings the ones None has in use, null when the account isn't picked from None
@@ -546,19 +547,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private void takeNoneSidebar(@Nullable String noneSidebar) {
         if (!TextUtils.isEmpty(noneSidebar) && TextUtils.isEmpty(getSidebarData())) {
             setSidebarData(noneSidebar);
-        }
-    }
-
-    /**
-     * FIX (fork): a new account picked while None was in use starts from None's Home rows too: the ones set up before the first sign-in
-     * were lost (#202). Not one of PROFILE_DATA_KEYS: copying another account's settings leaves them alone (see copyProfileData). A row
-     * of a subscription group the account hasn't got loads nothing (see BrowsePresenter.createAddedHomeRowObserve).
-     *
-     * @param noneHomeRows the ones None has saved, null when it has none or the account isn't picked from None
-     */
-    private void takeNoneHomeRows(@Nullable String noneHomeRows) {
-        if (mIsNewProfile && !TextUtils.isEmpty(noneHomeRows)) {
-            setProfileData(HomeRowsData.HOME_ROWS_DATA, noneHomeRows);
         }
     }
 

@@ -790,7 +790,7 @@
   <string name="master_volume">صدا اصلی</string>
   <string name="volume_limit">محدودیت صدا</string>
   <string name="play_video">پخش</string>
-  <string name="remember_position_of_short_videos">به خاطر سپردن موقعیت ویدیوهای کوتاه (کمتر از ۱۰ دقیقه)</string>
+  <string name="remember_position_of_short_videos">به خاطر سپردن موقعیت ویدیوهای کوتاه (کمتر از ۵ دقیقه)</string>
   <string name="player_show_tooltips">نمایش راهنمای دکمه‌ها</string>
   <string name="action_like_unset">پسندیدن تنظیم نشده</string>
   <string name="action_dislike_unset">نپسندیدن تنظیم نشده</string>
