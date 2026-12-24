@@ -449,10 +449,15 @@ public class ChannelPresenterHiddenRowsTest {
             answer("popular", page("p2", "Public"));
             scroll(shown, true);
             scroll(found, false);
+            mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+            answer("oldest", page("o2", HIDDEN));
+            mPresenter.updateRows(Collections.singletonList(page("h2", HIDDEN)));
             assertEquals(4, countRowsKept());
+            assertEquals(4, countActionsKept());
 
             leave.run();
             assertEquals(0, countRowsKept());
+            assertEquals(0, countActionsKept());
 
             // The next channel's show
             int updates = mView.mUpdates.size();
@@ -460,6 +465,56 @@ public class ChannelPresenterHiddenRowsTest {
             ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
             assertEquals(updates + 1, mView.mUpdates.size());
         }
+    }
+
+    /**
+     * The loading stays shown until all that the user waits for is there, and no longer
+     */
+    @Test
+    public void theLoadingIsShownWhileAnOrderIsOnItsWay() {
+        openChannel("UCa");
+        assertFalse(mView.mIsLoading);
+        scroll(mView.mUpdates.get(0), true);
+        mPresenter.sortUploads(page("popular", "Popular"), 1);
+        answer("c2", page("c3", "Public"));
+        assertTrue(mView.mIsLoading);
+        mPages.get("popular").onNext(page("p2", "Public"));
+        assertFalse("Shown with the row, not once its load ends", mView.mIsLoading);
+
+        // The next order fails while the row before is still read on
+        mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+        answer("oldest", page("o2", HIDDEN));
+        mPresenter.sortUploads(page("latest", "Latest"), 0);
+        mPages.get("latest").onError(new IllegalStateException("HTTP 500"));
+        assertTrue(mView.mIsLoading);
+        answer("o2", page("o3", "Public"));
+        assertFalse(mView.mIsLoading);
+
+        // No answer at all
+        mPresenter.sortUploads(page("latest", "Latest"), 0);
+        assertTrue(mView.mIsLoading);
+        mPages.get("latest").onComplete();
+        assertFalse(mView.mIsLoading);
+
+        // Left on its way: not waited for on the next channel's page
+        mPresenter.sortUploads(page("latest", "Latest"), 0);
+        openChannel("UCb");
+        assertFalse(mView.mIsLoading);
+    }
+
+    /**
+     * The ones that load for a row: disposed, they'd still hold it
+     */
+    private int countActionsKept() throws ReflectiveOperationException {
+        int count = 0;
+
+        for (String name : new String[] {"mScrollAction", "mPreloadAction", "mSortedRowAction", "mHiddenRowAction"}) {
+            Field field = ChannelPresenter.class.getDeclaredField(name);
+            field.setAccessible(true);
+            count += field.get(mPresenter) != null ? 1 : 0;
+        }
+
+        return count;
     }
 
     private int countRowsKept() throws ReflectiveOperationException {
