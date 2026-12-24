@@ -1060,6 +1060,8 @@
     <string name="player_info_cards_desc">วิดีโอ เพลย์ลิสต์ ช่อง และลิงก์ที่ครีเอเตอร์ใส่ระหว่างวิดีโอ แสดงไม่กี่วินาทีที่มุมบน กดขึ้นเพื่อเลือก</string>
     <string name="player_most_replayed">กราฟส่วนที่เล่นซ้ำมากที่สุด</string>
     <string name="player_most_replayed_desc">กราฟเหนือแถบค้นหาที่แสดงส่วนของวิดีโอที่ผู้คนดูซ้ำมากที่สุด จาก YouTube วิดีโอยอดนิยมจะมีกราฟนี้</string>
+    <string name="player_auto_chapters">บทอัตโนมัติ</string>
+    <string name="player_auto_chapters_desc">บทที่ YouTube สร้างขึ้นเองสำหรับวิดีโอที่ครีเอเตอร์ไม่ได้เพิ่มบทไว้ บทของครีเอเตอร์จะแสดงเสมอ</string>
     <string name="add_remove_from_home_rows">เพิ่ม/ลบจากหน้าแรก</string>
     <string name="add_channel_to_home">เพิ่มช่องลงในหน้าแรก</string>
     <string name="remove_channel_from_home">นำช่องออกจากหน้าแรก</string>

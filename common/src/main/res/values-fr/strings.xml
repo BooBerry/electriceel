@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Les vidéos, playlists, chaînes et liens qu\'un créateur place en cours de vidéo, affichés quelques secondes dans le coin supérieur. Appuyez sur haut pour en choisir un.</string>
     <string name="player_most_replayed">Graphique des passages les plus revus</string>
     <string name="player_most_replayed_desc">Un graphique au-dessus de la barre de progression des passages de la vidéo les plus revus, fourni par YouTube. Les vidéos populaires en ont un.</string>
+    <string name="player_auto_chapters">Chapitres automatiques</string>
+    <string name="player_auto_chapters_desc">Les chapitres que YouTube crée lui-même pour les vidéos dont le créateur n\'en a pas ajouté. Ceux du créateur s\'affichent toujours.</string>
     <string name="add_remove_from_home_rows">Ajouter/Retirer de l\'Accueil</string>
     <string name="add_channel_to_home">Ajouter la chaîne à l\'Accueil</string>
     <string name="remove_channel_from_home">Retirer la chaîne de l\'Accueil</string>

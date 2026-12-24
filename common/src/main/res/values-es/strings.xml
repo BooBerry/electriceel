@@ -1304,6 +1304,8 @@
     <string name="player_info_cards_desc">Los vídeos, listas, canales y enlaces que un creador pone a mitad del vídeo, mostrados unos segundos en la esquina superior. Pulsa arriba para elegir uno.</string>
     <string name="player_most_replayed">Gráfico de lo más repetido</string>
     <string name="player_most_replayed_desc">Un gráfico sobre la barra de búsqueda con las partes del vídeo que la gente vuelve a ver más, de YouTube. Los vídeos populares lo tienen.</string>
+    <string name="player_auto_chapters">Capítulos automáticos</string>
+    <string name="player_auto_chapters_desc">Los capítulos que YouTube crea por su cuenta en los vídeos sin capítulos del creador. Los del creador se muestran siempre.</string>
     <string name="add_remove_from_home_rows">Añadir/quitar de Inicio</string>
     <string name="add_channel_to_home">Añadir canal a Inicio</string>
     <string name="remove_channel_from_home">Quitar canal de Inicio</string>

@@ -1477,6 +1477,8 @@
     <string name="player_info_cards_desc">Els vídeos, llistes, canals i enllaços que un creador posa a mig vídeo, mostrats uns segons a la cantonada superior. Prem amunt per triar-ne un.</string>
     <string name="player_most_replayed">Gràfic dels moments més tornats a veure</string>
     <string name="player_most_replayed_desc">Un gràfic sobre la barra de cerca amb les parts del vídeo que la gent torna a veure més, de YouTube. Els vídeos populars en tenen.</string>
+    <string name="player_auto_chapters">Capítols automàtics</string>
+    <string name="player_auto_chapters_desc">Els capítols que YouTube crea pel seu compte per als vídeos sense capítols del creador. Els del creador es mostren sempre.</string>
     <string name="add_remove_from_home_rows">Afegeix/Treu d\'Inici</string>
     <string name="add_channel_to_home">Afegeix el canal a Inici</string>
     <string name="remove_channel_from_home">Elimina el canal d\'Inici</string>

@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">ویدیوها، فهرست‌ها، کانال‌ها و پیوندهایی که سازنده در میانه ویدیو می‌گذارد، چند ثانیه در گوشه بالا. برای انتخاب بالا را بزنید.</string>
     <string name="player_most_replayed">نمودار بیشترین بازپخش</string>
     <string name="player_most_replayed_desc">نموداری روی نوار پیمایش از بخش‌هایی از ویدیو که مردم بیشتر دوباره تماشا می‌کنند، از YouTube. ویدیوهای پرطرفدار آن را دارند.</string>
+    <string name="player_auto_chapters">فصل‌های خودکار</string>
+    <string name="player_auto_chapters_desc">فصل‌هایی که YouTube خودش برای ویدیوهایی می‌سازد که سازنده برایشان فصلی نگذاشته است. فصل‌های خود سازنده همیشه نمایش داده می‌شوند.</string>
     <string name="add_remove_from_home_rows">افزودن/حذف از خانه</string>
     <string name="add_channel_to_home">افزودن کانال به خانه</string>
     <string name="remove_channel_from_home">حذف کانال از خانه</string>

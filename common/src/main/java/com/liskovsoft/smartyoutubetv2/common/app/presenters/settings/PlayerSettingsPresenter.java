@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
@@ -278,6 +279,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.player_most_replayed_desc),
                 option -> mostReplayedData.setShowEnabled(option.isSelected()),
                 mostReplayedData.isShowEnabled()));
+
+        // Taken by the next video
+        AutoChaptersData autoChaptersData = AutoChaptersData.instance(getContext());
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_auto_chapters),
+                getContext().getString(R.string.player_auto_chapters_desc),
+                option -> autoChaptersData.setShowEnabled(option.isSelected()),
+                autoChaptersData.isShowEnabled()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }

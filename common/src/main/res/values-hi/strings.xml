@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">वीडियो, प्लेलिस्ट, चैनल और लिंक जो क्रिएटर वीडियो के बीच डालता है, ऊपर के कोने में कुछ सेकंड दिखते हैं। एक चुनने के लिए ऊपर दबाएँ।</string>
     <string name="player_most_replayed">सबसे ज़्यादा दोबारा देखे गए हिस्सों का ग्राफ़</string>
     <string name="player_most_replayed_desc">सीक बार के ऊपर एक ग्राफ़, जो दिखाता है कि लोग वीडियो के कौन से हिस्से सबसे ज़्यादा दोबारा देखते हैं, YouTube से। लोकप्रिय वीडियो में यह होता है।</string>
+    <string name="player_auto_chapters">अपने आप बने अध्याय</string>
+    <string name="player_auto_chapters_desc">वे अध्याय जिन्हें YouTube खुद उन वीडियो के लिए बनाता है जिनमें क्रिएटर ने अध्याय नहीं जोड़े। क्रिएटर के अपने अध्याय हमेशा दिखते हैं।</string>
     <string name="add_remove_from_home_rows">होम में जोड़ें/होम से हटाएँ</string>
     <string name="add_channel_to_home">चैनल को होम में जोड़ें</string>
     <string name="remove_channel_from_home">चैनल को होम से हटाएँ</string>

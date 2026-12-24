@@ -1086,6 +1086,8 @@
     <string name="player_info_cards_desc">Vaizdo įrašai, grojaraščiai, kanalai ir nuorodos, kuriuos kūrėjas įdeda vaizdo įraše, kelias sekundes rodomi viršutiniame kampe. Paspauskite aukštyn, kad pasirinktumėte.</string>
     <string name="player_most_replayed">Dažniausiai peržiūrimų dalių grafikas</string>
     <string name="player_most_replayed_desc">Grafikas virš slinkties juostos su vaizdo įrašo dalimis, kurias žmonės dažniausiai peržiūri iš naujo, iš YouTube. Populiarūs vaizdo įrašai jį turi.</string>
+    <string name="player_auto_chapters">Automatiniai skyriai</string>
+    <string name="player_auto_chapters_desc">Skyriai, kuriuos „YouTube“ pati sukuria vaizdo įrašams, kuriems kūrėjas jų nepridėjo. Kūrėjo skyriai rodomi visada.</string>
     <string name="add_remove_from_home_rows">Pridėti/pašalinti iš Pagrindinio</string>
     <string name="add_channel_to_home">Pridėti kanalą į Pagrindinį</string>
     <string name="remove_channel_from_home">Pašalinti kanalą iš Pagrindinio</string>

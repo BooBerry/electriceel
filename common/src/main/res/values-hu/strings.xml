@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">A videók, listák, csatornák és hivatkozások, amelyeket egy alkotó a videó közepén elhelyez, néhány másodpercig a felső sarokban. Válasszon egyet felfelé nyomva.</string>
     <string name="player_most_replayed">A legtöbbször újranézett részek grafikonja</string>
     <string name="player_most_replayed_desc">Grafikon a keresősáv felett a videó azon részeiről, amelyeket a legtöbben néznek meg újra, a YouTube-tól. A népszerű videóknál van ilyen.</string>
+    <string name="player_auto_chapters">Automatikus fejezetek</string>
+    <string name="player_auto_chapters_desc">Azok a fejezetek, amelyeket a YouTube maga készít, ha az alkotó nem adott hozzá egyet sem. Az alkotó saját fejezetei mindig megjelennek.</string>
     <string name="add_remove_from_home_rows">Hozzáadás/eltávolítás a Főoldalról</string>
     <string name="add_channel_to_home">Csatorna hozzáadása a Főoldalhoz</string>
     <string name="remove_channel_from_home">Csatorna eltávolítása a Főoldalról</string>

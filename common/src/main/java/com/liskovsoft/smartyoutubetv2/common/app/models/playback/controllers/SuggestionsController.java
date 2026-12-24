@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -71,6 +72,10 @@ public class SuggestionsController extends BasePlayerController {
     private int mFocusCount;
     private int mNextRetryCount;
     private List<ChapterItem> mChapters;
+    /**
+     * The video has only the chapters YouTube made by itself, and they're hidden (see AutoChaptersData): mChapters has none
+     */
+    private boolean mIsAutoChaptersHidden;
     private final Runnable mChapterHandler = this::startChapterNotificationServiceIfNeededInt;
     /**
      * The load of the next page of a Shorts group (see continueShortsGroup): one at a time, of the group in mShortsContinueGroup. A new
@@ -250,10 +255,11 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     /**
-     * To the next chapter's start, or to the end of the video after the last one (or when it has none)
+     * To the next chapter's start, or to the end of the video after the last one (or when it has none). Nowhere while the video's
+     * chapters are hidden: nothing tells that it has some, its end would come by surprise.
      */
     public void onNextChapter() {
-        if (getPlayer() == null) {
+        if (getPlayer() == null || mIsAutoChaptersHidden) {
             return;
         }
 
@@ -1178,8 +1184,11 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private void appendChaptersIfNeeded(MediaItemMetadata mediaItemMetadata) {
-        mChapters = mediaItemMetadata.getChapters();
-        
+        List<ChapterItem> chapters = mediaItemMetadata.getChapters();
+        mIsAutoChaptersHidden = chapters != null && mediaItemMetadata.isAutoChapters() &&
+                !AutoChaptersData.instance(getContext()).isShowEnabled();
+        mChapters = mIsAutoChaptersHidden ? null : chapters;
+
         addChapterMarkersIfNeeded();
         appendChapterSuggestionsIfNeeded();
         startChapterNotificationServiceIfNeeded();
@@ -1492,6 +1501,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         mChapters = null;
+        mIsAutoChaptersHidden = false;
         mNextSectionVideo = null;
         mSuggestions = null;
         if (mBrowseProcessor != null) {

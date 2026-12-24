@@ -1422,6 +1422,8 @@
     <string name="player_info_cards_desc">Відэа, плэй-лісты, каналы і спасылкі, якія аўтар дадае па ходзе відэа, на некалькі секунд у верхнім куце. Націсніце ўверх, каб выбраць.</string>
     <string name="player_most_replayed">Графік найчасцей пераглядаемага</string>
     <string name="player_most_replayed_desc">Графік над паласой перамоткі: якія часткі відэа людзі пераглядаюць найчасцей, ад YouTube. Ёсць у папулярных відэа.</string>
+    <string name="player_auto_chapters">Аўтаматычныя раздзелы</string>
+    <string name="player_auto_chapters_desc">Раздзелы, якія YouTube сам стварае для відэа, калі аўтар іх не дадаў. Раздзелы аўтара паказваюцца заўсёды.</string>
     <plurals name="seconds">
         <item quantity="one">%s секунда</item>
         <item quantity="few">%s секунды</item>

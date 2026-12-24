@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Βίντεο, λίστες, κανάλια και σύνδεσμοι που βάζει ο δημιουργός στη μέση του βίντεο, για λίγα δευτερόλεπτα στην πάνω γωνία. Πατήστε πάνω για να επιλέξετε.</string>
     <string name="player_most_replayed">Γράφημα των πιο επαναλαμβανόμενων</string>
     <string name="player_most_replayed_desc">Ένα γράφημα πάνω από τη γραμμή αναζήτησης με τα σημεία του βίντεο που ξαναβλέπονται περισσότερο, από το YouTube. Τα δημοφιλή βίντεο έχουν.</string>
+    <string name="player_auto_chapters">Αυτόματα κεφάλαια</string>
+    <string name="player_auto_chapters_desc">Τα κεφάλαια που φτιάχνει μόνο του το YouTube για βίντεο στα οποία ο δημιουργός δεν πρόσθεσε. Τα κεφάλαια του δημιουργού εμφανίζονται πάντα.</string>
     <string name="add_remove_from_home_rows">Προσθήκη/Αφαίρεση από την Αρχική</string>
     <string name="add_channel_to_home">Προσθήκη καναλιού στην Αρχική</string>
     <string name="remove_channel_from_home">Αφαίρεση καναλιού από την Αρχική</string>

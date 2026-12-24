@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">クリエイターが動画の途中に置いた動画、再生リスト、チャンネル、リンクを上隅に数秒間表示します。上を押して選択します。</string>
     <string name="player_most_replayed">繰り返し再生された部分のグラフ</string>
     <string name="player_most_replayed_desc">シークバーの上に、動画の中で特に繰り返し再生されている部分をグラフで表示します（YouTube のデータ）。人気の動画にあります。</string>
+    <string name="player_auto_chapters">自動チャプター</string>
+    <string name="player_auto_chapters_desc">クリエイターがチャプターを追加していない動画に、YouTubeが自動で作成するチャプター。クリエイターが追加したチャプターは常に表示されます。</string>
     <string name="add_remove_from_home_rows">ホームに追加または削除</string>
     <string name="add_channel_to_home">チャンネルをホームに追加</string>
     <string name="remove_channel_from_home">チャンネルをホームから削除</string>

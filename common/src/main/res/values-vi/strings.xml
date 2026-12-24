@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">Video, danh sách phát, kênh và liên kết mà nhà sáng tạo đặt giữa video, hiện vài giây ở góc trên. Nhấn lên để chọn.</string>
     <string name="player_most_replayed">Biểu đồ phần được xem lại nhiều nhất</string>
     <string name="player_most_replayed_desc">Biểu đồ phía trên thanh tua cho thấy những phần của video được mọi người xem lại nhiều nhất, từ YouTube. Video phổ biến có biểu đồ này.</string>
+    <string name="player_auto_chapters">Chương tự động</string>
+    <string name="player_auto_chapters_desc">Các chương do YouTube tự tạo cho những video mà nhà sáng tạo không thêm chương. Chương của nhà sáng tạo luôn hiển thị.</string>
     <string name="add_remove_from_home_rows">Thêm/Xóa khỏi Trang chủ</string>
     <string name="add_channel_to_home">Thêm kênh vào Trang chủ</string>
     <string name="remove_channel_from_home">Xóa kênh khỏi Trang chủ</string>

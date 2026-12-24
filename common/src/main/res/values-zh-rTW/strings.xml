@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">創作者在影片中段放置的影片、播放清單、頻道和連結，會在上方角落顯示幾秒鐘。按上鍵即可選取。</string>
     <string name="player_most_replayed">最常重播圖表</string>
     <string name="player_most_replayed_desc">在進度列上方顯示影片中最常被重看的部分的圖表，資料來自 YouTube。熱門影片會有這個圖表。</string>
+    <string name="player_auto_chapters">自動章節</string>
+    <string name="player_auto_chapters_desc">創作者未加入章節時，YouTube 自行為影片產生的章節。創作者自己的章節一律會顯示。</string>
     <string name="add_remove_from_home_rows">新增至首頁或從中移除</string>
     <string name="add_channel_to_home">將頻道新增至首頁</string>
     <string name="remove_channel_from_home">從首頁移除頻道</string>

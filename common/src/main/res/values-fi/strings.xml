@@ -1382,6 +1382,8 @@
     <string name="player_info_cards_desc">Videot, soittolistat, kanavat ja linkit, jotka tekijä lisää kesken videon, näkyvät muutaman sekunnin yläkulmassa. Valitse yksi painamalla ylös.</string>
     <string name="player_most_replayed">Eniten uudelleen katsottujen kaavio</string>
     <string name="player_most_replayed_desc">Kaavio hakupalkin yllä videon kohdista, joita katsotaan uudelleen eniten, YouTubelta. Suosituissa videoissa on sellainen.</string>
+    <string name="player_auto_chapters">Automaattiset videon osat</string>
+    <string name="player_auto_chapters_desc">Osat, jotka YouTube luo itse videoihin, joihin tekijä ei ole lisännyt niitä. Tekijän omat osat näytetään aina.</string>
     <string name="add_remove_from_home_rows">Lisää/poista Kodista</string>
     <string name="add_channel_to_home">Lisää kanava Kotiin</string>
     <string name="remove_channel_from_home">Poista kanava Kodista</string>

@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">Video, playlist, channel, dan tautan yang dipasang kreator di tengah video, tampil beberapa detik di sudut atas. Tekan atas untuk memilih.</string>
     <string name="player_most_replayed">Grafik paling sering diputar ulang</string>
     <string name="player_most_replayed_desc">Grafik di atas bilah pencarian berisi bagian video yang paling sering ditonton ulang, dari YouTube. Video populer memilikinya.</string>
+    <string name="player_auto_chapters">Chapter otomatis</string>
+    <string name="player_auto_chapters_desc">Chapter yang dibuat sendiri oleh YouTube untuk video yang tidak diberi chapter oleh kreatornya. Chapter dari kreator selalu ditampilkan.</string>
     <string name="add_remove_from_home_rows">Tambah/Hapus dari Beranda</string>
     <string name="add_channel_to_home">Tambahkan channel ke Beranda</string>
     <string name="remove_channel_from_home">Hapus channel dari Beranda</string>

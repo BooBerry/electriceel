@@ -1507,6 +1507,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_info_cards_desc">הסרטונים, הפלייליסטים, הערוצים והקישורים שיוצר מוסיף באמצע סרטון, מוצגים לכמה שניות בפינה העליונה. לחצו למעלה כדי לבחור אחד.</string>
     <string name="player_most_replayed">גרף הקטעים הנצפים שוב ביותר</string>
     <string name="player_most_replayed_desc">גרף מעל סרגל ההתקדמות של חלקי הסרטון שאנשים צופים בהם שוב הכי הרבה, מ-YouTube. לסרטונים פופולריים יש גרף כזה.</string>
+    <string name="player_auto_chapters">פרקים אוטומטיים</string>
+    <string name="player_auto_chapters_desc">הפרקים ש-YouTube יוצר בעצמו לסרטונים שהיוצר לא הוסיף להם פרקים. הפרקים של היוצר מוצגים תמיד.</string>
     <string name="add_remove_from_home_rows">הוספה/הסרה מדף הבית</string>
     <string name="add_channel_to_home">הוספת הערוץ לבית</string>
     <string name="remove_channel_from_home">הסרת הערוץ מהבית</string>

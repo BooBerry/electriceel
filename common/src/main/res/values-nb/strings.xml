@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Videoene, spillelistene, kanalene og lenkene en skaper legger inn midt i en video, vist noen sekunder i det øvre hjørnet. Trykk opp for å velge ett.</string>
     <string name="player_most_replayed">Graf over mest gjensette deler</string>
     <string name="player_most_replayed_desc">En graf over søkefeltet med delene av videoen folk ser på nytt mest, fra YouTube. Populære videoer har en.</string>
+    <string name="player_auto_chapters">Automatiske kapitler</string>
+    <string name="player_auto_chapters_desc">Kapitlene YouTube selv lager for videoer der skaperen ikke har lagt til noen. Skaperens egne kapitler vises alltid.</string>
     <string name="add_remove_from_home_rows">Legg til/Fjern fra Startside</string>
     <string name="add_channel_to_home">Legg til kanalen på Startside</string>
     <string name="remove_channel_from_home">Fjern kanalen fra Startside</string>

@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">De video\'s, afspeellijsten, kanalen en links die een maker halverwege een video plaatst, een paar seconden in de bovenhoek. Druk omhoog om er een te kiezen.</string>
     <string name="player_most_replayed">Grafiek van meest herbekeken delen</string>
     <string name="player_most_replayed_desc">Een grafiek boven de zoekbalk met de delen van de video die mensen het vaakst opnieuw bekijken, van YouTube. Populaire video’s hebben er een.</string>
+    <string name="player_auto_chapters">Automatische hoofdstukken</string>
+    <string name="player_auto_chapters_desc">De hoofdstukken die YouTube zelf maakt voor video\'s waaraan de maker er geen heeft toegevoegd. Die van de maker worden altijd getoond.</string>
     <string name="add_remove_from_home_rows">Toevoegen aan/verwijderen uit Home</string>
     <string name="add_channel_to_home">Kanaal aan Home toevoegen</string>
     <string name="remove_channel_from_home">Kanaal uit Home verwijderen</string>

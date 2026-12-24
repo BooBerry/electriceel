@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Videos, Playlists, Kanäle und Links, die ein Creator mitten im Video einblendet, einige Sekunden oben in der Ecke. Nach oben drücken, um eines zu wählen.</string>
     <string name="player_most_replayed">Grafik der meistwiederholten Stellen</string>
     <string name="player_most_replayed_desc">Eine Grafik über der Suchleiste mit den Stellen des Videos, die am häufigsten erneut angesehen werden, von YouTube. Beliebte Videos haben eine.</string>
+    <string name="player_auto_chapters">Automatische Kapitel</string>
+    <string name="player_auto_chapters_desc">Die Kapitel, die YouTube selbst für Videos erstellt, wenn der Creator keine hinzugefügt hat. Die Kapitel des Creators werden immer angezeigt.</string>
     <string name="add_remove_from_home_rows">Hinzufügen/Entfernen aus Start</string>
     <string name="add_channel_to_home">Kanal zu Start hinzufügen</string>
     <string name="remove_channel_from_home">Kanal aus Start entfernen</string>

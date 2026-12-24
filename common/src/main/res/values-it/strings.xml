@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">I video, le playlist, i canali e i link che un creator inserisce a metà video, mostrati per pochi secondi nell\'angolo in alto. Premi su per sceglierne uno.</string>
     <string name="player_most_replayed">Grafico dei momenti più rivisti</string>
     <string name="player_most_replayed_desc">Un grafico sopra la barra di avanzamento con le parti del video che le persone riguardano di più, da YouTube. I video popolari ne hanno uno.</string>
+    <string name="player_auto_chapters">Capitoli automatici</string>
+    <string name="player_auto_chapters_desc">I capitoli che YouTube crea da solo per i video a cui il creator non ne ha aggiunti. Quelli del creator vengono sempre mostrati.</string>
     <string name="add_remove_from_home_rows">Aggiungi/Rimuovi dalla Home</string>
     <string name="add_channel_to_home">Aggiungi canale alla Home</string>
     <string name="remove_channel_from_home">Rimuovi canale dalla Home</string>

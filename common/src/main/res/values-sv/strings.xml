@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">De videor, spellistor, kanaler och länkar som en kreatör lägger in mitt i en video, visade några sekunder i det övre hörnet. Tryck upp för att välja en.</string>
     <string name="player_most_replayed">Graf över mest omspelade delar</string>
     <string name="player_most_replayed_desc">En graf ovanför sökfältet med de delar av videon som folk tittar på igen mest, från YouTube. Populära videor har en.</string>
+    <string name="player_auto_chapters">Automatiska kapitel</string>
+    <string name="player_auto_chapters_desc">Kapitlen som YouTube själv skapar för videor där kreatören inte har lagt till några. Kreatörens egna kapitel visas alltid.</string>
     <string name="add_remove_from_home_rows">Lägg till/ta bort från Hem</string>
     <string name="add_channel_to_home">Lägg till kanalen i Hem</string>
     <string name="remove_channel_from_home">Ta bort kanalen från Hem</string>

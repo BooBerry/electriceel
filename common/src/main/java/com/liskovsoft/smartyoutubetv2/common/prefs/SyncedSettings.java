@@ -252,6 +252,9 @@ public final class SyncedSettings {
         // YouTube's most replayed graph over the seek bar (Electric Eel)
         section("Player", MostReplayedData.class.getSimpleName(), true);
         add("player.mostReplayed", MostReplayedData.SHOW_INDEX, Type.BOOL, "Most replayed graph");
+        // The chapters YouTube makes by itself (Electric Eel)
+        section("Player", AutoChaptersData.class.getSimpleName(), true);
+        add("player.autoChapters", AutoChaptersData.SHOW_INDEX, Type.BOOL, "Automatic chapters");
 
         section("Player tweaks", PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, true);
         // Not the workarounds of hardware, decoders, streams and audio output: 0-5, 7-10, 12, 18, 21, 26-30, 34, 38, 42, 47, 51, 54, 59

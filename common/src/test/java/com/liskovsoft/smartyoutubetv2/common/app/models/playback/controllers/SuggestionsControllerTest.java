@@ -5,6 +5,7 @@ import android.os.Looper;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
+import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -18,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
@@ -40,6 +42,7 @@ import java.lang.reflect.Proxy;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -485,6 +488,129 @@ public class SuggestionsControllerTest {
         // The one that was due isn't asked as well
         idle(SuggestionsController.METADATA_RETRY_MS[0]);
         assertEquals(2, controller.mLoads.size());
+    }
+
+    /**
+     * Off by default: a video with only the chapters YouTube made shows none (SmartTube #6721), and Up doesn't go to its end
+     */
+    @Test
+    public void automaticChaptersAreHiddenAndUpStaysWhereItIs() throws Exception {
+        ChaptersController controller = new ChaptersController();
+
+        controller.append(true, chapter("Intro", 0), chapter("Removing the stem", 106_966));
+
+        assertFalse(controller.mCalls.containsKey("setSeekBarSegments"));
+        assertFalse(controller.mCalls.containsKey("updateSuggestions"));
+
+        controller.onNextChapter();
+
+        assertFalse(controller.mCalls.containsKey("setPositionMs"));
+    }
+
+    @Test
+    public void automaticChaptersShowOnceTurnedOn() throws Exception {
+        AutoChaptersData data = AutoChaptersData.instance(RuntimeEnvironment.getApplication());
+        data.setShowEnabled(true);
+
+        try {
+            ChaptersController controller = new ChaptersController();
+
+            controller.append(true, chapter("Intro", 0), chapter("Removing the stem", 106_966));
+
+            controller.assertShown(2);
+            controller.onNextChapter();
+            assertEquals(106_966L, controller.mCalls.get("setPositionMs"));
+        } finally {
+            data.setShowEnabled(false);
+        }
+    }
+
+    /**
+     * The creator's chapters show whatever the setting is
+     */
+    @Test
+    public void theCreatorsChaptersAlwaysShow() throws Exception {
+        ChaptersController controller = new ChaptersController();
+
+        controller.append(false, chapter("Antimatter", 0), chapter("The result", 62_000));
+
+        controller.assertShown(2);
+        controller.onNextChapter();
+        assertEquals(62_000L, controller.mCalls.get("setPositionMs"));
+    }
+
+    /**
+     * A video without chapters: Up goes to its end, also after a video whose chapters were hidden
+     */
+    @Test
+    public void upGoesToTheEndOfAVideoWithoutChapters() throws Exception {
+        ChaptersController controller = new ChaptersController();
+
+        controller.append(true, chapter("Intro", 0), chapter("Removing the stem", 106_966));
+        controller.append(false);
+        controller.onNextChapter();
+
+        assertEquals(ChaptersController.DURATION_MS, controller.mCalls.get("setPositionMs"));
+    }
+
+    private static ChapterItem chapter(String title, long startTimeMs) {
+        Map<String, Object> values = new HashMap<>();
+        values.put("getTitle", title);
+        values.put("getStartTimeMs", startTimeMs);
+
+        return stub(ChapterItem.class, values);
+    }
+
+    /**
+     * Plays a video at its start, with the app's context: what its chapters set in the player, the last argument of each call
+     */
+    private static class ChaptersController extends SuggestionsController {
+        private static final long DURATION_MS = 482_000;
+        private final Map<String, Object> mCalls = new HashMap<>();
+        private final PlaybackView mPlayer;
+
+        private ChaptersController() {
+            Map<String, Object> values = new HashMap<>();
+            values.put("getDurationMs", DURATION_MS);
+            PlaybackView defaults = stub(PlaybackView.class, values);
+            mPlayer = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
+                    new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
+                        if (args != null && args.length == 1) {
+                            mCalls.put(method.getName(), args[0]);
+                        }
+
+                        return method.invoke(defaults, args);
+                    });
+            setAltContext(RuntimeEnvironment.getApplication());
+        }
+
+        /**
+         * The video's metadata came
+         *
+         * @param isAuto YouTube made the chapters by itself
+         * @param chapters none: the video has none
+         */
+        private void append(boolean isAuto, ChapterItem... chapters) throws Exception {
+            Map<String, Object> values = new HashMap<>();
+            values.put("getChapters", chapters.length == 0 ? null : Arrays.asList(chapters));
+            values.put("isAutoChapters", isAuto);
+            Method method = SuggestionsController.class.getDeclaredMethod("appendChaptersIfNeeded", MediaItemMetadata.class);
+            method.setAccessible(true);
+            method.invoke(this, stub(MediaItemMetadata.class, values));
+        }
+
+        /**
+         * The marks of the seek bar (none at its start) and the Chapters row
+         */
+        private void assertShown(int count) {
+            assertEquals(count - 1, ((List<?>) mCalls.get("setSeekBarSegments")).size());
+            assertEquals(count, ((VideoGroup) mCalls.get("updateSuggestions")).getSize());
+        }
+
+        @Override
+        public PlaybackView getPlayer() {
+            return mPlayer;
+        }
     }
 
     private static void idle(long ms) {
