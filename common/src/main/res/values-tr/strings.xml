@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Bir içerik üreticinin video ortasına koyduğu videolar, listeler, kanallar ve bağlantılar, üst köşede birkaç saniye gösterilir. Birini seçmek için yukarı basın.</string>
     <string name="player_most_replayed">En çok tekrar izlenenler grafiği</string>
     <string name="player_most_replayed_desc">Arama çubuğunun üzerinde, videonun en çok tekrar izlenen bölümlerini gösteren grafik, YouTube\'dan. Popüler videolarda bulunur.</string>
+    <string name="player_auto_chapters">Otomatik bölümler</string>
+    <string name="player_auto_chapters_desc">İçerik üreticisinin bölüm eklemediği videolar için YouTube\'un kendi oluşturduğu bölümler. İçerik üreticisinin bölümleri her zaman gösterilir.</string>
     <string name="add_remove_from_home_rows">Ana Sayfaya Ekle/Kaldır</string>
     <string name="add_channel_to_home">Kanalı Ana Sayfa\'ya ekle</string>
     <string name="remove_channel_from_home">Kanalı Ana Sayfa\'dan kaldır</string>

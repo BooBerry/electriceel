@@ -1388,6 +1388,8 @@
     <string name="player_info_cards_desc">Video, senarai main, saluran dan pautan yang diletakkan pencipta di tengah video, ditunjukkan beberapa saat di penjuru atas. Tekan atas untuk memilih.</string>
     <string name="player_most_replayed">Graf paling banyak dimainkan semula</string>
     <string name="player_most_replayed_desc">Graf di atas bar carian bagi bahagian video yang paling kerap ditonton semula, daripada YouTube. Video popular mempunyainya.</string>
+    <string name="player_auto_chapters">Bab automatik</string>
+    <string name="player_auto_chapters_desc">Bab yang dibuat sendiri oleh YouTube untuk video yang penciptanya tidak menambah bab. Bab daripada pencipta sentiasa dipaparkan.</string>
     <plurals name="seconds">
         <item quantity="other">%s saat</item>
     </plurals>

@@ -1527,6 +1527,8 @@
     <string name="player_info_cards_desc">Filmy, playlisty, kanały i linki, które twórca dodaje w trakcie filmu, przez kilka sekund w górnym rogu. Naciśnij w górę, aby wybrać.</string>
     <string name="player_most_replayed">Wykres najczęściej oglądanych ponownie</string>
     <string name="player_most_replayed_desc">Wykres nad paskiem przewijania z fragmentami filmu, które ludzie najczęściej oglądają ponownie, z YouTube. Mają go popularne filmy.</string>
+    <string name="player_auto_chapters">Automatyczne rozdziały</string>
+    <string name="player_auto_chapters_desc">Rozdziały, które YouTube sam tworzy dla filmów, do których twórca ich nie dodał. Rozdziały twórcy są zawsze widoczne.</string>
     <string name="add_remove_from_home_rows">Dodaj/Usuń ze strony głównej</string>
     <string name="add_channel_to_home">Dodaj kanał do Strony głównej</string>
     <string name="remove_channel_from_home">Usuń kanał ze Strony głównej</string>

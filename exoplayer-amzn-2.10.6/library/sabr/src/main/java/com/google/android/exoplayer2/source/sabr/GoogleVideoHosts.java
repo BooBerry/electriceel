@@ -6,11 +6,14 @@ import androidx.annotation.VisibleForTesting;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -258,6 +261,69 @@ public final class GoogleVideoHosts {
         URI uri = parse(url);
 
         return uri != null ? uri.getHost() : null;
+    }
+
+    /**
+     * The URL on another's server: a URL names its servers in parameters signed apart from the rest (lsparams, by lsig), so they can be
+     * another's, of the same video. Of two answers for a video, the first server was the same and the second often wasn't (5 of 9 runs,
+     * 2026-12-23), and one's URL is refused on the other's (HTTP 400). With its parameters it was given.
+     *
+     * @return null when the other names none
+     */
+    public static @Nullable String withServersOf(@Nullable String url, @Nullable String other) {
+        URI uri = parse(url);
+        URI otherUri = parse(other);
+        String host = otherUri != null ? otherUri.getHost() : null;
+        String otherParams = otherUri != null ? getQueryParameter(otherUri.getRawQuery(), "lsparams") : null;
+
+        if (uri == null || uri.getRawQuery() == null || host == null || otherParams == null) {
+            return null;
+        }
+
+        String params = getQueryParameter(uri.getRawQuery(), "lsparams");
+        List<String> query = new ArrayList<>();
+        addParameters(query, uri.getRawQuery(), params != null ? params : "", false);
+        addParameters(query, otherUri.getRawQuery(), otherParams, true);
+        String result = replaceHost(url, uri, host);
+
+        return result != null ? result.substring(0, result.indexOf('?') + 1) + join(query) : null;
+    }
+
+    /**
+     * @param serverParams the ones that name the servers, with commas
+     * @param isServers whether these are added, or the others
+     */
+    private static void addParameters(List<String> query, String rawQuery, String serverParams, boolean isServers) {
+        Set<String> names = new HashSet<>(Arrays.asList(serverParams.split(",")));
+        names.addAll(Arrays.asList("lsparams", "lsig", "fvip", "fallback_count"));
+
+        for (String parameter : rawQuery.split("&")) {
+            if (names.contains(parameter.split("=", 2)[0]) == isServers) {
+                query.add(parameter);
+            }
+        }
+    }
+
+    private static String join(List<String> parameters) {
+        StringBuilder result = new StringBuilder();
+
+        for (String parameter : parameters) {
+            result.append(result.length() > 0 ? "&" : "").append(parameter);
+        }
+
+        return result.toString();
+    }
+
+    /**
+     * Whether two hosts are of the same media server: "rr5---sn-x" is "r5---sn-x", the one a redirect names and the one a URL's fallback
+     * does (see #toFallbackUrl)
+     */
+    public static boolean isSameServer(@Nullable String host, @Nullable String other) {
+        return host != null && other != null && toServer(host).equalsIgnoreCase(toServer(other));
+    }
+
+    private static String toServer(String host) {
+        return host.regionMatches(true, 0, "rr", 0, 2) ? host.substring(1) : host;
     }
 
     /**

@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">创作者在视频中途放置的视频、播放列表、频道和链接，会在上角显示几秒钟。按上键选择一个。</string>
     <string name="player_most_replayed">最常重播图表</string>
     <string name="player_most_replayed_desc">在进度条上方显示视频中被重复观看最多的部分的图表，数据来自 YouTube。热门视频会有此图表。</string>
+    <string name="player_auto_chapters">自动章节</string>
+    <string name="player_auto_chapters_desc">创作者未添加章节时，YouTube 自行为视频生成的章节。创作者自己的章节始终显示。</string>
     <string name="add_remove_from_home_rows">添加至首页或从中移除</string>
     <string name="add_channel_to_home">将频道添加到首页</string>
     <string name="remove_channel_from_home">从首页移除频道</string>

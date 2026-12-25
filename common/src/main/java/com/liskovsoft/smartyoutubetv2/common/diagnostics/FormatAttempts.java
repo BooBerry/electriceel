@@ -2332,7 +2332,7 @@ public final class FormatAttempts {
     }
 
     @VisibleForTesting
-    static void resetForTesting() {
+    public static void resetForTesting() {
         sContext = null; // nothing counted
         reset();
 

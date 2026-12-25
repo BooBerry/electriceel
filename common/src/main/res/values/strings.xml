@@ -1514,6 +1514,8 @@
     <string name="player_info_cards_desc">The videos, playlists, channels and links a creator puts partway through a video, shown for a few seconds in the top corner. Press up to pick one.</string>
     <string name="player_most_replayed">Most replayed graph</string>
     <string name="player_most_replayed_desc">A graph over the seek bar of the parts of the video people watch again the most, from YouTube. Popular videos have one.</string>
+    <string name="player_auto_chapters">Automatic chapters</string>
+    <string name="player_auto_chapters_desc">The chapters YouTube makes by itself for videos whose creator added none. The creator\'s own chapters always show.</string>
     <plurals name="seconds">
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>

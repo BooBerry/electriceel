@@ -1088,6 +1088,8 @@
     <string name="player_info_cards_desc">Videozapisi, popisi, kanali i poveznice koje autor stavi usred videozapisa, prikazani nekoliko sekundi u gornjem kutu. Pritisni gore za odabir.</string>
     <string name="player_most_replayed">Grafikon najčešće ponovno gledanog</string>
     <string name="player_most_replayed_desc">Grafikon iznad trake za premotavanje s dijelovima videa koje ljudi najčešće ponovno gledaju, s YouTubea. Popularni videozapisi ga imaju.</string>
+    <string name="player_auto_chapters">Automatska poglavlja</string>
+    <string name="player_auto_chapters_desc">Poglavlja koja YouTube sam izrađuje za videe kojima ih autor nije dodao. Autorova poglavlja uvijek se prikazuju.</string>
     <string name="add_remove_from_home_rows">Dodaj/Ukloni s Početne</string>
     <string name="add_channel_to_home">Dodaj kanal na Početnu</string>
     <string name="remove_channel_from_home">Ukloni kanal s Početne</string>

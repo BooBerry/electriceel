@@ -1087,6 +1087,8 @@
     <string name="player_info_cards_desc">Videoposnetki, seznami, kanali in povezave, ki jih ustvarjalec doda sredi videa, prikazani nekaj sekund v zgornjem kotu. Pritisnite gor za izbiro.</string>
     <string name="player_most_replayed">Graf najpogosteje znova ogledanega</string>
     <string name="player_most_replayed_desc">Graf nad vrstico za iskanje z deli videoposnetka, ki si jih ljudje najpogosteje znova ogledajo, iz YouTuba. Priljubljeni videoposnetki ga imajo.</string>
+    <string name="player_auto_chapters">Samodejna poglavja</string>
+    <string name="player_auto_chapters_desc">Poglavja, ki jih YouTube sam ustvari za videoposnetke, ki jim jih ustvarjalec ni dodal. Ustvarjalčeva poglavja so vedno prikazana.</string>
     <string name="add_remove_from_home_rows">Dodaj/odstrani iz razdelka Domov</string>
     <string name="add_channel_to_home">Dodaj kanal v Domov</string>
     <string name="remove_channel_from_home">Odstrani kanal iz Domov</string>

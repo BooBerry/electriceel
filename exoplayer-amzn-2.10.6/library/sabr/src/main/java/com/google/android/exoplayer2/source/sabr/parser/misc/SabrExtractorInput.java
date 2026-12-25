@@ -33,9 +33,10 @@ public final class SabrExtractorInput implements ExtractorInput {
     private int remaining;
     private MediaSegmentDataSabrPart data;
     /**
-     * The init chunk's response was read up to the end of its init segment: the rest isn't
+     * The init chunk's response was read up to the end of its init segment, or a video's up to the last segment it's read for (see
+     * SabrStream#endResponseAfter): the rest isn't
      */
-    private boolean isInitEnded;
+    private boolean isCut;
     /**
      * Each live segment is read from the response's start position (see startsNextFile)
      */
@@ -96,7 +97,7 @@ public final class SabrExtractorInput implements ExtractorInput {
         basePosition = position;
         lastSequenceNumber = -1;
         remaining = C.LENGTH_UNSET;
-        isInitEnded = false;
+        isCut = false;
         hasMedia = false;
         isResponseEnded = false;
         isInitResponseTold = false;
@@ -113,7 +114,7 @@ public final class SabrExtractorInput implements ExtractorInput {
         startPosition = 0;
         input = null;
         data = null;
-        isInitEnded = false;
+        isCut = false;
         position = C.POSITION_UNSET;
         lastSequenceNumber = -1;
         remaining = C.LENGTH_UNSET;
@@ -134,12 +135,12 @@ public final class SabrExtractorInput implements ExtractorInput {
      * @return whether the response ends here: the extractor's read is its end
      */
     public boolean endInitResponseAtSample() {
-        if (isInitEnded || !sabrStream.isInitRequest() || !sabrStream.isLive() || !sabrStream.hasResponsePolicy()) {
+        if (isCut || !sabrStream.isInitRequest() || !sabrStream.isLive() || !sabrStream.hasResponsePolicy()) {
             return false;
         }
 
         tellInitResponse("read to its first sample, the rest skipped");
-        isInitEnded = true;
+        isCut = true;
         data = null; // the rest of its segment isn't read
         maybeThrowBackoffRequested(); // its policy came already
 
@@ -256,7 +257,7 @@ public final class SabrExtractorInput implements ExtractorInput {
                 }
             }
 
-            if (isInitEnded) {
+            if (isCut) {
                 break;
             }
 
@@ -271,8 +272,18 @@ public final class SabrExtractorInput implements ExtractorInput {
             if (sabrPart instanceof MediaSegmentEndSabrPart && ((MediaSegmentEndSabrPart) sabrPart).isInitSegment
                     && sabrStream.isInitRequest() && !isInitReadToEnd()) {
                 tellInitResponse("read to its init segment, the rest skipped");
-                isInitEnded = true;
+                isCut = true;
                 maybeThrowBackoffRequested(); // its policy came before the init segment
+                break;
+            }
+
+            // The next segment comes from another response, asked for at the same time (see SabrStream#endResponseAfter)
+            if (sabrPart instanceof MediaSegmentEndSabrPart && !((MediaSegmentEndSabrPart) sabrPart).isInitSegment
+                    && ((MediaSegmentEndSabrPart) sabrPart).sequenceNumber == sabrStream.getResponseLastSequenceNumber()) {
+                Log.d(TAG, "Response read to segment %s, the rest skipped", ((MediaSegmentEndSabrPart) sabrPart).sequenceNumber);
+                isCut = true;
+                maybeThrowBackoffRequested();
+                maybeThrowAttestationPending();
                 break;
             }
 

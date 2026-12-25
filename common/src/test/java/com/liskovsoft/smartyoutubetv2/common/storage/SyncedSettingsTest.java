@@ -5,6 +5,7 @@ import android.content.Context;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
@@ -89,6 +90,8 @@ public class SyncedSettingsTest {
         clocks.setDateEnabled(clocks.isDateEnabled());
         MostReplayedData mostReplayed = MostReplayedData.instance(mContext);
         mostReplayed.setShowEnabled(mostReplayed.isShowEnabled());
+        AutoChaptersData autoChapters = AutoChaptersData.instance(mContext);
+        autoChapters.setShowEnabled(autoChapters.isShowEnabled());
         mPrefs.persistPendingData();
 
         Set<String> keys = new HashSet<>();

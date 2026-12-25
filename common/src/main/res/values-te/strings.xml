@@ -1072,6 +1072,8 @@
     <string name="player_info_cards_desc">సృష్టికర్త వీడియో మధ్యలో ఉంచే వీడియోలు, ప్లేలిస్ట్‌లు, ఛానెల్‌లు, లింక్‌లు పై మూలలో కొన్ని సెకన్లు కనిపిస్తాయి. ఒకటి ఎంచుకోవడానికి పైకి నొక్కండి.</string>
     <string name="player_most_replayed">ఎక్కువగా మళ్లీ చూసిన భాగాల గ్రాఫ్</string>
     <string name="player_most_replayed_desc">సీక్ బార్ పైన, వీడియోలో ప్రజలు ఎక్కువగా మళ్లీ చూసే భాగాల గ్రాఫ్, YouTube నుండి. ప్రజాదరణ పొందిన వీడియోలకు ఇది ఉంటుంది.</string>
+    <string name="player_auto_chapters">ఆటోమేటిక్ అధ్యాయాలు</string>
+    <string name="player_auto_chapters_desc">సృష్టికర్త అధ్యాయాలు జోడించని వీడియోలకు YouTube స్వయంగా రూపొందించే అధ్యాయాలు. సృష్టికర్త అధ్యాయాలు ఎల్లప్పుడూ కనిపిస్తాయి.</string>
     <string name="add_remove_from_home_rows">హోమ్‌కు జోడించు/తీసివేయి</string>
     <string name="add_channel_to_home">ఛానెల్‌ను హోమ్‌కు జోడించండి</string>
     <string name="remove_channel_from_home">ఛానెల్‌ను హోమ్ నుండి తీసివేయండి</string>

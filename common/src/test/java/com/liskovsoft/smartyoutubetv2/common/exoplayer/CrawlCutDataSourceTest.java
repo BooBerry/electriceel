@@ -162,6 +162,30 @@ public class CrawlCutDataSourceTest {
         mSource.close();
     }
 
+    /**
+     * yuliskov/SmartTube #6700, Xu4QvXqRGh0: a 4K60 video of 27.7 Mbps that the edge hadn't cached came in blocks of 2 MiB, one every 750 ms
+     * (22 Mbps), on a line whose cached responses came at several hundred. Every host and session sends it so.
+     */
+    @Test
+    public void aResponsePacedInBlocksIsntCut() throws Exception {
+        CrawlCutDataSource.sAverageBitrates = id -> 27_724;
+
+        for (int i = 0; i < 3; i++) {
+            assertNull(read(MEDIA, 4 * 1024 * 1024, 100, 10)); // 336 Mbps
+            mSource.close();
+        }
+
+        assertNull(read(MEDIA, 2 * 1024 * 1024, 750, 16));
+        mSource.close();
+        // Its slowest blocks, a second apart (17 Mbps)
+        assertNull(read(MEDIA, 2 * 1024 * 1024, 1_000, 16));
+        mSource.close();
+
+        // Of the same video on the same line, a crawl is one still: KQTV8EAX #2's 5.5 Mbps
+        assertNotNull(read(MEDIA, 69_000, 100, 100));
+        mSource.close();
+    }
+
     @Test
     public void aLiveStreamsResponseIsntCut() throws Exception {
         loadFast(3);

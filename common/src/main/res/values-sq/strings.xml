@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Videot, listat, kanalet dhe lidhjet që një krijues vendos në mes të videos, të shfaqura disa sekonda në cepin e sipërm. Shtyp lart për të zgjedhur.</string>
     <string name="player_most_replayed">Grafiku i pjesëve më të rishikuara</string>
     <string name="player_most_replayed_desc">Një grafik mbi shiritin e kërkimit me pjesët e videos që njerëzit i rishikojnë më shumë, nga YouTube. Videot e njohura e kanë.</string>
+    <string name="player_auto_chapters">Kapituj automatikë</string>
+    <string name="player_auto_chapters_desc">Kapitujt që YouTube i krijon vetë për videot ku krijuesi nuk ka shtuar asnjë. Kapitujt e krijuesit shfaqen gjithmonë.</string>
     <string name="add_remove_from_home_rows">Shto/Hiq nga Kryefaqja</string>
     <string name="add_channel_to_home">Shto kanalin në Kryefaqe</string>
     <string name="remove_channel_from_home">Hiq kanalin nga Kryefaqja</string>

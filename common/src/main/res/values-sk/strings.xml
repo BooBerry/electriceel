@@ -1527,6 +1527,8 @@
     <string name="player_info_cards_desc">Videá, playlisty, kanály a odkazy, ktoré autor vloží do videa, na pár sekúnd v hornom rohu. Stlačte hore a jeden vyberte.</string>
     <string name="player_most_replayed">Graf najčastejšie prehrávaných častí</string>
     <string name="player_most_replayed_desc">Graf nad posuvníkom s časťami videa, ktoré si ľudia najčastejšie pozrú znova, z YouTube. Majú ho obľúbené videá.</string>
+    <string name="player_auto_chapters">Automatické kapitoly</string>
+    <string name="player_auto_chapters_desc">Kapitoly, ktoré YouTube sám vytvára pri videách, ku ktorým ich autor nepridal. Kapitoly od autora sa zobrazujú vždy.</string>
     <string name="add_remove_from_home_rows">Pridať/Odstrániť z Domova</string>
     <string name="add_channel_to_home">Pridať kanál na Domov</string>
     <string name="remove_channel_from_home">Odstrániť kanál z Domov</string>

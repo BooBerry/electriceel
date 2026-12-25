@@ -1530,6 +1530,8 @@
     <string name="player_info_cards_desc">Відео, плейлисти, канали й посилання, які автор додає посеред відео, на кілька секунд у верхньому куті. Натисніть угору, щоб вибрати.</string>
     <string name="player_most_replayed">Графік найпереглядуваніших моментів</string>
     <string name="player_most_replayed_desc">Графік над смугою перемотування: які частини відео переглядають повторно найчастіше, за даними YouTube. Є в популярних відео.</string>
+    <string name="player_auto_chapters">Автоматичні епізоди</string>
+    <string name="player_auto_chapters_desc">Епізоди, які YouTube сам створює для відео, якщо автор їх не додав. Епізоди автора показуються завжди.</string>
     <string name="add_remove_from_home_rows">Додати/Видалити з Головної</string>
     <string name="add_channel_to_home">Додати канал на Головну</string>
     <string name="remove_channel_from_home">Видалити канал з Головної</string>

@@ -190,6 +190,35 @@ final class SabrCdnSelector {
     }
 
     /**
+     * @return the signed URL on one of its hosts, null when it isn't one of them
+     */
+    public synchronized @Nullable String getUrl(String host) {
+        int index = findCandidateIndex("https://" + host + "/");
+
+        return index >= 0 ? candidateUrls.get(index) : null;
+    }
+
+    /**
+     * Another URL of the same video on each of the signed URL's hosts (see GoogleVideoHosts#withServersOf), the current one first
+     */
+    public synchronized List<String> toHosts(String url) {
+        List<String> result = new ArrayList<>();
+
+        for (int i = 0; i < candidateUrls.size(); i++) {
+            String candidateUrl = candidateUrls.get((selectedIndex + i) % candidateUrls.size());
+            String hostUrl = GoogleVideoHosts.withServersOf(url, candidateUrl);
+
+            if (hostUrl != null) {
+                result.add(hostUrl);
+            } else if (GoogleVideoHosts.isSameServer(GoogleVideoHosts.getHost(url), GoogleVideoHosts.getHost(candidateUrl))) {
+                result.add(url);
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Whether the URL's host is one of the signed URL's (see #maybeAdvance), not one a redirect sent a stream to
      */
     public synchronized boolean isCandidate(@Nullable String url) {

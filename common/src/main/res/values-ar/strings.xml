@@ -1581,6 +1581,8 @@
     <string name="player_info_cards_desc">الفيديوهات وقوائم التشغيل والقنوات والروابط التي يضعها صانع المحتوى أثناء الفيديو، تظهر لثوانٍ في الزاوية العلوية. اضغط لأعلى لاختيار واحدة.</string>
     <string name="player_most_replayed">رسم الأجزاء الأكثر إعادة للمشاهدة</string>
     <string name="player_most_replayed_desc">رسم فوق شريط التقديم يبيّن أجزاء الفيديو التي يعيد الناس مشاهدتها أكثر، من YouTube. للفيديوهات الرائجة رسم كهذا.</string>
+    <string name="player_auto_chapters">الفصول التلقائية</string>
+    <string name="player_auto_chapters_desc">الفصول التي ينشئها YouTube تلقائيًا للفيديوهات التي لم يضف صانعها فصولًا. تظهر فصول صانع المحتوى دائمًا.</string>
     <string name="add_remove_from_home_rows">إضافة/إزالة من الصفحة الرئيسية</string>
     <string name="add_channel_to_home">إضافة القناة إلى الصفحة الرئيسية</string>
     <string name="remove_channel_from_home">إزالة القناة من الصفحة الرئيسية</string>

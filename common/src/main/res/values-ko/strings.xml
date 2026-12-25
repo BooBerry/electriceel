@@ -1455,6 +1455,8 @@
     <string name="player_info_cards_desc">크리에이터가 동영상 중간에 넣은 동영상, 재생목록, 채널, 링크를 위쪽 모서리에 몇 초 동안 표시합니다. 위를 눌러 선택하세요.</string>
     <string name="player_most_replayed">가장 많이 다시 본 구간 그래프</string>
     <string name="player_most_replayed_desc">탐색 바 위에 사람들이 가장 많이 다시 보는 동영상 부분을 보여 주는 그래프입니다(YouTube 제공). 인기 동영상에 있습니다.</string>
+    <string name="player_auto_chapters">자동 챕터</string>
+    <string name="player_auto_chapters_desc">크리에이터가 챕터를 추가하지 않은 동영상에 YouTube가 직접 만드는 챕터. 크리에이터가 추가한 챕터는 항상 표시됩니다.</string>
     <string name="add_remove_from_home_rows">홈에 추가/제거</string>
     <string name="add_channel_to_home">채널을 홈에 추가</string>
     <string name="remove_channel_from_home">채널을 홈에서 제거</string>

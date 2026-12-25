@@ -1357,6 +1357,8 @@
     <string name="player_info_cards_desc">Yaradıcının videonun ortasına qoyduğu videolar, pleylistlər, kanallar və linklər yuxarı küncdə bir neçə saniyə göstərilir. Birini seçmək üçün yuxarı basın.</string>
     <string name="player_most_replayed">Ən çox təkrar izlənilənlər qrafiki</string>
     <string name="player_most_replayed_desc">Axtarış zolağının üzərində videonun ən çox təkrar izlənilən hissələrini göstərən qrafik, YouTube-dan. Populyar videolarda olur.</string>
+    <string name="player_auto_chapters">Avtomatik fəsillər</string>
+    <string name="player_auto_chapters_desc">Müəllifi fəsil əlavə etməyən videolar üçün YouTube-un özünün yaratdığı fəsillər. Müəllifin öz fəsilləri həmişə göstərilir.</string>
     <string name="add_remove_from_home_rows">Ev bölməsinə əlavə et/çıxar</string>
     <string name="add_channel_to_home">Kanalı Ev bölməsinə əlavə et</string>
     <string name="remove_channel_from_home">Kanalı Ev bölməsindən sil</string>

@@ -74,16 +74,18 @@ public class ExoPlayerInitializerTest {
     }
 
     /**
-     * Medium is as before: the time first, ExoPlayer's default bytes
+     * 30 s of a 4K60 scene of 100 Mbps are 375 MB. The responses asked for ahead load such scenes faster than before, and count toward
+     * the same bytes (see SabrVodPrefetcher).
      */
     @Test
-    public void mediumIsAsBefore() throws Exception {
+    public void mediumIsHeldToTheHeapsBytesToo() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_MEDIUM);
         ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
 
         DefaultLoadControl control = createLoadControl(initializer);
 
-        assertTrue((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
+        assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
+        assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
         assertEquals(0L, control.getBackBufferDurationUs());
         assertEquals(30_000_000L, getField(control, "maxBufferUs"));
     }

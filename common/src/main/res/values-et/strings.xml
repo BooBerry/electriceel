@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Videod, esitusloendid, kanalid ja lingid, mille looja video keskele lisab, kuvatakse mõne sekundi ülanurgas. Ühe valimiseks vajuta üles.</string>
     <string name="player_most_replayed">Enim uuesti vaadatud osade graafik</string>
     <string name="player_most_replayed_desc">Graafik kerimisriba kohal video osadest, mida inimesed kõige rohkem uuesti vaatavad, YouTube\'ist. Populaarsetel videotel on see olemas.</string>
+    <string name="player_auto_chapters">Automaatsed peatükid</string>
+    <string name="player_auto_chapters_desc">Peatükid, mille YouTube loob ise videotele, millele autor pole neid lisanud. Autori enda peatükid kuvatakse alati.</string>
     <string name="add_remove_from_home_rows">Lisa/Eemalda Avalehelt</string>
     <string name="add_channel_to_home">Lisa kanal avalehele</string>
     <string name="remove_channel_from_home">Eemalda kanal avalehelt</string>

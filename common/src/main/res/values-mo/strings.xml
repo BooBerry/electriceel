@@ -1409,6 +1409,8 @@
     <string name="player_info_cards_desc">Videoclipurile, playlisturile, canalele și linkurile puse de un creator în timpul videoclipului, afișate câteva secunde în colțul de sus. Apăsați sus pentru a alege unul.</string>
     <string name="player_most_replayed">Graficul celor mai revăzute momente</string>
     <string name="player_most_replayed_desc">Un grafic deasupra barei de derulare cu părțile videoclipului pe care oamenii le revăd cel mai des, de la YouTube. Videoclipurile populare au unul.</string>
+    <string name="player_auto_chapters">Capitole automate</string>
+    <string name="player_auto_chapters_desc">Capitolele pe care YouTube le creează singur pentru videoclipurile la care creatorul nu a adăugat niciunul. Cele ale creatorului apar mereu.</string>
     <plurals name="seconds">
         <item quantity="one">%s secundă</item>
         <item quantity="few">%s secunde</item>

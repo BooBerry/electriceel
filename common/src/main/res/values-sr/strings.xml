@@ -1503,6 +1503,8 @@
     <string name="player_info_cards_desc">Видео снимци, листе, канали и линкови које аутор стави усред видеа, приказани неколико секунди у горњем углу. Притисните горе за избор.</string>
     <string name="player_most_replayed">Графикон најчешће поново гледаног</string>
     <string name="player_most_replayed_desc">Графикон изнад траке за премотавање са деловима видеа које људи најчешће поново гледају, са YouTube-а. Популарни видео снимци га имају.</string>
+    <string name="player_auto_chapters">Аутоматска поглавља</string>
+    <string name="player_auto_chapters_desc">Поглавља која YouTube сам прави за видее којима их аутор није додао. Поглавља аутора се увек приказују.</string>
     <string name="add_remove_from_home_rows">Додај/уклони са Почетне</string>
     <string name="add_channel_to_home">Додај канал на Почетну</string>
     <string name="remove_channel_from_home">Уклони канал са Почетне</string>

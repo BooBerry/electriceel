@@ -1068,6 +1068,8 @@
     <string name="player_info_cards_desc">Տեսանյութեր, նվագացանկեր, ալիքներ և հղումներ, որոնք հեղինակը դնում է տեսանյութի ընթացքում, մի քանի վայրկյան վերին անկյունում։ Սեղմեք վերև՝ ընտրելու համար։</string>
     <string name="player_most_replayed">Ամենաշատ վերադիտված մասերի գրաֆիկ</string>
     <string name="player_most_replayed_desc">Գրաֆիկ առաջխաղացման գոտու վրա՝ տեսանյութի այն մասերով, որոնք մարդիկ ամենաշատն են վերադիտում, YouTube-ից։ Հայտնի տեսանյութերն ունեն այն։</string>
+    <string name="player_auto_chapters">Ավտոմատ գլուխներ</string>
+    <string name="player_auto_chapters_desc">Գլուխները, որոնք YouTube-ն ինքն է ստեղծում այն տեսանյութերի համար, որոնց հեղինակը գլուխներ չի ավելացրել։ Հեղինակի գլուխները միշտ ցուցադրվում են։</string>
     <string name="add_remove_from_home_rows">Ավելացնել/Հեռացնել Գլխավոր էջից</string>
     <string name="add_channel_to_home">Ավելացնել ալիքը Գլխավոր էջին</string>
     <string name="remove_channel_from_home">Հեռացնել ալիքը Գլխավոր էջից</string>

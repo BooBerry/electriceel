@@ -1400,6 +1400,8 @@
   <string name="player_info_cards_desc">ვიდეოები, ფლეილისტები, არხები და ბმულები, რომლებსაც ავტორი ვიდეოს შუაში სვამს, რამდენიმე წამით ზედა კუთხეში. ასარჩევად დააჭირეთ ზემოთ.</string>
   <string name="player_most_replayed">ყველაზე ხშირად გადახედილი ნაწილების გრაფიკი</string>
   <string name="player_most_replayed_desc">გრაფიკი გადახვევის ზოლის ზემოთ ვიდეოს იმ ნაწილებით, რომლებსაც ხალხი ყველაზე ხშირად ხელახლა უყურებს, YouTube-დან. პოპულარულ ვიდეოებს აქვთ.</string>
+  <string name="player_auto_chapters">ავტომატური ეპიზოდები</string>
+  <string name="player_auto_chapters_desc">ეპიზოდები, რომლებსაც YouTube თავად ქმნის ვიდეოებისთვის, რომლებსაც ავტორმა ისინი არ დაუმატა. ავტორის ეპიზოდები ყოველთვის ჩანს.</string>
   <plurals name="seconds">
         <item quantity="one">%s წამი</item>
         <item quantity="other">%s წამი</item>

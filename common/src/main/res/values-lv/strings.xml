@@ -1077,6 +1077,8 @@
     <string name="player_info_cards_desc">Video, saraksti, kanāli un saites, ko autors ievieto video vidū, dažas sekundes augšējā stūrī. Nospiediet uz augšu, lai izvēlētos.</string>
     <string name="player_most_replayed">Visvairāk atkārtoti skatīto daļu grafiks</string>
     <string name="player_most_replayed_desc">Grafiks virs meklēšanas joslas ar video daļām, kuras cilvēki visvairāk skatās atkārtoti, no YouTube. Populāriem video tāds ir.</string>
+    <string name="player_auto_chapters">Automātiskās nodaļas</string>
+    <string name="player_auto_chapters_desc">Nodaļas, ko YouTube pats izveido videoklipiem, kuriem autors tās nav pievienojis. Autora nodaļas tiek rādītas vienmēr.</string>
     <string name="add_remove_from_home_rows">Pievienot/noņemt no Sākuma</string>
     <string name="add_channel_to_home">Pievienot kanālu sadaļai Sākums</string>
     <string name="remove_channel_from_home">Noņemt kanālu no sadaļas Sākums</string>

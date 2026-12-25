@@ -164,6 +164,8 @@ public class ErrorFixerControllerTest {
         getPlayerData().setTempAudioFormat(null);
         // No segment loaded or loading
         VideoStarts.onPrepare();
+        // Nor a line proven fast by another test's responses (see FormatAttempts#getProvenLineKbps)
+        FormatAttempts.resetForTesting();
         // Nor a server asked of: another test's aren't this one's (see FormatAttempts#getHostNumber)
         FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "noHosts");
         FormatAttempts.onRequest("no.host.invalid");
@@ -2551,6 +2553,77 @@ public class ErrorFixerControllerTest {
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
+    }
+
+    /**
+     * Every client's request was refused: the player's title says why and by which host, a message too, once a run. It stayed black,
+     * saying nothing. Waited for as the network.
+     */
+    @Test
+    public void anEmptyFetchSaysWhyWithItsHost() throws Exception {
+        ClientAttempts.clear("refused");
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("TV", new ConnectException("ECONNREFUSED")));
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("WEB", new ConnectException("ECONNREFUSED")));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("refused"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+
+        String shown = "loadFormatInfo error: refused (www.youtube.com)";
+        assertEquals(Arrays.asList(shown, shown), titles);
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals(shown, ShadowToast.getTextOfLatestToast());
+        assertEquals("network_wait", getActions(mLog.readAll().get(0)).get(0));
+    }
+
+    /**
+     * No request failed: there's nothing to say, as before
+     */
+    @Test
+    public void anEmptyFetchWithoutAReasonShowsNothing() throws Exception {
+        ClientAttempts.clear("empty");
+        ClientAttempts.record("empty", ClientAttempts.Attempt.nullResponse("TV"));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("empty"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null"));
+
+        assertEquals(Collections.emptyList(), titles);
+        assertEquals(0, ShadowToast.shownToastCount());
+    }
+
+    /**
+     * What the clients said of the video goes before the request that failed: it's unplayable, not a format error
+     */
+    @Test
+    public void anUnplayableVideosFailedRequestIsntItsReason() throws Exception {
+        ClientAttempts.clear("blocked");
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.unplayable("TV", "UNPLAYABLE", "This live stream recording is not available."));
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("blocked"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: TLS failed (www.google.com)"));
+
+        assertEquals("unplayable", mLog.readAll().get(0).getString("kind"));
+        assertEquals(Collections.singletonList("This live stream recording is not available."), titles);
+    }
+
+    /**
+     * @param titles the player's, in order, as they're set
+     */
+    private static PlaybackView titledPlayerStub(List<Object> titles) {
+        PlaybackView stub = playerStub();
+
+        return (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("setTitle".equals(method.getName())) {
+                        titles.add(args[0]);
+                    }
+
+                    return method.invoke(stub, args);
+                });
     }
 
     /**

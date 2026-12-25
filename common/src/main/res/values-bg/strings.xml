@@ -1479,6 +1479,8 @@
     <string name="player_info_cards_desc">Видеата, плейлистите, каналите и връзките, които автор слага по време на видео, за няколко секунди в горния ъгъл. Натиснете нагоре, за да изберете.</string>
     <string name="player_most_replayed">Графика на най-гледаното отново</string>
     <string name="player_most_replayed_desc">Графика над лентата за превъртане с частите от видеото, които хората гледат отново най-често, от YouTube. Популярните видеоклипове имат такава.</string>
+    <string name="player_auto_chapters">Автоматични глави</string>
+    <string name="player_auto_chapters_desc">Главите, които YouTube сам създава за видеоклипове, чийто автор не е добавил такива. Главите на автора се показват винаги.</string>
     <string name="add_remove_from_home_rows">Добавяне/премахване от Начало</string>
     <string name="add_channel_to_home">Добавяне на канала в Начало</string>
     <string name="remove_channel_from_home">Премахване на канала от Начало</string>
