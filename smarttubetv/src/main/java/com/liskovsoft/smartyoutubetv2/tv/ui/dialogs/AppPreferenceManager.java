@@ -108,7 +108,7 @@ public class AppPreferenceManager {
                 ((MultiSelectListPreference) pref).setValues(createListPreferenceData(category.options).defaultValues);
 
                 if (category.type == OptionCategory.TYPE_CHECKBOX_LIST && mValueSummaries.contains(pref)) {
-                    pref.setSummary(selectedTitles(category.options));
+                    pref.setSummary(selectedTitles(category));
                 }
             } else if (pref instanceof ListPreference) {
                 String value = createListPreferenceData(category.options).defaultValue;
@@ -575,7 +575,7 @@ public class AppPreferenceManager {
         pref.setValues(prefData.defaultValues);
 
         if (category.type == OptionCategory.TYPE_CHECKBOX_LIST) {
-            showValue(pref, selectedTitles(category.options));
+            showValue(pref, selectedTitles(category));
         }
 
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
@@ -633,7 +633,7 @@ public class AppPreferenceManager {
                         item.onSelect(isSelected);
 
                         if (category.type == OptionCategory.TYPE_CHECKBOX_LIST) {
-                            showValue(preference, selectedTitles(category.options));
+                            showValue(preference, selectedTitles(category));
                         }
 
                         return true;
@@ -665,10 +665,14 @@ public class AppPreferenceManager {
         return null;
     }
 
-    private CharSequence selectedTitles(List<OptionItem> items) {
+    private CharSequence selectedTitles(OptionCategory category) {
+        if (category.isMasterOff()) {
+            return mContext.getString(R.string.modern_off);
+        }
+
         List<CharSequence> titles = new ArrayList<>();
 
-        for (OptionItem item : items) {
+        for (OptionItem item : category.options) {
             if (item.isSelected()) {
                 titles.add(item.getTitle());
             }

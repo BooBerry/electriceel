@@ -1731,9 +1731,14 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * The choice a list's page shows first: its radio choice, or its first item checked
+     * The choice a list's page shows first: its radio choice, or its first item checked. FIX (fork): or the switch the others need,
+     * on or off: with the AFR off, its list opened on "Fix FPS", a row that looked like the AFR's switch still on.
      */
     private OptionItem firstSelectedItem(OptionCategory category) {
+        if (category.getMaster() != null) {
+            return category.getMaster();
+        }
+
         int selected = category.options != null && !category.options.isEmpty() ? firstSelected(category) : -1;
         return selected >= 0 ? category.options.get(selected) : null;
     }
@@ -1755,6 +1760,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 int selected = firstSelected(category);
                 return selected != -1 ? category.options.get(selected).getTitle() : null;
             case OptionCategory.TYPE_CHECKBOX_LIST:
+                if (category.isMasterOff()) {
+                    return getContext().getString(R.string.modern_off);
+                }
+
                 // Of the rows with a check only: a list of menus (e.g. Hide content) has no value
                 List<CharSequence> titles = new ArrayList<>();
                 boolean hasChecks = false;

@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs.common;
 
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 /**
@@ -11,17 +12,20 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 public final class PendingSave implements Runnable {
     private final Runnable mSave;
     private volatile boolean mIsPending; // set by a save posted from another thread too
+    private volatile String mSource; // what asked for it, for the settings' log only (see SettingsLog)
 
     public PendingSave(Runnable save) {
         mSave = save;
     }
 
     public void post() {
+        mSource = SettingsLog.joinSources(mIsPending ? mSource : null, SettingsLog.getSource());
         mIsPending = true;
         Utils.post(this);
     }
 
     public void postDelayed(long delayMs) {
+        mSource = SettingsLog.joinSources(mIsPending ? mSource : null, SettingsLog.getSource());
         mIsPending = true;
         Utils.postDelayed(this, delayMs);
     }
@@ -30,6 +34,14 @@ public final class PendingSave implements Runnable {
      * Dropped: the values are read again (another account, or the sync changed them)
      */
     public void cancel() {
+        if (mIsPending) {
+            SettingsLog.recordDropped(mSource);
+        }
+
+        stop();
+    }
+
+    private void stop() {
         mIsPending = false;
         Utils.removeCallbacks(this);
     }
@@ -39,8 +51,8 @@ public final class PendingSave implements Runnable {
      */
     public void flush() {
         if (mIsPending) {
-            cancel();
-            mSave.run();
+            stop();
+            SettingsLog.runSave(mSource, mSave);
         }
     }
 
@@ -51,6 +63,6 @@ public final class PendingSave implements Runnable {
     @Override
     public void run() {
         mIsPending = false;
-        SharedPreferencesBase.writeInBackground(mSave);
+        SharedPreferencesBase.writeInBackground(() -> SettingsLog.runSave(mSource, mSave));
     }
 }

@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -217,7 +218,24 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         initSubtitleStyles();
         initDefaultFormats();
         restoreState();
+        DebuggingData.instance(context); // the log is on once it's read
+        SettingsLog.record("App started: AFR " + SettingsLog.toOnOff(mIsAfrEnabled) + " was saved");
         replaceUnplayablePreset();
+    }
+
+    /**
+     * Read again, told in the log when it changes the AFR
+     */
+    private void restoreStateAgain(String reason) {
+        boolean wasEnabled = mIsAfrEnabled;
+
+        mPersistStateInt.cancel();
+        restoreState();
+
+        if (wasEnabled != mIsAfrEnabled) {
+            SettingsLog.record("Read again (" + reason + "): AFR " + SettingsLog.toOnOff(mIsAfrEnabled) + ", was "
+                    + SettingsLog.toOnOff(wasEnabled));
+        }
     }
 
     /**
@@ -491,6 +509,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAfrEnabled(boolean enabled) {
+        SettingsLog.recordWithSource("AFR set: " + SettingsLog.toOnOff(enabled) + ", was "
+                + SettingsLog.toOnOff(mIsAfrEnabled));
         mIsAfrEnabled = enabled;
         persistState();
     }
@@ -1440,12 +1460,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileChanged() {
-        mPersistStateInt.cancel();
-
         // reset on profile change
         mSpeeds.clear();
 
-        restoreState();
+        restoreStateAgain("account changed");
         clearKeptModeIfOff();
         // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
         Utils.post(mReplaceUnplayablePreset);
@@ -1478,8 +1496,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void onProfileDataSynced(Set<String> keys) {
         // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
         if (keys.contains(VIDEO_PLAYER_DATA)) {
-            mPersistStateInt.cancel();
-            restoreState();
+            restoreStateAgain("settings synced");
             // The same profile, its unlock already read (and not synced, see SyncedSettings)
             replaceUnplayablePreset();
             onDataChange();

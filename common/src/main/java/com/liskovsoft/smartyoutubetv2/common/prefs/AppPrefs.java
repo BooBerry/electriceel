@@ -14,6 +14,7 @@ import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 
@@ -393,6 +394,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
     @Override
     public void onAccountChanged(Account account) {
+        SettingsLog.record("Account selected: the settings are read again");
         copySharedProfiles(MediaServiceManager.instance().getAccounts());
         boolean isFromNone = account != null && isNoneProfile();
 
@@ -654,6 +656,10 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     public void setProfileData(String key, String data) {
+        if (SettingsLog.isEnabled()) {
+            SettingsLog.recordSave(key, getData(getProfileKey(key)), data);
+        }
+
         setData(getProfileKey(key), data);
     }
 
@@ -797,6 +803,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
      * After the storage sync changed data keys of the selected profile: their owners read them again. On the main thread.
      */
     public void onProfileDataSynced(Set<String> keys) {
+        SettingsLog.record("Synced: " + keys);
         // E.g. from a device with a version before Hide streams from Subscriptions moved
         Set<String> migrated = keys.contains(HideContentData.HIDE_CONTENT_DATA) ? migrateHiddenStreams() : Collections.emptySet();
         Set<String> changed = keys;

@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.Aut
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
@@ -26,6 +27,7 @@ public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void show(Runnable onFinish) {
+        SettingsLog.record("Settings opened: AFR " + SettingsLog.toOnOff(mPlayerData.isAfrEnabled()));
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.auto_frame_rate),
                 this::appendRows, onFinish);
     }

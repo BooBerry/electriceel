@@ -24,6 +24,7 @@
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
+- Settings logging: records which settings change and what changed them, to find out why one doesn't stay as set. Kept on the device, never sent (Settings > Debugging, off by default)
 - Try the next decoder when one fails: a video whose decoder can't start plays on the next one, usually the software decoder (Settings > Player > Developer options, off by default)
 - Auto takes the real format over YouTube's AI-upscaled one of the same resolution
 - The HLS Premium formats aren't merged in when the video already has YouTube's own (DASH and SABR)

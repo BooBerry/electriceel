@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
@@ -44,6 +45,7 @@ public class DebuggingData extends DataSaverBase {
      * The window being sent and its key, "<window>|<key>" (see #getSubmissionKey), empty when none is pending
      */
     private static final int PENDING_SUBMISSION = 11;
+    private static final int SETTINGS_LOG = 12;
     /**
      * This install's history of submissions: never another install's (see #onBackupRestored)
      */
@@ -51,9 +53,12 @@ public class DebuggingData extends DataSaverBase {
             LAST_SUBMITTED_START_TS, LAST_SUBMITTED_DATA_API_CALL_TS, PENDING_SUBMISSION};
     private static final String KEYS_DELIM = ",";
     private static DebuggingData sInstance;
+    private final Context mContext;
 
     private DebuggingData(Context context) {
         super(context, true);
+        SettingsLog.setEnabled(context, isSettingsLogEnabled());
+        mContext = context.getApplicationContext();
     }
 
     public static synchronized DebuggingData instance(Context context) {
@@ -111,6 +116,18 @@ public class DebuggingData extends DataSaverBase {
 
     public synchronized void setSuperLoggingEnabled(boolean enable) {
         setBoolean(SUPER_LOGGING, enable);
+    }
+
+    /**
+     * The settings changed, and what changed them, are recorded on the device (see SettingsLog)
+     */
+    public synchronized boolean isSettingsLogEnabled() {
+        return getBoolean(SETTINGS_LOG, false);
+    }
+
+    public synchronized void setSettingsLogEnabled(boolean enable) {
+        SettingsLog.setEnabled(mContext, enable);
+        setBoolean(SETTINGS_LOG, enable);
     }
 
     /**

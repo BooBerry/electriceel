@@ -71,6 +71,18 @@ public class DebuggingDataTest {
     }
 
     @Test
+    public void theSettingsLogIsOffByDefaultAndCanBeTurnedOn() {
+        assertFalse(getData().isSettingsLogEnabled());
+
+        getData().setSettingsLogEnabled(true);
+        ShadowLooper.shadowMainLooper().idle();
+        DebuggingData.resetInstanceForTesting();
+
+        assertTrue(getData().isSettingsLogEnabled());
+        getData().setSettingsLogEnabled(false);
+    }
+
+    @Test
     public void theLastSubmissionIsKept() {
         assertNull(getData().getLastSubmissionId());
         assertEquals(0, getData().getLastSubmittedFailureTs());

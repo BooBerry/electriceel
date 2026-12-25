@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs.common;
 import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -167,6 +168,10 @@ public abstract class DataSaverBase extends DataChangeBase {
         if (mIsProfileData) {
             mAppPrefs.setProfileData(mDataKey, data);
         } else {
+            if (SettingsLog.isEnabled()) {
+                SettingsLog.recordSave(mDataKey, mAppPrefs.getData(mDataKey), data);
+            }
+
             mAppPrefs.setData(mDataKey, data);
         }
     }

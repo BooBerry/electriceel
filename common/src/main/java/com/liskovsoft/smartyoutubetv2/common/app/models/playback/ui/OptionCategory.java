@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -100,6 +101,32 @@ public class OptionCategory {
         ArrayList<OptionItem> items = new ArrayList<>();
         items.add(item);
         return new OptionCategory(null, items, TYPE_SINGLE_BUTTON);
+    }
+
+    /**
+     * The first item of a checked list, when all the others require it (see {@link OptionItem#setRequired}), e.g. the auto frame rate's
+     * switch: with it off, the others do nothing. Null: none.
+     */
+    public OptionItem getMaster() {
+        if (type != TYPE_CHECKBOX_LIST || options == null || options.size() < 2) {
+            return null;
+        }
+
+        OptionItem master = options.get(0);
+
+        for (OptionItem item : options.subList(1, options.size())) {
+            if (item.getRequired() == null || !Arrays.asList(item.getRequired()).contains(master)) {
+                return null;
+            }
+        }
+
+        return master;
+    }
+
+    public boolean isMasterOff() {
+        OptionItem master = getMaster();
+
+        return master != null && !master.isSelected();
     }
 
     public static OptionCategory from(int id, int type, CharSequence title, List<OptionItem> options) {

@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.BlackBox;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.JsonHighlighter;
@@ -24,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
 
 import io.reactivex.disposables.Disposable;
 
@@ -36,6 +38,7 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
      */
     private static Disposable sSubmitAction;
     private static Disposable sPreviewAction;
+    private static Disposable sSettingsLogAction;
     private static final String TAG = DebuggingSettingsPresenter.class.getSimpleName();
     private static final int MAX_PREVIEW_CHARS = 20_000;
     /**
@@ -149,6 +152,20 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 },
                 mDebuggingData.isSuperLoggingEnabled()));
 
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.settings_log),
+                context.getString(R.string.settings_log_desc),
+                option -> {
+                    mDebuggingData.setSettingsLogEnabled(option.isSelected());
+
+                    if (!option.isSelected()) {
+                        SettingsLog.clear();
+                    }
+                },
+                mDebuggingData.isSettingsLogEnabled()));
+
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.settings_log_show),
+                option -> showSettingsLog())));
+
         KeyTesterPresenter.appendRows(context, settingsPresenter);
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_on_startup),
@@ -252,6 +269,34 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
         dialogPresenter.appendLongTextCategory(context.getString(R.string.submit_data_preview), UiOptionItem.from(text), false);
         dialogPresenter.setId(DEBUGGING_ID);
         dialogPresenter.showDialog(context.getString(R.string.submit_data_preview));
+    }
+
+    private void showSettingsLog() {
+        if (RxHelper.isAnyActionRunning(sSettingsLogAction)) {
+            return;
+        }
+
+        sSettingsLogAction = RxHelper.execute(RxHelper.fromCallable(SettingsLog::readAll), this::showSettingsLog,
+                error -> Log.e(TAG, "Can't read the settings' log: %s", error.getMessage()));
+    }
+
+    /**
+     * Newest first, cut short: a dialog this long is slow on a TV
+     */
+    private void showSettingsLog(List<String> lines) {
+        Context context = getContext();
+
+        if (context == null) {
+            return;
+        }
+
+        String text = lines.isEmpty() ? context.getString(R.string.settings_log_empty) : TextUtils.join("\n\n", lines);
+        String title = context.getString(R.string.settings_log_show);
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(context);
+        dialogPresenter.appendLongTextCategory(title,
+                UiOptionItem.from(text.length() > MAX_PREVIEW_CHARS ? text.substring(0, MAX_PREVIEW_CHARS) : text), false);
+        dialogPresenter.setId(DEBUGGING_ID);
+        dialogPresenter.showDialog(title);
     }
 
     private void showSubmitted(String id) {

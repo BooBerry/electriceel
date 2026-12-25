@@ -1427,18 +1427,73 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * With the AFR off nothing is kept: "Disabled" is the option chosen, whatever the keep mode left on
+     * The keep mode chosen stays the one chosen with the AFR off, for when it's on
      */
     @Test
-    public void theKeepOptionIsDisabledWithTheAfrOff() throws Exception {
+    public void theKeepOptionIsShownWithTheAfrOff() throws Exception {
         keepModeSetUp(true);
         getPlayerData().setAfrEnabled(false);
 
         OptionCategory list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
                 getPlayerData());
 
-        assertTrue(list.options.get(0).isSelected());
-        assertFalse(list.options.get(1).isSelected());
+        assertFalse(list.options.get(0).isSelected());
+        assertTrue(list.options.get(1).isSelected());
+    }
+
+    /**
+     * The AFR turned off came back on with any pause chosen, "Never" and the one already chosen too
+     */
+    @Test
+    public void aPauseChosenLeavesTheAfrOff() {
+        getPlayerData().setAfrEnabled(false);
+        OptionCategory list = AutoFrameRateController.createAutoFrameRatePauseCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
+
+        for (int option : new int[] {0, 1, 2}) {
+            list.options.get(option).onSelect(true);
+            assertFalse("Option " + option, getPlayerData().isAfrEnabled());
+        }
+
+        assertEquals(250, getPlayerData().getAfrPauseMs());
+
+        getPlayerData().setAfrEnabled(true);
+        list.options.get(0).onSelect(true);
+        assertTrue(getPlayerData().isAfrEnabled());
+    }
+
+    @Test
+    public void aKeepModeChosenLeavesTheAfrOff() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setAfrEnabled(false);
+        OptionCategory list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
+
+        for (com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem item : list.options) {
+            item.onSelect(true);
+            assertFalse(item.getTitle().toString(), getPlayerData().isAfrEnabled());
+        }
+
+        assertTrue(getPlayerData().isAfrKeepModeEnabled());
+        assertEquals(60, getPlayerData().getAfrKeepModeMinRate());
+    }
+
+    /**
+     * The AFR turned off with the player's button: its list in the player's menu, made when the player was shown, had it still on
+     */
+    @Test
+    public void thePlayersMenuShowsTheAfrAsItIsNow() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        List<com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem> menu = new TestController(true).createMenuOptions();
+
+        getPlayerData().setAfrEnabled(false);
+        menu.get(0).onSelect(true);
+
+        List<OptionCategory> shown = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
+                .instance(RuntimeEnvironment.getApplication()).getCategories();
+        assertEquals(1, shown.size());
+        assertFalse(shown.get(0).options.get(0).isSelected());
+        assertTrue(shown.get(0).isMasterOff());
     }
 
     private static boolean hasOption(OptionCategory category, String title) {

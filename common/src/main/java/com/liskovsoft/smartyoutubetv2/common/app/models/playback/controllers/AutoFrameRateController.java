@@ -9,11 +9,13 @@ import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.core.util.Supplier;
 
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.video.VideoFrameReleaseTimeHelper;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -23,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
@@ -1561,55 +1564,52 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         AutoFrameRateHelper.instance(getContext());
 
         // FIX: as read, not read again at each resume: the modes are read again for each video with the AFR on (see
-        // updateHintAndBackend). The menus are made again at each resume though, and two read the display's modes for their items (see
-        // createAutoFrameRateSkipRefreshRatesCategory, createAutoFrameRateModesCategory), with the AFR off too: a read each.
+        // updateHintAndBackend)
         if (mAutoFrameRateHelper.isSupportedAsRead() && getContext() != null) {
-            OptionCategory afrCategory = createAutoFrameRateCategory(
-                    getContext(), PlayerData.instance(getContext()),
-                    () -> {}, this::onResolutionSwitchClick, this::onFpsCorrectionClick, this::onDoubleRefreshRateClick, this::onSkip24RateClick);
-
-            OptionCategory afrPauseCategory = createAutoFrameRatePauseCategory(
-                    getContext(), PlayerData.instance(getContext()));
-
-            OptionCategory keepModeCategory = createAutoFrameRateKeepModeCategory(getContext(), PlayerData.instance(getContext()));
-            OptionCategory skipFrameRatesCategory = createAutoFrameRateSkipFrameRatesCategory(getContext(),
-                    PlayerData.instance(getContext()));
-            OptionCategory skipRefreshRatesCategory = createAutoFrameRateSkipRefreshRatesCategory(getContext(),
-                    PlayerData.instance(getContext()));
-            OptionCategory modesCategory = createAutoFrameRateModesCategory(getContext());
-
-            // Create nested dialogs
-
-            List<OptionItem> options = new ArrayList<>();
-            options.add(UiOptionItem.from(afrCategory.title, optionItem -> {
-                AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
-                dialogPresenter.appendCategory(afrCategory);
-                dialogPresenter.showDialog(afrCategory.title);
-            }));
-            options.add(UiOptionItem.from(afrPauseCategory.title, optionItem -> {
-                AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
-                dialogPresenter.appendCategory(afrPauseCategory);
-                dialogPresenter.showDialog(afrPauseCategory.title);
-            }));
-            for (OptionCategory category : new OptionCategory[] {keepModeCategory, skipFrameRatesCategory, skipRefreshRatesCategory}) {
-                options.add(UiOptionItem.from(category.title, optionItem -> {
-                    AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
-                    dialogPresenter.appendCategory(category);
-                    dialogPresenter.showDialog(category.title);
-                }));
-            }
-            options.add(UiOptionItem.from(modesCategory.title, optionItem -> {
-                AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
-                dialogPresenter.appendCategory(modesCategory);
-                dialogPresenter.showDialog(modesCategory.title);
-            }));
-
-            mHQDialogController.addCategory(OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_STRING_LIST, getContext().getString(R.string.auto_frame_rate), options));
+            mHQDialogController.addCategory(OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_STRING_LIST, getContext().getString(R.string.auto_frame_rate), createMenuOptions()));
             mHQDialogController.addOnDialogHide(mApplyAfr); // Apply NEW Settings on dialog close
         } else {
             mHQDialogController.removeCategory(AUTO_FRAME_RATE_ID);
             mHQDialogController.removeOnDialogHide(mApplyAfr);
         }
+    }
+
+    @VisibleForTesting
+    List<OptionItem> createMenuOptions() {
+        // FIX (fork): each list is made as it's opened. Made at each resume, it showed the AFR as it was then: still on after it was
+        // turned off with the player's button. Two of them read the display's modes too, which each resume waited for.
+        List<OptionItem> options = new ArrayList<>();
+        options.add(createMenuOption(R.string.auto_frame_rate, () -> {
+            PlayerData playerData = PlayerData.instance(getContext());
+            SettingsLog.record("Player's menu opened: AFR " + SettingsLog.toOnOff(playerData.isAfrEnabled()));
+            return createAutoFrameRateCategory(getContext(), playerData,
+                    () -> {}, this::onResolutionSwitchClick, this::onFpsCorrectionClick, this::onDoubleRefreshRateClick,
+                    this::onSkip24RateClick);
+        }));
+        options.add(createMenuOption(R.string.auto_frame_rate_pause,
+                () -> createAutoFrameRatePauseCategory(getContext(), PlayerData.instance(getContext()))));
+        options.add(createMenuOption(R.string.auto_frame_rate_keep_mode,
+                () -> createAutoFrameRateKeepModeCategory(getContext(), PlayerData.instance(getContext()))));
+        options.add(createMenuOption(R.string.auto_frame_rate_skip_frame_rates,
+                () -> createAutoFrameRateSkipFrameRatesCategory(getContext(), PlayerData.instance(getContext()))));
+        options.add(createMenuOption(R.string.auto_frame_rate_skip_refresh_rates,
+                () -> createAutoFrameRateSkipRefreshRatesCategory(getContext(), PlayerData.instance(getContext()))));
+        options.add(createMenuOption(R.string.auto_frame_rate_modes, () -> createAutoFrameRateModesCategory(getContext())));
+
+        return options;
+    }
+
+    private OptionItem createMenuOption(int titleResId, Supplier<OptionCategory> list) {
+        return UiOptionItem.from(getContext().getString(titleResId), optionItem -> {
+            if (getContext() == null) {
+                return;
+            }
+
+            OptionCategory category = list.get();
+            AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+            dialogPresenter.appendCategory(category);
+            dialogPresenter.showDialog(category.title);
+        });
     }
 
     public static OptionCategory createAutoFrameRateCategory(Context context, PlayerData playerData) {
@@ -1682,7 +1682,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             options.add(UiOptionItem.from(optionTitle,
                     optionItem -> {
                         playerData.setAfrPauseMs(pauseMs);
-                        playerData.setAfrEnabled(true);
+                        warnIfAfrOff(context, playerData);
                     },
                     pauseMs == playerData.getAfrPauseMs()));
 
@@ -1691,7 +1691,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_pause_auto),
                         optionItem -> {
                             playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
-                            playerData.setAfrEnabled(true);
+                            warnIfAfrOff(context, playerData);
                         },
                         playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO));
             }
@@ -1701,14 +1701,24 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
+     * FIX (fork): a pause or a keep mode chosen turned the AFR on, even the one already chosen, with its switch still shown off: the AFR
+     * turned off came back on. It's only told now, as the options under the switch do (see OptionItem#setRequired).
+     */
+    private static void warnIfAfrOff(Context context, PlayerData playerData) {
+        if (!playerData.isAfrEnabled()) {
+            MessageHelpers.showMessage(context, context.getString(R.string.require_checked, context.getString(R.string.auto_frame_rate)));
+        }
+    }
+
+    /**
      * "Keep the refresh rate after leaving the player": off, or the lowest refresh rate kept (see PlayerData#getAfrKeepModeMinRate),
      * e.g. 50 Hz and above keeps the 50 Hz of a 25 fps video, and lets the display go back to its own after a 24 Hz one
      */
     public static OptionCategory createAutoFrameRateKeepModeCategory(Context context, PlayerData playerData) {
         String title = context.getString(R.string.auto_frame_rate_keep_mode);
         List<OptionItem> options = new ArrayList<>();
-        // FIX: with the AFR off nothing is kept: "Disabled" is the one chosen, not the keep mode left on (chosen, it turns the AFR on)
-        boolean isKeeping = playerData.isAfrKeepModeEnabled() && playerData.isAfrEnabled();
+        // With the AFR off nothing is kept, and the one chosen is for when it's on, as the pause
+        boolean isKeeping = playerData.isAfrKeepModeEnabled();
 
         options.add(UiOptionItem.from(context.getString(R.string.option_disabled), optionItem -> {
             playerData.setAfrKeepModeEnabled(false);
@@ -1717,23 +1727,23 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_keep_mode_any),
                 context.getString(R.string.auto_frame_rate_keep_mode_desc),
-                optionItem -> setKeepMode(playerData, 0), isKeeping && playerData.getAfrKeepModeMinRate() <= 0));
+                optionItem -> setKeepMode(context, playerData, 0), isKeeping && playerData.getAfrKeepModeMinRate() <= 0));
 
         for (int minRate : KEEP_MODE_MIN_RATES) {
             options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_keep_mode_min, minRate),
-                    optionItem -> setKeepMode(playerData, minRate), isKeeping && playerData.getAfrKeepModeMinRate() == minRate));
+                    optionItem -> setKeepMode(context, playerData, minRate), isKeeping && playerData.getAfrKeepModeMinRate() == minRate));
         }
 
         return OptionCategory.from(AUTO_FRAME_RATE_KEEP_MODE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }
 
     /**
-     * The keep mode on with the lowest rate kept, the AFR on as with a pause chosen. A mode kept below it is let go now.
+     * The keep mode on with the lowest rate kept. A mode kept below it is let go now.
      */
-    private static void setKeepMode(PlayerData playerData, int minRate) {
+    private static void setKeepMode(Context context, PlayerData playerData, int minRate) {
         playerData.setAfrKeepModeMinRate(minRate);
         playerData.setAfrKeepModeEnabled(true);
-        playerData.setAfrEnabled(true);
+        warnIfAfrOff(context, playerData);
 
         ModeSyncManager.instance().clearKeptModeIfNotKept(minRate, playerData.getAfrSkipRefreshRates());
     }
