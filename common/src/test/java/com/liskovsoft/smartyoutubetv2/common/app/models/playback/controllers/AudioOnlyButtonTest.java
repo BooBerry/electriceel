@@ -144,6 +144,26 @@ public class AudioOnlyButtonTest {
         assertEquals("the click before's only", 1, controller.afr.applies);
     }
 
+    /**
+     * AFR-08: the AFR button's state is an old one (the AFR turned off in the player's menu): the click turns the AFR on all the same
+     */
+    @Test
+    public void afrClick_goesByTheSetting() {
+        getData().setAfrEnabled(false);
+        TestController controller = new TestController();
+
+        controller.onButtonClicked(R.id.action_afr, PlayerUI.BUTTON_ON);
+
+        assertTrue(getData().isAfrEnabled());
+        assertEquals(1, controller.afr.applies);
+        assertEquals(PlayerUI.BUTTON_ON, (int) controller.player.buttonStates.get(R.id.action_afr));
+
+        controller.onButtonClicked(R.id.action_afr, PlayerUI.BUTTON_ON);
+
+        assertFalse(getData().isAfrEnabled());
+        assertEquals(PlayerUI.BUTTON_OFF, (int) controller.player.buttonStates.get(R.id.action_afr));
+    }
+
     @Test
     public void otherButtons_leaveTheVideo() {
         TestController controller = new TestController();

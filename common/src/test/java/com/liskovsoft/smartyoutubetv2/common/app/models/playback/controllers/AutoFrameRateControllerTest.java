@@ -3,8 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.app.Activity;
 import android.content.Intent;
 
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -61,6 +64,9 @@ public class AutoFrameRateControllerTest {
     private boolean mSavedFpsCorrection;
     private FormatItem mVideoFormat;
     private Video mVideo;
+    private long mDurationMs = 600_000; // not a Short
+    private boolean mIsInPip;
+    private Integer mAfrButton;
 
     @Before
     public void setUp() {
@@ -1683,9 +1689,10 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrEnabled(true);
         TestController controller = new TestController(true);
         controller.mSkipApply = true;
+        mVideo = new Video();
 
         controller.onEngineReleased();
-        controller.onVideoLoaded(null);
+        controller.onVideoLoaded(mVideo);
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
 
         assertFalse(isAfrStopSent());
@@ -1706,13 +1713,372 @@ public class AutoFrameRateControllerTest {
     }
 
     private static boolean isAfrStopSent() {
+        return countSent(".STOP_AFR") > 0;
+    }
+
+    private static int countSent(String action) {
+        int count = 0;
+
         for (Intent intent : shadowOf(RuntimeEnvironment.getApplication()).getBroadcastIntents()) {
-            if (intent.getAction() != null && intent.getAction().endsWith(".STOP_AFR")) {
-                return true;
+            if (intent.getAction() != null && intent.getAction().endsWith(action)) {
+                count++;
             }
         }
 
-        return false;
+        return count;
+    }
+
+    /**
+     * AFR-06: the daemon started for a video is stopped as the AFR is turned off, once
+     */
+    @Test
+    public void theAfrTurnedOffStopsTheAfrDaemon() throws Exception {
+        TestController controller = appliedSetUp(60);
+        assertEquals(1, countSent(".START_AFR"));
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+        controller.applyAfr();
+        controller.onEngineReleased();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-06: turned off in the settings, and the player left without the AFR applied again
+     */
+    @Test
+    public void thePlayerLeftWithTheAfrTurnedOffStopsTheAfrDaemon() throws Exception {
+        TestController controller = appliedSetUp(60);
+
+        getPlayerData().setAfrEnabled(false);
+        controller.onEngineReleased();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-06: the next video is one the AFR skips: it takes no pending stop back
+     */
+    @Test
+    public void aVideoSkippedNextStopsTheAfrDaemon() throws Exception {
+        getPlayerData().setAfrSkipFrameRate(48_000, true);
+        TestController controller = appliedSetUp(60);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
+
+        controller.onEngineReleased();
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+        assertEquals(1, countSent(".START_AFR"));
+    }
+
+    /**
+     * AFR-06: Audio only on: no frames to match
+     */
+    @Test
+    public void audioOnlyStopsTheAfrDaemon() throws Exception {
+        TestController controller = appliedSetUp(60);
+
+        getPlayerData().setVideoOff(true);
+        controller.applyAfr();
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-05: a track of a frame rate skipped: the AFR applied for it at once, the daemon stopped, though the display shows it evenly.
+     * Then one that isn't skipped: started again.
+     */
+    @Test
+    public void aTrackSkippedAndNotAnyMoreIsAppliedFor() throws Exception {
+        TestController controller = appliedSetUp(60);
+        controller.mPlayedEvenly = true;
+        controller.mHintSent = true;
+        controller.mIsAppAfrActive = true;
+        getPlayerData().setAfrSkipFrameRate(48_000, true);
+        controller.mAfrApplied = 0;
+
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
+        controller.onTrackChanged(mVideoFormat);
+        controller.onTrackChanged(mVideoFormat);
+
+        assertEquals(1, controller.mAfrApplied);
+        assertEquals(1, countSent(".STOP_AFR"));
+
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false);
+        controller.onTrackChanged(mVideoFormat);
+
+        assertEquals(2, controller.mAfrApplied);
+        assertEquals(2, countSent(".START_AFR"));
+    }
+
+    /**
+     * AFR-05: the track changed to a skipped one during a hold: looked at once let go
+     */
+    @Test
+    public void aTrackSkippedDuringTheHoldIsAppliedForOnceLetGo() throws Exception {
+        TestController controller = appliedSetUp(60);
+        controller.mPlayedEvenly = true;
+        getPlayerData().setAfrSkipFrameRate(48_000, true);
+        controller.onModeStart(MODE_60HZ, false);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
+
+        controller.onTrackChanged(mVideoFormat);
+
+        assertEquals(0, countSent(".STOP_AFR"));
+
+        controller.onModeEnd(true);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-05: the track changed in PIP: applied for once shown full screen
+     */
+    @Test
+    public void aTrackSkippedInPipIsAppliedForOnceShown() throws Exception {
+        TestController controller = appliedSetUp(60);
+        getPlayerData().setAfrSkipFrameRate(48_000, true);
+        enterPip(controller);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
+        controller.onTrackChanged(mVideoFormat);
+        assertEquals(0, countSent(".STOP_AFR"));
+
+        leavePip(controller);
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-07: into PIP while the AFR waits for the frame rate: timed in PIP it isn't applied, and once shown it is, once
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aFrameRateTimedInPipIsAppliedOnceShown() throws Exception {
+        TestController controller = frameRateTimedSetUp(60f, 60f, 60_000f / 1_001f);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS); // applied, and waiting for the rate
+        enterPip(controller);
+        controller.mAfrApplied = 0;
+
+        ((ExoFormatItem) mVideoFormat).setMeasuredFrameRate(59.94f);
+        controller.onFrameRateMeasured();
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+        assertEquals(0, countSent(".START_AFR"));
+
+        leavePip(controller);
+        controller.onPlayerShown(); // resumed too
+
+        assertEquals(1, controller.mAfrApplied);
+        assertEquals(1, countSent(".START_AFR"));
+    }
+
+    /**
+     * AFR-07: a video loaded in PIP: the daemon isn't started till it's shown full screen
+     */
+    @Test
+    public void aVideoLoadedInPipIsAppliedOnceShown() throws Exception {
+        TestController controller = appliedSetUp(60);
+        enterPip(controller);
+
+        controller.onNewVideo(mVideo);
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".START_AFR"));
+
+        leavePip(controller);
+
+        assertEquals(2, countSent(".START_AFR"));
+    }
+
+    private void enterPip(TestController controller) {
+        mIsInPip = true;
+        controller.mIsPlayerShown = false;
+        controller.onPlayerHidden();
+    }
+
+    private void leavePip(TestController controller) {
+        mIsInPip = false;
+        controller.mIsPlayerShown = true;
+        controller.onPlayerShown();
+    }
+
+    /**
+     * AFR-04: turned off, the original mode is asked for once, then the window asks for none
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOffRestoresTheDisplayOnce() throws Exception {
+        // In Robolectric the display stays in its first mode, of id 0, which a window asks for none with
+        TestController controller = windowSetUp(24f, 60f, 50f);
+        Mode firstMode = AutoFrameRateHelper.instance(null).getOriginalMode();
+        setOriginalMode(new Mode(1, firstMode.getPhysicalWidth(), firstMode.getPhysicalHeight(), 60f));
+        controller.applyAfr();
+        assertEquals(2, getWindowMode(controller));
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(1, getWindowMode(controller));
+
+        controller.onModeEnd(true);
+        controller.applyAfr(); // the next video's
+
+        assertEquals(0, getWindowMode(controller));
+    }
+
+    /**
+     * AFR-04: turned off away from the player, and the display's mode changed in the system: the next video leaves it
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aVideoWithTheAfrOffLeavesTheDisplay() throws Exception {
+        TestController controller = windowSetUp(60f, 50f);
+        controller.applyAfr();
+        getPlayerData().setAfrEnabled(false);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get(); // the player opened again
+        setDisplayRates(50f, 60f);
+
+        controller.applyAfr();
+        controller.applyAfr();
+
+        assertEquals(0, getWindowMode(controller));
+        assertNull(AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * AFR-04: on again: the display's mode now is the original
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOnAgainTakesTheDisplaysModeAsTheOriginal() throws Exception {
+        TestController controller = windowSetUp(60f, 50f);
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+        setDisplayRates(50f, 60f);
+
+        getPlayerData().setAfrEnabled(true);
+        controller.applyAfr();
+
+        assertEquals(50f, AutoFrameRateHelper.instance(null).getOriginalMode().getRefreshRate(), 0.01f);
+    }
+
+    /**
+     * A 25 fps video in a player opened with the AFR on, on a display of these refresh rates, in the first one
+     */
+    private TestController windowSetUp(float... refreshRates) throws Exception {
+        setDisplayRates(refreshRates);
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,25,avc1", false);
+        mVideo = new Video();
+        controller.onInit();
+        restoreStateController(controller);
+
+        return controller;
+    }
+
+    private static void restoreStateController(TestController controller) throws Exception {
+        Field field = AutoFrameRateController.class.getDeclaredField("mStateController");
+        field.setAccessible(true);
+
+        if (field.get(controller) == null) { // none to find in onInit
+            field.set(controller, new VideoStateController() {
+                @Override
+                public PlaybackView getPlayer() {
+                    return controller.getPlayer();
+                }
+            });
+        }
+    }
+
+    private static int getWindowMode(TestController controller) {
+        return controller.mActivity.getWindow().getAttributes().preferredDisplayModeId;
+    }
+
+    /**
+     * AFR-10: a duration not known isn't a Short's; one known is
+     */
+    @Test
+    public void aDurationNotKnownIsntSkipped() throws Exception {
+        TestController controller = appliedSetUp(60);
+        assertEquals(1, countSent(".START_AFR"));
+
+        mDurationMs = -1;
+        controller.applyAfr();
+
+        assertEquals(2, countSent(".START_AFR"));
+        assertEquals(0, countSent(".STOP_AFR"));
+
+        mDurationMs = 20_000;
+        controller.applyAfr();
+
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * AFR-08: the player's button shows the AFR as it is, turned on or off elsewhere (e.g. in the player's menu)
+     */
+    @Test
+    public void theButtonShowsTheAfrAsItIs() throws Exception {
+        TestController controller = appliedSetUp(60);
+        assertEquals(Integer.valueOf(PlayerUI.BUTTON_ON), mAfrButton);
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(Integer.valueOf(PlayerUI.BUTTON_OFF), mAfrButton);
+    }
+
+    /**
+     * AFR-09: the rate the display tells a little otherwise since is shown skipped, and let go of
+     */
+    @Test
+    public void aSkippedRateToldOtherwiseIsShownAndLetGo() throws Exception {
+        int rateMilli = Math.round(new UhdHelper(RuntimeEnvironment.getApplication()).getSupportedModes()[0].getRefreshRate() * 1000);
+        getPlayerData().setAfrSkipRefreshRate(rateMilli - 1, true);
+
+        OptionItem option = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData()).options.get(0);
+
+        assertTrue(option.isSelected());
+
+        option.onSelect(false);
+
+        assertEquals(Collections.emptyList(), getPlayerData().getAfrSkipRefreshRates());
+    }
+
+    @Test
+    public void ratesToldALittleApartAreListedOnce() {
+        assertEquals(Arrays.asList(23_976, 24_000, 59_939, 60_000), AutoFrameRateController.getModeRates(new Mode[] {
+                new Mode(1, 3840, 2160, 60f), new Mode(2, 3840, 2160, 59.939f), new Mode(3, 1920, 1080, 59.94f),
+                new Mode(4, 3840, 2160, 24f), new Mode(5, 3840, 2160, 23.976f)}));
+    }
+
+    /**
+     * A video of the frame rate loaded, the AFR applied for it
+     */
+    private TestController appliedSetUp(int frameRate) throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080," + frameRate + ",avc1", false);
+        mVideo = new Video();
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        return controller;
     }
 
     /**
@@ -2313,7 +2679,11 @@ public class AutoFrameRateControllerTest {
                     } else if (method.getName().equals("getVideo")) {
                         return mVideo;
                     } else if (method.getName().equals("getDurationMs") && mVideo != null) {
-                        return 600_000L; // not a Short
+                        return mDurationMs;
+                    } else if (method.getName().equals("isInPIPMode")) {
+                        return mIsInPip;
+                    } else if (method.getName().equals("setButtonState") && (Integer) args[0] == R.id.action_afr) {
+                        mAfrButton = (Integer) args[1];
                     }
 
                     Class<?> type = method.getReturnType();

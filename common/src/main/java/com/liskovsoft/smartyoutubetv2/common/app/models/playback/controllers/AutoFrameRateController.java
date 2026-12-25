@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.SystemClock;
+import android.view.Window;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -20,6 +21,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -133,6 +135,22 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mWasAfrEnabled;
     /**
+     * The AFR was off since the original mode was saved: the display may be in another one since (see renewOriginalMode)
+     */
+    private boolean mIsOriginalModeOld;
+    /**
+     * The AFR is to be applied for the video (see applyAfrDelayed), and wasn't yet
+     */
+    private boolean mIsApplyPending;
+    /**
+     * The AFR wasn't applied for the video as the player was in PIP: applied once it's shown full screen (see onPlayerShown)
+     */
+    private boolean mIsApplyMissed;
+    /**
+     * The AFR daemon was sent a start, and no stop since (see TvQuickActions)
+     */
+    private boolean mIsAfrDaemonStarted;
+    /**
      * The AFR waits for the video's frame rate timed till then at most (see SystemClock#uptimeMillis)
      */
     private long mFrameRateWaitEndMs;
@@ -238,6 +256,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()
                 && (!mModeSyncManager.isKeepingMode() || mAutoFrameRateHelper.getOriginalMode() == null)) {
             mAutoFrameRateHelper.saveOriginalState(getActivity());
+            mIsOriginalModeOld = false;
         }
         updateResample();
         FrameRateMeter.setOnMeasured(mOnFrameRateMeasured);
@@ -282,6 +301,19 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * for and told as at a video's load (see onVideoLoaded). Nothing when the display is in the video's mode (e.g. after a dialog).
      */
     public void onPlayerShown() {
+        if (mIsVideoLoaded && getPlayer() != null && !getPlayer().isInPIPMode() && mStateController != null && !mIsHeld && !mIsPlayBlocked) {
+            // FIX (fork): the track changed in PIP to one the AFR skips, or not any more
+            if (applyIfSkipChanged()) {
+                return;
+            }
+
+            // FIX (fork): not applied in PIP (see onPlayerHidden). One that switches is held for, below.
+            if (mIsApplyMissed && !isVideoModeMissing()) {
+                applyAfr();
+                return;
+            }
+        }
+
         // FIX: the surface's frame rate cleared in PIP (see onPlayerHidden) is told again
         if (mIsVideoLoaded && getPlayer() != null && !isFrameRateHintSent() && isFrameRateTold()) {
             updateHintAndBackend();
@@ -307,6 +339,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         Utils.removeCallbacks(mApplyAfr);
+        // FIX (fork): nor once the video's frame rate is timed (see onFrameRateMeasured): it applied the AFR in PIP
+        mIsFrameRateAwaited = false;
+        mIsApplyMissed |= mIsApplyPending;
+        mIsApplyPending = false;
         Utils.removeCallbacks(mCheckSystemSwitch);
         mSystemSwitchMode = null;
         cancelPendingSwitch();
@@ -361,6 +397,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mRateSkipped = null;
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
         Utils.removeCallbacks(mApplyAfr);
+        mIsApplyPending = false;
+        mIsApplyMissed = false;
         mIsFrameRateAwaited = false;
         mIsFrameRateCheckPending = false;
         mIsTrackCheckPending = false;
@@ -391,11 +429,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mFrameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS;
         mIsFrameRateCheckPending = false;
         mIsTrackCheckPending = false;
-        // FIX: the AFR daemon's stop for the engine released (see onEngineReleased) isn't sent once a video is loaded: it switched the
-        // display back, and the start (see applyAfr) to the video's mode again
-        Utils.removeCallbacks(mApplyAfrStop);
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         Mode targetMode = updateHintAndBackend();
+
+        // FIX: the AFR daemon's stop for the engine released (see onEngineReleased) isn't sent once a video is loaded: it switched the
+        // display back, and the start (see applyAfr) to the video's mode again. FIX (fork): sent for one the AFR isn't applied for.
+        if (getPlayerData().isAfrEnabled() && !skipAfr()) {
+            Utils.removeCallbacks(mApplyAfrStop);
+        }
 
         // A block left over without a new video (e.g. the same one loaded again): the play state the load skipped for it, and the
         // controls with it, are restored as it's let go (see VideoStateController#blockPlay)
@@ -559,6 +600,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
+        // FIX (fork): a track the AFR skips kept the mode and the surface's frame rate of the one before
+        if (applyIfSkipChanged()) {
+            return;
+        }
+
         // The surface's frame rate and the overlay's backend for the track: e.g. cleared with Audio only on (see skipAfr)
         if (!isFrameRateHintSent()) {
             updateHintAndBackend();
@@ -577,6 +623,28 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         Log.d(TAG, "Video track changed: applying the AFR again");
         applyAfrAgain();
+    }
+
+    /**
+     * The AFR applied for a video it skips now for its rate (see mRateSkipped), the original mode restored, or doesn't skip any more
+     *
+     * @return true if applied
+     */
+    private boolean applyIfSkipChanged() {
+        String rateSkipped = getFrameRateSkipped();
+
+        if (rateSkipped == null && isRefreshRateSkipChecked()) {
+            mAutoFrameRateHelper.setSkippedRefreshRates(getPlayerData().getAfrSkipRefreshRates());
+            rateSkipped = getRefreshRateSkipped(mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat()));
+        }
+
+        if ((rateSkipped != null) == (mRateSkipped != null)) {
+            return false;
+        }
+
+        Log.d(TAG, "Rate skipped: %s: applying the AFR again", rateSkipped);
+        applyAfr();
+        return true;
     }
 
     /**
@@ -790,6 +858,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.removeCallbacks(mPlaybackResumeHandler);
         Utils.removeCallbacks(mCheckSystemSwitch);
         mSystemSwitchMode = null;
+        mIsApplyPending = false;
+        mIsApplyMissed = false;
         mIsFrameRateAwaited = false;
         mIsFrameRateCheckPending = false;
         mIsTrackCheckPending = false;
@@ -812,7 +882,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // DisplaySyncHelper#saveOriginalState)
         mAutoFrameRateHelper.onDisplayGoingBack();
 
-        if (getPlayerData().isAfrEnabled()) {
+        // FIX (fork): one started is stopped with the AFR turned off since too
+        if (getPlayerData().isAfrEnabled() || mIsAfrDaemonStarted) {
             applyAfrStopDelayed();
         }
     }
@@ -822,6 +893,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     private void applyAfrStop() {
+        mIsAfrDaemonStarted = false;
         // Send data to AFR daemon via tvQuickActions app
         TvQuickActions.sendStopAFR(getContext());
     }
@@ -852,6 +924,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * Sometimes AFR is not working on activity startup. Trying to fix with delay.
      */
     private void applyAfrDelayed() {
+        mIsApplyPending = true;
         Utils.postDelayed(mApplyAfr, AUTO_FRAME_RATE_DELAY_MS);
     }
 
@@ -865,25 +938,39 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // the AFR as it closes, and its frame rate correction, resolution switch, double refresh rate and Skip 24 fps waited for the player
         // to be shown again (see onViewResumed)
         syncSettings();
+        updateAfrButton();
 
         // Applied once the video's frame rate is timed, if soon: the display isn't switched for 60 fps, then again for 59.94
         mIsFrameRateAwaited = isFrameRateAwaited();
 
         if (mIsFrameRateAwaited) {
+            mIsApplyPending = true;
             Utils.postDelayed(mApplyAfr, Math.max(0, mFrameRateWaitEndMs - SystemClock.uptimeMillis()));
             return;
         }
 
+        mIsApplyPending = false;
+        mIsApplyMissed = false;
         updateHintAndBackend(); // the switch works its mode out again, with the display's mode as it is then
         updateResample();
 
-        if (isEmbedPreviewWithAfr()) {
+        if (isEmbedPlayer()) { // the display isn't the preview's (see isEmbedPreviewWithAfr)
             return;
         }
 
-        mWasAfrEnabled = getPlayerData().isAfrEnabled();
+        boolean isEnabled = getPlayerData().isAfrEnabled();
+        boolean wasEnabled = mWasAfrEnabled;
+        mWasAfrEnabled = isEnabled;
 
-        if (!skipAfr() && getPlayerData().isAfrEnabled()) {
+        if (!skipAfr() && isEnabled) {
+            // FIX (fork): a video loaded in PIP: neither the display nor the AFR daemon is told, till it's shown full screen
+            if (getPlayer().isInPIPMode()) {
+                mIsApplyMissed = true;
+                restorePlayback("player hidden");
+                releasePlayback("player hidden");
+                return;
+            }
+
             // The AFR turned on after the player started (see onInit): the display's mode before its first switch is the original
             if (mAutoFrameRateHelper.getOriginalMode() == null) {
                 mAutoFrameRateHelper.saveOriginalState(getActivity());
@@ -892,15 +979,80 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             FormatItem videoFormat = getPlayer().getVideoFormat();
             applyAfr(videoFormat, false);
             // Send data to AFR daemon via tvQuickActions app
-            TvQuickActions.sendStartAFR(getContext(), videoFormat);
+            if (videoFormat != null) {
+                Utils.removeCallbacks(mApplyAfrStop);
+                TvQuickActions.sendStartAFR(getContext(), videoFormat);
+                mIsAfrDaemonStarted = true;
+            }
         } else {
+            // FIX (fork): the AFR turned off, or a video it skips: the daemon stayed in the mode of the video before
+            if (mIsAfrDaemonStarted) {
+                Utils.removeCallbacks(mApplyAfrStop);
+                applyAfrStop();
+            }
+
             // FIX: the video was stopped at load for a switch that isn't made now (e.g. the AFR turned off meanwhile): a restore that
             // switches stops it again (see onModeStart), one that doesn't left it stopped for good with a pause chosen by the user.
             // FIX: let go after the restore asked, not before: a switch back held for at load (see isModeSwitchComing) played on into it.
-            if (!restoreAfr()) {
+            if (!(isEnabled ? restoreAfr() : endAfr(wasEnabled))) {
                 restorePlayback("no mode switch");
                 releasePlayback("cancelled");
             }
+        }
+    }
+
+    /**
+     * With the AFR off: the original mode restored once as it's turned off, if the player's window asks for a mode. Then it asks for
+     * none. FIX (fork): each video with the AFR off had the original mode restored, though the display was the user's to set since (e.g.
+     * 50 Hz chosen in the system went back to 60).
+     *
+     * @return true if the display is switched back (see onModeStart)
+     */
+    private boolean endAfr(boolean wasEnabled) {
+        if (wasEnabled && (mRequestedMode != null || UhdHelper.isModeAsked(getWindow()))) {
+            return restoreAfr();
+        }
+
+        mModeSyncManager.clearKeptMode();
+
+        if (mRequestedMode == null && UhdHelper.isModeAsked(getWindow())) { // restored before
+            mAutoFrameRateHelper.releaseMode(getActivity());
+        }
+
+        return false;
+    }
+
+    @Nullable
+    private Window getWindow() {
+        Activity activity = getActivity();
+
+        return activity != null ? activity.getWindow() : null;
+    }
+
+    /**
+     * FIX (fork): the AFR on again: the display's mode now is the original, before the video's is told or asked for. The one from
+     * before it was turned off was restored. Not a mode kept, nor one the display is still going back from (see
+     * DisplaySyncHelper#saveOriginalState).
+     */
+    private void renewOriginalMode() {
+        if (!mIsOriginalModeOld || isEmbedPlayer() || getActivity() == null) {
+            return;
+        }
+
+        mIsOriginalModeOld = false;
+
+        if (!mModeSyncManager.isKeepingMode() || mAutoFrameRateHelper.getOriginalMode() == null) {
+            mAutoFrameRateHelper.saveOriginalState(getActivity());
+        }
+    }
+
+    /**
+     * FIX (fork): the player's button shows the AFR as it is: it kept the state of the video's start when turned on or off in the
+     * player's menu, and its first click changed nothing
+     */
+    private void updateAfrButton() {
+        if (!isEmbedPlayer()) {
+            getPlayer().setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
     }
 
@@ -1015,7 +1167,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @VisibleForTesting
     Mode updateHintAndBackend() {
         AutoFrameRateHelper.instance(getContext());
-        if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
+        if (getPlayerData() != null && !getPlayerData().isAfrEnabled()) {
+            mIsOriginalModeOld = true;
+        } else if (getPlayerData() != null) {
+            renewOriginalMode();
             mAutoFrameRateHelper.isSupported();
             // No call to the system: the rates the video's mode isn't of (see getRefreshRateSkipped)
             mAutoFrameRateHelper.setSkippedRefreshRates(getPlayerData().getAfrSkipRefreshRates());
@@ -1792,14 +1947,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                         ModeSyncManager.instance().clearKeptModeIfNotKept(playerData.getAfrKeepModeMinRate(),
                                 playerData.getAfrSkipRefreshRates());
                     },
-                    playerData.getAfrSkipRefreshRates().contains(rateMilli)));
+                    isListedRefreshRate(rateMilli / 1000f, playerData.getAfrSkipRefreshRates())));
         }
 
         return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, title, options);
     }
 
     /**
-     * The refresh rates of the modes, each once, lowest first, in thousandths of Hz (e.g. 47952)
+     * The refresh rates of the modes, each once (see UhdHelper#isSameRate), lowest first, in thousandths of Hz (e.g. 47952)
      */
     @VisibleForTesting
     static List<Integer> getModeRates(@Nullable Mode[] modes) {
@@ -1812,7 +1967,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         for (Mode mode : modes) {
             int rateMilli = Math.round(mode.getRefreshRate() * 1000);
 
-            if (rateMilli > 0 && !result.contains(rateMilli)) {
+            if (rateMilli > 0 && !isListedRefreshRate(rateMilli / 1000f, result)) {
                 result.add(rateMilli);
             }
         }
@@ -1846,7 +2001,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
         // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
-        return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
+        return isEmbedPlayer() || isNoLongerThan(SHORTS_DURATION_MIN_MS) || isSkipShortsPrefs()
                 || getPlayerData().isVideoOff() || mRateSkipped != null;
     }
 
@@ -1945,6 +2100,15 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     private boolean isSkipShortsPrefs() {
-        return getPlayerData().isSkipShortsEnabled() && (getPlayer().getVideo().isShorts || getPlayer().getDurationMs() <= SHORTS_DURATION_MAX_MS);
+        return getPlayerData().isSkipShortsEnabled() && (getPlayer().getVideo().isShorts || isNoLongerThan(SHORTS_DURATION_MAX_MS));
+    }
+
+    /**
+     * FIX (fork): a duration not known (e.g. of a live stream) isn't a short one: the AFR was skipped
+     */
+    private boolean isNoLongerThan(long maxDurationMs) {
+        long durationMs = getPlayer().getDurationMs();
+
+        return durationMs > 0 && durationMs <= maxDurationMs;
     }
 }

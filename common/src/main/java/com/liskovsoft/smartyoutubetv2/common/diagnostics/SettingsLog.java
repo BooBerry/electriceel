@@ -138,7 +138,7 @@ public final class SettingsLog {
     }
 
     /**
-     * The fields a save changes, by their index, e.g. "Saved video_player_data: 16: true -> false". None changed: not recorded.
+     * The fields a save changes, by their index, e.g. "Saving video_player_data: 16: true -> false". None changed: not recorded.
      *
      * @param key of the settings, without the account's profile
      */
@@ -151,7 +151,7 @@ public final class SettingsLog {
 
         if (changes != null) {
             String source = sSaveSource.get();
-            record("Saved " + key + ": " + changes + ", by " + (source != null ? source : getSource()));
+            record("Saving " + key + ": " + changes + ", by " + (source != null ? source : getSource()));
         }
     }
 

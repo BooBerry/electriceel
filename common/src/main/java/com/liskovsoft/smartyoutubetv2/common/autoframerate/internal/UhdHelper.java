@@ -727,6 +727,13 @@ public class UhdHelper {
     }
 
     /**
+     * The window asks for a mode of the display
+     */
+    public static boolean isModeAsked(@Nullable Window window) {
+        return window != null && Build.VERSION.SDK_INT >= 23 && window.getAttributes().preferredDisplayModeId != 0;
+    }
+
+    /**
      * Takes back the mode asked for the window (see setPreferredDisplayModeId): the display is the system's to choose again once the
      * window has been laid out
      *

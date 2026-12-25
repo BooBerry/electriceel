@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
@@ -1146,6 +1147,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAfrSkipRefreshRate(int rateMilli, boolean skip) {
+        // FIX (fork): and the ones it's the same as (see UhdHelper#isSameRate): the display may tell 59.94 Hz as 59.939 since, which was
+        // shown not skipped, and couldn't be let go of
+        for (int i = mAfrSkipRefreshRates.size() - 1; i >= 0; i--) {
+            if (UhdHelper.isSameRate(mAfrSkipRefreshRates.get(i) / 1000f, rateMilli / 1000f)) {
+                mAfrSkipRefreshRates.remove(i);
+            }
+        }
+
         setListed(mAfrSkipRefreshRates, rateMilli, skip);
         persistSkipRates();
     }

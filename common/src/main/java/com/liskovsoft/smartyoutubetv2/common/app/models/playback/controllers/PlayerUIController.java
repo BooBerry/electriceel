@@ -846,6 +846,7 @@ public class PlayerUIController extends BasePlayerController {
         enableUiAutoHideTimeout();
         applySoundOffButtonState();
         applyAudioOnlyButtonState();
+        applyAfrButtonState();
     }
 
     @Override
@@ -921,7 +922,7 @@ public class PlayerUIController extends BasePlayerController {
         setSubtitleButtonState();
         player.setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
         player.setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        player.setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        applyAfrButtonState();
     }
 
     @Override
@@ -1352,7 +1353,9 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.action_clocks) {
             applyClocksAutoHide(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
-            applyAfr(buttonState);
+            // FIX (fork): from the setting, not the button's state
+            getPlayerData().setAfrEnabled(!getPlayerData().isAfrEnabled());
+            applyAfr();
         } else if (buttonId == R.id.action_repeat) {
             applyRepeatMode(buttonState);
         } else if (buttonId == R.id.action_channel) {
@@ -1408,7 +1411,7 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.action_sound_off) {
             showSoundOffDialog();
         } else if (buttonId == R.id.action_afr) {
-            AutoFrameRateSettingsPresenter.instance(getContext()).show(() -> applyAfr(getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON));
+            AutoFrameRateSettingsPresenter.instance(getContext()).show(this::applyAfr);
         } else if (buttonId == R.id.action_repeat) {
             showPlaybackModeDialog();
         } else if (buttonId == R.id.lb_control_closed_captioning) {
@@ -1971,14 +1974,22 @@ public class PlayerUIController extends BasePlayerController {
         }
     }
 
-    private void applyAfr(int buttonState) {
+    private void applyAfr() {
         if (getPlayer() == null) {
             return;
         }
 
-        getPlayerData().setAfrEnabled(buttonState == PlayerUI.BUTTON_OFF);
         getController(AutoFrameRateController.class).applyAfr();
-        getPlayer().setButtonState(R.id.action_afr, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        applyAfrButtonState();
+    }
+
+    /**
+     * Read from the settings: the AFR may be turned on or off elsewhere (e.g. the player's menu)
+     */
+    private void applyAfrButtonState() {
+        if (getPlayer() != null) {
+            getPlayer().setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        }
     }
 
     private void applyRepeatMode(int buttonState) {

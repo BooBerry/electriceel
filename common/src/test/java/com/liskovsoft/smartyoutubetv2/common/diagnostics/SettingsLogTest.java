@@ -52,7 +52,7 @@ public class SettingsLogTest {
         List<String> lines = SettingsLog.readAll();
 
         assertEquals(lines.toString(), 2, lines.size());
-        assertTrue(lines.get(0), lines.get(0).contains(" Saved video_player_data: 16: true -> false, by PlayerData.setAfrEnabled:"));
+        assertTrue(lines.get(0), lines.get(0).contains(" Saving video_player_data: 16: true -> false, by PlayerData.setAfrEnabled:"));
         assertTrue(lines.get(0), lines.get(0).contains(" < SettingsLogTest.aChangeIsRecordedWithWhatMadeItAndItsSave:"));
         assertTrue(lines.get(1), lines.get(1).contains(
                 " AFR set: Off, was On, by PlayerData.setAfrEnabled:"));
@@ -99,7 +99,7 @@ public class SettingsLogTest {
         ShadowLooper.idleMainLooper();
 
         assertEquals(lines.toString(), 1, lines.size());
-        assertTrue(lines.get(0), lines.get(0).contains(" Saved DebuggingData: 7: "));
+        assertTrue(lines.get(0), lines.get(0).contains(" Saving DebuggingData: 7: "));
         assertTrue(lines.get(0), lines.get(0).contains(", by DebuggingData.setStartGraphShown:"));
     }
 
