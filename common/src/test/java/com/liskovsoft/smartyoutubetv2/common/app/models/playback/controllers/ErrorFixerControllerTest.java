@@ -7572,6 +7572,39 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * AKA-01: the same with the app's own silence held (see AudioKeepAlive): it may be what there was no room beside. Reloaded without it
+     * first; refused again, it's the device's.
+     */
+    @Test
+    public void anAudioTrackRefusedBesideTheSilenceIsReloadedWithoutItFirst() throws Exception {
+        audioTracksSinceBoot("resetForTesting");
+        AudioTracksSinceBoot.init(RuntimeEnvironment.getApplication());
+        com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAliveTest.holdSilence();
+
+        try {
+            audioTracksSinceBoot("onFailed");
+            audioTracksSinceBoot("onFailed");
+            TestController controller = new TestController(video("QQQQmXXTm1g"));
+
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
+                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+
+            assertFalse(com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive.isPlaying());
+            assertEquals(Arrays.asList("audio_reload", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertEquals(0, ShadowToast.shownToastCount());
+
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
+                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+
+            assertTrue(getActions(mLog.readAll().get(1)).toString(), getActions(mLog.readAll().get(1)).contains("device_audio_refused"));
+            assertEquals(1, ShadowToast.shownToastCount());
+        } finally {
+            com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAliveTest.letGoSilence();
+            audioTracksSinceBoot("resetForTesting");
+        }
+    }
+
+    /**
      * One of AudioTracksSinceBoot's own, package-private (see AudioTracksSinceBootTest): e.g. "onFailed", a track the device refused
      * past the retries
      */

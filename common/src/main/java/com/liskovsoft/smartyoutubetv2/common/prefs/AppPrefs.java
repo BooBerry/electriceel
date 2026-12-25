@@ -398,10 +398,9 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         copySharedProfiles(MediaServiceManager.instance().getAccounts());
         boolean isFromNone = account != null && isNoneProfile();
 
-        if (isFromNone || isUnnamedProfile()) {
-            // Before None's settings are copied: the ones still waiting to be saved are copied too
-            persistPendingData();
-        }
+        // Before None's settings are copied: the ones still waiting to be saved are copied too. FIX (fork): and an account's, saved to it
+        // before another is selected: a setting just changed was dropped, and the old one came back, with the same account told again too.
+        persistPendingData();
 
         // Before the account's profile is selected: the ones left
         String noneSidebar = isFromNone ? getSidebarData() : null;

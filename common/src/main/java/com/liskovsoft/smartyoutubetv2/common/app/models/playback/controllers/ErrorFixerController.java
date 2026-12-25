@@ -40,6 +40,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -6253,15 +6254,18 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             AudioSink.InitializationException refusal = (AudioSink.InitializationException) error;
             JSONObject audioOutput = AudioOutputProbe.probe(getContext(), refusal.sampleRate, refusal.channelConfig, refusal.bufferSize);
             failure.detail("audioOutput", audioOutput);
+            // FIX (fork): the silence's track let go (see AudioKeepAlive): not one of AudioTrackCounts, it may be what the device had no
+            // room beside. The probe above was with it held, so says nothing of the device: a reload without it first.
+            boolean isSilenceHeld = AudioKeepAlive.onPlayerTrackRefused();
             // Told the device's at its first refusal (see getDeviceRefusalSign), null when it may be the app's own
-            String deviceRefusal = !mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0 ? getDeviceRefusalSign(audioOutput) : null;
+            String deviceRefusal = !isSilenceHeld && !mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0 ? getDeviceRefusalSign(audioOutput) : null;
             failure.detail("deviceAudioRefusal", deviceRefusal);
 
             // The device refused a new AudioTrack even after DefaultAudioSink retried (see AudioTrackInitRetry). Once, it can be the
             // app's own: a seek briefly holds two tracks. The format plays fine, so don't save another one. A reload frees the old
             // track; if this video keeps failing, restart the engine to free everything the player holds. Refused by the device
             // already (see applyDeviceAudioRefusal), a reload is no use.
-            if (++mAudioInitErrorCount == 1 && !mIsAudioRefusedByDevice && deviceRefusal == null) {
+            if (++mAudioInitErrorCount == 1 && !mIsAudioRefusedByDevice && deviceRefusal == null || isSilenceHeld) {
                 failure.action("audio_reload");
                 restartEngine = false;
                 showMessage = false;

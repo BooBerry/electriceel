@@ -146,9 +146,18 @@ public final class AudioOutputProbe {
         return sChangedMs >= 0 ? SystemClock.elapsedRealtime() - sChangedMs : -1;
     }
 
-    private static synchronized void onOutputs(@Nullable AudioDeviceInfo[] devices, boolean isAdded) {
+    private static void onOutputs(@Nullable AudioDeviceInfo[] devices, boolean isAdded) {
+        if (updateOutputs(devices, isAdded)) {
+            AudioKeepAlive.onOutputChanged();
+        }
+    }
+
+    /**
+     * @return true if one came or went
+     */
+    private static synchronized boolean updateOutputs(@Nullable AudioDeviceInfo[] devices, boolean isAdded) {
         if (devices == null) {
-            return;
+            return false;
         }
 
         boolean isChanged = false;
@@ -164,6 +173,8 @@ public final class AudioOutputProbe {
         if (isChanged) {
             sChangedMs = SystemClock.elapsedRealtime();
         }
+
+        return isChanged;
     }
 
     /**

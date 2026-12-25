@@ -356,10 +356,124 @@ public class AudioKeepAliveTest {
         assertTrue(AudioKeepAlive.isPlaying());
     }
 
+    /**
+     * For other tests: the app open with its silence playing, till #letGoSilence
+     */
+    public static void holdSilence() {
+        AudioKeepAlive.resetForTesting(getContext());
+        AudioKeepAlive.sTrackFactory = FakeTrack::new;
+        setEnabled(true);
+        AudioKeepAlive.onActivityStarted();
+        assertTrue(AudioKeepAlive.isPlaying());
+    }
+
+    public static void letGoSilence() {
+        setEnabled(false);
+        AudioKeepAlive.resetForTesting(null);
+    }
+
+    /**
+     * AKA-01: a player's track refused lets go of the silence's, playing or paused, and none is made till a player plays sound
+     */
+    @Test
+    public void aPlayersTrackRefusedLetsItGoTillSoundPlays() {
+        AudioKeepAlive.onActivityStarted();
+        AudioKeepAlive.onPlayerState(mPlayer, true); // paused, held on
+        FakeTrack first = lastTrack();
+
+        assertTrue(AudioKeepAlive.onPlayerTrackRefused());
+
+        assertTrue(first.mIsReleased);
+
+        AudioKeepAlive.onPlayerState(mPlayer, false); // the player's error
+        AudioKeepAlive.onActivityStarted();
+
+        assertEquals(1, mTracks.size());
+        assertFalse(AudioKeepAlive.isPlaying());
+        assertFalse(AudioKeepAlive.onPlayerTrackRefused()); // none held any more
+
+        AudioKeepAlive.onPlayerState(mPlayer, true);
+        AudioKeepAlive.onPlayerState(mPlayer, false);
+
+        assertEquals(2, mTracks.size());
+        assertTrue(lastTrack().mIsPlaying);
+    }
+
+    /**
+     * AKA-02: opened during background playback, no track is asked for: a refusal then left none for the pause
+     */
+    @Test
+    public void itIsntAskedForWhileAPlayerPlaysSound() {
+        AudioKeepAlive.onPlayerState(mPlayer, true);
+        mIsRefused = true;
+        AudioKeepAlive.onActivityStarted();
+        mIsRefused = false;
+
+        assertTrue(mTracks.isEmpty());
+
+        AudioKeepAlive.onPlayerState(mPlayer, false);
+
+        assertTrue(lastTrack().mIsPlaying);
+    }
+
+    /**
+     * AKA-02: refused, asked again once as an output comes or goes (e.g. HDMI), and once back from picture-in-picture
+     */
+    @Test
+    public void aRefusedTrackIsAskedAgainWithAnotherOutputOrBackFromPip() {
+        int[] asked = new int[1];
+        AudioKeepAlive.sTrackFactory = () -> {
+            asked[0]++;
+            return null;
+        };
+        AudioKeepAlive.onActivityStarted();
+        AudioKeepAlive.onActivityStarted();
+        assertEquals(1, asked[0]);
+
+        AudioKeepAlive.onOutputChanged();
+        AudioKeepAlive.onPlayerState(mPlayer, true);
+        AudioKeepAlive.onPlayerState(mPlayer, false);
+
+        assertEquals(2, asked[0]);
+
+        AudioKeepAlive.onActivityStopped(false);
+        AudioKeepAlive.onPictureInPictureModeChanged(mActivity, true);
+        AudioKeepAlive.onPictureInPictureModeChanged(mActivity, false);
+
+        assertEquals(3, asked[0]);
+
+        setEnabled(false);
+        AudioKeepAlive.onOutputChanged();
+
+        assertEquals(3, asked[0]);
+    }
+
+    /**
+     * AKA-03: one that didn't pause is let go, and another is made for the next pause
+     */
+    @Test
+    public void oneThatDoesntPauseIsLetGo() {
+        AudioKeepAlive.onActivityStarted();
+        FakeTrack first = lastTrack();
+        first.mFailPause = true;
+
+        AudioKeepAlive.onPlayerState(mPlayer, true);
+
+        assertTrue(first.mIsReleased);
+        assertFalse(AudioKeepAlive.isPlaying());
+        assertEquals(1, mTracks.size());
+
+        AudioKeepAlive.onPlayerState(mPlayer, false);
+
+        assertEquals(2, mTracks.size());
+        assertTrue(lastTrack().mIsPlaying);
+    }
+
     private static final class FakeTrack implements AudioKeepAlive.Track {
         private boolean mIsPlaying;
         private boolean mIsReleased;
         private boolean mFailPlay;
+        private boolean mFailPause;
 
         @Override
         public boolean play() {
@@ -371,8 +485,13 @@ public class AudioKeepAliveTest {
         }
 
         @Override
-        public void pause() {
+        public boolean pause() {
+            if (mFailPause) {
+                return false;
+            }
+
             mIsPlaying = false;
+            return true;
         }
 
         @Override

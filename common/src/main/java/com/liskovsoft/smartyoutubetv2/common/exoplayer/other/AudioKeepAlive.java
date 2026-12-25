@@ -59,9 +59,13 @@ public final class AudioKeepAlive {
     @Nullable
     private static Track sTrack;
     /**
-     * The device refused the track: not asked again till the app is opened again or the setting is set again
+     * The device refused the track: not asked again till the app is opened again, the setting is set again or an output came or went
      */
     private static boolean sIsRefused;
+    /**
+     * The device refused a player's track (see #onPlayerTrackRefused): no silence till a player plays sound
+     */
+    private static boolean sIsHeldBack;
     /**
      * The silence plays: read off the main thread too (see AudioOutputProbe)
      */
@@ -73,7 +77,10 @@ public final class AudioKeepAlive {
     interface Track {
         boolean play();
 
-        void pause();
+        /**
+         * @return false if it may still play
+         */
+        boolean pause();
 
         void release();
     }
@@ -99,6 +106,10 @@ public final class AudioKeepAlive {
      * @param isPlayingSound the player plays and has sound (e.g. not paused, buffering, or a preview without its audio)
      */
     public static void onPlayerState(Object player, boolean isPlayingSound) {
+        if (isPlayingSound) {
+            sIsHeldBack = false;
+        }
+
         boolean isChanged = isPlayingSound ? sPlayingPlayers.add(player) : sPlayingPlayers.remove(player);
 
         if (isChanged) {
@@ -120,6 +131,30 @@ public final class AudioKeepAlive {
     }
 
     /**
+     * The device refused a player's track: the silence's is let go, playing or paused, as it may be the one there's no room for. FIX:
+     * it was kept, and the device was told as refusing any sound.
+     *
+     * @return true if there was one
+     */
+    public static boolean onPlayerTrackRefused() {
+        boolean isHeld = sTrack != null;
+        sIsHeldBack = true;
+        releaseTrack();
+
+        return isHeld;
+    }
+
+    /**
+     * An output came or went (e.g. the TV switched off and on, see AudioOutputProbe): a track refused before is asked again, once
+     */
+    public static void onOutputChanged() {
+        if (sIsRefused) {
+            sIsRefused = false;
+            update();
+        }
+    }
+
+    /**
      * The silence plays now (e.g. for a refused AudioTrack's report, see AudioOutputProbe)
      */
     public static boolean isPlaying() {
@@ -136,6 +171,10 @@ public final class AudioKeepAlive {
             sPipActivity = null;
         }
 
+        if (getOpenActivities() <= 0) {
+            sIsRefused = false; // the app left, as in onActivityStopped
+        }
+
         update();
     }
 
@@ -145,29 +184,31 @@ public final class AudioKeepAlive {
             return;
         }
 
-        if (sTrack == null && !sIsRefused) {
-            sTrack = sTrackFactory.create();
-            sIsRefused = sTrack == null;
-        }
-
-        if (sTrack == null) {
-            return;
-        }
-
-        boolean play = sPlayingPlayers.isEmpty();
+        boolean play = sPlayingPlayers.isEmpty() && !sIsHeldBack;
 
         if (play == sIsPlaying) {
             return;
         }
 
         if (play) {
+            // FIX: asked for once it's to play: refused while a player played sound, none was there for the pause after
+            if (sTrack == null && !sIsRefused) {
+                sTrack = sTrackFactory.create();
+                sIsRefused = sTrack == null;
+            }
+
+            if (sTrack == null) {
+                return;
+            }
+
             if (!sTrack.play()) {
                 sIsRefused = true;
                 releaseTrack();
                 return;
             }
-        } else {
-            sTrack.pause();
+        } else if (!sTrack.pause()) {
+            // FIX: it may still play: let go, another is made for the next pause
+            releaseTrack();
         }
 
         sIsPlaying = play;
@@ -298,11 +339,13 @@ public final class AudioKeepAlive {
         }
 
         @Override
-        public void pause() {
+        public boolean pause() {
             try {
                 mTrack.pause();
+                return true;
             } catch (IllegalStateException e) {
                 Log.e(TAG, "The silence didn't pause: %s", e.getMessage());
+                return false;
             }
         }
 
@@ -356,6 +399,7 @@ public final class AudioKeepAlive {
         sPipActivity = null;
         sPlayingPlayers.clear();
         sIsRefused = false;
+        sIsHeldBack = false;
         sTrackFactory = AudioKeepAlive::createSilence;
     }
 }

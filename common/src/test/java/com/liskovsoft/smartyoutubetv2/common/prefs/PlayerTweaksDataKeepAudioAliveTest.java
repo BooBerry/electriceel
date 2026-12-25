@@ -78,6 +78,54 @@ public class PlayerTweaksDataKeepAudioAliveTest {
     }
 
     /**
+     * AKA-05: a setting just changed, its save still waiting: kept with the same account told again, and saved to the account left, not
+     * the next one. It was dropped for an account with a name.
+     */
+    @Test
+    public void aChangeNotSavedYetIsKeptWithItsAccount() {
+        getPrefs().onAccountChanged(account("SaverA"));
+        getData().setKeepAudioAliveEnabled(true);
+
+        getPrefs().onAccountChanged(account("SaverA"));
+
+        assertTrue(getData().isKeepAudioAliveEnabled());
+
+        getData().setKeepAudioAliveEnabled(false);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+        getData().setKeepAudioAliveEnabled(true);
+        getPrefs().onAccountChanged(account("SaverB"));
+
+        assertFalse(getData().isKeepAudioAliveEnabled());
+
+        getPrefs().onAccountChanged(account("SaverA"));
+
+        assertTrue(getData().isKeepAudioAliveEnabled());
+        getData().setKeepAudioAliveEnabled(false);
+        ShadowLooper.shadowMainLooper().idle();
+    }
+
+    private static com.liskovsoft.mediaserviceinterfaces.oauth.Account account(String name) {
+        Class<?> type = com.liskovsoft.mediaserviceinterfaces.oauth.Account.class;
+
+        return (com.liskovsoft.mediaserviceinterfaces.oauth.Account) java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(),
+                new Class<?>[]{type}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getName":
+                        case "getProfileName":
+                        case "toString":
+                            return name;
+                        case "getId":
+                        case "hashCode":
+                            return name.hashCode();
+                        case "equals":
+                            return proxy == args[0];
+                        default:
+                            return method.getReturnType() == boolean.class ? (Object) !method.getName().equals("isEmpty") : null;
+                    }
+                });
+    }
+
+    /**
      * Copied to an account that shares another's settings, as the other settings of the player
      */
     @Test
