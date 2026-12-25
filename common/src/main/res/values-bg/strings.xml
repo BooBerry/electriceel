@@ -804,6 +804,7 @@
   <string name="msg_tunneling_suspended">Тунелното възпроизвеждане на видео отново спря видеото, затова отсега е изключено на това устройство. За да опитате отново, изключете и включете го в Опции за разработчици.</string>
   <string name="tunneled_video_playback_suspended_desc">Спряно: то спира видеото повече от веднъж на това устройство, затова видеата се пускат без него. Изключете и включете го, за да опитате отново.</string>
   <string name="setting_needs_other_off">Изключете \"%1$s\" в %2$s, за да отключите \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Изберете \"%1$s\" в %2$s, за да отключите \"%3$s\"</string>
   <string name="master_volume">Основна сила на звука</string>
   <string name="volume_limit">Ограничение на звука</string>
   <string name="player_volume">Звук</string>
@@ -1006,13 +1007,17 @@
   <string name="alt_app_icon">Алтернативна икона на приложение (необходимо е рестартиране)</string>
   <string name="network_stack">Предпочитане на мрежовия стек %s</string>
   <string name="player_network_stack">Мрежов стек</string>
+  <string name="network_use_videos">видеа</string>
+  <string name="network_use_browsing">разглеждане</string>
+  <string name="network_use_thumbnails">миниатюри</string>
+  <string name="network_engine_note">Видеа: картина, звук и субтитри. Разглеждане: Начало, търсене, коментари, вашият акаунт и всичко останало. %s: вградената мрежа на Android.</string>
   <string name="client_order">Ред на клиентите на YouTube</string>
   <string name="client_signed_in">%s (с вход в профила, най-добрият за Premium)</string>
   <string name="player_client">Клиент на YouTube</string>
   <string name="cronet_desc">Cronet е мрежовият стек на Chromium. Cronet може да намали латентността и да увеличи производителността на мрежата, което може да помогне при проблеми с буферирането.</string>
   <string name="unlock_all_formats">Отключване на всички видео формати</string>
   <string name="unlock_all_formats_desc">При някои устройства фърмуерът некоректно съобщава за някои формати като неподдържани, дори и да са такива.\n(напр. 1080p смарт телевизорите обикновено съобщават, че 4k не се поддържа).</string>
-  <string name="okhttp_desc">Този мрежов стек е най-бавният, но има добра стабилност.</string>
+  <string name="okhttp_desc">Този мрежов стек е най-бързият и има добра стабилност.</string>
   <string name="select_channel_section">Отваряне на съответния раздел при стартиране на приложението от ATV Channels</string>
   <string name="enable_voice_search_desc">Официалното приложение ще бъде заменено с т.нар. мост. Мостът помага да се прехвърлят глобалните заявки за търсене към нашето приложение.</string>
   <string name="enable_master_password">Активиране на главната парола</string>
@@ -1236,7 +1241,7 @@
   <string name="dns_fix">Превключване към Google DNS при неуспешни заявки</string>
   <string name="dns_fix_desc">Поправката на грешки в плейъра пробва Google DNS, когато избраният DNS не дава работещ адрес, и се връща, ако това не помага</string>
   <string name="ipv6_test">Тест за IPv6 свързаност</string>
-  <string name="ipv6_test_desc">Веднъж при всяко стартиране. Ако IPv6 не работи, до рестарт се ползва само IPv4, за да не засича зареждането, а плейърът използва OkHttp.</string>
+  <string name="ipv6_test_desc">Веднъж при всяко стартиране. Ако IPv6 не работи, до рестарт OkHttp ползва само IPv4, за да не засича зареждането.</string>
   <string name="long_press_for_settings">ДЪЛГО НАТИСКАНЕ ЗА НАСТРОЙКИ</string>
   <string name="long_press_for_options">ДЪЛГО НАТИСКАНЕ ЗА ОПЦИИ</string>
   <string name="device_specific_backup">Резервно копие само за това устройство</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Добавяне/премахване от Гледай по-късно</string>
   <string name="enable_conscrypt">Включване на Conscrypt</string>
   <string name="enable_conscrypt_desc">Подобрява съвместимостта с HTTPS, TLS и VPN на някои устройства, но понякога може да причини проблеми с възпроизвеждането или по-бавна мрежа</string>
-  <string name="network_settings">Мрежови настройки</string>
+  <string name="settings_network">Мрежа</string>
   <string name="comments_disabled">Коментарите са изключени за това видео</string>
   <string name="comments_failed">Коментарите не можаха да се заредят: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Скрива или отбелязва видеа от канали, които общностен списък посочва като публикуващи генерирано от ИИ съдържание</string>
     <string name="card_desc_ai_filtering">Скрива или отбелязва ИИ видеа: от канали, посочени в общностен списък, и тези, които YouTube обозначава като създадени с ИИ</string>
     <string name="card_desc_auto_frame_rate">Превключва честотата на опресняване на телевизора според видеото, така че бързите движения на камерата да не накъсват</string>
-    <string name="card_desc_network_engine">Избира мрежовата библиотека, която зарежда видеата. Опитайте друга, ако видеата буферират или не се зареждат.</string>
     <string name="card_desc_client_order">Редът, в който приложението опитва клиентите на YouTube, за да получи потоците на видеото, докато някой проработи</string>
     <string name="card_desc_pixel_ratio">Разтяга картината за екрани, които не са 16:9, като 16:10, 4:3 или ултрашироки</string>
     <string name="card_desc_places">Показва чата на живо и коментарите вляво от видеото вместо вдясно</string>

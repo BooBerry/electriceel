@@ -794,6 +794,7 @@
     <string name="msg_tunneling_suspended">Tunelirana video reprodukcija ponovno je zaustavila video, pa je od sada isključena na ovom uređaju. Za ponovni pokušaj isključi je i uključi u Razvojnim mogućnostima.</string>
     <string name="tunneled_video_playback_suspended_desc">Obustavljeno: više je puta zaustavila video na ovom uređaju, pa se videozapisi reproduciraju bez nje. Isključi je i uključi za ponovni pokušaj.</string>
     <string name="setting_needs_other_off">Isključite \"%1$s\" u %2$s da biste otključali \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Odaberite \"%1$s\" u %2$s da biste otključali \"%3$s\"</string>
     <string name="master_volume">Glavna glasnoća</string>
     <string name="volume_limit">Ograničenje glasnoće</string>
     <string name="play_video">Reprodukcija</string>
@@ -1136,10 +1137,14 @@
     <string name="alt_app_icon">Alternativna ikona aplikacije (potrebno ponovno pokretanje)</string>
     <string name="network_stack">Preferiraj mrežni stog %s</string>
     <string name="player_network_stack">Mrežni mehanizam</string>
+    <string name="network_use_videos">videozapisi</string>
+    <string name="network_use_browsing">pregledavanje</string>
+    <string name="network_use_thumbnails">minijature</string>
+    <string name="network_engine_note">Videozapisi: slika, zvuk i titlovi. Pregledavanje: Početna, pretraga, komentari, vaš račun i sve ostalo. %s: ugrađeni Androidov mehanizam.</string>
     <string name="cronet_desc">Cronet je mrežni stog Chromiuma. Cronet može smanjiti latenciju i povećati mrežne performanse, što može pomoći kod problema s međuspremanjem.</string>
     <string name="unlock_all_formats">Otključaj sve video formate</string>
     <string name="unlock_all_formats_desc">Na nekim uređajima firmware pogrešno javlja da neki formati nisu podržani, iako jesu.\n(npr. pametni televizori od 1080p često javljaju da 4K nije podržan).</string>
-    <string name="okhttp_desc">Ovaj mrežni mehanizam je najsporiji, ali ima dobru stabilnost.</string>
+    <string name="okhttp_desc">Ovaj mrežni mehanizam je najbrži i ima dobru stabilnost.</string>
     <string name="select_channel_section">Otvori odgovarajući odjeljak kada se aplikacija pokrene iz ATV Channels</string>
     <string name="enable_voice_search_desc">Službena aplikacija bit će zamijenjena takozvanim „mostom“. Most pomaže u prosljeđivanju globalnih zahtjeva za pretraživanje našoj aplikaciji.</string>
     <string name="enable_master_password">Omogući glavnu lozinku</string>
@@ -1317,7 +1322,7 @@
     <string name="dns_fix">Prijeđi na Google DNS kad upiti ne uspiju</string>
     <string name="dns_fix_desc">Ispravljanje pogrešaka reproduktora isprobava Google DNS kad odabrani DNS ne da adresu koja radi, i vraća se ako to ne pomogne</string>
     <string name="ipv6_test">Test IPv6 povezivosti</string>
-    <string name="ipv6_test_desc">Jednom po pokretanju aplikacije. Ako IPv6 ne radi, do ponovnog pokretanja koristi se samo IPv4 da učitavanje ne zapne, a reproduktor koristi OkHttp.</string>
+    <string name="ipv6_test_desc">Jednom po pokretanju aplikacije. Ako IPv6 ne radi, OkHttp do ponovnog pokretanja koristi samo IPv4 da učitavanje ne zapne.</string>
     <string name="long_press_for_settings">DUGO PRITISNITE ZA POSTAVKE</string>
     <string name="long_press_for_options">DUGO PRITISNITE ZA OPCIJE</string>
     <string name="device_specific_backup">Sigurnosna kopija samo za ovaj uređaj</string>
@@ -1396,7 +1401,7 @@
     <string name="add_remove_from_watch_later">Dodaj/Ukloni iz Gledaj kasnije</string>
     <string name="enable_conscrypt">Omogući Conscrypt</string>
     <string name="enable_conscrypt_desc">Poboljšava kompatibilnost s HTTPS-om, TLS-om i VPN-om na nekim uređajima, ali povremeno može uzrokovati probleme s reprodukcijom ili sporiju mrežu</string>
-    <string name="network_settings">Mrežne postavke</string>
+    <string name="settings_network">Mreža</string>
     <string name="comments_disabled">Komentari su onemogućeni za ovaj video</string>
     <string name="comments_failed">Učitavanje komentara nije uspjelo: %s</string>
     <plurals name="comment_count">
@@ -1528,7 +1533,6 @@
     <string name="card_desc_aislist">Skriva ili označava videozapise s kanala koje popis zajednice označava kao objavljivače sadržaja generiranog umjetnom inteligencijom</string>
     <string name="card_desc_ai_filtering">Skriva ili označava UI videe: one s kanala koje označava popis zajednice i one koje YouTube označava kao izrađene pomoću umjetne inteligencije</string>
     <string name="card_desc_auto_frame_rate">Mijenja frekvenciju osvježavanja televizora prema videozapisu, kako brzi pokreti kamere ne bi trzali</string>
-    <string name="card_desc_network_engine">Bira mrežnu biblioteku koja učitava videozapise. Pokušajte drugu ako se videozapisi stalno međuspremaju ili se ne učitavaju.</string>
     <string name="card_desc_client_order">Redoslijed kojim aplikacija isprobava YouTubeove klijente kako bi dobila streamove videozapisa, dok ga jedan ne reproducira</string>
     <string name="card_desc_pixel_ratio">Rasteže sliku za zaslone koji nisu 16:9, poput 16:10, 4:3 ili ultraširokih</string>
     <string name="card_desc_places">Prikazuje chat uživo i komentare lijevo od videozapisa umjesto desno</string>

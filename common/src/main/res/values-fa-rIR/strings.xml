@@ -787,6 +787,7 @@
   <string name="msg_tunneling_suspended">پخش ویدیو از طریق تونل دوباره ویدیو را متوقف کرد، برای همین از این پس روی این دستگاه خاموش است. برای امتحان دوباره، آن را در تنظیمات پیشرفته خاموش و روشن کنید.</string>
   <string name="tunneled_video_playback_suspended_desc">معلق: بیش از یک بار ویدیو را روی این دستگاه متوقف کرد، برای همین ویدیوها بدون آن پخش می‌شوند. برای امتحان دوباره خاموش و روشنش کنید.</string>
   <string name="setting_needs_other_off">برای باز کردن \"%3$s\"، \"%1$s\" را در %2$s خاموش کنید</string>
+  <string name="setting_needs_other_picked">برای باز کردن \"%3$s\"، \"%1$s\" را در %2$s انتخاب کنید</string>
   <string name="master_volume">صدا اصلی</string>
   <string name="volume_limit">محدودیت صدا</string>
   <string name="play_video">پخش</string>
@@ -989,7 +990,7 @@
   <string name="network_stack">ترجیح %s پشته شبکه</string>
   <string name="unlock_all_formats">باز کردن همه فرمت‌های ویدیو</string>
   <string name="unlock_all_formats_desc">در برخی دستگاه‌ها، نرم‌افزار به اشتباه برخی فرمت‌ها را به عنوان غیرقابل پشتیبانی گزارش می‌دهد، حتی اگر باشند.\n(به عنوان مثال، تلویزیون‌های هوشمند ۱۰۸۰p تمایل دارند که 4K را به عنوان غیرقابل پشتیبانی گزارش دهند).</string>
-  <string name="okhttp_desc">این پشته شبکه کندترین است اما ثبات خوبی دارد.</string>
+  <string name="okhttp_desc">این پشته شبکه سریع‌ترین است و ثبات خوبی دارد.</string>
   <string name="select_channel_section">باز کردن بخش مربوطه هنگام راه‌اندازی برنامه از کانال‌های ATV</string>
   <string name="live_stream_fix_4k_desc">هشدار، این اصلاح بازپخش پخش زنده را غیرفعال می‌کند. عملکرد پخش زنده را به شدت بهبود می‌بخشد. حداکثر رزولوشن 4K است.</string>
   <string name="live_stream_fix_4k">رفع پخش زنده (4K)</string>
@@ -1040,6 +1041,10 @@
   <string name="disable_history_global">غیرفعال کردن تاریخچه حساب به‌صورت سراسری</string>
   <string name="enable_history">فعال‌سازی تاریخچه</string>
   <string name="player_network_stack">موتور شبکه</string>
+  <string name="network_use_videos">ویدیوها</string>
+  <string name="network_use_browsing">مرور</string>
+  <string name="network_use_thumbnails">تصاویر بندانگشتی</string>
+  <string name="network_engine_note">ویدیوها: تصویر، صدا و زیرنویس. مرور: خانه، جستجو، نظرات، حساب شما و بقیهٔ برنامه. %s: موتور داخلی اندروید.</string>
   <string name="client_order">ترتیب کلاینت‌های YouTube</string>
   <string name="client_signed_in">%s (وارد شده، بهترین برای Premium)</string>
   <string name="player_client">کلاینت یوتیوب</string>
@@ -1179,7 +1184,7 @@
   <string name="dns_fix">تغییر به Google DNS وقتی جستجوها ناموفق است</string>
   <string name="dns_fix_desc">رفع خطای پخش‌کننده وقتی DNS انتخاب‌شده نشانی کارآمدی نمی‌دهد Google DNS را امتحان می‌کند و اگر کمکی نکرد برمی‌گردد</string>
   <string name="ipv6_test">آزمون اتصال IPv6</string>
-  <string name="ipv6_test_desc">یک بار در هر اجرای برنامه. اگر IPv6 کار نکند، تا راه‌اندازی دوباره فقط IPv4 به کار می‌رود تا بارگیری گیر نکند، و پخش‌کننده از OkHttp استفاده می‌کند.</string>
+  <string name="ipv6_test_desc">یک بار در هر اجرای برنامه. اگر IPv6 کار نکند، OkHttp تا راه‌اندازی دوباره فقط IPv4 به کار می‌برد تا بارگیری گیر نکند.</string>
   <string name="long_press_for_settings">فشار طولانی برای تنظیمات</string>
   <string name="long_press_for_options">فشار طولانی برای گزینه‌ها</string>
   <string name="device_specific_backup">پشتیبان‌گیری فقط برای این دستگاه</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">افزودن/حذف از «تماشای بعدی»</string>
   <string name="enable_conscrypt">فعال کردن Conscrypt</string>
   <string name="enable_conscrypt_desc">سازگاری HTTPS، TLS و VPN را در برخی دستگاه‌ها بهبود می‌بخشد، اما ممکن است گاهی باعث مشکل در پخش یا کندی شبکه شود</string>
-  <string name="network_settings">تنظیمات شبکه</string>
+  <string name="settings_network">شبکه</string>
   <string name="comments_disabled">نظرات برای این ویدیو غیرفعال است</string>
   <string name="comments_failed">بارگیری نظرات ممکن نشد: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">ویدیوهای کانال‌هایی را که یک فهرست جامعه به‌عنوان منتشرکنندهٔ محتوای ساخته‌شده با هوش مصنوعی علامت زده پنهان یا علامت‌گذاری می‌کند</string>
     <string name="card_desc_ai_filtering">ویدیوهای هوش مصنوعی را پنهان یا علامت‌گذاری می‌کند: ویدیوهای کانال‌هایی که یک فهرست جامعه علامت زده و ویدیوهایی که YouTube با برچسب «ساخته‌شده با هوش مصنوعی» مشخص کرده</string>
     <string name="card_desc_auto_frame_rate">نرخ تازه‌سازی تلویزیون را با ویدیو هماهنگ می‌کند تا حرکت‌های سریع دوربین لرزش نداشته باشند</string>
-    <string name="card_desc_network_engine">کتابخانهٔ شبکه‌ای را که ویدیوها را بارگیری می‌کند انتخاب می‌کند. اگر ویدیوها مدام بافر می‌شوند یا بارگیری نمی‌شوند، دیگری را امتحان کنید.</string>
     <string name="card_desc_client_order">ترتیبی که برنامه کلاینت‌های YouTube را برای دریافت جریان‌های یک ویدیو امتحان می‌کند، تا یکی پخش شود</string>
     <string name="card_desc_pixel_ratio">تصویر را برای صفحه‌هایی که 16:9 نیستند، مانند 16:10، 4:3 یا فوق‌عریض، می‌کشد</string>
     <string name="card_desc_places">گفتگوی زنده و نظرها را به‌جای سمت راست، در سمت چپ ویدیو نشان می‌دهد</string>

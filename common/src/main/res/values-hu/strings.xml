@@ -791,6 +791,7 @@
   <string name="msg_tunneling_suspended">Az alagútban történő videólejátszás ismét leállította a videót, ezért mostantól ki van kapcsolva ezen az eszközön. Az újrapróbáláshoz kapcsolja ki és be a Fejlesztői beállításokban.</string>
   <string name="tunneled_video_playback_suspended_desc">Felfüggesztve: többször leállította a videót ezen az eszközön, ezért a videók nélküle futnak. Az újrapróbáláshoz kapcsolja ki és be.</string>
   <string name="setting_needs_other_off">Kapcsolja ki a(z) \"%1$s\" beállítást a(z) %2$s menüben a(z) \"%3$s\" feloldásához</string>
+  <string name="setting_needs_other_picked">Válassza ki a(z) \"%1$s\" lehetőséget a(z) %2$s menüben a(z) \"%3$s\" feloldásához</string>
   <string name="master_volume">Fő hangerő</string>
   <string name="volume_limit">Hangerő korlát</string>
   <string name="play_video">Lejátszás</string>
@@ -991,7 +992,7 @@
   <string name="cronet_desc">A Cronet a Chromium hálózati verem. A Cronet csökkentheti a várakozási időt és növelheti a hálózati teljesítményt, ami segíthet a pufferelési problémákon.</string>
   <string name="unlock_all_formats">Minden videó formátum feloldása</string>
   <string name="unlock_all_formats_desc">Egyes eszközökön a firmware tévesen azt jelenti, hogy bizonyos formátumok nem támogatottak, még akkor is, ha támogatottak.\n (pl. az 1080p okostévék általában nem támogatottként jelzik a 4k-t).</string>
-  <string name="okhttp_desc">Stabil, de lassú hálózati verem.</string>
+  <string name="okhttp_desc">A leggyorsabb, stabil hálózati verem.</string>
   <string name="select_channel_section">A megfelelő kategória megnyitása, ha az alkalmazást az Android TV csatornákon keresztül indítjuk el.</string>
   <string name="enable_voice_search_desc">A hivatalos alkalmazást egy úgynevezett híd váltja fel. A híd segít a globális keresési kérelmek átvitelében az alkalmazásunkba.</string>
   <string name="enable_master_password">Mester jelszó engedélyezése</string>
@@ -1025,6 +1026,10 @@
   <string name="player_chapter_notification">Értesítés megjelenítése a fejezetek ugrásához</string>
   <string name="player_volume">Hangerő</string>
   <string name="player_network_stack">Hálózati verem</string>
+  <string name="network_use_videos">videók</string>
+  <string name="network_use_browsing">böngészés</string>
+  <string name="network_use_thumbnails">bélyegképek</string>
+  <string name="network_engine_note">Videók: kép, hang és feliratok. Böngészés: Főoldal, keresés, megjegyzések, a fiókja és minden más. %s: az Android beépített motorja.</string>
   <string name="client_order">YouTube-kliensek sorrendje</string>
   <string name="client_signed_in">%s (bejelentkezve, a legjobb prémiumhoz)</string>
   <string name="player_client">YouTube-kliens</string>
@@ -1173,7 +1178,7 @@
   <string name="dns_fix">Váltás Google DNS-re, ha a lekérdezések sikertelenek</string>
   <string name="dns_fix_desc">A lejátszó hibajavítása kipróbálja a Google DNS-t, ha a választott DNS nem ad működő címet, és visszavált, ha ez nem segít</string>
   <string name="ipv6_test">IPv6-kapcsolat tesztelése</string>
-  <string name="ipv6_test_desc">Alkalmazásindításonként egyszer. Ha az IPv6 nem működik, újraindításig csak IPv4 megy, hogy a betöltés ne akadjon el, a lejátszó pedig OkHttp-t használ.</string>
+  <string name="ipv6_test_desc">Alkalmazásindításonként egyszer. Ha az IPv6 nem működik, az OkHttp újraindításig csak IPv4-et használ, hogy a betöltés ne akadjon el.</string>
   <string name="long_press_for_settings">HOSSZAN MEGNYOMVA: Beállítások</string>
   <string name="long_press_for_options">HOSSZAN MEGNYOMVA: Opciók</string>
   <string name="device_specific_backup">Biztonsági mentés csak ehhez az eszközhöz</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Hozzáadás/eltávolítás a Megtekintés később listáról</string>
   <string name="enable_conscrypt">Conscrypt engedélyezése</string>
   <string name="enable_conscrypt_desc">Javítja a HTTPS, TLS - és VPN-kompatibilitást egyes eszközökön, de esetenként lejátszási problémákat vagy lassabb hálózati teljesítményt okozhat</string>
-  <string name="network_settings">Hálózati beállítások</string>
+  <string name="settings_network">Hálózat</string>
   <string name="comments_disabled">A komment szakasz letiltva</string>
   <string name="comments_failed">Nem sikerült betölteni a kommenteket: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Elrejti vagy megjelöli azon csatornák videóit, amelyeket egy közösségi lista MI által generált tartalom közzétevőjeként jelöl meg</string>
     <string name="card_desc_ai_filtering">Elrejti vagy megjelöli az MI-videókat: a közösségi listán megjelölt csatornák videóit, valamint azokat, amelyeket a YouTube MI-vel készültként címkéz</string>
     <string name="card_desc_auto_frame_rate">A tévé képfrissítési gyakoriságát a videóhoz igazítja, hogy a gyors kameramozgások ne akadozzanak</string>
-    <string name="card_desc_network_engine">Kiválasztja a videókat betöltő hálózati könyvtárat. Próbáljon ki egy másikat, ha a videók pufferelnek vagy nem töltődnek be.</string>
     <string name="card_desc_client_order">Az a sorrend, amelyben az alkalmazás kipróbálja a YouTube klienseit egy videó streamjeinek lekéréséhez, amíg valamelyik le nem játssza</string>
     <string name="card_desc_pixel_ratio">Széthúzza a képet a nem 16:9-es képernyőkhöz, például 16:10, 4:3 vagy ultraszéles</string>
     <string name="card_desc_places">Az élő csevegést és a hozzászólásokat a videó bal oldalán jeleníti meg a jobb helyett</string>

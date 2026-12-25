@@ -37,7 +37,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
@@ -6080,12 +6079,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // as before, with the user's engine.
             Log.d(TAG, "Unable to connect, not by its connection: restarted with the engine kept");
         } else if (error instanceof OutOfMemoryError || (error != null && error.getCause() instanceof OutOfMemoryError)) {
-            if (getPlayerTweaksData().getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP && !OkHttpManager.isIpv6Disabled()) {
-                // OkHttp has memory leak problems
-                if (enableFasterDataSource()) {
-                    failure.action("switch_engine:" + Utils.getNetworkEngineId(Utils.getFasterDataSource()));
-                }
-            } else if (getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGH || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGHEST) {
+            // The engine stays: OkHttp's is the default one. It was switched from in the settings, for good.
+            if (getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGH || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGHEST) {
                 failure.action("lower_buffer");
                 getPlayerData().setVideoBufferType(PlayerData.BUFFER_MEDIUM);
             } else {
@@ -6894,29 +6889,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         getPlayerTweaksData().setPreferredDnsType(mDnsFixFrom);
         mDnsFixFrom = -1;
         mIsDnsFixRefuted = true;
-    }
-
-    /**
-     * Bad idea. Faster source is different among devices
-     *
-     * @return it wasn't on
-     */
-    private boolean enableFasterDataSource() {
-        if (isFasterDataSourceEnabled()) {
-            return false;
-        }
-
-        getPlayerTweaksData().setPlayerDataSource(Utils.getFasterDataSource());
-
-        return true;
-    }
-
-    /**
-     * Bad idea. Faster source is different among devices
-     */
-    private boolean isFasterDataSourceEnabled() {
-        int fasterDataSource = Utils.getFasterDataSource();
-        return getPlayerTweaksData().getPlayerDataSource() == fasterDataSource;
     }
 
     private boolean isSubtitlesEnabled() {

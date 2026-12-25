@@ -801,6 +801,7 @@
   <string name="msg_tunneling_suspended">La lecture vidéo en tunnel a de nouveau arrêté la vidéo : elle est désormais désactivée sur cet appareil. Pour la réessayer, désactivez-la puis réactivez-la dans les Options développeur.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendue : elle a arrêté la vidéo plusieurs fois sur cet appareil, les vidéos sont donc lues sans elle. Désactivez-la puis réactivez-la pour la réessayer.</string>
   <string name="setting_needs_other_off">Désactivez \"%1$s\" dans %2$s pour débloquer \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Sélectionnez \"%1$s\" dans %2$s pour débloquer \"%3$s\"</string>
   <string name="master_volume">Volume principal</string>
   <string name="volume_limit">Limitation du volume</string>
   <string name="player_volume">Volume</string>
@@ -1003,13 +1004,17 @@
   <string name="alt_app_icon">Icône d\'application alternative (nécessite un redémarrage)</string>
   <string name="network_stack">Privilégier la pile réseau %s</string>
   <string name="player_network_stack">Pile réseau</string>
+  <string name="network_use_videos">vidéos</string>
+  <string name="network_use_browsing">navigation</string>
+  <string name="network_use_thumbnails">miniatures</string>
+  <string name="network_engine_note">Vidéos : image, son et sous-titres. Navigation : Accueil, recherche, commentaires, votre compte et le reste. %s : le moteur intégré d\'Android.</string>
   <string name="client_order">Ordre des clients YouTube</string>
   <string name="client_signed_in">%s (connecté, le meilleur pour Premium)</string>
   <string name="player_client">Client YouTube</string>
   <string name="cronet_desc">Cronet est la pile réseau Chromium. Elle peut réduire la latence et augmenter les performances réseau, ce qui peut aider à résoudre les problèmes de mise en mémoire tampon.</string>
   <string name="unlock_all_formats">Déverrouiller tous les formats vidéo</string>
   <string name="unlock_all_formats_desc">Sur certains appareils, le micrologiciel signale à tort certains formats comme non pris en charge.\n        (par exemple, les téléviseurs intelligents 1080p ont tendance à signaler le format 4K comme non pris en charge).</string>
-  <string name="okhttp_desc">Cette pile réseau est la plus lente mais apporte une bonne stabilité.</string>
+  <string name="okhttp_desc">Cette pile réseau est la plus rapide et apporte une bonne stabilité.</string>
   <string name="select_channel_section">Ouvrir la section correspondante lorsque l\'application est lancée depuis les chaînes ATV</string>
   <string name="enable_voice_search_desc">L\'application officielle sera remplacée par une \"passerelle\". Un pont permet de transférer les demandes de recherche globales vers notre application.</string>
   <string name="enable_master_password">Protéger l\'application avec un mot de passe</string>
@@ -1160,7 +1165,7 @@
   <string name="dns_fix">Passer à Google DNS quand les recherches échouent</string>
   <string name="dns_fix_desc">La correction d\'erreurs du lecteur essaie Google DNS quand le DNS choisi ne donne aucune adresse qui marche, et revient en arrière si cela n\'aide pas</string>
   <string name="ipv6_test">Test de connectivité IPv6</string>
-  <string name="ipv6_test_desc">Une fois par lancement. Si IPv6 échoue, seul IPv4 sert jusqu\'au redémarrage pour ne pas bloquer le chargement, et le lecteur utilise OkHttp.</string>
+  <string name="ipv6_test_desc">Une fois par lancement. Si IPv6 échoue, OkHttp n\'utilise qu\'IPv4 jusqu\'au redémarrage pour ne pas bloquer le chargement.</string>
   <string name="long_press_for_settings">APPUYEZ LONGUEMENT POUR OUVRIR LES PARAMÈTRES</string>
   <string name="remember_position_pinned">Mémoriser la dernière position consultée dans les playlists épinglées</string>
   <string name="old_channel_look">Ancienne apparence de la page Chaîne</string>
@@ -1313,7 +1318,7 @@
   <string name="color_scheme_custom">Personnalisé</string>
   <string name="enable_conscrypt">Activer Conscrypt</string>
   <string name="enable_conscrypt_desc">Améliore la compatibilité HTTPS, TLS et VPN sur certains appareils, mais peut occasionnellement provoquer des problèmes de lecture ou ralentir les performances réseau</string>
-  <string name="network_settings">Paramètres réseau</string>
+  <string name="settings_network">Réseau</string>
   <string name="comments_disabled">Les commentaires sont désactivés pour cette vidéo</string>
   <string name="comments_failed">Impossible de charger les commentaires : %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Masque ou marque les vidéos des chaînes qu\'une liste communautaire signale comme publiant du contenu généré par IA</string>
     <string name="card_desc_ai_filtering">Masque ou marque les vidéos IA : celles des chaînes signalées par une liste communautaire et celles que YouTube étiquette comme créées avec l\'IA</string>
     <string name="card_desc_auto_frame_rate">Change la fréquence de rafraîchissement du téléviseur selon la vidéo, pour que les mouvements rapides de caméra ne saccadent pas</string>
-    <string name="card_desc_network_engine">Choisit la bibliothèque réseau qui charge les vidéos. Essayez-en une autre si les vidéos se mettent en mémoire tampon ou ne se chargent pas.</string>
     <string name="card_desc_client_order">L\'ordre dans lequel l\'application essaie les clients YouTube pour obtenir les flux d\'une vidéo, jusqu\'à ce que l\'un d\'eux la lise</string>
     <string name="card_desc_pixel_ratio">Étire l\'image pour les écrans qui ne sont pas en 16:9, comme le 16:10, le 4:3 ou l\'ultra-large</string>
     <string name="card_desc_places">Affiche le chat en direct et les commentaires à gauche de la vidéo au lieu de la droite</string>

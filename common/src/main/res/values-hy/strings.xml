@@ -830,6 +830,7 @@
     <string name="msg_tunneling_suspended">Թունելային տեսանյութի նվագարկումը նորից կանգնեցրեց տեսանյութը, ուստի այսուհետ այն անջատված է այս սարքում։ Նորից փորձելու համար անջատեք և միացրեք այն Մշակողի ընտրանքներում։</string>
     <string name="tunneled_video_playback_suspended_desc">Կասեցված է․ այս սարքում այն մեկից ավելի անգամ կանգնեցրել է տեսանյութը, ուստի տեսանյութերը նվագում են առանց դրա։ Անջատեք և միացրեք՝ նորից փորձելու համար։</string>
     <string name="setting_needs_other_off">Անջատեք \"%1$s\"-ը %2$s բաժնում՝ \"%3$s\"-ը բացելու համար</string>
+    <string name="setting_needs_other_picked">Ընտրեք \"%1$s\"-ը %2$s բաժնում՝ \"%3$s\"-ը բացելու համար</string>
     <string name="master_volume">Հիմնական ձայնի ուժգնություն</string>
     <string name="volume_limit">Ձայնի ուժգնության սահման</string>
     <string name="player_volume">Ձայնի ուժգնություն</string>
@@ -1121,10 +1122,14 @@
     <string name="alt_app_icon">Հավելվածի այլընտրանքային պատկերակ (պահանջվում է վերագործարկում)</string>
     <string name="network_stack">Նախընտրել %s ցանցային փաթեթը</string>
     <string name="player_network_stack">Ցանցային շարժիչ</string>
+    <string name="network_use_videos">տեսանյութեր</string>
+    <string name="network_use_browsing">դիտարկում</string>
+    <string name="network_use_thumbnails">մանրապատկերներ</string>
+    <string name="network_engine_note">Տեսանյութեր՝ պատկեր, ձայն և ենթագրեր։ Դիտարկում՝ Գլխավոր էջ, որոնում, մեկնաբանություններ, ձեր հաշիվը և մնացածը։ %s՝ Android-ի ներկառուցված շարժիչը։</string>
     <string name="cronet_desc">Cronet-ը Chromium-ի ցանցային փաթեթն է։ Cronet-ը կարող է նվազեցնել հապաղումը և բարձրացնել ցանցի արտադրողականությունը, ինչը կարող է օգնել բուֆերավորման խնդիրների դեպքում։</string>
     <string name="unlock_all_formats">Ապաբլոկել տեսանյութի բոլոր ձևաչափերը</string>
     <string name="unlock_all_formats_desc">Որոշ սարքերում միջնակարգավորման ծրագիրը սխալմամբ հայտնում է, որ որոշ ձևաչափեր չեն աջակցվում, թեև դրանք աջակցվում են։\n(օրինակ՝ 1080p խելացի հեռուստացույցները հաճախ հայտնում են, որ 4K-ն չի աջակցվում)։</string>
-    <string name="okhttp_desc">Այս ցանցային շարժիչը ամենադանդաղն է, բայց ունի լավ կայունություն։</string>
+    <string name="okhttp_desc">Այս ցանցային շարժիչը ամենաարագն է և ունի լավ կայունություն։</string>
     <string name="select_channel_section">Բացել համապատասխան բաժինը, երբ հավելվածը գործարկվում է ATV Channels-ից</string>
     <string name="enable_voice_search_desc">Պաշտոնական հավելվածը կփոխարինվի այսպես կոչված «կամրջով»։ Կամուրջը օգնում է գլոբալ որոնման հարցումները փոխանցել մեր հավելվածին։</string>
     <string name="enable_master_password">Միացնել հիմնական գաղտնաբառը</string>
@@ -1302,7 +1307,7 @@
     <string name="dns_fix">Անցնել Google DNS-ի, երբ հարցումները ձախողվում են</string>
     <string name="dns_fix_desc">Նվագարկիչի սխալների ուղղումը փորձում է Google DNS-ը, երբ ընտրված DNS-ը աշխատող հասցե չի տալիս, և վերադառնում է, եթե դա չի օգնում</string>
     <string name="ipv6_test">IPv6 կապի թեստ</string>
-    <string name="ipv6_test_desc">Մեկ անգամ ամեն գործարկման ժամանակ։ Եթե IPv6-ը չի աշխատում, մինչև վերագործարկում միայն IPv4 է օգտագործվում, որ բեռնումը չխցանվի, և նվագարկիչն օգտագործում է OkHttp։</string>
+    <string name="ipv6_test_desc">Մեկ անգամ ամեն գործարկման ժամանակ։ Եթե IPv6-ը չի աշխատում, մինչև վերագործարկում OkHttp-ն օգտագործում է միայն IPv4, որ բեռնումը չխցանվի։</string>
     <string name="long_press_for_settings">ԿԱՐԳԱՎՈՐՈՒՄՆԵՐԻ ՀԱՄԱՐ ԵՐԿԱՐ ՍԵՂՄԵՔ</string>
     <string name="long_press_for_options">ՏԱՐԲԵՐԱԿՆԵՐԻ ՀԱՄԱՐ ԵՐԿԱՐ ՍԵՂՄԵՔ</string>
     <string name="device_specific_backup">Պահուստավորում միայն այս սարքի համար</string>
@@ -1381,7 +1386,7 @@
     <string name="add_remove_from_watch_later">Ավելացնել «Դիտել ավելի ուշ»-ում/հեռացնել դրանից</string>
     <string name="enable_conscrypt">Միացնել Conscrypt</string>
     <string name="enable_conscrypt_desc">Բարելավում է HTTPS-ի, TLS-ի և VPN-ի համատեղելիությունը որոշ սարքերում, սակայն երբեմն կարող է առաջացնել նվագարկման խնդիրներ կամ ցանցի ավելի դանդաղ աշխատանք</string>
-    <string name="network_settings">Ցանցի կարգավորումներ</string>
+    <string name="settings_network">Ցանց</string>
     <string name="comments_disabled">Այս տեսանյութի մեկնաբանությունները անջատված են</string>
     <string name="comments_failed">Չհաջողվեց բեռնել մեկնաբանությունները՝ %s</string>
     <plurals name="comment_count">
@@ -1501,7 +1506,6 @@
     <string name="card_desc_aislist">Թաքցնում կամ նշում է այն ալիքների տեսանյութերը, որոնք համայնքային ցանկը նշում է որպես արհեստական բանականությամբ ստեղծված բովանդակություն հրապարակող</string>
     <string name="card_desc_ai_filtering">Թաքցնում կամ նշում է AI տեսանյութերը՝ համայնքային ցանկում նշված ալիքների տեսանյութերը և նրանք, որոնք YouTube-ը պիտակում է որպես AI-ով ստեղծված</string>
     <string name="card_desc_auto_frame_rate">Փոխում է հեռուստացույցի թարմացման հաճախականությունը՝ տեսանյութին համապատասխան, որպեսզի տեսախցիկի արագ շարժումները չցնցվեն</string>
-    <string name="card_desc_network_engine">Ընտրում է ցանցային գրադարանը, որը բեռնում է տեսանյութերը։ Փորձեք մեկ այլը, եթե տեսանյութերը բուֆերացվում են կամ չեն բեռնվում։</string>
     <string name="card_desc_client_order">Այն հերթականությունը, որով հավելվածը փորձում է YouTube-ի հաճախորդները տեսանյութի հոսքերը ստանալու համար, մինչև մեկը նվագարկի</string>
     <string name="card_desc_pixel_ratio">Ձգում է պատկերը 16:9 չունեցող էկրանների համար, օրինակ՝ 16:10, 4:3 կամ գերլայն</string>
     <string name="card_desc_places">Ցույց է տալիս ուղիղ զրուցարանը և մեկնաբանությունները տեսանյութի ձախ կողմում՝ աջի փոխարեն</string>

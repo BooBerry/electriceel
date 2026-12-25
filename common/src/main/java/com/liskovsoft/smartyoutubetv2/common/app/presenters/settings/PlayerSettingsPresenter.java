@@ -98,21 +98,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Network engine card of the Player settings, in General (was in the General panel)
-     */
-    public void showNetworkEngine() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_network_stack),
-                this::appendNetworkEngineRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showNetworkEngine shows (see SettingsPanel)
-     */
-    public void appendNetworkEngineRows(SettingsRows rows) {
-        appendNetworkEngineCategory(rows);
-    }
-
-    /**
      * The YouTube clients' order card of the Player settings, in General: the clients are tried in turn to get the formats of a
      * video, until one plays
      */
@@ -968,11 +953,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.music_autoplay), options);
-    }
-
-    private void appendNetworkEngineCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createNetworkEngineCategory(getContext());
-        settingsPresenter.appendCategory(category);
     }
 
     /**

@@ -811,6 +811,7 @@
   <string name="msg_tunneling_suspended">隧道模式视频播放再次导致视频停止，因此从现在起在此设备上关闭。要再试一次，请在开发者选项中关闭后再打开。</string>
   <string name="tunneled_video_playback_suspended_desc">已暂停：它在此设备上多次导致视频停止，因此视频不使用它播放。关闭后再打开即可再试一次。</string>
   <string name="setting_needs_other_off">在 %2$s 中关闭“%1$s”以解锁“%3$s”</string>
+  <string name="setting_needs_other_picked">在 %2$s 中选择“%1$s”以解锁“%3$s”</string>
   <string name="master_volume">主音量</string>
   <string name="volume_limit">音量限制</string>
   <string name="player_volume">音量</string>
@@ -1013,13 +1014,17 @@
   <string name="alt_app_icon">备用应用图标（需重启）</string>
   <string name="network_stack">首选 %s 网络协议栈</string>
   <string name="player_network_stack">网络引擎</string>
+  <string name="network_use_videos">视频</string>
+  <string name="network_use_browsing">浏览</string>
+  <string name="network_use_thumbnails">缩略图</string>
+  <string name="network_engine_note">视频：画面、声音和字幕。浏览：首页、搜索、评论、您的帐号及其他所有内容。%s：Android 内置引擎。</string>
   <string name="client_order">YouTube 客户端顺序</string>
   <string name="client_signed_in">%s（已登录，最适合 Premium 会员）</string>
   <string name="player_client">YouTube 客户端</string>
   <string name="cronet_desc">Cronet是Chromium的网络协议栈。可以降低延迟并提升网络性能，有助于解决缓冲问题。</string>
   <string name="unlock_all_formats">解锁所有视频格式</string>
   <string name="unlock_all_formats_desc">某些设备的固件会错误地将某些格式报告为不受支持，即使这些格式实际上是支持的。\n（例如，1080p智能电视往往会将4k视频报告为不受支持）。</string>
-  <string name="okhttp_desc">此网络引擎速度最慢，但稳定性极佳。</string>
+  <string name="okhttp_desc">此网络引擎速度最快，且稳定性极佳。</string>
   <string name="select_channel_section">从ATV频道启动应用时打开对应分区</string>
   <string name="enable_voice_search_desc">官方应用将被所谓的“桥接器”取代。桥接器有助于将全局搜索请求转发到我们的应用。</string>
   <string name="enable_master_password">启用主密码</string>
@@ -1156,7 +1161,7 @@
   <string name="dns_fix">查询失败时切换到 Google DNS</string>
   <string name="dns_fix_desc">当所选 DNS 没有返回可用地址时，播放器的错误修复会尝试 Google DNS，如果无效则切换回来</string>
   <string name="ipv6_test">IPv6 连通性测试</string>
-  <string name="ipv6_test_desc">每次运行应用时检查一次。IPv6 不通时，重启前只用 IPv4，以免加载卡住，且播放器使用 OkHttp。</string>
+  <string name="ipv6_test_desc">每次运行应用时检查一次。IPv6 不通时，OkHttp 在重启前只用 IPv4，以免加载卡住。</string>
   <string name="video_buffer_size_lowest">最低</string>
   <string name="video_buffer_size_highest">最高</string>
   <string name="recommended">推荐</string>
@@ -1304,7 +1309,7 @@
   <string name="unhide_channel_pages">频道页面</string>
   <string name="enable_conscrypt">启用Conscrypt</string>
   <string name="enable_conscrypt_desc">改进某些设备HTTPS、TLS和VPN的兼容性，但偶尔可能会导致播放问题或降低网络性能</string>
-  <string name="network_settings">网络设置</string>
+  <string name="settings_network">网络</string>
   <string name="comments_disabled">此视频已关闭评论</string>
   <string name="comments_failed">无法加载评论：%s</string>
   <plurals name="comment_count">
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">隐藏或标记社区列表认定发布 AI 生成内容的频道的视频</string>
     <string name="card_desc_ai_filtering">隐藏或标记 AI 视频：社区列表认定的频道的视频，以及 YouTube 标为 AI 制作的视频</string>
     <string name="card_desc_auto_frame_rate">根据视频切换电视的刷新率，使快速的镜头移动不再卡顿</string>
-    <string name="card_desc_network_engine">选择加载视频的网络库。如果视频一直缓冲或无法加载，请换一个试试。</string>
     <string name="card_desc_client_order">应用依次尝试各个 YouTube 客户端以获取视频流的顺序，直到有一个能播放</string>
     <string name="card_desc_pixel_ratio">为非 16:9 的屏幕拉伸画面，例如 16:10、4:3 或超宽屏</string>
     <string name="card_desc_places">将直播聊天和评论显示在视频左侧而不是右侧</string>

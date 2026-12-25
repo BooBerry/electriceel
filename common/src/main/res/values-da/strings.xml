@@ -840,6 +840,7 @@
   <string name="msg_tunneling_suspended">Tunnelet videoafspilning stoppede videoen igen, så den er slået fra på denne enhed fra nu af. Slå den fra og til i Udviklerindstillinger for at prøve igen.</string>
   <string name="tunneled_video_playback_suspended_desc">Sat på pause: den stoppede videoen mere end én gang på denne enhed, så videoer afspilles uden den. Slå den fra og til for at prøve igen.</string>
   <string name="setting_needs_other_off">Slå \"%1$s\" fra under %2$s for at låse op for \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Vælg \"%1$s\" under %2$s for at låse op for \"%3$s\"</string>
   <string name="master_volume">Global lydstyrke</string>
   <string name="action_video_info">Videobeskrivelse</string>
   <string name="disable_ok_long_press_desc">Beregnet til defekte fjernbetjeninger, hvor OK-knappen ikke fungerer ordentligt</string>
@@ -1053,13 +1054,17 @@
   <string name="alt_app_icon">Alternativt appikon (kræver genstart)</string>
   <string name="network_stack">Foretræk %s netværksstak</string>
   <string name="player_network_stack">Netværksstak</string>
+  <string name="network_use_videos">videoer</string>
+  <string name="network_use_browsing">browsing</string>
+  <string name="network_use_thumbnails">miniaturer</string>
+  <string name="network_engine_note">Videoer: billede, lyd og undertekster. Browsing: Hjem, søgning, kommentarer, din konto og resten. %s: Androids indbyggede motor.</string>
   <string name="client_order">Rækkefølge af YouTube-klienter</string>
   <string name="client_signed_in">%s (logget ind, bedst til premium)</string>
   <string name="player_client">YouTube-klient</string>
   <string name="cronet_desc">Cronet er Chromium-netværksstakken. Den kan reducere forsinkelsen og øge netværkets ydeevne, hvilket kan hjælpe med bufferproblemer.</string>
   <string name="unlock_all_formats">Lås op for alle videoformater</string>
   <string name="unlock_all_formats_desc">På nogle enheder rapporterer firmwaren forkert nogle formater som ikke-understøttede, selv hvis de er.\n(F.eks. har 1080p smart-TV\'er en tendens til at rapportere 4K som ikke-understøttet.)</string>
-  <string name="okhttp_desc">Denne netværksstak er den langsomste, men har god stabilitet.</string>
+  <string name="okhttp_desc">Denne netværksstak er den hurtigste og har god stabilitet.</string>
   <string name="not_supported_by_device">Enheden understøtter ikke denne funktion</string>
   <string name="video_buffer_size_lowest">Laveste</string>
   <string name="video_buffer_size_highest">Højeste</string>
@@ -1186,7 +1191,7 @@
   <string name="dns_fix">Skift til Google DNS, når opslag mislykkes</string>
   <string name="dns_fix_desc">Afspillerens fejlretning prøver Google DNS, når den valgte DNS ikke giver en adresse, der virker, og skifter tilbage, hvis det ikke hjælper</string>
   <string name="ipv6_test">Test af IPv6-forbindelse</string>
-  <string name="ipv6_test_desc">Én gang pr. appstart. Hvis IPv6 fejler, bruges kun IPv4 indtil genstart, så indlæsningen ikke går i stå, og afspilleren bruger OkHttp.</string>
+  <string name="ipv6_test_desc">Én gang pr. appstart. Hvis IPv6 fejler, bruger OkHttp kun IPv4 indtil genstart, så indlæsningen ikke går i stå.</string>
   <string name="long_press_for_settings">LANGT TRYK FOR INDSTILLINGER</string>
   <string name="device_specific_backup">Sikkerhedskopiering kun for denne enhed</string>
   <string name="local_backup">Lokal sikkerhedskopiering/gendannelse</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Tilføj/fjern fra Se senere</string>
   <string name="enable_conscrypt">Aktivér Conscrypt</string>
   <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på nogle enheder, men kan lejlighedsvis give afspilningsproblemer eller langsommere netværksydelse</string>
-  <string name="network_settings">Netværksindstillinger</string>
+  <string name="settings_network">Netværk</string>
   <string name="comments_disabled">Kommentarer er deaktiveret for denne video</string>
   <string name="comments_failed">Kunne ikke indlæse kommentarerne: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Skjuler eller markerer videoer fra kanaler, som en fællesskabsliste angiver som udgivere af AI-genereret indhold</string>
     <string name="card_desc_ai_filtering">Skjuler eller markerer AI-videoer: dem fra kanaler, som en fællesskabsliste angiver, og dem, som YouTube mærker som lavet med AI</string>
     <string name="card_desc_auto_frame_rate">Skifter tv\'ets opdateringshastighed, så den passer til videoen, så hurtige kamerabevægelser ikke hakker</string>
-    <string name="card_desc_network_engine">Vælger det netværksbibliotek, der indlæser videoer. Prøv et andet, hvis videoer buffer eller ikke indlæses.</string>
     <string name="card_desc_client_order">Rækkefølgen, appen prøver YouTubes klienter i for at hente en videos streams, indtil én afspiller den</string>
     <string name="card_desc_pixel_ratio">Strækker billedet til skærme, der ikke er 16:9, f.eks. 16:10, 4:3 eller ultrawide</string>
     <string name="card_desc_places">Viser livechatten og kommentarerne til venstre for videoen i stedet for til højre</string>

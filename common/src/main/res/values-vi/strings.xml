@@ -849,6 +849,7 @@
   <string name="msg_tunneling_suspended">Phát video theo kiểu đường hầm lại dừng video, nên từ giờ tính năng này tắt trên thiết bị này. Để thử lại, hãy tắt rồi bật trong Tùy chọn nhà phát triển.</string>
   <string name="tunneled_video_playback_suspended_desc">Tạm ngưng: tính năng này đã dừng video hơn một lần trên thiết bị này, nên video phát mà không dùng nó. Tắt rồi bật để thử lại.</string>
   <string name="setting_needs_other_off">Tắt \"%1$s\" trong %2$s để mở khóa \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Chọn \"%1$s\" trong %2$s để mở khóa \"%3$s\"</string>
   <string name="tunneled_video_playback_desc">LƯU Ý: Tính năng tạm dừng video có thể không hoạt động đúng cách! Kiểu phát video đường hầm sẽ có một số lợi ích như đồng bộ hoá âm thanh/hình ảnh tốt hơn, và phát video mượt mà hơn. Yêu cầu Android 5+</string>
   <string name="subtitle_system">Kiểu hệ thống (Cài đặt Android &gt; Trợ năng)</string>
   <string name="lb_playback_controls_skip_previous">Chuyển sang phần trước/Tua lại về vị trí bắt đầu</string>
@@ -1047,11 +1048,15 @@
   <string name="alt_app_icon">Biểu tượng ứng dụng thay thế (cần khởi động lại)</string>
   <string name="network_stack">Ưu tiên lớp giao thức mạng %s</string>
   <string name="player_network_stack">Trình xử lý mạng</string>
+  <string name="network_use_videos">video</string>
+  <string name="network_use_browsing">duyệt</string>
+  <string name="network_use_thumbnails">hình thu nhỏ</string>
+  <string name="network_engine_note">Video: hình ảnh, âm thanh và phụ đề. Duyệt: Trang chủ, tìm kiếm, bình luận, tài khoản của bạn và phần còn lại. %s: bộ máy có sẵn của Android.</string>
   <string name="client_order">Thứ tự ứng dụng khách YouTube</string>
   <string name="client_signed_in">%s (đã đăng nhập, tốt nhất cho Premium)</string>
   <string name="player_client">Ứng dụng khách YouTube</string>
   <string name="cronet_desc">Cronet là lớp giao thức mạng cho Chromium. Cronet có thể giảm độ trễ và tăng hiệu suất mạng, và có thể giúp giải quyết các vấn đề về bộ đệm.</string>
-  <string name="okhttp_desc">Trình xử lý mạng này là trình xử lý chậm nhất nhưng có độ ổn định tốt.</string>
+  <string name="okhttp_desc">Trình xử lý mạng này là trình xử lý nhanh nhất và có độ ổn định tốt.</string>
   <string name="select_channel_section">Mở phần tương ứng khi ứng dụng được khởi chạy từ kênh ATV</string>
   <string name="enable_master_password">Bật mật khẩu chính</string>
   <string name="enter_master_password">Nhập mật khẩu chính</string>
@@ -1197,7 +1202,7 @@
   <string name="auto_frame_rate_desc">Tùy chọn này loại bỏ hiện tượng giật hình trong các cảnh có chuyển động nhanh, ví dụ như ở các video phát trực tiếp về thể thao</string>
   <string name="player_only_mode">Chỉ hiển thị trình phát nếu video được mở bên ngoài ứng dụng</string>
   <string name="ipv6_test">Kiểm tra kết nối IPv6</string>
-  <string name="ipv6_test_desc">Mỗi lần chạy ứng dụng một lần. Nếu IPv6 lỗi, chỉ dùng IPv4 tới khi khởi động lại để việc tải không bị treo, và trình phát dùng OkHttp.</string>
+  <string name="ipv6_test_desc">Mỗi lần chạy ứng dụng một lần. Nếu IPv6 lỗi, OkHttp chỉ dùng IPv4 tới khi khởi động lại để việc tải không bị treo.</string>
   <string name="calm_msg">Chúng tôi đang sửa lỗi này. Hãy kiểm tra cập nhật thường xuyên</string>
   <string name="applying_fix">Đang sửa lỗi… Vui lòng không đóng trình phát.</string>
   <string name="player_global_focus_desc">Tính năng này ảnh hưởng đến việc nút nào sẽ được tập trung khi điều hướng giữa các hàng nút của trình phát</string>
@@ -1278,7 +1283,7 @@
   <string name="video_flip">Đảo ngược (phản chiếu)</string>
   <string name="player_time_stretching">Kéo dài thời gian âm thanh</string>
   <string name="enable_conscrypt">Bật Conscrypt</string>
-  <string name="network_settings">Cài đặt mạng</string>
+  <string name="settings_network">Mạng</string>
   <string name="enable_conscrypt_desc">Nâng cao khả năng tương thích với các giao thức HTTPS, TLS và VPN trên một số thiết bị, tuy nhiên đôi khi có thể gây ra các vấn đề về việc phát lại nội dung hoặc làm chậm hiệu suất mạng.</string>
   <string name="local_backup_not_supported">Tính năng sao lưu tự động trên Android TV phiên bản 11+ không được hỗ trợ do các hạn chế của hệ thống. Hãy sử dụng Google Drive thay thế.</string>
   <string name="app_backup_desc">LƯU Ý: Bản sao lưu sẽ được tạo dưới định dạng zip</string>
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">Ẩn hoặc đánh dấu video từ các kênh mà một danh sách cộng đồng cho là đăng nội dung do AI tạo</string>
     <string name="card_desc_ai_filtering">Ẩn hoặc đánh dấu video AI: video từ các kênh mà một danh sách cộng đồng chỉ ra, và video mà YouTube gắn nhãn là được tạo bằng AI</string>
     <string name="card_desc_auto_frame_rate">Chuyển tần số quét của TV cho khớp với video để các chuyển động máy quay nhanh không bị giật</string>
-    <string name="card_desc_network_engine">Chọn thư viện mạng tải video. Hãy thử thư viện khác nếu video bị tải chậm hoặc không tải được.</string>
     <string name="card_desc_client_order">Thứ tự ứng dụng thử các client của YouTube để lấy luồng của video, cho đến khi một client phát được</string>
     <string name="card_desc_pixel_ratio">Kéo giãn hình ảnh cho màn hình không phải 16:9, như 16:10, 4:3 hoặc siêu rộng</string>
     <string name="card_desc_places">Hiển thị trò chuyện trực tiếp và bình luận ở bên trái video thay vì bên phải</string>

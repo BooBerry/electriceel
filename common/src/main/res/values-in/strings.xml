@@ -815,6 +815,7 @@
   <string name="msg_tunneling_suspended">Pemutaran tunneled video menghentikan video lagi, jadi mulai sekarang dimatikan di perangkat ini. Untuk mencobanya lagi, matikan lalu nyalakan di Opsi pengembang.</string>
   <string name="tunneled_video_playback_suspended_desc">Ditangguhkan: menghentikan video lebih dari sekali di perangkat ini, jadi video diputar tanpanya. Matikan lalu nyalakan untuk mencoba lagi.</string>
   <string name="setting_needs_other_off">Matikan \"%1$s\" di %2$s untuk membuka \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Pilih \"%1$s\" di %2$s untuk membuka \"%3$s\"</string>
   <string name="master_volume">Volume utama</string>
   <string name="volume_limit">Batas volume</string>
   <string name="play_video">Putar</string>
@@ -1013,13 +1014,17 @@
   <string name="alt_app_icon">Ikon alternatif aplikasi (perlu dibuka ulang)</string>
   <string name="network_stack">Lebih suka %s tumpukan jaringan</string>
   <string name="player_network_stack">Mesin jaringan</string>
+  <string name="network_use_videos">video</string>
+  <string name="network_use_browsing">penjelajahan</string>
+  <string name="network_use_thumbnails">gambar mini</string>
+  <string name="network_engine_note">Video: gambar, suara, dan subtitel. Penjelajahan: Beranda, pencarian, komentar, akun Anda, dan lainnya. %s: mesin bawaan Android.</string>
   <string name="client_order">Urutan klien YouTube</string>
   <string name="client_signed_in">%s (masuk, terbaik untuk premium)</string>
   <string name="player_client">Klien YouTube</string>
   <string name="cronet_desc">Cronet adalah tumpukan jaringan Chromium. Cronet dapat mengurangi latensi dan meningkatkan kinerja jaringan, yang dapat membantu mengatasi masalah buffering.</string>
   <string name="unlock_all_formats">Membuka semua format video</string>
   <string name="unlock_all_formats_desc">Pada beberapa perangkat, firmware salah melaporkan beberapa format sebagai format yang tidak didukung, meskipun sebenarnya format tersebut didukung.\n(misalnya, smart TV 1080p cenderung melaporkan 4k sebagai tidak didukung).</string>
-  <string name="okhttp_desc">Mesin jaringan ini adalah yang paling lambat tetapi memiliki stabilitas yang baik.</string>
+  <string name="okhttp_desc">Mesin jaringan ini adalah yang paling cepat dan memiliki stabilitas yang baik.</string>
   <string name="select_channel_section">Buka bagian yang sesuai saat aplikasi diluncurkan dari ATV Channel</string>
   <string name="enable_voice_search_desc">Aplikasi resmi akan digantikan dengan apa yang disebut \"bridge\". Bridge membantu mentransfer permintaan penelusuran global ke aplikasi kami.</string>
   <string name="enable_master_password">Aktifkan kata sandi utama</string>
@@ -1160,7 +1165,7 @@
   <string name="dns_fix">Beralih ke Google DNS saat pencarian gagal</string>
   <string name="dns_fix_desc">Perbaikan error pemutar mencoba Google DNS saat DNS yang dipilih tidak memberi alamat yang berfungsi, dan beralih kembali jika tidak membantu</string>
   <string name="ipv6_test">Tes konektivitas IPv6</string>
-  <string name="ipv6_test_desc">Sekali per aplikasi dijalankan. Jika IPv6 gagal, hanya IPv4 yang dipakai sampai dimulai ulang agar pemuatan tidak macet, dan pemutar memakai OkHttp.</string>
+  <string name="ipv6_test_desc">Sekali per aplikasi dijalankan. Jika IPv6 gagal, OkHttp hanya memakai IPv4 sampai dimulai ulang agar pemuatan tidak macet.</string>
   <string name="long_press_for_settings">TEKAN LAMA UNTUK MEMBUKA SETELAN</string>
   <string name="long_press_for_options">TEKAN LAMA UNTUK MEMBUKA OPSI</string>
   <string name="device_specific_backup">Cadangkan hanya untuk perangkat ini</string>
@@ -1304,7 +1309,7 @@
   <string name="add_video_to_watch_later">Tambahkan ke Tonton nanti</string>
   <string name="enable_conscrypt">Aktifkan Conscrypt</string>
   <string name="enable_conscrypt_desc">Meningkatkan kompatibilitas HTTPS, TLS, dan VPN di beberapa perangkat, tapi juga dapat menyebabkan masalah pemutaran atau jaringan</string>
-  <string name="network_settings">Setelan jaringan</string>
+  <string name="settings_network">Jaringan</string>
   <string name="comments_disabled">Komentar dimatikan</string>
   <string name="comments_failed">Tidak dapat memuat komentar: %s</string>
   <plurals name="comment_count">
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">Menyembunyikan atau menandai video dari saluran yang ditandai oleh daftar komunitas sebagai pengunggah konten buatan AI</string>
     <string name="card_desc_ai_filtering">Menyembunyikan atau menandai video AI: video dari saluran yang ditandai daftar komunitas, dan video yang diberi label buatan AI oleh YouTube</string>
     <string name="card_desc_auto_frame_rate">Mengubah kecepatan refresh TV agar sesuai dengan video, sehingga gerakan kamera yang cepat tidak tersendat</string>
-    <string name="card_desc_network_engine">Memilih pustaka jaringan yang memuat video. Coba yang lain jika video terus buffering atau tidak dimuat.</string>
     <string name="card_desc_client_order">Urutan aplikasi mencoba klien YouTube untuk mendapatkan stream video, hingga salah satunya berhasil memutarnya</string>
     <string name="card_desc_pixel_ratio">Meregangkan gambar untuk layar yang bukan 16:9, seperti 16:10, 4:3, atau ultrawide</string>
     <string name="card_desc_places">Menampilkan live chat dan komentar di sebelah kiri video, bukan di kanan</string>

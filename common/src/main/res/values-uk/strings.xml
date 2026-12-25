@@ -835,6 +835,7 @@
     <string name="msg_tunneling_suspended">Тунельне відтворення знову зупинило відео, тому тепер воно вимкнене на цьому пристрої. Щоб спробувати знову, вимкніть і ввімкніть його в розділі «Для розробників».</string>
     <string name="tunneled_video_playback_suspended_desc">Призупинено: воно зупиняло відео на цьому пристрої більше одного разу, тому відео відтворюються без нього. Вимкніть і ввімкніть, щоб спробувати знову.</string>
     <string name="setting_needs_other_off">Вимкніть \"%1$s\" у %2$s, щоб відкрити \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Виберіть \"%1$s\" у %2$s, щоб відкрити \"%3$s\"</string>
     <string name="master_volume">Основна гучність</string>
     <string name="volume_limit">Обмеження гучності</string>
     <string name="player_volume">Гучність</string>
@@ -1062,13 +1063,17 @@
     <string name="alt_app_icon">Альтернативна іконка застосунку (потрібне перезавантаження)</string>
     <string name="network_stack">Надавати перевагу мережевому стеку %s</string>
     <string name="player_network_stack">Мережевий рушій</string>
+    <string name="network_use_videos">відео</string>
+    <string name="network_use_browsing">перегляд застосунку</string>
+    <string name="network_use_thumbnails">мініатюри</string>
+    <string name="network_engine_note">Відео: зображення, звук і субтитри. Перегляд застосунку: Головна, пошук, коментарі, ваш обліковий запис і все інше. %s: вбудований рушій Android.</string>
     <string name="client_order">Порядок клієнтів YouTube</string>
     <string name="client_signed_in">%s (з входом в обліковий запис, найкращий для Premium)</string>
     <string name="player_client">Клієнт YouTube</string>
     <string name="cronet_desc">Cronet — мережевий рушій Chromium. Зазвичай швидше за інших. Це може допомогти у проблемах буферизації.</string>
     <string name="unlock_all_formats">Розблокувати усі відео формати</string>
     <string name="unlock_all_formats_desc">Розблокувати формати, які, ймовірно, не підтримуються вашим пристроєм.</string>
-    <string name="okhttp_desc">Цей мережевий рушій є найповільнішим, але має добру стабільність.</string>
+    <string name="okhttp_desc">Цей мережевий рушій є найшвидшим і має добру стабільність.</string>
     <string name="select_channel_section">Відкривати відповідний розділ, коли застосунок запущений з каналів ATV</string>
     <string name="enable_voice_search_desc">Офіційний застосунок буде замінений на так званий міст. Міст допомагає передавати запити глобального пошуку в наш застосунок.</string>
     <string name="enable_master_password">Увімкнути головний пароль</string>
@@ -1247,7 +1252,7 @@
     <string name="dns_fix">Перемикатися на Google DNS у разі збоїв запитів</string>
     <string name="dns_fix_desc">Виправлення помилок плеєра пробує Google DNS, коли вибраний DNS не дає робочої адреси, і повертається назад, якщо це не допомагає</string>
     <string name="ipv6_test">Перевірка з\'єднання IPv6</string>
-    <string name="ipv6_test_desc">Раз за запуск застосунку. Якщо IPv6 не працює, до перезапуску використовується лише IPv4, щоб завантаження не зависало, а плеєр використовує OkHttp.</string>
+    <string name="ipv6_test_desc">Раз за запуск застосунку. Якщо IPv6 не працює, до перезапуску OkHttp використовує лише IPv4, щоб завантаження не зависало.</string>
     <string name="long_press_for_settings">ТРИВАЛЕ НАТИСКАННЯ ДЛЯ НАЛАШТУВАНЬ</string>
     <string name="long_press_for_options">ТРИВАЛЕ НАТИСКАННЯ ДЛЯ ОПЦІЙ</string>
     <string name="device_specific_backup">Резервне копіювання лише для цього пристрою</string>
@@ -1319,7 +1324,7 @@
     <string name="add_remove_from_watch_later">Додати/Видалити з \'Переглянути пізніше\'</string>
     <string name="enable_conscrypt">Увімкнути Conscrypt</string>
     <string name="enable_conscrypt_desc">Покращує сумісність HTTPS, TLS і VPN на деяких пристроях, але іноді може спричиняти проблеми з відтворенням або сповільнення мережі</string>
-    <string name="network_settings">Налаштування мережі</string>
+    <string name="settings_network">Мережа</string>
     <string name="comments_disabled">Коментарі вимкнено для цього відео</string>
     <string name="comments_failed">Не вдалося завантажити коментарі: %s</string>
     <plurals name="comment_count">
@@ -1553,7 +1558,6 @@
     <string name="card_desc_aislist">Приховує або позначає відео з каналів, які список спільноти позначає як такі, що публікують контент, створений ШІ</string>
     <string name="card_desc_ai_filtering">Приховує або позначає ШІ-відео: з каналів, які позначає список спільноти, і ті, які YouTube позначає як створені за допомогою ШІ</string>
     <string name="card_desc_auto_frame_rate">Перемикає частоту оновлення телевізора відповідно до відео, щоб швидкі рухи камери не смикалися</string>
-    <string name="card_desc_network_engine">Вибирає мережеву бібліотеку, яка завантажує відео. Спробуйте іншу, якщо відео буферизується або не завантажується.</string>
     <string name="card_desc_client_order">Порядок, у якому застосунок пробує клієнти YouTube, щоб отримати потоки відео, доки один із них його не відтворить</string>
     <string name="card_desc_pixel_ratio">Розтягує зображення для екранів, що не є 16:9, як-от 16:10, 4:3 або надширокі</string>
     <string name="card_desc_places">Показує чат трансляції та коментарі ліворуч від відео замість праворуч</string>

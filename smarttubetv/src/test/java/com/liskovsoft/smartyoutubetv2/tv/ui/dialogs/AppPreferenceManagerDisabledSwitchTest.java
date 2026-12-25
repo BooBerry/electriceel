@@ -16,6 +16,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
+import java.util.Arrays;
+
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -78,6 +80,24 @@ public class AppPreferenceManagerDisabledSwitchTest {
         item.setEnabled(false);
 
         assertFalse(manager.createPreference(OptionCategory.singleSwitch(item)).isEnabled());
+    }
+
+    /**
+     * Nothing to pick in it, e.g. Network engine while something needs OkHttp
+     */
+    @Test
+    public void aRadioListWithEachChoiceGreyedOut_isGreyedOut() {
+        AppPreferenceManager manager = new AppPreferenceManager(getContext());
+        OptionItem first = UiOptionItem.from("First", option -> {}, true);
+        OptionItem second = UiOptionItem.from("Second", option -> {}, false);
+        OptionCategory list = OptionCategory.radioList("List", Arrays.asList(first, second));
+        first.setEnabled(false);
+
+        assertTrue("One can be picked", manager.createPreference(list).isEnabled());
+
+        second.setEnabled(false);
+
+        assertFalse(manager.createPreference(list).isEnabled());
     }
 
     private static Context getContext() {

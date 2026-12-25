@@ -823,6 +823,7 @@
   <string name="msg_tunneling_suspended">Tunelowane odtwarzanie wideo znów zatrzymało film, więc od teraz jest wyłączone na tym urządzeniu. Aby spróbować ponownie, wyłącz je i włącz w Opcjach programistycznych.</string>
   <string name="tunneled_video_playback_suspended_desc">Wstrzymane: więcej niż raz zatrzymało film na tym urządzeniu, więc filmy grają bez niego. Wyłącz je i włącz, aby spróbować ponownie.</string>
   <string name="setting_needs_other_off">Wyłącz \"%1$s\" w %2$s, aby odblokować \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Wybierz \"%1$s\" w %2$s, aby odblokować \"%3$s\"</string>
   <string name="master_volume">Głośność główna</string>
   <string name="volume_limit">Limit głośności</string>
   <string name="player_volume">Głośność</string>
@@ -1042,13 +1043,17 @@
   <string name="alt_app_icon">Alternatywna ikona aplikacji (wymaga ponownego uruchomienia aplikacji)</string>
   <string name="network_stack">Preferuj bibliotekę sieciową %s</string>
   <string name="player_network_stack">Biblioteka sieciowa</string>
+  <string name="network_use_videos">filmy</string>
+  <string name="network_use_browsing">przeglądanie</string>
+  <string name="network_use_thumbnails">miniatury</string>
+  <string name="network_engine_note">Filmy: obraz, dźwięk i napisy. Przeglądanie: Strona główna, wyszukiwanie, komentarze, Twoje konto i cała reszta. %s: wbudowany silnik Androida.</string>
   <string name="client_order">Kolejność klientów YouTube</string>
   <string name="client_signed_in">%s (zalogowany, najlepszy dla Premium)</string>
   <string name="player_client">Klient YouTube</string>
   <string name="cronet_desc">Cronet jest biblioteką sieciową projektu Chromium. Cronet potrafi zmniejszyć opóźnienia i zwiększyć wydajność operacji sieciowych, czym może pomóc w przypadku problemów z buforowaniem wideo</string>
   <string name="unlock_all_formats">Odblokuj wszystkie formaty wideo</string>
   <string name="unlock_all_formats_desc">W przypadku niektórych urządzeń ich oprogramowanie wewnętrzne (firmware) nieprawidłowo rozpoznaje pewne formaty jako nieobsługiwane.\nNa przykład telewizory Smart TV FHD zwykle zgłaszają format UHD jako nieobsługiwany</string>
-  <string name="okhttp_desc">Biblioteka mało wydajna, ale zapewnia wysoką stabilność działania</string>
+  <string name="okhttp_desc">Najszybsza biblioteka, zapewnia wysoką stabilność działania</string>
   <string name="select_channel_section">Otwórz odpowiednią sekcję, kiedy aplikacja jest uruchamiana z ATV Channels</string>
   <string name="enable_voice_search_desc">Oficjalna aplikacja będzie zastąpiona aplikacją Bridge, to pomoże przenieść wyszukiwane zapytania do naszej aplikacji</string>
   <string name="enable_master_password">Włącz hasło główne</string>
@@ -1188,7 +1193,7 @@
   <string name="dns_fix">Przełącz na Google DNS, gdy wyszukiwania zawodzą</string>
   <string name="dns_fix_desc">Naprawianie błędów odtwarzacza próbuje Google DNS, gdy wybrany DNS nie daje działającego adresu, i wraca, jeśli to nie pomaga</string>
   <string name="ipv6_test">Test łączności IPv6</string>
-  <string name="ipv6_test_desc">Raz na uruchomienie aplikacji. Gdy IPv6 zawodzi, do restartu używane jest tylko IPv4, by wczytywanie nie stało, a odtwarzacz używa OkHttp.</string>
+  <string name="ipv6_test_desc">Raz na uruchomienie aplikacji. Gdy IPv6 zawodzi, OkHttp do restartu używa tylko IPv4, by wczytywanie nie stało.</string>
   <string name="long_press_for_settings">przyciśnij długo, by otworzyć ustawienia</string>
   <string name="long_press_for_options">przyciśnij długo, by otworzyć opcje</string>
   <string name="device_specific_backup">Kopia zapasowa tylko dla bieżącego urządzenia</string>
@@ -1331,7 +1336,7 @@
   <string name="add_video_to_watch_later">Dodaj do listy Do obejrzenia</string>
   <string name="enable_conscrypt">Włącz Conscrypt</string>
   <string name="enable_conscrypt_desc">Poprawia zgodność z protokołami HTTPS,TLS i VPN na niektórych urządzeniach, ale może czasami powodować problemy z odtwarzaniem lub niższą wydajność sieci</string>
-  <string name="network_settings">Ustawienia sieciowe</string>
+  <string name="settings_network">Sieć</string>
   <string name="comments_disabled">Komentarze do tego wideo są wyłączone</string>
   <string name="comments_failed">Nie udało się wczytać komentarzy: %s</string>
   <plurals name="comment_count">
@@ -1550,7 +1555,6 @@
     <string name="card_desc_aislist">Ukrywa lub oznacza filmy z kanałów, które lista społeczności wskazuje jako publikujące treści generowane przez AI</string>
     <string name="card_desc_ai_filtering">Ukrywa lub oznacza filmy AI: z kanałów wskazanych przez listę społeczności oraz te, które YouTube oznacza jako stworzone przy użyciu AI</string>
     <string name="card_desc_auto_frame_rate">Przełącza częstotliwość odświeżania telewizora zgodnie z filmem, aby szybkie ruchy kamery nie szarpały</string>
-    <string name="card_desc_network_engine">Wybiera bibliotekę sieciową, która wczytuje filmy. Wypróbuj inną, jeśli filmy się buforują lub nie wczytują.</string>
     <string name="card_desc_client_order">Kolejność, w jakiej aplikacja próbuje klientów YouTube, aby uzyskać strumienie filmu, aż któryś go odtworzy</string>
     <string name="card_desc_pixel_ratio">Rozciąga obraz dla ekranów innych niż 16:9, np. 16:10, 4:3 lub ultrapanoramicznych</string>
     <string name="card_desc_places">Pokazuje czat na żywo i komentarze po lewej stronie filmu zamiast po prawej</string>
