@@ -49,6 +49,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MediaServiceManager implements OnAccountChange {
+    private static final float RESET_POSITION_SEC = 3; // the least the player tells (see VideoStateController.updateHistory)
     private static final String TAG = MediaServiceManager.class.getSimpleName();
     private static final long WARM_UP_AGAIN_MS = 10 * 60 * 1_000;
     private static MediaServiceManager sInstance;
@@ -578,6 +579,19 @@ public class MediaServiceManager implements OnAccountChange {
         }
 
         mHistoryAction = RxHelper.execute(historyObservable, error -> setHistoryBroken(true), () -> setHistoryBroken(false));
+    }
+
+    /**
+     * The video as only just started in the account's history, where it stays (see VideoMenuPresenter.resetProgress). Not at 0: YouTube
+     * takes that as fully watched. On its own, unlike updateHistory: that one drops an update while another runs. Nothing is sent signed
+     * out or with history paused.
+     */
+    public void resetHistoryPosition(Context context, Video video, OnError onError) {
+        if (video == null || !mSignInService.isSigned() || GeneralData.instance(context).isHistoryPaused()) {
+            return;
+        }
+
+        RxHelper.execute(mItemService.updateHistoryPositionObserve(video.videoId, RESET_POSITION_SEC), onError::onError);
     }
 
     public void hideNotification(Video item) {

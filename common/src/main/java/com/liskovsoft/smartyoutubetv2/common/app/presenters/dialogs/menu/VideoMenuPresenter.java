@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu;
 
 import android.content.Context;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.FeedbackEndpoint;
@@ -120,6 +123,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsPlaylistOrderButtonEnabled;
     private boolean mIsStreamReminderButtonEnabled;
     private boolean mIsMarkAsWatchedButtonEnabled;
+    private boolean mIsResetProgressButtonEnabled;
     private VideoMenuCallback mCallback;
     // MainUIData.MENU_VIDEOS until the card is known: read as the parent's constructor runs (see updateEnabledMenuItems)
     private int mMenu;
@@ -1036,6 +1040,43 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 }));
     }
 
+    /**
+     * Of a video with progress on it. A live stream has none of its own.
+     */
+    private void appendResetProgressButton() {
+        if (!mIsResetProgressButtonEnabled || !canResetProgress(mVideo)) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.reset_progress), optionItem -> {
+                    resetProgress(getContext(), mVideo);
+                    mDialogPresenter.closeDialog();
+                }));
+    }
+
+    @VisibleForTesting
+    static boolean canResetProgress(@Nullable Video video) {
+        return video != null && video.hasVideo() && !video.isLive && VideoGroup.hasProgress(video);
+    }
+
+    /**
+     * No progress on its card, and it plays from its start. It stays in the history, the account's too, where it's as only just started.
+     */
+    @VisibleForTesting
+    static void resetProgress(Context context, Video video) {
+        VideoStateService stateService = VideoStateService.instance(context);
+        State state = stateService.getByVideoId(video.videoId);
+        long durationMs = state != null && state.durationMs > 0 ? state.durationMs : video.getDurationMs();
+        float percent = Math.max(video.percentWatched, 0);
+
+        video.markNotViewed();
+        stateService.save(new State(video, 0, durationMs > 0 ? durationMs : -1, state != null ? state.speed : 1.0f, percent));
+        Playlist.instance().sync(video);
+        MediaServiceManager.instance().resetHistoryPosition(context, video,
+                error -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)));
+    }
+
     private void appendShareLinkButton() {
         if (!mIsShareLinkButtonEnabled) {
             return;
@@ -1554,6 +1595,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsShowPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SHOW_QUEUE);
         mIsPlaylistOrderButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAYLIST_ORDER);
         mIsMarkAsWatchedButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
+        mIsResetProgressButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_RESET_PROGRESS);
         mIsOpenCommentsButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_OPEN_COMMENTS);
     }
 
@@ -1585,6 +1627,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_HIDE_KEYWORDS, new MenuAction(this::appendHideKeywordsButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING, new MenuAction(this::appendExcludeChannelFromHidingButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_MARK_AS_WATCHED, new MenuAction(this::appendMarkAsWatchedButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_RESET_PROGRESS, new MenuAction(this::appendResetProgressButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAYLIST_ORDER, new MenuAction(this::appendPlaylistOrderButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_QUEUE, new MenuAction(() -> { appendAddToPlaybackQueueButton(); appendRemoveFromPlaybackQueueButton(); }, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_NEXT, new MenuAction(this::appendPlayNextButton, false));

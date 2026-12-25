@@ -933,6 +933,12 @@ public class VideoGroup {
         if (stateService != null && video.percentWatched == -1) {
             State state = stateService.getByVideoId(video.videoId);
             video.sync(state);
+        } else if (stateService != null && video.percentWatched > 0) {
+            State state = stateService.getByVideoId(video.videoId);
+
+            if (state != null && state.isProgressReset(video)) {
+                video.markNotViewed();
+            }
         }
     }
 
@@ -1340,7 +1346,7 @@ public class VideoGroup {
     /**
      * Progress, however little, as YouTube's card has it or as the app played it (see VideoStateService)
      */
-    private static boolean hasProgress(Video video) {
+    public static boolean hasProgress(Video video) {
         State state = getStateInApp(video);
 
         return video.percentWatched > 0 || (state != null && state.positionMs > 0);

@@ -21,6 +21,7 @@
 - Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
 - Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
 - Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
+- Reset progress in the menu of a video with progress on it: no progress bar, and it plays from the start, without leaving your history (can be turned off with the other context menu items)
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off

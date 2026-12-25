@@ -1006,6 +1006,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         Map<Long, Integer> menuNames = new HashMap<>();
         menuNames.put(MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, R.string.content_block_exclude_channel);
         menuNames.put(MainUIData.MENU_ITEM_MARK_AS_WATCHED, R.string.mark_as_watched);
+        menuNames.put(MainUIData.MENU_ITEM_RESET_PROGRESS, R.string.reset_progress);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_CHANNEL, R.string.open_channel);
         menuNames.put(MainUIData.MENU_ITEM_UPDATE_CHECK, R.string.check_for_updates);
         menuNames.put(MainUIData.MENU_ITEM_CLEAR_HISTORY, R.string.clear_history);

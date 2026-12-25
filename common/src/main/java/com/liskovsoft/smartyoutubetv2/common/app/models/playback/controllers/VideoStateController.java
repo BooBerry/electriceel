@@ -1053,9 +1053,15 @@ public class VideoStateController extends BasePlayerController {
     //    }
     //}
 
-    private boolean isStateOutdated(State state, Video item) {
+    @VisibleForTesting
+    static boolean isStateOutdated(State state, Video item) {
         if (state == null) {
             return true;
+        }
+
+        // Reset progress (see VideoMenuPresenter): the position YouTube has is the one before it
+        if (state.isProgressReset(item)) {
+            return false;
         }
 
         // Web live position is broken. Ignore it.

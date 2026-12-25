@@ -93,6 +93,26 @@ public class VideoGroupOpenedVideosTest {
         assertEquals(atStart.videoId, subscriptions.get(0).videoId);
     }
 
+    /**
+     * Reset progress: what YouTube still gives of it (the little it's told, or the one before) isn't on the card. Watched since on another
+     * device, it's on it again.
+     */
+    @Test
+    public void progressResetStaysOffTheCardTillItsWatchedAgain() {
+        float[] onCard = {1, 60, 85};
+        float[] expected = {0, 0, 85};
+
+        for (int i = 0; i < onCard.length; i++) {
+            Video video = createVideo(onCard[i]);
+            mStateService.save(State.from(new State(video, 0, 600_000, 1, 60).toString())); // as saved and read again
+            mPlayedIds.add(video.videoId);
+
+            VideoGroup home = createSection(MediaGroup.TYPE_HOME, video);
+
+            assertEquals(expected[i], home.get(0).percentWatched, 0);
+        }
+    }
+
     @Test
     public void liveStreamIsLeftAlone() {
         mData.setHidden(true);

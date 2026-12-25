@@ -200,10 +200,15 @@ public class VideoStateService implements ProfileChangeListener {
 
     public static class State {
         private static final String DELIM = "&sf;";
+        private static final float RESET_PERCENT_TOLERANCE = 3; // as VideoStateController.isStateOutdated
         public final Video video;
         public final long positionMs;
         public final long durationMs;
         public final float speed;
+        /**
+         * The progress it had when it was reset (see VideoMenuPresenter.resetProgress), -1 when it wasn't. Saved past the others only then.
+         */
+        public final float resetPercent;
         public final long timestamp = System.currentTimeMillis();
 
         public State(Video video, long positionMs) {
@@ -215,6 +220,11 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
+            this(video, positionMs, durationMs, speed, -1);
+        }
+
+        public State(Video video, long positionMs, long durationMs, float speed, float resetPercent) {
+            this.resetPercent = resetPercent;
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
@@ -251,13 +261,30 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed);
+            return new State(video, positionMs, durationMs, speed, Helpers.parseFloat(split, 4, -1));
         }
 
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed);
+            return resetPercent < 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed)
+                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, resetPercent);
+        }
+
+        /**
+         * Its progress was reset, and the one YouTube gives it is what's left of that: the little it's told (see
+         * MediaServiceManager.resetHistoryPosition), or still the one before (e.g. a list not updated yet, or history paused). Any other
+         * is from being watched since, on another device.
+         */
+        public boolean isProgressReset(Video item) {
+            if (resetPercent < 0) {
+                return false;
+            }
+
+            float percent = item.startTimeSeconds > 0 && item.getDurationMs() > 0
+                    ? item.startTimeSeconds * 100_000f / item.getDurationMs() : item.percentWatched;
+
+            return percent <= Video.MIN_WATCHED_PERCENT || Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
         }
 
         @Override

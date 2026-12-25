@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
+import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.mediaserviceinterfaces.data.FeedbackEndpoint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -9,6 +11,10 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -22,6 +28,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+
+import io.reactivex.Observable;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -89,6 +97,74 @@ public class VideoMenuPresenterTest {
         assertEquals(MainUIData.MENU_VIDEOS, VideoMenuPresenter.getCardMenu(createVideo(MediaGroup.TYPE_SUGGESTIONS), false, false));
         assertEquals(MainUIData.MENU_VIDEOS, VideoMenuPresenter.getCardMenu(createVideo(MediaGroup.TYPE_USER_PLAYLISTS), false, false));
         assertEquals(MainUIData.MENU_VIDEOS, VideoMenuPresenter.getCardMenu(new Video(), false, false));
+    }
+
+    /**
+     * Reset progress: off the card, the position kept as 0 with its speed, YouTube told 3 seconds (0 is fully watched to it), and only
+     * when signed in with history on
+     */
+    @Test
+    public void resetProgressClearsItAndTellsYouTubeItsJustStarted() throws Exception {
+        MediaServiceManager manager = MediaServiceManager.instance();
+        List<Object> sent = new ArrayList<>();
+        boolean[] isSigned = {true};
+        Object itemService = setField(manager, "mItemService", MediaItemService.class, (proxy, method, args) -> {
+            assertEquals("updateHistoryPositionObserve", method.getName());
+            sent.add(args[0]);
+            sent.add(args[1]);
+            return Observable.empty();
+        });
+        Object signInService = setField(manager, "mSignInService", SignInService.class, (proxy, method, args) ->
+                method.getName().equals("isSigned") ? isSigned[0] : null);
+        VideoStateService stateService = VideoStateService.instance(mContext);
+        Video video = createVideo(MediaGroup.TYPE_HOME);
+        video.percentWatched = 60;
+        stateService.save(new State(video, 360_000, 600_000, 1.5f));
+
+        try {
+            assertTrue(VideoMenuPresenter.canResetProgress(video));
+
+            VideoMenuPresenter.resetProgress(mContext, video);
+
+            assertEquals(java.util.Arrays.<Object>asList(video.videoId, 3f), sent);
+            assertFalse(VideoMenuPresenter.canResetProgress(video));
+            assertEquals(0, video.percentWatched, 0);
+            State state = stateService.getByVideoId(video.videoId);
+            assertEquals(0, state.positionMs);
+            assertEquals(1.5f, state.speed, 0);
+            assertEquals(60, state.resetPercent, 0);
+
+            GeneralData.instance(mContext).setHistoryState(GeneralData.HISTORY_PAUSED);
+            VideoMenuPresenter.resetProgress(mContext, video);
+            GeneralData.instance(mContext).setHistoryState(GeneralData.HISTORY_ENABLED);
+            isSigned[0] = false;
+            VideoMenuPresenter.resetProgress(mContext, video);
+
+            assertEquals(2, sent.size());
+
+            video.percentWatched = 60;
+            video.isLive = true;
+            assertFalse(VideoMenuPresenter.canResetProgress(video));
+        } finally {
+            GeneralData.instance(mContext).setHistoryState(GeneralData.HISTORY_ENABLED);
+            stateService.removeByVideoId(video.videoId);
+            restoreField(manager, "mItemService", itemService);
+            restoreField(manager, "mSignInService", signInService);
+        }
+    }
+
+    private static Object setField(Object owner, String name, Class<?> type, java.lang.reflect.InvocationHandler handler) throws Exception {
+        java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        Object previous = field.get(owner);
+        field.set(owner, Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+        return previous;
+    }
+
+    private static void restoreField(Object owner, String name, Object value) throws Exception {
+        java.lang.reflect.Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(owner, value);
     }
 
     /**
