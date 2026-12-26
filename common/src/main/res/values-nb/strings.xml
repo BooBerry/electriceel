@@ -841,6 +841,7 @@
     <string name="msg_tunneling_suspended">Tunnelert videoavspilling stoppet videoen igjen, så den er av på denne enheten fra nå av. Slå den av og på i Utvikleralternativer for å prøve igjen.</string>
     <string name="tunneled_video_playback_suspended_desc">Satt på vent: den stoppet videoen mer enn én gang på denne enheten, så videoer spilles av uten den. Slå den av og på for å prøve igjen.</string>
     <string name="setting_needs_other_off">Slå av \"%1$s\" under %2$s for å låse opp \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Velg \"%1$s\" under %2$s for å låse opp \"%3$s\"</string>
     <string name="master_volume">Hovedvolum</string>
     <string name="volume_limit">Volumgrense</string>
     <string name="player_volume">Volum</string>
@@ -1042,13 +1043,17 @@
     <string name="alt_app_icon">Alternativt appikon (krever omstart)</string>
     <string name="network_stack">Foretrekk %s nettverksstabel</string>
     <string name="player_network_stack">Nettverksmotor</string>
+    <string name="network_use_videos">videoer</string>
+    <string name="network_use_browsing">surfing</string>
+    <string name="network_use_thumbnails">miniatyrbilder</string>
+    <string name="network_engine_note">Videoer: bilde, lyd og undertekster. Surfing: Startside, søk, kommentarer, kontoen din og resten. %s: Androids innebygde motor.</string>
     <string name="client_order">Rekkefølge for YouTube-klienter</string>
     <string name="client_signed_in">%s (pålogget, best for Premium)</string>
     <string name="player_client">YouTube-klient</string>
     <string name="cronet_desc">Cronet er nettverksstabelen til Chromium. Cronet kan redusere ventetiden og øke nettverksytelsen, noe som kan hjelpe med bufferproblemer.</string>
     <string name="unlock_all_formats">Lås opp alle videoformater</string>
     <string name="unlock_all_formats_desc">På noen enheter rapporterer fastvaren feilaktig at noen formater ikke støttes, selv om de er det.\n(f.eks. har 1080p smart-TVer en tendens til å rapportere 4k som ikke støttet).</string>
-    <string name="okhttp_desc">Denne nettverksmotoren er den tregeste, men har god stabilitet.</string>
+    <string name="okhttp_desc">Denne nettverksmotoren er den raskeste og har god stabilitet.</string>
     <string name="select_channel_section">Åpne tilsvarende seksjon når appen startes fra ATV-kanaler</string>
     <string name="enable_voice_search_desc">Den offisielle appen vil bli erstattet med en såkalt «bro». En bro hjelper med å overføre globale søkeforespørsler til vår app.</string>
     <string name="enable_master_password">Aktiver hovedpassord</string>
@@ -1190,7 +1195,7 @@
     <string name="dns_fix">Bytt til Google DNS når oppslag mislykkes</string>
     <string name="dns_fix_desc">Avspillerens feilretting prøver Google DNS når valgt DNS ikke gir noen adresse som virker, og bytter tilbake hvis det ikke hjelper</string>
     <string name="ipv6_test">Test av IPv6-tilkobling</string>
-    <string name="ipv6_test_desc">Én gang per appstart. Hvis IPv6 feiler, brukes bare IPv4 til omstart så innlastingen ikke stopper opp, og avspilleren bruker OkHttp.</string>
+    <string name="ipv6_test_desc">Én gang per appstart. Hvis IPv6 feiler, bruker OkHttp bare IPv4 til omstart så innlastingen ikke stopper opp.</string>
     <string name="long_press_for_settings">HOLD INNE FOR INNSTILLINGER</string>
     <string name="long_press_for_options">HOLD INNE FOR ALTERNATIVER</string>
     <string name="device_specific_backup">Sikkerhetskopi kun for denne enheten</string>
@@ -1315,7 +1320,7 @@
     <string name="add_remove_from_watch_later">Legg til/Fjern fra Se senere</string>
     <string name="enable_conscrypt">Aktiver Conscrypt</string>
     <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på enkelte enheter, men kan av og til føre til avspillingsproblemer eller tregere nettverksytelse</string>
-    <string name="network_settings">Nettverksinnstillinger</string>
+    <string name="settings_network">Nettverk</string>
     <string name="comments_disabled">Kommentarer er deaktivert for denne videoen</string>
     <string name="comments_failed">Kunne ikke laste inn kommentarene: %s</string>
     <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Skjuler eller markerer videoer fra kanaler som en fellesskapsliste oppgir som utgivere av KI-generert innhold</string>
     <string name="card_desc_ai_filtering">Skjuler eller markerer KI-videoer: de fra kanaler som en fellesskapsliste oppgir, og de som YouTube merker som laget med KI</string>
     <string name="card_desc_auto_frame_rate">Bytter oppdateringsfrekvensen til TV-en etter videoen, så raske kamerabevegelser ikke hakker</string>
-    <string name="card_desc_network_engine">Velger nettverksbiblioteket som laster inn videoer. Prøv et annet hvis videoer bufrer eller ikke lastes inn.</string>
     <string name="card_desc_client_order">Rekkefølgen appen prøver YouTube-klientene i for å hente strømmene til en video, til én spiller den av</string>
     <string name="card_desc_pixel_ratio">Strekker bildet for skjermer som ikke er 16:9, for eksempel 16:10, 4:3 eller ultrabred</string>
     <string name="card_desc_places">Viser direktechatten og kommentarene til venstre for videoen i stedet for til høyre</string>

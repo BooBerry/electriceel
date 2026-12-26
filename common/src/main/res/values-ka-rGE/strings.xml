@@ -834,6 +834,7 @@
   <string name="msg_tunneling_suspended">გვირაბიანმა ჩვენებამ ვიდეო ისევ შეაჩერა, ამიტომ ამიერიდან ამ მოწყობილობაზე გამორთულია. ხელახლა საცდელად გამორთეთ და ჩართეთ ის დეველოპერებისთვის პარამეტრებში.</string>
   <string name="tunneled_video_playback_suspended_desc">შეჩერებულია: ამ მოწყობილობაზე ვიდეო ერთზე მეტჯერ შეაჩერა, ამიტომ ვიდეოები მის გარეშე უკრავს. ხელახლა საცდელად გამორთეთ და ჩართეთ.</string>
   <string name="setting_needs_other_off">\"%3$s\"-ის გასახსნელად გამორთეთ \"%1$s\" აქ: %2$s</string>
+  <string name="setting_needs_other_picked">\"%3$s\"-ის გასახსნელად აირჩიეთ \"%1$s\" აქ: %2$s</string>
   <string name="master_volume">ძირითადი ხმა</string>
   <string name="volume_limit">ხმის შეზღუდვა</string>
   <string name="player_volume">ხმა</string>
@@ -1049,13 +1050,17 @@
   <string name="alt_app_icon">ალტერნატიული აპლიკაციის ხატულა (საჭიროა გადატვირთვა)</string>
   <string name="network_stack">ქსელური სტეკის უპირატესოვა %s</string>
   <string name="player_network_stack">ქსელური ძრავა</string>
+  <string name="network_use_videos">ვიდეოები</string>
+  <string name="network_use_browsing">დათვალიერება</string>
+  <string name="network_use_thumbnails">მინიატურები</string>
+  <string name="network_engine_note">ვიდეოები: გამოსახულება, ხმა და სუბტიტრები. დათვალიერება: მთავარი, ძებნა, კომენტარები, თქვენი ანგარიში და დანარჩენი. %s: Android-ის ჩაშენებული ძრავა.</string>
   <string name="client_order">YouTube კლიენტების თანმიმდევრობა</string>
   <string name="client_signed_in">%s (შესული, საუკეთესო პრემიუმისთვის)</string>
   <string name="player_client">YouTube კლიენტი</string>
   <string name="cronet_desc">Cronet არის Chromium-ის ქსელური დასტა. Cronet-ს შეუძლია შეამციროს შეყოვნება და გაზარდოს ქსელის მუშაობა, რაც დაგეხმარებათ ბუფერიზაციის პრობლემების მოგვარებაში.</string>
   <string name="unlock_all_formats">ყველა ვიდეოფორმატის განბლოკვა</string>
   <string name="unlock_all_formats_desc">ზოგიერთ მოწყობილობაზე პროგრამული უზრუნველყოფა არასწორად აფიქსირებს ზოგიერთ ფორმატს, როგორც მხარდაუჭერელს, მაშინაც კი, თუ ისინი მხარდაუჭერელია.\n(მაგ. 1080p ჭკვიანი ტელევიზორები, როგორც წესი, 4k ფორმატს, როგორც მხარდაუჭერელს, აფიქსირებენ)</string>
-  <string name="okhttp_desc">ეს ქსელური ძრავა ყველაზე ნელია, მაგრამ კარგი სტაბილურობით გამოირჩევა.</string>
+  <string name="okhttp_desc">ეს ქსელური ძრავა ყველაზე სწრაფია და კარგი სტაბილურობით გამოირჩევა.</string>
   <string name="select_channel_section">გახსენით შესაბამისი განყოფილება, როდესაც აპლიკაცია ATV არხებიდან გაეშვება</string>
   <string name="enable_voice_search_desc">ოფიციალური აპლიკაცია ჩანაცვლდება ე.წ. „ხიდით“. ხიდი ხელს უწყობს გლობალური ძიების მოთხოვნების ჩვენს აპლიკაციაში გადატანას.</string>
   <string name="enable_master_password">მასტერ-პაროლის ჩართვა</string>
@@ -1233,7 +1238,7 @@
   <string name="dns_fix">Google DNS-ზე გადართვა, როცა მოთხოვნები ვერ სრულდება</string>
   <string name="dns_fix_desc">ფლეიერის შეცდომების გასწორება ცდის Google DNS-ს, როცა არჩეული DNS მომუშავე მისამართს არ იძლევა, და უკან ბრუნდება, თუ ეს არ შველის</string>
   <string name="ipv6_test">IPv6 კავშირის ტესტი</string>
-  <string name="ipv6_test_desc">აპის ყოველ გაშვებაზე ერთხელ. თუ IPv6 არ მუშაობს, გადატვირთვამდე მხოლოდ IPv4 გამოიყენება, რომ ჩატვირთვა არ შეფერხდეს, და ფლეიერი OkHttp-ს იყენებს.</string>
+  <string name="ipv6_test_desc">აპის ყოველ გაშვებაზე ერთხელ. თუ IPv6 არ მუშაობს, OkHttp გადატვირთვამდე მხოლოდ IPv4-ს იყენებს, რომ ჩატვირთვა არ შეფერხდეს.</string>
   <string name="long_press_for_settings">ხანგრძლივი დაჭერა პარამეტრებისთვის</string>
   <string name="long_press_for_options">ხანგრძლივი დაჭერა ოფციებისთვის</string>
   <string name="device_specific_backup">სარეზერვო ასლის შექმნა მხოლოდ ამ მოწყობილობისთვის</string>
@@ -1307,7 +1312,7 @@
   <string name="add_remove_from_watch_later">დამატება/წაშლა „მოგვიანებით ნახვიდან“</string>
   <string name="enable_conscrypt">Conscrypt-ის ჩართვა</string>
   <string name="enable_conscrypt_desc">აუმჯობესებს HTTPS, TLS და VPN თავსებადობას ზოგიერთ მოწყობილობაზე, მაგრამ ზოგჯერ შეიძლება გამოიწვიოს დაკვრის პრობლემები ან ქსელის მუშაობის შენელება.</string>
-  <string name="network_settings">ქსელის პარამეტრები</string>
+  <string name="settings_network">ქსელი</string>
   <string name="comments_disabled">კომენტარები გამორთულია ამ ვიდეოსთვის</string>
   <string name="comments_failed">კომენტარების ჩატვირთვა ვერ მოხერხდა: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">მალავს ან მონიშნავს ვიდეოებს იმ არხებიდან, რომლებსაც საზოგადოების სია ხელოვნური ინტელექტით შექმნილი კონტენტის გამომქვეყნებლად მიიჩნევს</string>
     <string name="card_desc_ai_filtering">მალავს ან მონიშნავს AI ვიდეოებს: საზოგადოების სიაში მითითებული არხების ვიდეოებს და მათ, რომლებსაც YouTube AI-ით შექმნილად მიიჩნევს</string>
     <string name="card_desc_auto_frame_rate">ცვლის ტელევიზორის განახლების სიხშირეს ვიდეოს შესაბამისად, რომ კამერის სწრაფი მოძრაობა არ ხტუნავდეს</string>
-    <string name="card_desc_network_engine">ირჩევს ქსელის ბიბლიოთეკას, რომელიც ვიდეოებს ტვირთავს. სცადეთ სხვა, თუ ვიდეოები ბუფერდება ან არ იტვირთება.</string>
     <string name="card_desc_client_order">თანმიმდევრობა, რომლითაც აპი ცდის YouTube-ის კლიენტებს ვიდეოს ნაკადების მისაღებად, სანამ რომელიმე არ დაუკრავს</string>
     <string name="card_desc_pixel_ratio">აჭიმავს გამოსახულებას ეკრანებისთვის, რომლებიც არ არის 16:9, მაგალითად 16:10, 4:3 ან ულტრაფართო</string>
     <string name="card_desc_places">აჩვენებს პირდაპირ ჩატს და კომენტარებს ვიდეოს მარცხნივ, მარჯვნივ ნაცვლად</string>

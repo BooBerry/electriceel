@@ -779,6 +779,7 @@
   <string name="msg_tunneling_suspended">Tunneloitu videotoisto pysäytti videon taas, joten se on tästä lähtien pois päältä tällä laitteella. Kokeile uudelleen kytkemällä se pois ja päälle Kehittäjäasetuksista.</string>
   <string name="tunneled_video_playback_suspended_desc">Keskeytetty: se pysäytti videon useammin kuin kerran tällä laitteella, joten videot toistetaan ilman sitä. Kokeile uudelleen kytkemällä se pois ja päälle.</string>
   <string name="setting_needs_other_off">Poista \"%1$s\" käytöstä kohdassa %2$s avataksesi \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Valitse \"%1$s\" kohdassa %2$s avataksesi \"%3$s\"</string>
   <string name="master_volume">Äänenvoimakkuus</string>
   <string name="volume_limit">Äänenvoimakkuuden raja</string>
   <string name="play_video">Toista</string>
@@ -988,7 +989,7 @@
   <string name="cronet_desc">Cronet on Chromiumin verkkopino. Cronet voi vähentää latenssia ja lisätä verkon suorituskykyä, mikä voi auttaa puskurointiongelmissa.</string>
   <string name="unlock_all_formats">Avaa kaikki videoformaatit</string>
   <string name="unlock_all_formats_desc">Joissakin laitteissa laiteohjelmisto ilmoittaa virheellisesti, että jotkin formaatit eivät ole tuettuja, vaikka ne ovatkin.\n  (esim. 1080p-älytelevisiot ilmoittavat yleensä 4k:n olevan tukematon).</string>
-  <string name="okhttp_desc">Tämä verkkopino on hitain, mutta sen vakaus on hyvä.</string>
+  <string name="okhttp_desc">Tämä verkkopino on nopein, ja sen vakaus on hyvä.</string>
   <string name="select_channel_section">Avaa vastaava osio, kun sovellus on käynnistetty Android TV-kanavista</string>
   <string name="enable_voice_search_desc">Virallinen sovellus korvataan niin sanotulla sillalla. Silta auttaa siirtämään hakupyynnöt sovellukseemme</string>
   <string name="enable_master_password">Pääsalasanan käyttöönotto</string>
@@ -1104,6 +1105,10 @@
   <string name="dearrow_status">Tarkista DeArrow-palvelimen tilanne</string>
   <string name="player_extra_long_speed_list">Extralaaja nopeuslista </string>
   <string name="player_network_stack">Verkkotekniikka</string>
+  <string name="network_use_videos">videot</string>
+  <string name="network_use_browsing">selaus</string>
+  <string name="network_use_thumbnails">pikkukuvat</string>
+  <string name="network_engine_note">Videot: kuva, ääni ja tekstitykset. Selaus: Koti, haku, kommentit, tilisi ja kaikki muu. %s: Androidin sisäänrakennettu moottori.</string>
   <string name="client_order">YouTube-asiakasohjelmien järjestys</string>
   <string name="client_signed_in">%s (kirjautunut, paras Premiumille)</string>
   <string name="player_client">YouTube-asiakas</string>
@@ -1173,7 +1178,7 @@
   <string name="dns_fix">Vaihda Google DNS:ään, kun haut epäonnistuvat</string>
   <string name="dns_fix_desc">Soittimen virheenkorjaus kokeilee Google DNS:ää, kun valittu DNS ei anna toimivaa osoitetta, ja vaihtaa takaisin, jos se ei auta</string>
   <string name="ipv6_test">IPv6-yhteystesti</string>
-  <string name="ipv6_test_desc">Kerran käynnistystä kohden. Jos IPv6 ei toimi, käytetään vain IPv4:ää uudelleenkäynnistykseen asti, ettei lataus jumitu, ja soitin käyttää OkHttp:tä.</string>
+  <string name="ipv6_test_desc">Kerran käynnistystä kohden. Jos IPv6 ei toimi, OkHttp käyttää vain IPv4:ää uudelleenkäynnistykseen asti, ettei lataus jumitu.</string>
   <string name="long_press_for_settings">Pitkä painallus -&gt; asetuksiin</string>
   <string name="long_press_for_options">Pitkä painallus -&gt; vaihtoehtoihin</string>
   <string name="device_specific_backup">Varmuuskopiointi vain tätä laitetta varten</string>
@@ -1311,7 +1316,7 @@
   <string name="unhide_channel_pages">Kanavasivut</string>
   <string name="add_video_to_watch_later">Lisää katsottavaksi myöhemmin</string>
   <string name="enable_conscrypt_desc">Parantaa HTTPS-, TLS- ja VPN-yhteensopivuutta joillakin laitteilla mutta saattaa toisinaan aiheuttaa toisto-ongelmia tai hitaampaa verkon suorituskykyä</string>
-  <string name="network_settings">Verkkoasetukset</string>
+  <string name="settings_network">Verkko</string>
   <string name="comments_disabled">Kommentit on poistettu käytöstä tässä videossa</string>
   <string name="comments_failed">Kommenttien lataus epäonnistui: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Piilottaa tai merkitsee videot kanavilta, jotka yhteisön lista merkitsee tekoälyllä tuotetun sisällön julkaisijoiksi</string>
     <string name="card_desc_ai_filtering">Piilottaa tai merkitsee tekoälyvideot: yhteisön listan merkitsemien kanavien videot ja ne, jotka YouTube merkitsee tekoälyllä tehdyiksi</string>
     <string name="card_desc_auto_frame_rate">Vaihtaa television virkistystaajuuden videon mukaiseksi, jotta nopeat kameranliikkeet eivät nyi</string>
-    <string name="card_desc_network_engine">Valitsee verkkokirjaston, joka lataa videot. Kokeile toista, jos videot puskuroivat tai eivät lataudu.</string>
     <string name="card_desc_client_order">Järjestys, jossa sovellus kokeilee YouTuben asiakasohjelmia videon striimien saamiseksi, kunnes yksi toistaa sen</string>
     <string name="card_desc_pixel_ratio">Venyttää kuvan näytöille, jotka eivät ole 16:9, kuten 16:10, 4:3 tai ultralaajakuva</string>
     <string name="card_desc_places">Näyttää live-chatin ja kommentit videon vasemmalla puolella oikean sijaan</string>

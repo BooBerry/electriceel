@@ -842,6 +842,7 @@
     <string name="msg_tunneling_suspended">Redarea video tunelată a oprit din nou videoclipul, așa că de acum este dezactivată pe acest dispozitiv. Pentru a o încerca din nou, dezactivați-o și activați-o în Opțiuni pentru dezvoltatori.</string>
     <string name="tunneled_video_playback_suspended_desc">Suspendată: a oprit videoclipul de mai multe ori pe acest dispozitiv, așa că videoclipurile rulează fără ea. Dezactivați-o și activați-o pentru a o încerca din nou.</string>
     <string name="setting_needs_other_off">Dezactivați \"%1$s\" în %2$s pentru a debloca \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Selectați \"%1$s\" în %2$s pentru a debloca \"%3$s\"</string>
     <string name="master_volume">Volumul principal</string>
     <string name="volume_limit">Limita de volum</string>
     <string name="player_volume">Volum</string>
@@ -1066,10 +1067,14 @@
     <string name="alt_app_icon">Pictogramă alternativă a aplicației (necesită repornire)</string>
     <string name="network_stack">Preferați %s stivă de rețea</string>
     <string name="player_network_stack">Motor de rețea</string>
+    <string name="network_use_videos">videoclipuri</string>
+    <string name="network_use_browsing">navigare</string>
+    <string name="network_use_thumbnails">miniaturi</string>
+    <string name="network_engine_note">Videoclipuri: imagine, sunet și subtitrări. Navigare: Acasă, căutare, comentarii, contul dvs. și restul. %s: motorul integrat în Android.</string>
     <string name="cronet_desc">Cronet este stiva de rețea Chromium. Cronet poate reduce latența și crește performanța rețelei, ceea ce poate ajuta la problemele de redare.</string>
     <string name="unlock_all_formats">Deblocați toate formatele video</string>
     <string name="unlock_all_formats_desc">Pe unele dispozitive, firmware-ul raportează incorect unele formate ca neacceptate, chiar dacă sunt.\n (de exemplu, televizoarele inteligente 1080p tind să raporteze 4k ca nefiind acceptate).</string>
-    <string name="okhttp_desc">Acest motor de rețea este cel mai lent, dar are o stabilitate bună.</string>
+    <string name="okhttp_desc">Acest motor de rețea este cel mai rapid și are o stabilitate bună.</string>
     <string name="select_channel_section">Deschideți secțiunea corespunzătoare atunci când aplicația se lansează de pe Canalele ATV</string>
     <string name="enable_voice_search_desc">Aplicația oficială va fi înlocuită cu un așa-numit \"pod\". Un pod ajută la transferul solicitărilor de căutare globală în aplicația noastră.</string>
     <string name="enable_master_password">Activați parola principală</string>
@@ -1249,7 +1254,7 @@
     <string name="dns_fix">Treceți la Google DNS când căutările eșuează</string>
     <string name="dns_fix_desc">Corectarea erorilor playerului încearcă Google DNS când DNS-ul ales nu dă nicio adresă care funcționează și revine dacă nu ajută</string>
     <string name="ipv6_test">Test de conectivitate IPv6</string>
-    <string name="ipv6_test_desc">O dată la fiecare pornire. Dacă IPv6 eșuează, se folosește doar IPv4 până la repornire, ca încărcarea să nu se blocheze, iar playerul folosește OkHttp.</string>
+    <string name="ipv6_test_desc">O dată la fiecare pornire. Dacă IPv6 eșuează, OkHttp folosește doar IPv4 până la repornire, ca încărcarea să nu se blocheze.</string>
     <string name="long_press_for_settings">APĂSAȚI LUNG PENTRU SETĂRI</string>
     <string name="long_press_for_options">APĂSAȚI LUNG PENTRU OPȚIUNI</string>
     <string name="device_specific_backup">Faceți copie de rezervă doar pentru acest dispozitiv</string>
@@ -1328,7 +1333,7 @@
     <string name="add_remove_from_watch_later">Adaugă/Elimină din Vizionează mai târziu</string>
     <string name="enable_conscrypt">Activați Conscrypt</string>
     <string name="enable_conscrypt_desc">Îmbunătățește compatibilitatea HTTPS, TLS și VPN pe unele dispozitive, dar poate cauza ocazional probleme de redare sau performanță mai lentă a rețelei</string>
-    <string name="network_settings">Setări de rețea</string>
+    <string name="settings_network">Rețea</string>
     <string name="comments_disabled">Comentariile sunt dezactivate pentru acest videoclip</string>
     <string name="comments_failed">Comentariile nu au putut fi încărcate: %s</string>
     <plurals name="comment_count">
@@ -1526,7 +1531,6 @@
     <string name="card_desc_aislist">Ascunde sau marchează videoclipurile de pe canalele pe care o listă a comunității le semnalează că publică conținut generat de IA</string>
     <string name="card_desc_ai_filtering">Ascunde sau marchează videoclipurile IA: cele de pe canalele semnalate de o listă a comunității și cele pe care YouTube le etichetează ca fiind create cu IA</string>
     <string name="card_desc_auto_frame_rate">Schimbă rata de reîmprospătare a televizorului după videoclip, astfel încât mișcările rapide ale camerei să nu sacadeze</string>
-    <string name="card_desc_network_engine">Alege biblioteca de rețea care încarcă videoclipurile. Încercați alta dacă videoclipurile se încarcă în buffer sau nu se încarcă.</string>
     <string name="card_desc_client_order">Ordinea în care aplicația încearcă clienții YouTube pentru a obține fluxurile unui videoclip, până când unul îl redă</string>
     <string name="card_desc_pixel_ratio">Întinde imaginea pentru ecranele care nu sunt 16:9, cum ar fi 16:10, 4:3 sau ultrawide</string>
     <string name="card_desc_places">Afișează chatul live și comentariile în stânga videoclipului în loc de dreapta</string>

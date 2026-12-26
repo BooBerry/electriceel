@@ -29,9 +29,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Use Web Proxy works over OkHttp only: on, the player is switched to it and the other engines are greyed out, with a note that says
- * where the proxy is. Off, the engine picked before is given back. It switched the engine unseen, the engine could be picked away from
- * OkHttp, and off it gave the device's own engine (SmartTube #6693).
+ * Use Web Proxy works over OkHttp only: on, the player uses it and the engines are greyed out, with a note that says where the proxy
+ * is. Off, the engine picked is used again. It switched the engine unseen, the engine could be picked away from OkHttp, and off it gave
+ * the device's own engine (SmartTube #6693).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -49,9 +49,8 @@ public class WebProxyEngineTest {
         mSavedIpv6Working = ipv6Working().get(null);
         getGeneral().setProxyEnabled(false);
         getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        getTweaks().setEngineBeforeProxy(-1);
-        // IPv6 not found to fail: it greys out every engine (see AppDialogUtil#createNetworkEngineCategory), as a test run before may
-        // have left it
+        // IPv6 not found to fail: it greys out every engine too (see AppDialogUtil#createNetworkEngineCategory), as a test run before
+        // may have left it
         ipv6Working().set(null, null);
     }
 
@@ -60,7 +59,6 @@ public class WebProxyEngineTest {
         getTweaks().setPlayerDataSource(mSavedDataSource);
         getTweaks().setPreferredDnsType(mSavedDnsType);
         getGeneral().setProxyEnabled(mSavedProxy);
-        getTweaks().setEngineBeforeProxy(-1);
         ipv6Working().set(null, mSavedIpv6Working);
         AppDialogPresenter.instance(getContext()).onFinish();
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -76,99 +74,87 @@ public class WebProxyEngineTest {
     }
 
     @Test
-    public void proxyOn_theOtherEnginesAreGreyedOut_withTheNoteLast() {
+    public void proxyOn_theEnginesAreGreyedOut_withTheNoteLast() {
         getGeneral().setProxyEnabled(true);
-        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
 
-        List<OptionItem> engines = AppDialogUtil.createNetworkEngineCategory(getContext()).options;
+        OptionCategory category = AppDialogUtil.createNetworkEngineCategory(getContext(), () -> {});
+        List<OptionItem> engines = category.options;
 
+        assertTrue("Nothing to pick: its row is greyed out too", category.isLocked());
         assertFalse(engines.get(0).isEnabled());
         assertFalse(engines.get(1).isEnabled());
-        assertTrue("OkHttp", engines.get(2).isEnabled());
-        assertTrue(engines.get(2).isSelected());
+        assertFalse("Picked, but not what's used", engines.get(1).isSelected());
+        assertFalse(engines.get(2).isEnabled());
+        assertTrue("OkHttp, the one used", engines.get(2).isSelected());
 
         OptionItem last = engines.get(engines.size() - 1);
 
         assertTrue("A note, last in the list", last.isNote());
         assertEquals(getContext().getString(R.string.setting_needs_other_off, getContext().getString(R.string.enable_web_proxy),
-                getContext().getString(R.string.settings_system) + " > " + getContext().getString(R.string.settings_general) + " > "
-                        + getContext().getString(R.string.network_settings), getContext().getString(R.string.player_network_stack)),
+                getContext().getString(R.string.settings_system) + " > "
+                        + getContext().getString(R.string.settings_network), getContext().getString(R.string.player_network_stack)),
                 String.valueOf(last.getTitle()));
     }
 
     @Test
-    public void proxyOff_noEngineIsGreyedOut_noNote() {
-        List<OptionItem> engines = AppDialogUtil.createNetworkEngineCategory(getContext()).options;
+    public void proxyOff_noEngineIsGreyedOut_noNoteOfTheProxy() {
+        List<OptionItem> engines = AppDialogUtil.createNetworkEngineCategory(getContext(), () -> {}).options;
 
-        assertEquals(3, engines.size());
+        assertEquals("The engines, and the note on what goes over them", 4, engines.size());
 
         for (OptionItem engine : engines) {
             assertTrue(String.valueOf(engine.getTitle()), engine.isEnabled());
         }
     }
 
-    /**
-     * One the device's own isn't: that one was given
-     */
     @Test
-    public void proxyTurnedOn_switchesToOkHttp_andOff_givesBackTheEnginePicked() {
-        int picked = Utils.getFasterDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT ? PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
-                : PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT;
-        getTweaks().setPlayerDataSource(picked);
+    public void proxyTurnedOn_thePlayerUsesOkHttp_andOff_theEnginePicked() {
+        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
 
         proxyRow().onSelect(true);
 
         assertTrue(getGeneral().isProxyEnabled());
-        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, getTweaks().getPlayerDataSource());
+        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, Utils.getPlayerDataSource(getContext()));
 
         proxyRow().onSelect(false);
 
         assertFalse(getGeneral().isProxyEnabled());
-        assertEquals(picked, getTweaks().getPlayerDataSource());
-        assertEquals("Given back once", -1, getTweaks().getEngineBeforeProxy());
-    }
-
-    /**
-     * On from before the engine was kept: the device's own engine, as before
-     */
-    @Test
-    public void proxyTurnedOff_noEngineKept_theDevicesOwn() {
-        getGeneral().setProxyEnabled(true);
-        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
-
-        proxyRow().onSelect(false);
-
-        assertEquals(Utils.getFasterDataSource(), getTweaks().getPlayerDataSource());
+        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET, Utils.getPlayerDataSource(getContext()));
     }
 
     /**
      * The app's own DNS works over OkHttp only too
      */
     @Test
-    public void proxyTurnedOff_withTheAppsOwnDns_keepsOkHttp() {
+    public void proxyTurnedOff_withTheAppsOwnDns_staysOnOkHttp() {
         getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
         proxyRow().onSelect(true);
         getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
 
         proxyRow().onSelect(false);
 
-        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, getTweaks().getPlayerDataSource());
+        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, Utils.getPlayerDataSource(getContext()));
     }
 
     /**
-     * The system's DNS chosen gives the faster engine, but not while the proxy needs OkHttp
+     * The system's DNS chosen: the engine picked is used again, but not while the proxy needs OkHttp
      */
     @Test
-    public void theSystemsDnsChosen_whileProxyOn_keepsOkHttp() {
+    public void theSystemsDnsChosen_whileProxyOn_staysOnOkHttp() {
         getGeneral().setProxyEnabled(true);
-        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
         getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
-        GeneralSettingsPresenter.instance(getContext()).showDns();
+        GeneralSettingsPresenter.instance(getContext()).showDns(0);
 
         dnsRow(R.string.dns_system).onSelect(true);
 
         assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, getTweaks().getPlayerDataSource());
+        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP, Utils.getPlayerDataSource(getContext()));
+
+        getGeneral().setProxyEnabled(false);
+
+        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET, Utils.getPlayerDataSource(getContext()));
     }
 
     /**
@@ -180,7 +166,7 @@ public class WebProxyEngineTest {
     }
 
     /**
-     * Of the DNS card shown
+     * Of the DNS menu shown
      */
     private static OptionItem dnsRow(int titleId) {
         return find(AppDialogPresenter.instance(getContext()).getCategories(), getContext().getString(titleId));

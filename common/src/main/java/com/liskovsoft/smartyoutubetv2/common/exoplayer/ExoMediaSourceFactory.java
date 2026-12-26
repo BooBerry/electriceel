@@ -209,13 +209,12 @@ public class ExoMediaSourceFactory {
     }
 
     /**
-     * The engine of the player's connections: the one chosen in the settings, unless it can't be, or a video's SABR response asked for
-     * OkHttp (see NetworkEngineFallback). IPv6 doesn't connect: only OkHttp can leave it out, the saved engine is used again after a
-     * restart.
+     * The engine of the player's connections: the one of the settings (see Utils#getPlayerDataSource), unless a video's SABR response
+     * asked for OkHttp (see NetworkEngineFallback). IPv6 that doesn't connect doesn't change it: that's for the app's own requests, and
+     * for the player's while OkHttp is its engine (see OkHttpManager#isIpv6Disabled).
      */
     private int getDataSource() {
-        return OkHttpManager.isIpv6Disabled() || NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
-                : PlayerTweaksData.instance(mContext).getPlayerDataSource();
+        return NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : Utils.getPlayerDataSource(mContext);
     }
 
     /**

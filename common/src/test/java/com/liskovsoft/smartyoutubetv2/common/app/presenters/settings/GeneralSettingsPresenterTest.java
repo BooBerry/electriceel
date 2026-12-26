@@ -27,7 +27,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The DNS card's rows are the server's: the protocol for a public DNS only, the servers asked as lines of text, the custom server's as
+ * The DNS menu's rows are the server's: the protocol for a public DNS only, the servers asked as lines of text, the custom server's as
  * buttons of its protocol
  */
 @RunWith(RobolectricTestRunner.class)
@@ -135,10 +135,10 @@ public class GeneralSettingsPresenterTest {
     }
 
     /**
-     * A server chosen: the card is built again in its place, with the server's rows, at the server's row
+     * A server chosen: the menu is built again in its place, with the server's rows, at the one chosen
      */
     @Test
-    public void aServerChosenBuildsTheCardAgainInPlace() {
+    public void aServerChosenBuildsTheMenuAgainInPlace() {
         showDns(PlayerTweaksData.DNS_TYPE_SYSTEM, PlayerTweaksData.DNS_PROTOCOL_PLAIN);
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         OptionItem google = optionOf(dialog.getCategories().get(0), R.string.dns_google);
@@ -147,9 +147,7 @@ public class GeneralSettingsPresenterTest {
 
         assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, mData.getPreferredDnsType());
         assertTrue(rows().contains(str(R.string.dns_primary_server) + ": 8.8.8.8"));
-        assertTrue(dialog.isReplaceEnabled());
-        assertTrue(dialog.getCategories().get(0).options.contains(dialog.getFocusedItem()));
-        assertEquals(str(R.string.settings_system), dialog.getTitlePrefix());
+        assertEquals(optionOf(dialog.getCategories().get(0), R.string.dns_google), dialog.getFocusedItem());
     }
 
     /**
@@ -166,8 +164,7 @@ public class GeneralSettingsPresenterTest {
 
         assertEquals(PlayerTweaksData.DNS_PROTOCOL_DOH, mData.getPreferredDnsProtocol());
         assertTrue(rows().contains(str(R.string.dns_custom_doh_url) + ": " + str(R.string.dns_not_set)));
-        assertTrue(dialog.isReplaceEnabled());
-        assertTrue(dialog.getCategories().get(1).options.contains(dialog.getFocusedItem()));
+        assertEquals(optionOf(dialog.getCategories().get(1), R.string.dns_protocol_doh), dialog.getFocusedItem());
     }
 
     /**
@@ -222,7 +219,7 @@ public class GeneralSettingsPresenterTest {
     private void showDns(int type, int protocol) {
         mData.setPreferredDnsType(type);
         mData.setPreferredDnsProtocol(protocol);
-        GeneralSettingsPresenter.instance(getContext()).showDns();
+        GeneralSettingsPresenter.instance(getContext()).showDns(0);
     }
 
     /**

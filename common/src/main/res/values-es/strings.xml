@@ -795,6 +795,7 @@
   <string name="msg_tunneling_suspended">La reproducción de vídeo en túnel volvió a detener el vídeo, así que queda desactivada en este dispositivo. Para probarla de nuevo, desactívala y actívala en Opciones de desarrollo.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendida: detuvo el vídeo más de una vez en este dispositivo, así que los vídeos se reproducen sin ella. Desactívala y actívala para probarla de nuevo.</string>
   <string name="setting_needs_other_off">Desactiva \"%1$s\" en %2$s para desbloquear \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Selecciona \"%1$s\" en %2$s para desbloquear \"%3$s\"</string>
   <string name="master_volume">Volumen principal</string>
   <string name="volume_limit">Límite de volumen</string>
   <string name="play_video">Reproducir</string>
@@ -994,7 +995,7 @@
   <string name="cronet_desc">Cronet es la pila de red Chromium. Cronet puede reducir la latencia y aumentar el rendimiento de la red, lo que puede ayudar con los problemas de almacenamiento en búfer.</string>
   <string name="unlock_all_formats">Desbloquear todos los formatos de video</string>
   <string name="unlock_all_formats_desc">En algunos dispositivos, el firmware informa incorrectamente que algunos formatos no son compatibles, incluso si lo son.\n(por ejemplo, los televisores inteligentes de 1080p tienden a informar que 4k no es compatible).</string>
-  <string name="okhttp_desc">Esta pila de red es la más lenta pero tiene buena estabilidad.</string>
+  <string name="okhttp_desc">Esta pila de red es la más rápida y tiene buena estabilidad.</string>
   <string name="select_channel_section">Abrir la sección correspondiente cuando la aplicación se inicie desde ATV Channels</string>
   <string name="enable_voice_search_desc">La aplicación oficial será reemplazada por el llamado puente. Un puente ayuda a transferir solicitudes de búsqueda global a nuestra aplicación.</string>
   <string name="enable_master_password">Habilitar contraseña maestra</string>
@@ -1047,6 +1048,10 @@
   <string name="disable_history_global">Desactivar historial de la cuenta globalmente</string>
   <string name="enable_history">Activar historial</string>
   <string name="player_network_stack">Pila de red</string>
+  <string name="network_use_videos">vídeos</string>
+  <string name="network_use_browsing">navegación</string>
+  <string name="network_use_thumbnails">miniaturas</string>
+  <string name="network_engine_note">Vídeos: imagen, sonido y subtítulos. Navegación: Inicio, búsqueda, comentarios, tu cuenta y el resto. %s: el motor integrado de Android.</string>
   <string name="client_order">Orden de los clientes de YouTube</string>
   <string name="client_signed_in">%s (con sesión iniciada, el mejor para Premium)</string>
   <string name="player_client">Cliente de YouTube</string>
@@ -1161,7 +1166,7 @@
   <string name="dns_fix">Cambiar a Google DNS cuando fallen las consultas</string>
   <string name="dns_fix_desc">La corrección de errores del reproductor prueba Google DNS cuando el DNS elegido no da ninguna dirección que funcione, y vuelve atrás si no ayuda</string>
   <string name="ipv6_test">Prueba de conectividad IPv6</string>
-  <string name="ipv6_test_desc">Una vez por inicio de la app. Si IPv6 falla, solo se usa IPv4 hasta reiniciar para que la carga no se atasque, y el reproductor usa OkHttp.</string>
+  <string name="ipv6_test_desc">Una vez por inicio de la app. Si IPv6 falla, OkHttp solo usa IPv4 hasta reiniciar para que la carga no se atasque.</string>
   <string name="hide_watched_from_notifications">Ocultar vídeos vistos de Notificaciones</string>
   <string name="hide_watched_from_subscription_groups">Ocultar vídeos vistos de los grupos de suscripciones</string>
   <string name="hide_opened_videos">Ocultar vídeos que has abierto</string>
@@ -1387,7 +1392,7 @@
   <string name="add_remove_from_watch_later">Añadir/Quitar de Ver más tarde</string>
   <string name="enable_conscrypt">Activar Conscrypt</string>
   <string name="enable_conscrypt_desc">Mejora la compatibilidad con HTTPS, TLS y VPN en algunos dispositivos, pero en ocasiones puede causar problemas de reproducción o ralentizar la red</string>
-  <string name="network_settings">Configuración de red</string>
+  <string name="settings_network">Red</string>
   <string name="comments_disabled">Los comentarios están desactivados para este video</string>
   <string name="comments_failed">No se pudieron cargar los comentarios: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Oculta o marca los vídeos de canales que una lista de la comunidad señala por publicar contenido generado por IA</string>
     <string name="card_desc_ai_filtering">Oculta o marca los vídeos de IA: los de canales que señala una lista de la comunidad y los que YouTube etiqueta como hechos con IA</string>
     <string name="card_desc_auto_frame_rate">Cambia la frecuencia de actualización del televisor para que coincida con el vídeo y los movimientos rápidos de cámara no tiemblen</string>
-    <string name="card_desc_network_engine">Elige la biblioteca de red que carga los vídeos. Prueba otra si los vídeos se detienen a cargar o no cargan.</string>
     <string name="card_desc_client_order">El orden en que la aplicación prueba los clientes de YouTube para obtener las transmisiones de un vídeo, hasta que uno lo reproduce</string>
     <string name="card_desc_pixel_ratio">Estira la imagen para pantallas que no son 16:9, como 16:10, 4:3 o ultrapanorámicas</string>
     <string name="card_desc_places">Muestra el chat en directo y los comentarios a la izquierda del vídeo en lugar de a la derecha</string>

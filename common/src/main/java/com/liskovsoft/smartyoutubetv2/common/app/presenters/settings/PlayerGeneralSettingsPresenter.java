@@ -54,10 +54,6 @@ public class PlayerGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_misc_options),
                 () -> PlayerSettingsPresenter.instance(context).showMisc(), R.drawable.settings_misc)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendMiscRows(rows)));
-        items.add(new SettingsItem(context.getString(R.string.player_network_stack),
-                () -> PlayerSettingsPresenter.instance(context).showNetworkEngine(), R.drawable.settings_network_engine)
-                .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendNetworkEngineRows(rows))
-                .setDescription(context.getString(R.string.card_desc_network_engine)));
         items.add(new SettingsItem(context.getString(R.string.client_order),
                 () -> PlayerSettingsPresenter.instance(context).showClientOrder(), R.drawable.settings_client_order)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendClientOrderRows(rows))

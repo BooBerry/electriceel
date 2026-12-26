@@ -100,10 +100,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data";
     /**
-     * The engine picked before Use Web Proxy switched the player to OkHttp (see #getEngineBeforeProxy). Not in
-     * {@link #VIDEO_PLAYER_TWEAKS_DATA}: SmartTube adds its values at the end of that one.
+     * The engine picked for the player's connections, empty till one is: OkHttp then, on every install. It was in
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}, saved with the other values whether it was picked or the default of its time (Cronet, or the
+     * device's own engine): no telling which, so that one isn't read anymore.
      */
-    static final String ENGINE_BEFORE_PROXY_DATA = "engine_before_proxy_data";
+    static final String PLAYER_ENGINE_DATA = "player_engine_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -484,28 +485,17 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return Helpers.mergeData(orders);
     }
 
+    /**
+     * The engine picked. The player's is OkHttp while something needs it (see Utils#getPlayerDataSource).
+     */
     public int getPlayerDataSource() {
         return mPlayerDataSource;
     }
 
     public void setPlayerDataSource(int dataSource) {
         mPlayerDataSource = dataSource;
+        mPrefs.setProfileData(PLAYER_ENGINE_DATA, String.valueOf(dataSource));
         persistData();
-    }
-
-    /**
-     * The engine picked before Use Web Proxy switched the player to OkHttp, the only one a proxy with a login works over: given back
-     * when it's turned off (see GeneralSettingsPresenter#appendProxyManager). -1 when none is kept, e.g. it was on before this was.
-     */
-    public int getEngineBeforeProxy() {
-        return Helpers.parseInt(mPrefs.getProfileData(ENGINE_BEFORE_PROXY_DATA), -1);
-    }
-
-    /**
-     * @param dataSource -1 for none
-     */
-    public void setEngineBeforeProxy(int dataSource) {
-        mPrefs.setProfileData(ENGINE_BEFORE_PROXY_DATA, dataSource < 0 ? "" : String.valueOf(dataSource));
     }
 
     public boolean isAltPresetsEnabled() {
@@ -910,6 +900,23 @@ public class PlayerTweaksData implements ProfileChangeListener {
         GlobalPreferences.instance(mPrefs.getContext()).setPreferredDnsType(dnsType);
     }
 
+    /**
+     * Asked by the app itself (see PreferredDns in SharedModules): the system's DNS (System, System IPv4-first, a type of a newer
+     * version) isn't. Of OkHttp only: the other network engines ask the system's.
+     */
+    public static boolean isPublicDns(int dnsType) {
+        switch (dnsType) {
+            case DNS_TYPE_GOOGLE:
+            case DNS_TYPE_CLOUDFLARE:
+            case DNS_TYPE_QUAD9:
+            case DNS_TYPE_ADGUARD:
+            case DNS_TYPE_CUSTOM:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public int getPreferredDnsProtocol() {
         return GlobalPreferences.instance(mPrefs.getContext()).getPreferredDnsProtocol();
     }
@@ -1030,8 +1037,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false);
         mIsButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true);
         mIsLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true);
-        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.getFasterDataSource());
-        //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
+        // 26 is the engine for SmartTube, which reads it there (see PLAYER_ENGINE_DATA)
+        mPlayerDataSource = Helpers.parseInt(mPrefs.getProfileData(PLAYER_ENGINE_DATA), PLAYER_DATA_SOURCE_OKHTTP);
         mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
         mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
         mIsSonyFrameDropFixEnabled = Helpers.parseBoolean(split, 29, false);

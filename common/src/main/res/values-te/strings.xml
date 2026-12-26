@@ -832,6 +832,7 @@
     <string name="msg_tunneling_suspended">టన్నెల్డ్ వీడియో ప్లేబ్యాక్ మళ్లీ వీడియోను ఆపింది, కాబట్టి ఇకపై ఈ పరికరంలో అది ఆఫ్‌లో ఉంటుంది. మళ్లీ ప్రయత్నించడానికి, డెవలపర్ ఎంపికలలో దాన్ని ఆఫ్ చేసి ఆన్ చేయండి.</string>
     <string name="tunneled_video_playback_suspended_desc">నిలిపివేయబడింది: ఈ పరికరంలో ఇది వీడియోను ఒకటి కంటే ఎక్కువసార్లు ఆపింది, కాబట్టి వీడియోలు అది లేకుండా ప్లే అవుతాయి. మళ్లీ ప్రయత్నించడానికి ఆఫ్ చేసి ఆన్ చేయండి.</string>
     <string name="setting_needs_other_off">\"%3$s\"ను అన్‌లాక్ చేయడానికి %2$sలో \"%1$s\"ను ఆఫ్ చేయండి</string>
+    <string name="setting_needs_other_picked">\"%3$s\"ను అన్‌లాక్ చేయడానికి %2$sలో \"%1$s\"ను ఎంచుకోండి</string>
     <string name="master_volume">మాస్టర్ వాల్యూమ్</string>
     <string name="volume_limit">వాల్యూమ్ పరిమితి</string>
     <string name="player_volume">వాల్యూమ్</string>
@@ -1125,10 +1126,14 @@
     <string name="alt_app_icon">ప్రత్యామ్నాయ యాప్ చిహ్నం (రీబూట్ అవసరం)</string>
     <string name="network_stack">%s నెట్‌వర్క్ స్టాక్‌కు ప్రాధాన్యత ఇవ్వండి</string>
     <string name="player_network_stack">నెట్‌వర్క్ ఇంజిన్</string>
+    <string name="network_use_videos">వీడియోలు</string>
+    <string name="network_use_browsing">బ్రౌజింగ్</string>
+    <string name="network_use_thumbnails">థంబ్‌నెయిల్‌లు</string>
+    <string name="network_engine_note">వీడియోలు: చిత్రం, ధ్వని, ఉపశీర్షికలు. బ్రౌజింగ్: హోమ్, వెతుకులాట, వ్యాఖ్యలు, మీ ఖాతా మరియు మిగతావన్నీ. %s: Android అంతర్నిర్మిత ఇంజిన్.</string>
     <string name="cronet_desc">Cronet అనేది Chromium నెట్‌వర్క్ స్టాక్. Cronet లేటెన్సీని తగ్గించగలదు మరియు నెట్‌వర్క్ పనితీరును పెంచగలదు, ఇది బఫరింగ్ సమస్యలకు సహాయపడుతుంది.</string>
     <string name="unlock_all_formats">అన్ని వీడియో ఫార్మాట్‌లను అన్‌లాక్ చేయండి</string>
     <string name="unlock_all_formats_desc">కొన్ని పరికరాల్లో ఫర్మ్‌వేర్ కొన్ని ఫార్మాట్‌లకు మద్దతు ఉన్నప్పటికీ లేదని తప్పుగా నివేదిస్తుంది.\n(ఉదా. 1080p స్మార్ట్ టీవీలు 4kకి మద్దతు లేదని నివేదిస్తుంటాయి).</string>
-    <string name="okhttp_desc">ఈ నెట్‌వర్క్ ఇంజిన్ అన్నిటికంటే నెమ్మదైనది కానీ మంచి స్థిరత్వం కలిగి ఉంది.</string>
+    <string name="okhttp_desc">ఈ నెట్‌వర్క్ ఇంజిన్ అన్నిటికంటే వేగవంతమైనది మరియు మంచి స్థిరత్వం కలిగి ఉంది.</string>
     <string name="select_channel_section">యాప్ ATV ఛానెల్స్ నుండి ప్రారంభించినప్పుడు సంబంధిత విభాగాన్ని తెరవండి</string>
     <string name="enable_voice_search_desc">అధికారిక యాప్ \"బ్రిడ్జ్\" అని పిలవబడే దానితో భర్తీ చేయబడుతుంది. గ్లోబల్ శోధన అభ్యర్థనలను మా యాప్‌కు బదిలీ చేయడానికి బ్రిడ్జ్ సహాయపడుతుంది.</string>
     <string name="enable_master_password">మాస్టర్ పాస్‌వర్డ్‌ను ప్రారంభించండి</string>
@@ -1306,7 +1311,7 @@
     <string name="dns_fix">లుకప్‌లు విఫలమైనప్పుడు Google DNS కు మారు</string>
     <string name="dns_fix_desc">ఎంచుకున్న DNS పనిచేసే చిరునామా ఇవ్వనప్పుడు ప్లేయర్ లోపాల సవరణ Google DNS ప్రయత్నిస్తుంది, అది సహాయం చేయకపోతే వెనక్కి మారుతుంది</string>
     <string name="ipv6_test">IPv6 కనెక్టివిటీ పరీక్ష</string>
-    <string name="ipv6_test_desc">ప్రతి యాప్ రన్‌కు ఒకసారి. IPv6 విఫలమైతే, లోడింగ్ ఆగకుండా పునఃప్రారంభం వరకు IPv4 మాత్రమే వాడబడుతుంది, మరియు ప్లేయర్ OkHttpను వాడుతుంది.</string>
+    <string name="ipv6_test_desc">ప్రతి యాప్ రన్‌కు ఒకసారి. IPv6 విఫలమైతే, లోడింగ్ ఆగకుండా OkHttp పునఃప్రారంభం వరకు IPv4 మాత్రమే వాడుతుంది.</string>
     <string name="long_press_for_settings">సెట్టింగ్‌ల కోసం ఎక్కువసేపు నొక్కండి</string>
     <string name="long_press_for_options">ఎంపికల కోసం ఎక్కువసేపు నొక్కండి</string>
     <string name="device_specific_backup">ఈ పరికరానికి మాత్రమే బ్యాకప్</string>
@@ -1385,7 +1390,7 @@
     <string name="add_remove_from_watch_later">తర్వాత చూడండికి జోడించండి/నుండి తీసివేయండి</string>
     <string name="enable_conscrypt">Conscrypt ను ప్రారంభించండి</string>
     <string name="enable_conscrypt_desc">కొన్ని పరికరాల్లో HTTPS, TLS మరియు VPN అనుకూలతను మెరుగుపరుస్తుంది, కానీ అప్పుడప్పుడు ప్లేబ్యాక్ సమస్యలు లేదా నెమ్మదైన నెట్‌వర్క్ పనితీరుకు కారణం కావచ్చు</string>
-    <string name="network_settings">నెట్‌వర్క్ సెట్టింగ్‌లు</string>
+    <string name="settings_network">నెట్‌వర్క్</string>
     <string name="comments_disabled">ఈ వీడియోకు వ్యాఖ్యలు నిలిపివేయబడ్డాయి</string>
     <string name="comments_failed">వ్యాఖ్యలను లోడ్ చేయలేకపోయింది: %s</string>
     <plurals name="comment_count">
@@ -1505,7 +1510,6 @@
     <string name="card_desc_aislist">AI రూపొందించిన కంటెంట్‌ను పోస్ట్ చేస్తున్నట్లు సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది</string>
     <string name="card_desc_ai_filtering">AI వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది: సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలు, మరియు YouTube AIతో రూపొందించినవిగా లేబుల్ చేసిన వీడియోలు</string>
     <string name="card_desc_auto_frame_rate">వేగవంతమైన కెమెరా కదలికలు తడబడకుండా ఉండేలా టీవీ రిఫ్రెష్ రేట్‌ను వీడియోకు సరిపోయేలా మారుస్తుంది</string>
-    <string name="card_desc_network_engine">వీడియోలను లోడ్ చేసే నెట్‌వర్క్ లైబ్రరీని ఎంచుకుంటుంది. వీడియోలు బఫర్ అవుతుంటే లేదా లోడ్ కాకపోతే మరొకటి ప్రయత్నించండి.</string>
     <string name="card_desc_client_order">వీడియో స్ట్రీమ్‌లను పొందడానికి యాప్ YouTube క్లయింట్‌లను ప్రయత్నించే క్రమం, ఒకటి ప్లే అయ్యే వరకు</string>
     <string name="card_desc_pixel_ratio">16:9 కాని స్క్రీన్‌ల కోసం చిత్రాన్ని సాగదీస్తుంది, ఉదాహరణకు 16:10, 4:3 లేదా అల్ట్రావైడ్</string>
     <string name="card_desc_places">లైవ్ చాట్ మరియు వ్యాఖ్యలను వీడియోకు కుడి వైపు బదులుగా ఎడమ వైపు చూపుతుంది</string>

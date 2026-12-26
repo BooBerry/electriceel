@@ -835,6 +835,7 @@
     <string name="msg_tunneling_suspended">Туннельное воспроизведение снова остановило видео, поэтому теперь оно выключено на этом устройстве. Чтобы попробовать снова, выключите и включите его в разделе «Для разработчиков».</string>
     <string name="tunneled_video_playback_suspended_desc">Приостановлено: оно останавливало видео на этом устройстве больше одного раза, поэтому видео воспроизводятся без него. Выключите и включите, чтобы попробовать снова.</string>
     <string name="setting_needs_other_off">Выключите \"%1$s\" в %2$s, чтобы открыть \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Выберите \"%1$s\" в %2$s, чтобы открыть \"%3$s\"</string>
     <string name="master_volume">Основная громкость</string>
     <string name="volume_limit">Ограничение громкости</string>
     <string name="player_volume">Громкость</string>
@@ -1062,13 +1063,17 @@
     <string name="alt_app_icon">Альтернативный значок приложения (требуется перезагрузка)</string>
     <string name="network_stack">Предпочитать сетевой стек %s</string>
     <string name="player_network_stack">Сетевой движок</string>
+    <string name="network_use_videos">видео</string>
+    <string name="network_use_browsing">просмотр приложения</string>
+    <string name="network_use_thumbnails">миниатюры</string>
+    <string name="network_engine_note">Видео: изображение, звук и субтитры. Просмотр приложения: Главная, поиск, комментарии, ваш аккаунт и всё остальное. %s: встроенный движок Android.</string>
     <string name="client_order">Порядок клиентов YouTube</string>
     <string name="client_signed_in">%s (с входом в аккаунт, лучший для Premium)</string>
     <string name="player_client">Клиент YouTube</string>
     <string name="cronet_desc">Cronet — это сетевой стек Chromium. Обычно быстрее других. Это может помочь с проблемами буферизации.</string>
     <string name="unlock_all_formats">Разблокировать все видео форматы</string>
     <string name="unlock_all_formats_desc">Разблокировать форматы, которые, вероятно, не поддерживаются вашим устройством.</string>
-    <string name="okhttp_desc">Этот сетевой движок является самым медленным, но имеет хорошую стабильность.</string>
+    <string name="okhttp_desc">Этот сетевой движок является самым быстрым и имеет хорошую стабильность.</string>
     <string name="select_channel_section">Открывать соответствующий раздел при запуске приложения с каналов ATV.</string>
     <string name="enable_voice_search_desc">Официальное приложение будет заменено так называемым мостом. Мост помогает передавать глобальные поисковые запросы в наше приложение.</string>
     <string name="enable_master_password">Включить мастер-пароль</string>
@@ -1247,7 +1252,7 @@
     <string name="dns_fix">Переключаться на Google DNS при сбоях запросов</string>
     <string name="dns_fix_desc">Исправление ошибок плеера пробует Google DNS, когда выбранный DNS не даёт рабочего адреса, и возвращается обратно, если это не помогает</string>
     <string name="ipv6_test">Проверка подключения по IPv6</string>
-    <string name="ipv6_test_desc">Раз за запуск приложения. Если IPv6 не работает, до перезапуска используется только IPv4, чтобы загрузка не зависала, а плеер использует OkHttp.</string>
+    <string name="ipv6_test_desc">Раз за запуск приложения. Если IPv6 не работает, до перезапуска OkHttp использует только IPv4, чтобы загрузка не зависала.</string>
     <string name="long_press_for_settings">ДЛИТЕЛЬНОЕ НАЖАТИЕ ДЛЯ НАСТРОЕК</string>
     <string name="long_press_for_options">ДЛИТЕЛЬНОЕ НАЖАТИЕ ДЛЯ ОПЦИЙ</string>
     <string name="device_specific_backup">Резервное копирование только для этого устройства</string>
@@ -1321,7 +1326,7 @@
     <string name="add_remove_from_watch_later">Добавить/Удалить из \'Смотреть позже\'</string>
     <string name="enable_conscrypt">Включить Conscrypt</string>
     <string name="enable_conscrypt_desc">Улучшает совместимость HTTPS, TLS и VPN на некоторых устройствах, но иногда может вызывать проблемы с воспроизведением или замедление сети</string>
-    <string name="network_settings">Настройки сети</string>
+    <string name="settings_network">Сеть</string>
     <string name="comments_disabled">Комментарии отключены для этого видео</string>
     <string name="comments_failed">Не удалось загрузить комментарии: %s</string>
     <plurals name="comment_count">
@@ -1553,7 +1558,6 @@
     <string name="card_desc_aislist">Скрывает или помечает видео с каналов, которые список сообщества отмечает как публикующие контент, созданный ИИ</string>
     <string name="card_desc_ai_filtering">Скрывает или помечает ИИ-видео: с каналов, которые отмечает список сообщества, и те, которые YouTube отмечает как созданные с помощью ИИ</string>
     <string name="card_desc_auto_frame_rate">Переключает частоту обновления телевизора под видео, чтобы быстрые движения камеры не дёргались</string>
-    <string name="card_desc_network_engine">Выбирает сетевую библиотеку, которая загружает видео. Попробуйте другую, если видео буферизуется или не загружается.</string>
     <string name="card_desc_client_order">Порядок, в котором приложение пробует клиенты YouTube, чтобы получить потоки видео, пока один из них не воспроизведёт его</string>
     <string name="card_desc_pixel_ratio">Растягивает изображение для экранов не 16:9, например 16:10, 4:3 или сверхшироких</string>
     <string name="card_desc_places">Показывает чат трансляции и комментарии слева от видео, а не справа</string>

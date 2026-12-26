@@ -830,6 +830,7 @@
     <string name="msg_tunneling_suspended">A reprodução de vídeos em túnel voltou a parar o vídeo, por isso fica desligada neste dispositivo a partir de agora. Para a experimentar novamente, desligue-a e ligue-a em Opções de programador.</string>
     <string name="tunneled_video_playback_suspended_desc">Suspensa: parou o vídeo mais de uma vez neste dispositivo, por isso os vídeos são reproduzidos sem ela. Desligue-a e ligue-a para a experimentar novamente.</string>
     <string name="setting_needs_other_off">Desative \"%1$s\" em %2$s para desbloquear \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Selecione \"%1$s\" em %2$s para desbloquear \"%3$s\"</string>
     <string name="master_volume">Volume principal</string>
     <string name="volume_limit">Limitar volume</string>
     <string name="player_volume">Volume</string>
@@ -1044,13 +1045,17 @@
     <string name="alt_app_icon">Ícone alternativo (tem que reiniciar)</string>
     <string name="network_stack">Utilizar \'stack\' de rede %s</string>
     <string name="player_network_stack">Mecanismo de rede</string>
+    <string name="network_use_videos">vídeos</string>
+    <string name="network_use_browsing">navegação</string>
+    <string name="network_use_thumbnails">miniaturas</string>
+    <string name="network_engine_note">Vídeos: imagem, som e legendas. Navegação: Início, pesquisa, comentários, a sua conta e o resto. %s: o motor integrado do Android.</string>
     <string name="client_order">Ordem dos clientes do YouTube</string>
     <string name="client_signed_in">%s (com sessão iniciada, o melhor para Premium)</string>
     <string name="player_client">Cliente do YouTube</string>
     <string name="cronet_desc">Cronet é a \'stack\' de rede usada por Chromium. Pode reduzir a latência e melhorar o desempenho de rede, o que ajuda nos problemas de \'buffer\'.</string>
     <string name="unlock_all_formats">Desbloquear todos os formatos de vídeo</string>
     <string name="unlock_all_formats_desc">Em alguns dispositivos, o firmware reporta alguns formatos como não suportados, mesmo que o sejam.\nExemplo: TV inteligentes com resolução 1080p tendem a reportar o formato 4k como não suportado)</string>
-    <string name="okhttp_desc">Este mecanismo de rede é mais lento, mas tem muita estabilidade.</string>
+    <string name="okhttp_desc">Este mecanismo de rede é o mais rápido e tem muita estabilidade.</string>
     <string name="select_channel_section">Abrir secção respetiva ao iniciar a aplicação a partir de canais ATV</string>
     <string name="enable_voice_search_desc">A aplicação oficial será substituída por uma \'bridge\'. A \'bridge\' ajuda a transferir os pedidos de pesquisa para a nossa aplicação.</string>
     <string name="enable_master_password">Ativar palavra-passe global</string>
@@ -1200,7 +1205,7 @@
     <string name="dns_fix">Mudar para o Google DNS quando as pesquisas falham</string>
     <string name="dns_fix_desc">A correção de erros do reprodutor experimenta o Google DNS quando o DNS escolhido não dá nenhum endereço que funcione, e volta atrás se isso não ajudar</string>
     <string name="ipv6_test">Teste de conectividade IPv6</string>
-    <string name="ipv6_test_desc">Uma vez por execução da aplicação. Se o IPv6 falhar, só o IPv4 é usado até reiniciar para o carregamento não bloquear, e o reprodutor usa OkHttp.</string>
+    <string name="ipv6_test_desc">Uma vez por execução da aplicação. Se o IPv6 falhar, o OkHttp só usa IPv4 até reiniciar para o carregamento não bloquear.</string>
     <string name="long_press_for_settings">Toque longo para definições</string>
     <string name="long_press_for_options">Toque longo para opções</string>
     <string name="device_specific_backup">Criar backup apenas deste dispositivo</string>
@@ -1315,7 +1320,7 @@
     <string name="add_remove_from_watch_later">Adicionar/remover de Ver mais tarde</string>
     <string name="enable_conscrypt">Ativar Conscrypt</string>
     <string name="enable_conscrypt_desc">Melhora a compatibilidade com HTTPS, TLS e VPN em alguns dispositivos, mas pode ocasionalmente causar problemas de reprodução ou menor desempenho da rede</string>
-    <string name="network_settings">Definições de rede</string>
+    <string name="settings_network">Rede</string>
     <string name="comments_disabled">Os comentários estão desativados para este vídeo</string>
     <string name="comments_failed">Não foi possível carregar os comentários: %s</string>
     <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Oculta ou marca vídeos de canais que uma lista da comunidade aponta como publicadores de conteúdo gerado por IA</string>
     <string name="card_desc_ai_filtering">Oculta ou marca vídeos de IA: os de canais apontados por uma lista da comunidade e os que o YouTube etiqueta como feitos com IA</string>
     <string name="card_desc_auto_frame_rate">Muda a taxa de atualização da TV para coincidir com o vídeo, para que os movimentos rápidos de câmara não tremam</string>
-    <string name="card_desc_network_engine">Escolhe a biblioteca de rede que carrega os vídeos. Experimente outra se os vídeos ficarem a carregar ou não carregarem.</string>
     <string name="card_desc_client_order">A ordem pela qual a aplicação experimenta os clientes do YouTube para obter as transmissões de um vídeo, até que um o reproduza</string>
     <string name="card_desc_pixel_ratio">Estica a imagem para ecrãs que não são 16:9, como 16:10, 4:3 ou ultrapanorâmicos</string>
     <string name="card_desc_places">Mostra o chat em direto e os comentários à esquerda do vídeo em vez da direita</string>

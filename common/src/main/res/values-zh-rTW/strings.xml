@@ -779,6 +779,7 @@
   <string name="msg_tunneling_suspended">隧道式播放再次讓影片停止，因此從現在起在此裝置上關閉。若要再試一次，請在開發人員選項中將它關閉後再開啟。</string>
   <string name="tunneled_video_playback_suspended_desc">已暫停：它在此裝置上多次讓影片停止，因此影片不使用它播放。關閉後再開啟即可再試一次。</string>
   <string name="setting_needs_other_off">在「%2$s」中關閉「%1$s」，即可解鎖「%3$s」</string>
+  <string name="setting_needs_other_picked">在「%2$s」中選取「%1$s」，即可解鎖「%3$s」</string>
   <string name="master_volume">主音量</string>
   <string name="volume_limit">音量限制</string>
   <string name="play_video">播放</string>
@@ -966,13 +967,17 @@
   <string name="live_stream_fix_4k">直播串流功能修正（4K）</string>
   <string name="network_stack">偏好 %s 網路堆疊</string>
   <string name="player_network_stack">網路引擎</string>
+  <string name="network_use_videos">影片</string>
+  <string name="network_use_browsing">瀏覽</string>
+  <string name="network_use_thumbnails">縮圖</string>
+  <string name="network_engine_note">影片：畫面、聲音和字幕。瀏覽：首頁、搜尋、留言、您的帳戶及其他所有內容。%s：Android 內建引擎。</string>
   <string name="client_order">YouTube 用戶端順序</string>
   <string name="client_signed_in">%s（已登入，最適合 Premium 會員）</string>
   <string name="player_client">YouTube 用戶端</string>
   <string name="cronet_desc">Cronet 是 Chromium 的網路堆疊。Cronet 可以降低延遲並提升網路效能，有助於緩衝問題。</string>
   <string name="unlock_all_formats">解鎖所有影片格式</string>
   <string name="unlock_all_formats_desc">在某些裝置上，韌體就算有支援，還是會錯誤地回報不支援某些格式。（例如 1080p 解析度的智慧電視傾向於回報不支援 4K 影片）。</string>
-  <string name="okhttp_desc">這個網路引擎是最慢的，但穩定性較好。</string>
+  <string name="okhttp_desc">這個網路引擎是最快的，而且穩定性較好。</string>
   <string name="select_channel_section">從 ATV Channels 啟動應用程式時，開啟對應的區塊</string>
   <string name="enable_voice_search_desc">官方應用程式將被「橋接程式」所取代。橋接程式可將全域搜尋請求轉移到我們的程式進行搜尋。</string>
   <string name="enable_master_password">啟用主控密碼</string>
@@ -1194,7 +1199,7 @@
   <string name="player_quick_shorts_skip">使用向左 / 向右按鈕跳過 Shorts</string>
   <string name="playlists_rows">將「播放清單」區塊顯示為列</string>
   <string name="ipv6_test">IPv6 連線測試</string>
-  <string name="ipv6_test_desc">每次執行應用程式時檢查一次。IPv6 不通時，重新啟動前只用 IPv4，以免載入卡住，且播放器會使用 OkHttp。</string>
+  <string name="ipv6_test_desc">每次執行應用程式時檢查一次。IPv6 不通時，OkHttp 在重新啟動前只用 IPv4，以免載入卡住。</string>
   <string name="premium_users_only">僅限 Premium 會員。修正不完整的影片格式清單</string>
   <string name="recommended">推薦</string>
   <string name="rename_group">重新命名訂閱群組</string>
@@ -1250,7 +1255,7 @@
   <string name="add_video_to_watch_later">新增到稍後觀看</string>
   <string name="remove_video_to_watch_later">從稍後觀看中移除</string>
   <string name="add_remove_from_watch_later">從稍後觀看中新增/移除</string>
-  <string name="network_settings">網路設定</string>
+  <string name="settings_network">網路</string>
   <string name="player_time_stretching">音訊時間伸展</string>
   <string name="player_time_stretching_desc">變速時保持語音自然。可能會顯著降低某些裝置的效能。</string>
   <string name="queue_respects_playback_mode">佇列遵循播放模式</string>
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">隱藏或標示社群清單認定發布 AI 生成內容之頻道的影片</string>
     <string name="card_desc_ai_filtering">隱藏或標示 AI 影片：社群清單認定之頻道的影片，以及 YouTube 標示為 AI 製作的影片</string>
     <string name="card_desc_auto_frame_rate">依影片切換電視的更新頻率，讓快速的鏡頭移動不再卡頓</string>
-    <string name="card_desc_network_engine">選擇載入影片的網路程式庫。如果影片一直緩衝或無法載入，請換一個試試。</string>
     <string name="card_desc_client_order">應用程式依序嘗試各個 YouTube 用戶端以取得影片串流的順序，直到有一個能播放</string>
     <string name="card_desc_pixel_ratio">為非 16:9 的螢幕拉伸畫面，例如 16:10、4:3 或超寬螢幕</string>
     <string name="card_desc_places">將聊天室和留言顯示在影片左側而非右側</string>

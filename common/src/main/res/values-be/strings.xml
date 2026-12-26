@@ -844,6 +844,7 @@
     <string name="msg_tunneling_suspended">Тунэльнае прайграванне зноў спыніла відэа, таму цяпер яно адключана на гэтай прыладзе. Каб паспрабаваць зноў, адключыце і ўключыце яго ў раздзеле «Параметры распрацоўшчыка».</string>
     <string name="tunneled_video_playback_suspended_desc">Прыпынена: яно спыняла відэа на гэтай прыладзе больш за адзін раз, таму відэа прайграюцца без яго. Адключыце і ўключыце, каб паспрабаваць зноў.</string>
     <string name="setting_needs_other_off">Выключыце \"%1$s\" (%2$s), каб разблакіраваць \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Выберыце \"%1$s\" (%2$s), каб разблакіраваць \"%3$s\"</string>
     <string name="master_volume">Агульная гучнасць</string>
     <string name="volume_limit">Абмежаванне гучнасці</string>
     <string name="player_volume">Гучнасць</string>
@@ -1073,13 +1074,17 @@
     <string name="alt_app_icon">Альтэрнатыўны значок праграмы (патрабуецца перазагрузка)</string>
     <string name="network_stack">Аддаваць перавагу сеткаваму стэку %s</string>
     <string name="player_network_stack">Сеткавы механізм</string>
+    <string name="network_use_videos">відэа</string>
+    <string name="network_use_browsing">прагляд праграмы</string>
+    <string name="network_use_thumbnails">мініяцюры</string>
+    <string name="network_engine_note">Відэа: выява, гук і субтытры. Прагляд праграмы: Галоўная, пошук, каментарыі, ваш уліковы запіс і ўсё астатняе. %s: убудаваны рухавік Android.</string>
     <string name="client_order">Парадак кліентаў YouTube</string>
     <string name="client_signed_in">%s (з уваходам ва ўліковы запіс, найлепшы для Premium)</string>
     <string name="player_client">Кліент YouTube</string>
     <string name="cronet_desc">Cronet — гэта сеткавы стэк Chromium. Cronet можа паменшыць затрымку і павысіць прадукцыйнасць сеткі, што можа дапамагчы вырашыць праблемы з буферызацыяй.</string>
     <string name="unlock_all_formats">Разблакіраваць усе фарматы відэа</string>
     <string name="unlock_all_formats_desc">На некаторых прыладах прашыўка памылкова паведамляе, што некаторыя фарматы не падтрымліваюцца, нават калі гэта не так.\n(напрыклад, смарт-тэлевізары з раздзяляльнасцю 1080p звычайна паведамляюць, што фармат 4K не падтрымліваецца).</string>
-    <string name="okhttp_desc">Гэты сеткавы механізм самы павольны, але даволі стабільны.</string>
+    <string name="okhttp_desc">Гэты сеткавы механізм самы хуткі і даволі стабільны.</string>
     <string name="select_channel_section">Адкрываць адпаведны раздзел пры запуску праграмы з ATV Channels</string>
     <string name="enable_voice_search_desc">Афіцыйная праграма будзе заменена так званым «мастом». Мост дапамагае перадаваць глабальныя пошукавыя запыты ў нашу праграму.</string>
     <string name="enable_master_password">Уключыць галоўны пароль</string>
@@ -1259,7 +1264,7 @@
     <string name="dns_fix">Пераключацца на Google DNS пры збоях запытаў</string>
     <string name="dns_fix_desc">Выпраўленне памылак прайгравальніка спрабуе Google DNS, калі выбраны DNS не дае працоўнага адраса, і вяртаецца назад, калі гэта не дапамагае</string>
     <string name="ipv6_test">Праверка падключэння па IPv6</string>
-    <string name="ipv6_test_desc">Адзін раз за запуск праграмы. Калі IPv6 не працуе, да перазапуску выкарыстоўваецца толькі IPv4, каб загрузка не завісала, а прайгравальнік выкарыстоўвае OkHttp.</string>
+    <string name="ipv6_test_desc">Адзін раз за запуск праграмы. Калі IPv6 не працуе, да перазапуску OkHttp выкарыстоўвае толькі IPv4, каб загрузка не завісала.</string>
     <string name="long_press_for_settings">Доўгае націсканне адкрывае налады</string>
     <string name="long_press_for_options">Доўгае націсканне адкрывае параметры</string>
     <string name="device_specific_backup">Рэзервовая копія толькі для гэтай прылады</string>
@@ -1338,7 +1343,7 @@
     <string name="add_remove_from_watch_later">Дадаць у «Глядзець пазней» або выдаліць адтуль</string>
     <string name="enable_conscrypt">Уключыць Conscrypt</string>
     <string name="enable_conscrypt_desc">Паляпшае сумяшчальнасць з HTTPS, TLS і VPN на некаторых прыладах, але часам можа выклікаць праблемы з прайграваннем або знізіць хуткасць сеткі</string>
-    <string name="network_settings">Налады сеткі</string>
+    <string name="settings_network">Сетка</string>
     <string name="comments_disabled">Каментарыі да гэтага відэа адключаныя</string>
     <string name="comments_failed">Не ўдалося загрузіць каментарыі: %s</string>
     <plurals name="comment_count">
@@ -1548,7 +1553,6 @@
     <string name="card_desc_aislist">Хавае або пазначае відэа з каналаў, якія спіс супольнасці адзначае як тыя, што публікуюць змесціва, створанае ШІ</string>
     <string name="card_desc_ai_filtering">Хавае або пазначае ШІ-відэа: з каналаў, якія адзначае спіс супольнасці, і тыя, якія YouTube пазначае як створаныя з дапамогай ШІ</string>
     <string name="card_desc_auto_frame_rate">Пераключае частату абнаўлення тэлевізара пад відэа, каб хуткія рухі камеры не торгаліся</string>
-    <string name="card_desc_network_engine">Выбірае сеткавую бібліятэку, якая загружае відэа. Паспрабуйце іншую, калі відэа буферызуецца або не загружаецца.</string>
     <string name="card_desc_client_order">Парадак, у якім праграма спрабуе кліенты YouTube, каб атрымаць патокі відэа, пакуль адзін з іх не прайграе яго</string>
     <string name="card_desc_pixel_ratio">Расцягвае відарыс для экранаў не 16:9, напрыклад 16:10, 4:3 або звышшырокіх</string>
     <string name="card_desc_places">Паказвае чат трансляцыі і каментарыі злева ад відэа, а не справа</string>

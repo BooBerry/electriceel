@@ -23,6 +23,24 @@ public class ModernTextTest {
     }
 
     @Test
+    public void dns_isKept() {
+        assertEquals("DNS", ModernText.sentenceCase("DNS", Locale.ENGLISH));
+        assertEquals("DNS", ModernText.sentenceCase("DNS", new Locale("tr")));
+        assertEquals("Private DNS", ModernText.sentenceCase("PRIVATE DNS", Locale.ENGLISH));
+        assertEquals("Dnsmasq", ModernText.sentenceCase("DNSMASQ", Locale.ENGLISH));
+    }
+
+    /**
+     * Its capitals are an acronym's
+     */
+    @Test
+    public void scriptWithoutCases_isKept() {
+        assertEquals("DNS 服务器", ModernText.sentenceCase("DNS 服务器", Locale.SIMPLIFIED_CHINESE));
+        assertEquals("שרת DNS", ModernText.sentenceCase("שרת DNS", new Locale("he")));
+        assertEquals("AI フィルタリング", ModernText.sentenceCase("AI フィルタリング", Locale.JAPANESE));
+    }
+
+    @Test
     public void shortOrEmpty_isKept() {
         assertEquals("A", ModernText.sentenceCase("A", Locale.ENGLISH));
         assertEquals("4K", ModernText.sentenceCase("4K", Locale.ENGLISH));

@@ -838,6 +838,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_tunneling_suspended">הפעלת סרטון במנהרה עצרה שוב את הסרטון, לכן מעכשיו היא כבויה במכשיר הזה. כדי לנסות שוב, כבו והפעילו אותה באפשרויות מפתח.</string>
     <string name="tunneled_video_playback_suspended_desc">מושעה: היא עצרה את הסרטון יותר מפעם אחת במכשיר הזה, לכן סרטונים מתנגנים בלעדיה. כבו והפעילו אותה כדי לנסות שוב.</string>
     <string name="setting_needs_other_off">יש לכבות את \"%1$s\" ב-%2$s כדי לפתוח את \"%3$s\"</string>
+    <string name="setting_needs_other_picked">יש לבחור את \"%1$s\" ב-%2$s כדי לפתוח את \"%3$s\"</string>
     <string name="master_volume">עוצמת קול ראשית</string>
     <string name="volume_limit">מגבלת עוצמת קול</string>
     <string name="player_volume">עוצמת קול</string>
@@ -1057,13 +1058,17 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="alt_app_icon">סמל יישום חלופי (נדרש אתחול מחדש)</string>
     <string name="network_stack">העדפת ערימת רשת מסוג %s</string>
     <string name="player_network_stack">מנוע רשת</string>
+    <string name="network_use_videos">סרטונים</string>
+    <string name="network_use_browsing">גלישה</string>
+    <string name="network_use_thumbnails">תמונות ממוזערות</string>
+    <string name="network_engine_note">סרטונים: תמונה, קול וכתוביות. גלישה: בית, חיפוש, תגובות, החשבון שלך וכל השאר. %s: המנוע המובנה של Android.</string>
     <string name="client_order">סדר לקוחות YouTube</string>
     <string name="client_signed_in">%s (מחובר, הטוב ביותר עבור פרימיום)</string>
     <string name="player_client">לקוח YouTube</string>
     <string name="cronet_desc">ערימת הרשת של Chromium היא Cronet. ערימת הרשת Cronet יכולה להפחית את זמן ההמתנה ולהגביר את ביצועי הרשת, מה שיכול לעזור עם בעיות טעינה.</string>
     <string name="unlock_all_formats">ביטול הנעילה של כל פורמטי הסרטון</string>
     <string name="unlock_all_formats_desc">במכשירים מסוימים הקושחה מדווחת באופן שגוי על פורמטים מסוימים כלא נתמכים, גם אם הם כן.\n(למשל טלוויזיות 1080p חכמות נוטות לדווח על 4K כלא נתמך).</string>
-    <string name="okhttp_desc">מנוע רשת זה הוא האיטי ביותר אך בעל יציבות טובה.</string>
+    <string name="okhttp_desc">מנוע רשת זה הוא המהיר ביותר ובעל יציבות טובה.</string>
     <string name="select_channel_section">פתיחת המדור המתאים כאשר היישום שוגר מערוצי טלוויזיית אנדרואיד</string>
     <string name="enable_voice_search_desc">היישום הרשמי יוחלף במה שנקרא \"גשר\". גשר עוזר להעביר בקשות חיפוש גלובליות ליישום שלנו.</string>
     <string name="enable_master_password">הפעלת סיסמה ראשית</string>
@@ -1214,7 +1219,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="dns_fix">מעבר ל-Google DNS כשחיפושים נכשלים</string>
     <string name="dns_fix_desc">תיקון השגיאות של הנגן מנסה את Google DNS כשה-DNS שנבחר לא נותן כתובת שעובדת, וחוזר אם זה לא עוזר</string>
     <string name="ipv6_test">בדיקת קישוריות IPv6</string>
-    <string name="ipv6_test_desc">פעם אחת בכל הפעלה. אם IPv6 נכשל, עד ההפעלה מחדש נעשה שימוש ב-IPv4 בלבד כדי שהטעינה לא תיתקע, והנגן משתמש ב-OkHttp.</string>
+    <string name="ipv6_test_desc">פעם אחת בכל הפעלה. אם IPv6 נכשל, OkHttp משתמש עד ההפעלה מחדש ב-IPv4 בלבד כדי שהטעינה לא תיתקע.</string>
     <string name="long_press_for_settings">יש ללחוץ לחיצה ארוכה להגדרות</string>
     <string name="long_press_for_options">יש ללחוץ לחיצה ארוכה לאפשרויות</string>
     <string name="device_specific_backup">גיבוי עבור מכשיר זה בלבד</string>
@@ -1328,7 +1333,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="add_remove_from_watch_later">הוספה/הסרה מ\'לצפייה בהמשך\'</string>
     <string name="enable_conscrypt">הפעלת Conscrypt</string>
     <string name="enable_conscrypt_desc">משפר את התאימות ל-HTTPS, ל-TLS ול-VPN בחלק מהמכשירים, אך עלול לגרום לעיתים לבעיות בהפעלה או להאטת הרשת</string>
-    <string name="network_settings">הגדרות רשת</string>
+    <string name="settings_network">רשת</string>
     <string name="comments_disabled">התגובות מושבתות עבור סרטון זה</string>
     <string name="comments_failed">לא ניתן היה לטעון את התגובות: %s</string>
     <plurals name="comment_count">
@@ -1530,7 +1535,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="card_desc_aislist">מסתיר או מסמן סרטונים מערוצים שרשימה קהילתית מסמנת כמפרסמים תוכן שנוצר בבינה מלאכותית</string>
     <string name="card_desc_ai_filtering">מסתיר או מסמן סרטוני AI: סרטונים מערוצים שרשימה קהילתית מסמנת, וסרטונים ש-YouTube מתייג כסרטונים שנוצרו באמצעות AI</string>
     <string name="card_desc_auto_frame_rate">מחליף את קצב הרענון של הטלוויזיה כך שיתאים לסרטון, כדי שתנועות מצלמה מהירות לא יקפצו</string>
-    <string name="card_desc_network_engine">בוחר את ספריית הרשת שטוענת את הסרטונים. נסה אחרת אם הסרטונים נתקעים בטעינה או לא נטענים.</string>
     <string name="card_desc_client_order">הסדר שבו האפליקציה מנסה את לקוחות YouTube כדי לקבל את הזרמים של סרטון, עד שאחד מהם מנגן</string>
     <string name="card_desc_pixel_ratio">מותח את התמונה למסכים שאינם 16:9, כמו 16:10, 4:3 או מסכים רחבים במיוחד</string>
     <string name="card_desc_places">מציג את הצ\'אט החי ואת התגובות משמאל לסרטון במקום מימין</string>

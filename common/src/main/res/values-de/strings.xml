@@ -830,6 +830,7 @@
     <string name="msg_tunneling_suspended">Die getunnelte Video-Wiedergabe hat das Video erneut angehalten, daher ist sie auf diesem Gerät ab jetzt aus. Um sie erneut zu testen, schalten Sie sie in den Entwickleroptionen aus und wieder ein.</string>
     <string name="tunneled_video_playback_suspended_desc">Ausgesetzt: Sie hat das Video auf diesem Gerät mehrmals angehalten, daher laufen Videos ohne sie. Aus- und wieder einschalten, um sie erneut zu testen.</string>
     <string name="setting_needs_other_off">Schalten Sie \"%1$s\" unter %2$s aus, um \"%3$s\" freizuschalten</string>
+    <string name="setting_needs_other_picked">Wählen Sie \"%1$s\" unter %2$s aus, um \"%3$s\" freizuschalten</string>
     <string name="master_volume">Gesamtlautstärke</string>
     <string name="volume_limit">Lautstärkebegrenzung</string>
     <string name="player_volume">Lautstärke</string>
@@ -1044,13 +1045,17 @@
     <string name="alt_app_icon">Alternatives App-Symbol (Neustart erforderlich)</string>
     <string name="network_stack">Netzwerk-Engine %s bevorzugen</string>
     <string name="player_network_stack">Netzwerk-Engine</string>
+    <string name="network_use_videos">Videos</string>
+    <string name="network_use_browsing">Stöbern</string>
+    <string name="network_use_thumbnails">Vorschaubilder</string>
+    <string name="network_engine_note">Videos: Bild, Ton und Untertitel. Stöbern: Start, Suche, Kommentare, Ihr Konto und alles Übrige. %s: die in Android eingebaute Engine.</string>
     <string name="client_order">Reihenfolge der YouTube-Clients</string>
     <string name="client_signed_in">%s (angemeldet, am besten für Premium)</string>
     <string name="player_client">YouTube-Client</string>
     <string name="cronet_desc">Cronet ist die Netzwerk-Engine von Chromium. Cronet kann die Latenz verringern und die Netzwerkleistung erhöhen, was bei Pufferproblemen helfen kann.</string>
     <string name="unlock_all_formats">Alle Video-Formate freischalten</string>
     <string name="unlock_all_formats_desc">Bei einigen Geräten meldet die Firmware fälschlicherweise, dass einige Formate nicht unterstützt werden, auch wenn sie es sind.\n(z.B. melden 1080p-Smart-TVs oft, dass 4k nicht unterstützt wird).</string>
-    <string name="okhttp_desc">Diese Netzwerk-Engine ist die langsamste, hat aber eine gute Stabilität.</string>
+    <string name="okhttp_desc">Diese Netzwerk-Engine ist die schnellste und hat eine gute Stabilität.</string>
     <string name="select_channel_section">Die entsprechende Kategorie öffnen, wenn die App über ATV-Kanäle gestartet wird</string>
     <string name="enable_voice_search_desc">Die offizielle App wird durch eine sogenannte \"Bridge\" ersetzt. Eine Bridge hilft dabei, globale Suchanfragen an unsere App zu übertragen.</string>
     <string name="enable_master_password">Master-Passwort aktivieren</string>
@@ -1200,7 +1205,7 @@
     <string name="dns_fix">Bei fehlgeschlagenen Abfragen zu Google DNS wechseln</string>
     <string name="dns_fix_desc">Die Fehlerbehebung des Players versucht Google DNS, wenn das gewählte DNS keine funktionierende Adresse liefert, und wechselt zurück, wenn das nicht hilft</string>
     <string name="ipv6_test">IPv6-Verbindungstest</string>
-    <string name="ipv6_test_desc">Einmal pro App-Start. Schlägt IPv6 fehl, wird bis zum Neustart nur IPv4 genutzt, damit das Laden nicht hängt, und der Player nutzt OkHttp.</string>
+    <string name="ipv6_test_desc">Einmal pro App-Start. Schlägt IPv6 fehl, nutzt OkHttp bis zum Neustart nur IPv4, damit das Laden nicht hängt.</string>
     <string name="long_press_for_settings">LANGE DRÜCKEN FÜR EINSTELLUNGEN</string>
     <string name="long_press_for_options">LANGE DRÜCKEN FÜR OPTIONEN</string>
     <string name="device_specific_backup">Sicherung nur für dieses Gerät</string>
@@ -1279,7 +1284,7 @@
     <string name="add_remove_from_watch_later">Hinzufügen/Entfernen aus Später ansehen</string>
     <string name="enable_conscrypt">Conscrypt verwenden</string>
     <string name="enable_conscrypt_desc">Verbessert die HTTPS-, TLS- und VPN-Kompatibilität auf einigen Geräten, kann jedoch gelegentlich zu Wiedergabeproblemen oder einer verlangsamten Netzwerkleistung führen</string>
-    <string name="network_settings">Netzwerkeinstellungen</string>
+    <string name="settings_network">Netzwerk</string>
     <string name="comments_disabled">Kommentare sind für dieses Video deaktiviert</string>
     <string name="comments_failed">Die Kommentare konnten nicht geladen werden: %s</string>
     <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Blendet Videos von Kanälen aus oder markiert sie, die eine Community-Liste als Verbreiter KI-generierter Inhalte führt</string>
     <string name="card_desc_ai_filtering">Blendet KI-Videos aus oder markiert sie: Videos von Kanälen, die eine Community-Liste führt, und Videos, die YouTube als mit KI erstellt kennzeichnet</string>
     <string name="card_desc_auto_frame_rate">Stellt die Bildwiederholrate des Fernsehers auf das Video ein, damit schnelle Kamerabewegungen nicht ruckeln</string>
-    <string name="card_desc_network_engine">Wählt die Netzwerkbibliothek, die Videos lädt. Probieren Sie eine andere, wenn Videos puffern oder nicht laden.</string>
     <string name="card_desc_client_order">Die Reihenfolge, in der die App die YouTube-Clients ausprobiert, um die Streams eines Videos zu erhalten, bis einer abspielt</string>
     <string name="card_desc_pixel_ratio">Streckt das Bild für Bildschirme, die nicht 16:9 sind, etwa 16:10, 4:3 oder Ultrawide</string>
     <string name="card_desc_places">Zeigt den Livechat und die Kommentare links vom Video statt rechts</string>

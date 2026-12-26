@@ -803,6 +803,7 @@
   <string name="msg_tunneling_suspended">أوقف Tunneled Video Playback الفيديو مرة أخرى، لذا هو متوقف على هذا الجهاز من الآن. لتجربته مرة أخرى، أوقفه وشغّله في خيارات المطور.</string>
   <string name="tunneled_video_playback_suspended_desc">معلّق: أوقف الفيديو أكثر من مرة على هذا الجهاز، لذا تعمل الفيديوهات بدونه. أوقفه وشغّله لتجربته مرة أخرى.</string>
   <string name="setting_needs_other_off">أوقف تشغيل \"%1$s\" في %2$s لفتح \"%3$s\"</string>
+  <string name="setting_needs_other_picked">حدد \"%1$s\" في %2$s لفتح \"%3$s\"</string>
   <string name="master_volume">الصوت الرئيسي</string>
   <string name="volume_limit">حد الصوت</string>
   <string name="play_video">تشغيل</string>
@@ -1026,7 +1027,7 @@
   <string name="network_stack">يفضل مكدس الشبكة %s</string>
   <string name="unlock_all_formats">فتح جميع صيغ الفيديو</string>
   <string name="unlock_all_formats_desc">في بعض الأجهزة، تقوم البرامج الثابتة بالإبلاغ بشكل غير صحيح عن بعض التنسيقات على أنها غير مدعومة، حتى لو كانت كذلك.\n(على سبيل المثال، تميل أجهزة التلفزيون الذكية بدقة 1080p إلى الإبلاغ عن عدم دعم دقة 4K).</string>
-  <string name="okhttp_desc">محرك الشبكة هذا هو الأبطأ ولكنه يتميز باستقرار جيد.</string>
+  <string name="okhttp_desc">محرك الشبكة هذا هو الأسرع ويتميز باستقرار جيد.</string>
   <string name="select_channel_section">الانتقال للقسم المقابل عند فتح التطبيق من قنوات ATV</string>
   <string name="live_stream_fix_4k_desc">تحذير: هذا التعديل يعطل إعادة تشغيل البث. يحسن أداء البث المباشر بشكل كبير. أقصى دقة هي 4K.</string>
   <string name="live_stream_fix_4k">إصلاح البث المباشر (4K)</string>
@@ -1077,6 +1078,10 @@
   <string name="disable_history_global">تعطيل السجلّ في الحساب عالميًا</string>
   <string name="enable_history">تمكين السجلّ</string>
   <string name="player_network_stack">محرك الشبكة</string>
+  <string name="network_use_videos">فيديوهات</string>
+  <string name="network_use_browsing">تصفح</string>
+  <string name="network_use_thumbnails">صور مصغرة</string>
+  <string name="network_engine_note">الفيديوهات: الصورة والصوت والترجمة. التصفح: الصفحة الرئيسية والبحث والتعليقات وحسابك وبقية التطبيق. %s: محرك Android المدمج.</string>
   <string name="client_order">ترتيب عملاء YouTube</string>
   <string name="client_signed_in">%s (مسجّل الدخول، الأفضل لـ Premium)</string>
   <string name="player_client">عميل YouTube</string>
@@ -1216,7 +1221,7 @@
   <string name="dns_fix">التبديل إلى Google DNS عند فشل عمليات البحث</string>
   <string name="dns_fix_desc">يجرّب إصلاح أخطاء المشغل Google DNS عندما لا يعطي DNS المختار عنوانًا يعمل، ويعود إذا لم يساعد ذلك</string>
   <string name="ipv6_test">اختبار اتصال IPv6</string>
-  <string name="ipv6_test_desc">مرة في كل تشغيل للتطبيق. إذا فشل IPv6 يُستخدم IPv4 فقط حتى إعادة التشغيل كي لا يتعطل التحميل، ويستخدم المشغل OkHttp.</string>
+  <string name="ipv6_test_desc">مرة في كل تشغيل للتطبيق. إذا فشل IPv6 يستخدم OkHttp IPv4 فقط حتى إعادة التشغيل كي لا يتعطل التحميل.</string>
   <string name="long_press_for_settings">اضغط ضغطة طويلة للوصول إلى الإعدادات</string>
   <string name="long_press_for_options">اضغط ضغطة طويلة للوصول إلى الخيارات</string>
   <string name="device_specific_backup">النسخ الاحتياطي لهذا الجهاز فقط</string>
@@ -1351,7 +1356,7 @@
   <string name="add_remove_from_watch_later">إضافة/إزالة من مشاهدة لاحقًا</string>
   <string name="enable_conscrypt">تمكين Conscrypt</string>
   <string name="enable_conscrypt_desc">يحسّن توافق HTTPS وTLS وVPN على بعض الأجهزة، ولكنه قد يتسبب أحيانًا في مشكلات في التشغيل أو بطء في أداء الشبكة</string>
-  <string name="network_settings">إعدادات الشبكة</string>
+  <string name="settings_network">الشبكة</string>
   <string name="comments_disabled">التعليقات معطّلة لهذا الفيديو</string>
   <string name="comments_failed">تعذّر تحميل التعليقات: %s</string>
   <plurals name="comment_count">
@@ -1598,7 +1603,6 @@
     <string name="card_desc_aislist">يخفي أو يميّز فيديوهات القنوات التي تصنّفها قائمة مجتمعية بأنها تنشر محتوى مولَّدًا بالذكاء الاصطناعي</string>
     <string name="card_desc_ai_filtering">يخفي أو يميّز فيديوهات الذكاء الاصطناعي: فيديوهات القنوات التي تصنّفها قائمة مجتمعية، والفيديوهات التي يصنّفها YouTube بأنها من إنشاء الذكاء الاصطناعي</string>
     <string name="card_desc_auto_frame_rate">يغيّر معدل تحديث التلفزيون ليطابق الفيديو، فلا تتقطع حركات الكاميرا السريعة</string>
-    <string name="card_desc_network_engine">يختار مكتبة الشبكة التي تحمّل الفيديوهات. جرّب أخرى إذا كانت الفيديوهات تتوقف للتحميل أو لا تعمل.</string>
     <string name="card_desc_client_order">الترتيب الذي يجرّب به التطبيق عملاء YouTube للحصول على بثوث الفيديو، حتى يعمل أحدها</string>
     <string name="card_desc_pixel_ratio">يمطّ الصورة للشاشات التي ليست 16:9، مثل 16:10 أو 4:3 أو الشاشات فائقة العرض</string>
     <string name="card_desc_places">يعرض الدردشة المباشرة والتعليقات على يسار الفيديو بدلًا من يمينه</string>

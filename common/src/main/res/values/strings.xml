@@ -890,6 +890,8 @@
     <string name="tunneled_video_playback_suspended_desc">Suspended: it stopped the video on this device more than once, so videos play without it. Turn it off and on to try it again.</string>
     <!-- A note at the end of a list, under a setting greyed out while another is on: the other setting, where it is (e.g. "Player > General > Developer options"), the greyed-out setting -->
     <string name="setting_needs_other_off">Turn off \"%1$s\" in %2$s to unlock \"%3$s\"</string>
+    <!-- The same, under a setting greyed out until a choice of another is picked: the choice, the other setting (e.g. "System > Network > DNS > DNS server"), the greyed-out setting -->
+    <string name="setting_needs_other_picked">Select \"%1$s\" in %2$s to unlock \"%3$s\"</string>
     <string name="master_volume">Master volume</string>
     <string name="volume_limit">Volume limit</string>
     <string name="player_volume">Volume</string>
@@ -1115,6 +1117,12 @@
     <string name="alt_app_icon">Alternative app icon (needs reboot)</string>
     <string name="network_stack">Prefer %s network stack</string>
     <string name="player_network_stack">Network engine</string>
+    <!-- What an engine is used for, in brackets after its name in Network engine, e.g. "Cronet (videos) / OkHttp (browsing) / Default (thumbnails)" -->
+    <string name="network_use_videos">videos</string>
+    <string name="network_use_browsing">browsing</string>
+    <string name="network_use_thumbnails">thumbnails</string>
+    <!-- What the words above are, a note under the engines. The name of the Default engine (see default_lang). -->
+    <string name="network_engine_note">Videos: picture, sound and subtitles. Browsing: Home, search, comments, your account and the rest. %s: Android\'s built-in engine.</string>
     <string name="client_order">YouTube clients order</string>
     <string name="client_signed_in">%s (signed in, the best for Premium)</string>
     <string name="player_client">YouTube client</string>
@@ -1127,7 +1135,7 @@
     <string name="cronet_desc">Cronet is the Chromium network stack. Cronet can reduce the latency and increase networking performance, which can help with buffering issues.</string>
     <string name="unlock_all_formats">Unlock all video formats</string>
     <string name="unlock_all_formats_desc">On some devices the firmware incorrectly reports some formats as unsupported, even if they are.\n(e.g. 1080p smart TVs tend to report 4k as not supported).</string>
-    <string name="okhttp_desc">This network engine is the slowest one but has good stability.</string>
+    <string name="okhttp_desc">This network engine is the fastest one and has good stability.</string>
     <string name="select_channel_section">Open corresponding section when the app launched from ATV Channels</string>
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
@@ -1315,7 +1323,7 @@
     <string name="dns_fix">Switch to Google DNS when lookups fail</string>
     <string name="dns_fix_desc">The player\'s error fixing tries Google DNS when the chosen DNS gives no working address, and switches back if that doesn\'t help</string>
     <string name="ipv6_test">IPv6 connectivity test</string>
-    <string name="ipv6_test_desc">Once per app run. If IPv6 fails, IPv4 alone is used until restart so loading can\'t stall, and the player uses OkHttp.</string>
+    <string name="ipv6_test_desc">Once per app run. If IPv6 fails, OkHttp uses IPv4 alone until restart so loading can\'t stall.</string>
     <string name="long_press_for_settings">LONG PRESS FOR SETTINGS</string>
     <string name="long_press_for_options">LONG PRESS FOR OPTIONS</string>
     <string name="device_specific_backup">Backup for this device only</string>
@@ -1394,7 +1402,7 @@
     <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>
     <string name="enable_conscrypt">Enable Conscrypt</string>
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
-    <string name="network_settings">Network settings</string>
+    <string name="settings_network">Network</string>
     <string name="comments_disabled">Comments are disabled for this video</string>
     <!-- A load of the comments failed, and why, e.g. "HTTP 403 (www.youtube.com)" -->
     <string name="comments_failed">Couldn\'t load the comments: %s</string>
@@ -1613,7 +1621,6 @@
     <string name="card_desc_aislist">Hides or marks videos from channels that a community list flags as posting AI-generated content</string>
     <string name="card_desc_ai_filtering">Hides or marks AI videos: the ones from channels a community list flags, and the ones YouTube labels as made with AI</string>
     <string name="card_desc_auto_frame_rate">Switches the TV\'s refresh rate to match the video, so fast camera moves don\'t judder</string>
-    <string name="card_desc_network_engine">Picks the network library that loads videos. Try another if videos buffer or won\'t load.</string>
     <string name="card_desc_client_order">The order the app tries YouTube\'s clients in to get the streams of a video, until one plays</string>
     <string name="card_desc_pixel_ratio">Stretches the picture for screens that aren\'t 16:9, such as 16:10, 4:3 or ultrawide</string>
     <string name="card_desc_places">Shows the live chat and the comments on the left of the video instead of the right</string>
