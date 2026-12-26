@@ -84,6 +84,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- The cards' pictures with a progress bar in them (see CardPictures): the launcher reads them -->
+        <provider
+            android:name=".channels.CardPictureProvider"
+            android:authorities="${applicationId}.card_pictures"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
         <!--    END CHANNELS    -->
 
     </application>

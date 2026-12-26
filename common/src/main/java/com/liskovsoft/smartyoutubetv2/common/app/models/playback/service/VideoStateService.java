@@ -48,7 +48,6 @@ public class VideoStateService implements ProfileChangeListener {
     // Reading the history waits for a write of it to finish
     private final Object mFileLock = new Object();
     private final Runnable mPersistStateInt = () -> persistStateInt();
-    private long mSessionStartTimeMs;
 
     private VideoStateService(Context context) {
         mPrefs = AppPrefs.instance(context);
@@ -128,10 +127,6 @@ public class VideoStateService implements ProfileChangeListener {
         return mIsHistoryBroken;
     }
 
-    public long getSessionStartTimeMs() {
-        return mSessionStartTimeMs;
-    }
-
     private void restoreState() {
         mStates.clear();
         mIsHistoryBroken = false;
@@ -145,8 +140,6 @@ public class VideoStateService implements ProfileChangeListener {
         if (data != null && !isBlank(data, 0, data.length)) {
             setStateData(data);
         }
-
-        mSessionStartTimeMs = System.currentTimeMillis();
     }
 
     /**
@@ -209,7 +202,14 @@ public class VideoStateService implements ProfileChangeListener {
          * The progress it had when it was reset (see VideoMenuPresenter.resetProgress), -1 when it wasn't. Saved past the others only then.
          */
         public final float resetPercent;
-        public final long timestamp = System.currentTimeMillis();
+        /**
+         * When it was saved, 0 when not known: read from the data of a version that didn't keep it
+         */
+        public final long timestamp;
+        /**
+         * Saved in this launch, not read from the data. Not told by the time: the clock may be behind (not set yet after a power loss).
+         */
+        public final boolean isOfThisLaunch;
 
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
@@ -224,11 +224,17 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed, float resetPercent) {
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, resetPercent);
+        }
+
+        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch, float resetPercent) {
             this.resetPercent = resetPercent;
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            this.timestamp = timestamp;
+            this.isOfThisLaunch = isOfThisLaunch;
         }
 
         public static State from(String spec) {
@@ -244,6 +250,7 @@ public class VideoStateService implements ProfileChangeListener {
             long positionMs = Helpers.parseLong(split, 1);
             long durationMs = Helpers.parseLong(split, 2);
             float speed = Helpers.parseFloat(split, 3);
+            long timestamp = Math.max(0, Helpers.parseLong(split, 4));
 
             Video video = Video.fromString(videoId);
 
@@ -261,14 +268,22 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed, Helpers.parseFloat(split, 4, -1));
+            float resetPercent = Helpers.parseFloat(split, 5, -1);
+
+            // For a day it was saved where the time is since, e.g. "60.0": the time has no point
+            if (split.length == 5 && split[4].contains(".")) {
+                resetPercent = Helpers.parseFloat(split, 4, -1);
+                timestamp = 0;
+            }
+
+            return new State(video, positionMs, durationMs, speed, timestamp, false, resetPercent);
         }
 
         @NonNull
         @Override
         public String toString() {
-            return resetPercent < 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed)
-                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, resetPercent);
+            return resetPercent < 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp)
+                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp, resetPercent);
         }
 
         /**

@@ -56,6 +56,32 @@ public class VideoStateServiceTest {
         assertEquals("Title b", restored.get(1).video.title);
     }
 
+    /**
+     * What tells it from a newer place on a home screen card (electriceel #260)
+     */
+    @Test
+    public void theTimeSavedSurvivesRestart() throws InterruptedException {
+        State saved = createState("a", 1_000);
+        getService().save(saved);
+
+        restart();
+
+        assertEquals(saved.timestamp, getService().getStates().get(0).timestamp);
+    }
+
+    /**
+     * Saved by a version that didn't keep it: older than any place told since
+     */
+    @Test
+    public void anUnknownTimeIsTheOldest() {
+        String spec = createState("a", 1_000).toString();
+        State old = State.from(spec.substring(0, spec.lastIndexOf("&sf;")));
+
+        assertEquals(1_000, old.positionMs);
+        assertEquals(1f, old.speed, 0);
+        assertEquals(0, old.timestamp);
+    }
+
     @Test
     public void brokenHistorySurvivesRestart() throws InterruptedException {
         VideoStateService service = getService();
@@ -244,5 +270,29 @@ public class VideoStateServiceTest {
 
     private static VideoStateService getService() {
         return VideoStateService.instance(RuntimeEnvironment.getApplication());
+    }
+
+    /**
+     * Reset progress: kept past the time it was saved. As saved before there was one, in its place: read still.
+     */
+    @Test
+    public void theProgressResetIsKeptWithTheTime() {
+        Video video = new Video();
+        video.videoId = "resetVideo";
+        State reset = new State(video, 0, 600_000, 1.5f, 60);
+        String spec = reset.toString();
+
+        State read = State.from(spec);
+        assertEquals(60, read.resetPercent, 0);
+        assertEquals(reset.timestamp, read.timestamp);
+        assertEquals(1.5f, read.speed, 0);
+
+        State old = State.from(spec.replace("&sf;" + reset.timestamp, ""));
+        assertEquals(60, old.resetPercent, 0);
+        assertEquals(0, old.timestamp);
+
+        State played = State.from(new State(video, 5_000, 600_000).toString());
+        assertEquals(-1, played.resetPercent, 0);
+        assertTrue(played.timestamp > 0);
     }
 }

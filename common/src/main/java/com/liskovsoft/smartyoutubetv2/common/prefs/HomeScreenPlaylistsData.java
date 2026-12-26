@@ -162,6 +162,35 @@ public class HomeScreenPlaylistsData {
     }
 
     /**
+     * @param account null: signed out
+     * @return the id its channels are known by (see AccountChannels.getId)
+     */
+    public static String getAccountId(@Nullable Account account) {
+        String profileName = account != null ? account.getProfileName() : null;
+
+        return profileName != null ? profileName : ANONYMOUS_ID;
+    }
+
+    /**
+     * @return null for the ones chosen signed out, and for an account signed out of since (see hasAccount)
+     */
+    @Nullable
+    public Account findAccount(String accountId) {
+        return Helpers.findFirst(getAccounts(), account -> getAccountId(account).equals(accountId));
+    }
+
+    /**
+     * The channels of an account signed out of stay in the launcher till they're updated
+     */
+    public boolean hasAccount(@Nullable String accountId) {
+        return accountId != null && (ANONYMOUS_ID.equals(accountId) || findAccount(accountId) != null);
+    }
+
+    public boolean isSelectedAccount(String accountId) {
+        return getAccountId(mAccountsSource.getSelectedAccount()).equals(accountId);
+    }
+
+    /**
      * Read by the account's profile, not by whether it's selected: the profile changes after the account does
      * (see AppPrefs.onAccountChanged)
      */
@@ -176,10 +205,7 @@ public class HomeScreenPlaylistsData {
             }
         }
 
-        String profileName = account != null ? account.getProfileName() : null;
-
-        return new AccountChannels(
-                account, profileName != null ? profileName : ANONYMOUS_ID, name, parsePlaylists(playlistsData), enabledChannels);
+        return new AccountChannels(account, getAccountId(account), name, parsePlaylists(playlistsData), enabledChannels);
     }
 
     private List<Account> getAccounts() {

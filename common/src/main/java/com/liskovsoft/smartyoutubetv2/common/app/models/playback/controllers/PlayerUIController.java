@@ -1259,7 +1259,7 @@ public class PlayerUIController extends BasePlayerController {
                 dialogPresenter.closeDialog();
                 // Not by the address, as a link of the description is (see Utils.openUrlInternally): one with a playlist (&list=)
                 // would open the playlist
-                getPlaybackPresenter().openVideo(link.videoId, false, link.positionMs, false, VideoStart.TRIGGER_OPEN);
+                getPlaybackPresenter().openVideo(link.videoId, false, link.positionMs, false, null, VideoStart.TRIGGER_OPEN);
             }));
         }
 

@@ -38,6 +38,10 @@ public class UpdateChannelsTask {
      * How often a run that waits for the one before it looks at its limit
      */
     private static final long LOCK_POLL_MS = 1_000;
+    /**
+     * The launcher shows a card's new picture by then (see #updatePlayNext)
+     */
+    private static final long PICTURE_SHOWN_MS = 5_000;
     @Nullable
     private static volatile RunListener sRunListener;
     private final Context mContext;
@@ -166,7 +170,29 @@ public class UpdateChannelsTask {
             }
         }
 
+        updatePlayNext();
+        ChannelsProvider.deleteUnusedPictures(mContext);
+
         return result.rows;
+    }
+
+    /**
+     * In two steps after another launcher became the home screen: the bar in a card's picture goes, then the launcher draws its own. At
+     * once there would be both for a moment.
+     */
+    private void updatePlayNext() {
+        if (!ChannelsProvider.updatePlayNext(mContext)) {
+            return;
+        }
+
+        try {
+            Thread.sleep(PICTURE_SHOWN_MS);
+        } catch (InterruptedException e) { // the next run does it
+            Thread.currentThread().interrupt();
+            return;
+        }
+
+        ChannelsProvider.updatePlayNext(mContext);
     }
 
     /**

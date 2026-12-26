@@ -14,6 +14,7 @@
 
 package com.liskovsoft.leanbackassistant.media;
 
+import androidx.annotation.Nullable;
 import androidx.tvprovider.media.tv.TvContractCompat;
 
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
@@ -44,6 +45,8 @@ public final class Playlist {
     private String mProgramsKey;
     private String mPlaylistUrl;
     private int mLogoResId = -1;
+    @Nullable
+    private String mAccountId;
     private final GroupCallback mCallback;
     private final boolean mIsDefault;
     private static final int MIN_PLAYLIST_SIZE = 40;
@@ -213,13 +216,14 @@ public final class Playlist {
     private List<Clip> convertToClips(List<MediaItem> videos) {
         if (videos != null) {
             List<Clip> clips = new ArrayList<>();
+            long timeMs = System.currentTimeMillis();
 
             for (MediaItem v : videos) {
                 if (v == null) {
                     continue;
                 }
 
-                clips.add(new Clip(
+                Clip clip = new Clip(
                         v.getTitle(),
                         Helpers.toString(v.getSecondTitle()),
                         v.getDurationMs(),
@@ -232,7 +236,9 @@ public final class Playlist {
                         null,
                         Integer.toString(v.getId()),
                         null,
-                        TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_16_9));
+                        TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_16_9);
+                clip.setProgress(ClipProgress.from(v, timeMs));
+                clips.add(clip);
             }
 
             return clips;
@@ -263,6 +269,18 @@ public final class Playlist {
 
     public void setPlaylistUrl(String url) {
         mPlaylistUrl = url;
+    }
+
+    /**
+     * Whose channel it is (see AccountChannels.getId): its cards are opened as the account. Null for no one's (the recommendations).
+     */
+    @Nullable
+    public String getAccountId() {
+        return mAccountId;
+    }
+
+    public void setAccountId(@Nullable String accountId) {
+        mAccountId = accountId;
     }
 
     public int getLogoResId() {

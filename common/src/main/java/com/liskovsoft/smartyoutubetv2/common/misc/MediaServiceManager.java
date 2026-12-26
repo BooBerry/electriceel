@@ -65,6 +65,15 @@ public class MediaServiceManager implements OnAccountChange {
     private Disposable mPlaylistGroupAction;
     private Disposable mPlaylistInfosAction;
     private Disposable mHistoryAction;
+    /**
+     * Waits for the watch position being sent (see runAfterHistoryUpdate)
+     */
+    private Runnable mAfterHistoryUpdate;
+    private final Runnable mHistoryUpdateEnded = this::onHistoryUpdateEnded;
+    /**
+     * The longest wait for it: a slow network doesn't hold up what waits
+     */
+    private static final long HISTORY_UPDATE_TIMEOUT_MS = 1_500;
     private static final int MIN_GRID_GROUP_SIZE = 13;
     private static final int MIN_ROW_GROUP_SIZE = 5;
     private static final int MIN_SCALED_GRID_GROUP_SIZE = 35;
@@ -553,6 +562,7 @@ public class MediaServiceManager implements OnAccountChange {
     public void clearHistory(Context context, Runnable onFinish) {
         RxHelper.runAsyncUser(mContentService::clearHistory, onFinish);
         VideoStateService.instance(context).clear(); // even for the logged users this needed too
+        HomeScreenProgress.remove(context, null);
     }
 
     public void clearSearchHistory() {
@@ -578,7 +588,36 @@ public class MediaServiceManager implements OnAccountChange {
             historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f);
         }
 
-        mHistoryAction = RxHelper.execute(historyObservable, error -> setHistoryBroken(true), () -> setHistoryBroken(false));
+        mHistoryAction = RxHelper.execute(historyObservable, error -> {
+            setHistoryBroken(true);
+            onHistoryUpdateEnded();
+        }, () -> {
+            setHistoryBroken(false);
+            onHistoryUpdateEnded();
+        });
+    }
+
+    /**
+     * Once the watch position being sent is, at once when none is: it's sent as the account selected by then
+     */
+    public void runAfterHistoryUpdate(Runnable action) {
+        if (!RxHelper.isAnyActionRunning(mHistoryAction)) {
+            action.run();
+            return;
+        }
+
+        mAfterHistoryUpdate = action;
+        Utils.postDelayed(mHistoryUpdateEnded, HISTORY_UPDATE_TIMEOUT_MS);
+    }
+
+    private void onHistoryUpdateEnded() {
+        Utils.removeCallbacks(mHistoryUpdateEnded);
+        Runnable action = mAfterHistoryUpdate;
+        mAfterHistoryUpdate = null;
+
+        if (action != null) {
+            action.run();
+        }
     }
 
     /**

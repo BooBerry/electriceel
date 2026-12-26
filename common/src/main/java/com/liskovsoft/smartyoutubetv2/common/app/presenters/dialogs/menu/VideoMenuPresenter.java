@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
@@ -1035,6 +1036,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     MediaServiceManager.instance().updateHistory(mVideo, mVideo.getDurationMs());
                     mVideo.markFullyViewed();
                     VideoStateService.instance(getContext()).save(new State(mVideo, mVideo.getDurationMs()));
+                    HomeScreenProgress.add(getContext(), mVideo, mVideo.getDurationMs(), mVideo.getDurationMs());
+                    HomeScreenProgress.show(getContext());
                     Playlist.instance().sync(mVideo);
                     mDialogPresenter.closeDialog();
                 }));
@@ -1063,8 +1066,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     /**
      * No progress on its card, and it plays from its start. It stays in the history, the account's too, where it's as only just started.
      */
-    @VisibleForTesting
-    static void resetProgress(Context context, Video video) {
+    public static void resetProgress(Context context, Video video) {
         VideoStateService stateService = VideoStateService.instance(context);
         State state = stateService.getByVideoId(video.videoId);
         long durationMs = state != null && state.durationMs > 0 ? state.durationMs : video.getDurationMs();
@@ -1073,6 +1075,15 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         video.markNotViewed();
         stateService.save(new State(video, 0, durationMs > 0 ? durationMs : -1, state != null ? state.speed : 1.0f, percent));
         Playlist.instance().sync(video);
+
+        // Its cards on the launcher's home screen: the start is the later place there, over the one YouTube may still tell
+        if (durationMs > 0) {
+            HomeScreenProgress.add(context, video, 0, durationMs);
+            HomeScreenProgress.show(context);
+        } else {
+            HomeScreenProgress.remove(context, Collections.singleton(video.videoId));
+        }
+
         MediaServiceManager.instance().resetHistoryPosition(context, video,
                 error -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)));
     }

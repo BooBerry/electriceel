@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerU
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -122,6 +123,11 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private String mLiveSegmentsVideoId;
     private long mLiveSegmentDurationUs = -1;
+    /**
+     * Played as another account than the one selected now (see leaveVideo): not saved anymore. Null for none.
+     */
+    @Nullable
+    private Video mLeftVideo;
 
     @Override
     public void onInit() {
@@ -145,6 +151,8 @@ public class VideoStateController extends BasePlayerController {
             // In case video opened from phone and other stuff.
             saveState();
         }
+
+        mLeftVideo = null;
 
         if (item != null && !item.equals(getVideo())) {
             mNewVideoTimeMs = System.currentTimeMillis();
@@ -242,6 +250,37 @@ public class VideoStateController extends BasePlayerController {
             setPlayEnabled(getPlayer().getPlayWhenReady());
             saveState();
         }
+
+        HomeScreenProgress.show(getContext());
+    }
+
+    /**
+     * Left while it plays on, e.g. in the background: the engine isn't released, and the home screen's card shows where the video is
+     * by now. Not for a dialog over the player.
+     */
+    @Override
+    public void onViewPaused() {
+        if (getPlayer() == null || !getPlayer().isEngineBlocked() || getAppDialogPresenter().isDialogShown()
+                || isMutedEmbed() || isVideoLeft()) {
+            return;
+        }
+
+        savePosition();
+        HomeScreenProgress.show(getContext());
+    }
+
+    /**
+     * Another account is about to be selected (see SplashPresenter#selectAccountOf): the video is saved as the one it was played as, now,
+     * and not again as the other
+     */
+    public void leaveVideo() {
+        saveState();
+        HomeScreenProgress.show(getContext());
+        mLeftVideo = getVideo();
+    }
+
+    private boolean isVideoLeft() {
+        return mLeftVideo != null && mLeftVideo == getVideo();
     }
 
     @Override
@@ -653,7 +692,7 @@ public class VideoStateController extends BasePlayerController {
 
     private void saveState() {
         // Skip mini player, but don't save for the previews (mute enabled)
-        if (isMutedEmbed()) {
+        if (isMutedEmbed() || isVideoLeft()) {
             return;
         }
 
@@ -709,13 +748,24 @@ public class VideoStateController extends BasePlayerController {
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
+            addToHomeScreen(video, positionMs, durationMs);
         } else { // fully viewed
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
             getStateService().save(new State(video, durationMs, durationMs, getPlayer().getSpeed()));
             video.markFullyViewed();
+            addToHomeScreen(video, durationMs, durationMs);
         }
 
         Playlist.instance().sync(video);
+    }
+
+    /**
+     * Its cards on the launcher's home screen show it as the player is left (see HomeScreenProgress#show)
+     */
+    private void addToHomeScreen(Video video, long positionMs, long durationMs) {
+        if (!mIncognito && durationMs > 0) {
+            HomeScreenProgress.add(getContext(), video, positionMs, durationMs);
+        }
     }
 
     private void restorePosition() {
@@ -1072,7 +1122,7 @@ public class VideoStateController extends BasePlayerController {
         float posPercents1 = state.positionMs * 100f / state.durationMs;
         float posPercents2 = item.getPositionMs() * 100f / item.getDurationMs();
 
-        return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > 3) && state.timestamp < item.timestamp;
+        return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > 3) && state.timestamp < item.getPositionTimeMs();
     }
 
     private void syncWithNotifications() {
