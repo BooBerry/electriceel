@@ -827,6 +827,7 @@
     <string name="msg_tunneling_suspended">トンネル再生が再び動画を停止したため、今後このデバイスではオフにします。もう一度試すには、開発者向けオプションでオフにしてからオンにしてください。</string>
     <string name="tunneled_video_playback_suspended_desc">一時停止中: このデバイスで動画を複数回停止したため、これを使わずに再生しています。もう一度試すにはオフにしてからオンにしてください。</string>
     <string name="setting_needs_other_off">「%3$s」を有効にするには、%2$s で「%1$s」をオフにしてください</string>
+    <string name="setting_needs_other_picked">「%3$s」を有効にするには、%2$s で「%1$s」を選択してください</string>
     <string name="master_volume">マスター音量</string>
     <string name="volume_limit">音量の上限</string>
     <string name="player_volume">音量</string>
@@ -1041,13 +1042,17 @@
     <string name="alt_app_icon">代替のアプリアイコン (再起動が必要)</string>
     <string name="network_stack">%s のネットワークスタックを優先する</string>
     <string name="player_network_stack">ネットワークエンジン</string>
+    <string name="network_use_videos">動画</string>
+    <string name="network_use_browsing">閲覧</string>
+    <string name="network_use_thumbnails">サムネイル</string>
+    <string name="network_engine_note">動画: 映像、音声、字幕。閲覧: ホーム、検索、コメント、アカウントなど、それ以外すべて。%s: Android 内蔵のエンジン。</string>
     <string name="client_order">YouTube クライアントの順序</string>
     <string name="client_signed_in">%s（ログイン済み、プレミアムに最適）</string>
     <string name="player_client">YouTube クライアント</string>
     <string name="cronet_desc">Cronet は、Chromium のネットワークスタックです。遅延を減らし、ネットワーク性能を向上させることでバッファの問題を解決できます。</string>
     <string name="unlock_all_formats">すべての動画の形式をアンロックする</string>
     <string name="unlock_all_formats_desc">一部のデバイスにおいて、ファームウェアが対応しているフォーマットを非対応と誤認識します。\n(例: 1080p のスマートテレビは、4K に非対応と認識する傾向があります)</string>
-    <string name="okhttp_desc">このネットワークエンジンは低速ですが、良好な安定性があります。</string>
+    <string name="okhttp_desc">このネットワークエンジンは最速で、良好な安定性があります。</string>
     <string name="select_channel_section">ATV チャンネルから起動した際に対応したセクションを開く</string>
     <string name="enable_voice_search_desc">公式アプリを「ブリッジ」に置き換えます。これには、グローバル検索リクエストをこのアプリへ転送する役割があります。</string>
     <string name="enable_master_password">マスターパスワードを有効化する</string>
@@ -1227,7 +1232,7 @@
     <string name="dns_fix">名前解決に失敗したら Google DNS に切り替える</string>
     <string name="dns_fix_desc">選んだ DNS が使えるアドレスを返さないとき、プレーヤーのエラー修正が Google DNS を試し、効果がなければ元に戻します</string>
     <string name="ipv6_test">IPv6 接続テスト</string>
-    <string name="ipv6_test_desc">アプリの起動ごとに 1 回。IPv6 が使えない場合は読み込みが止まらないよう再起動まで IPv4 のみを使い、プレーヤーは OkHttp を使用します。</string>
+    <string name="ipv6_test_desc">アプリの起動ごとに 1 回。IPv6 が使えない場合は読み込みが止まらないよう、OkHttp は再起動まで IPv4 のみを使います。</string>
     <string name="long_press_for_settings">長押しで設定を開く</string>
     <string name="long_press_for_options">長押しで設定を開く</string>
     <string name="device_specific_backup">このデバイスのみでバックアップ</string>
@@ -1306,7 +1311,7 @@
     <string name="add_remove_from_watch_later">後で見るに追加または削除</string>
     <string name="enable_conscrypt">Conscrypt を有効化する</string>
     <string name="enable_conscrypt_desc">一部のデバイスで HTTPS、TLS、VPN の互換性が向上しますが、再生に問題が発生したりネットワーク速度が低下することがまれに発生する可能性があります。</string>
-    <string name="network_settings">ネットワーク設定</string>
+    <string name="settings_network">ネットワーク</string>
     <string name="comments_disabled">この動画へのコメントは無効になっています</string>
     <string name="comments_failed">コメントを読み込めませんでした: %s</string>
     <plurals name="comment_count">
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">コミュニティのリストが AI 生成コンテンツを投稿しているとするチャンネルの動画を非表示にするか印を付けます</string>
     <string name="card_desc_ai_filtering">AI 動画を非表示にするか印を付けます: コミュニティのリストが指定するチャンネルの動画と、YouTube が AI 生成とラベル付けした動画</string>
     <string name="card_desc_auto_frame_rate">テレビのリフレッシュレートを動画に合わせて切り替え、速いカメラの動きがカクつかないようにします</string>
-    <string name="card_desc_network_engine">動画を読み込むネットワーク ライブラリを選びます。動画がバッファリングしたり読み込まれない場合は別のものを試してください。</string>
     <string name="card_desc_client_order">動画のストリームを取得するためにアプリが YouTube のクライアントを試す順序（いずれかで再生できるまで）</string>
     <string name="card_desc_pixel_ratio">16:9 以外の画面（16:10、4:3、ウルトラワイドなど）に合わせて映像を引き伸ばします</string>
     <string name="card_desc_places">ライブチャットとコメントを動画の右ではなく左に表示します</string>

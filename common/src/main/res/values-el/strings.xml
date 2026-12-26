@@ -789,6 +789,7 @@
   <string name="msg_tunneling_suspended">Η αναπαραγωγή βίντεο μέσω tunneled σταμάτησε ξανά το βίντεο, οπότε από τώρα είναι απενεργοποιημένη σε αυτή τη συσκευή. Για να τη δοκιμάσετε ξανά, απενεργοποιήστε και ενεργοποιήστε την στις Επιλογές προγραμματιστή.</string>
   <string name="tunneled_video_playback_suspended_desc">Σε αναστολή: σταμάτησε το βίντεο πάνω από μία φορά σε αυτή τη συσκευή, οπότε τα βίντεο παίζουν χωρίς αυτήν. Απενεργοποιήστε και ενεργοποιήστε την για νέα δοκιμή.</string>
   <string name="setting_needs_other_off">Απενεργοποιήστε το \"%1$s\" στο %2$s για να ξεκλειδώσετε το \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Επιλέξτε \"%1$s\" στο %2$s για να ξεκλειδώσετε το \"%3$s\"</string>
   <string name="master_volume">Κύρια ένταση ήχου</string>
   <string name="volume_limit">Όριο έντασης</string>
   <string name="play_video">Αναπαραγωγή</string>
@@ -988,7 +989,7 @@
   <string name="cronet_desc">Το Cronet είναι στοίβα δικτύου Chromium. Το Cronet μπορεί να μειώσει την καθυστέρηση και να αυξήσει την απόδοση του δικτύου, που μπορεί να βελτιώσει τα προβλήματα με το buffering.</string>
   <string name="unlock_all_formats">Ξεκλείδωμα όλων των μορφών βίντεο</string>
   <string name="unlock_all_formats_desc">Σε κάποιες συσκευές, το λογισμικό αναφέρει εσφαλμένα κάποιες μορφές ως μη υποστηριζόμενες ακόμα και αν είναι.\n(πχ 1080p smart TVs τείνουν να αναφέρουν το 4Κ ως μη υποστηριζόμενο).</string>
-  <string name="okhttp_desc">Αυτή η στοίβα δικτύου είναι η πιο αργή αλλά, παρέχει σταθερότητα.</string>
+  <string name="okhttp_desc">Αυτή η στοίβα δικτύου είναι η πιο γρήγορη και παρέχει σταθερότητα.</string>
   <string name="select_channel_section">Άνοιγμα σχετικού τμήματος όταν η εφαρμογή ανοίγει από τα Κανάλια ATV</string>
   <string name="enable_voice_search_desc">Η επίσημη εφαρμογή θα αντικατασταθεί από τη λεγόμενη γέφυρα. Μια γέφυρα βοηθάει στη μεταφορά καθολικών αποτελεσμάτων αναζήτησης στην εφαρμογή μας.</string>
   <string name="enable_master_password">Ενεργοποίηση κύριου κωδικού πρόσβασης</string>
@@ -1026,6 +1027,10 @@
   <string name="screensaver_timout">Λήξη χρονικού ορίου προφύλαξης οθόνης </string>
   <string name="screensaver_dimming">Ποσότητα σκοτεινιάσματος προφύλαξης οθόνης</string>
   <string name="player_network_stack">Στοίβα δικτύου</string>
+  <string name="network_use_videos">βίντεο</string>
+  <string name="network_use_browsing">περιήγηση</string>
+  <string name="network_use_thumbnails">μικρογραφίες</string>
+  <string name="network_engine_note">Βίντεο: εικόνα, ήχος και υπότιτλοι. Περιήγηση: Αρχική, αναζήτηση, σχόλια, ο λογαριασμός σας και τα υπόλοιπα. %s: η ενσωματωμένη μηχανή του Android.</string>
   <string name="client_order">Σειρά προγραμμάτων-πελατών YouTube</string>
   <string name="client_signed_in">%s (συνδεδεμένο, το καλύτερο για Premium)</string>
   <string name="player_client">Πρόγραμμα-πελάτης YouTube</string>
@@ -1173,7 +1178,7 @@
   <string name="dns_fix">Εναλλαγή σε Google DNS όταν αποτυγχάνουν οι αναζητήσεις</string>
   <string name="dns_fix_desc">Η διόρθωση σφαλμάτων της αναπαραγωγής δοκιμάζει το Google DNS όταν το επιλεγμένο DNS δεν δίνει διεύθυνση που λειτουργεί, και επιστρέφει αν δεν βοηθά</string>
   <string name="ipv6_test">Έλεγχος συνδεσιμότητας IPv6</string>
-  <string name="ipv6_test_desc">Μία φορά ανά εκκίνηση. Αν το IPv6 αποτύχει, χρησιμοποιείται μόνο IPv4 ως την επανεκκίνηση για να μην κολλά η φόρτωση, και η αναπαραγωγή γίνεται με OkHttp.</string>
+  <string name="ipv6_test_desc">Μία φορά ανά εκκίνηση. Αν το IPv6 αποτύχει, το OkHttp χρησιμοποιεί μόνο IPv4 ως την επανεκκίνηση για να μην κολλά η φόρτωση.</string>
   <string name="long_press_for_settings">ΠΑΤΗΣΤΕ ΠΑΡΑΤΕΤΑΜΕΝΑ ΓΙΑ ΡΥΘΜΙΣΕΙΣ</string>
   <string name="long_press_for_options">ΠΑΤΗΣΤΕ ΠΑΡΑΤΕΤΑΜΕΝΑ ΓΙΑ ΕΠΙΛΟΓΕΣ</string>
   <string name="device_specific_backup">Δημιουργία αντιγράφων ασφαλείας μόνο για αυτήν τη συσκευή</string>
@@ -1279,7 +1284,7 @@
   <string name="add_remove_from_watch_later">Προσθήκη/Αφαίρεση από τα «Παρακολούθηση αργότερα»</string>
   <string name="enable_conscrypt">Ενεργοποίηση Conscrypt</string>
   <string name="enable_conscrypt_desc">Βελτιώνει τη συμβατότητα με HTTPS, TLS και VPN σε ορισμένες συσκευές, αλλά ενδέχεται περιστασιακά να προκαλέσει προβλήματα αναπαραγωγής ή χαμηλότερη απόδοση δικτύου.</string>
-  <string name="network_settings">Ρυθμίσεις δικτύου</string>
+  <string name="settings_network">Δίκτυο</string>
   <string name="comments_disabled">Τα σχόλια είναι απενεργοποιημένα για αυτό το βίντεο</string>
   <string name="comments_failed">Δεν ήταν δυνατή η φόρτωση των σχολίων: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Κρύβει ή επισημαίνει βίντεο από κανάλια που μια λίστα της κοινότητας χαρακτηρίζει ότι δημοσιεύουν περιεχόμενο από τεχνητή νοημοσύνη</string>
     <string name="card_desc_ai_filtering">Κρύβει ή επισημαίνει βίντεο ΤΝ: όσα προέρχονται από κανάλια που επισημαίνει μια λίστα της κοινότητας και όσα το YouTube χαρακτηρίζει ως φτιαγμένα με ΤΝ</string>
     <string name="card_desc_auto_frame_rate">Αλλάζει τον ρυθμό ανανέωσης της τηλεόρασης ώστε να ταιριάζει με το βίντεο, για να μην κολλάνε οι γρήγορες κινήσεις της κάμερας</string>
-    <string name="card_desc_network_engine">Επιλέγει τη βιβλιοθήκη δικτύου που φορτώνει τα βίντεο. Δοκιμάστε άλλη αν τα βίντεο κολλάνε στη φόρτωση ή δεν φορτώνουν.</string>
     <string name="card_desc_client_order">Η σειρά με την οποία η εφαρμογή δοκιμάζει τους πελάτες του YouTube για να πάρει τις ροές ενός βίντεο, μέχρι να το παίξει κάποιος</string>
     <string name="card_desc_pixel_ratio">Τεντώνει την εικόνα για οθόνες που δεν είναι 16:9, όπως 16:10, 4:3 ή υπερευρείες</string>
     <string name="card_desc_places">Εμφανίζει τη ζωντανή συνομιλία και τα σχόλια στα αριστερά του βίντεο αντί για δεξιά</string>

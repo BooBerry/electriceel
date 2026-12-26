@@ -930,6 +930,7 @@
     <string name="msg_tunneling_suspended">Тунелована видео репродукција је поново зауставила видео, па је од сада искључена на овом уређају. Да бисте је поново испробали, искључите је и укључите у Програмерским опцијама.</string>
     <string name="tunneled_video_playback_suspended_desc">Обустављено: више пута је зауставила видео на овом уређају, па се видео снимци пуштају без ње. Искључите је и укључите да бисте је поново испробали.</string>
     <string name="setting_needs_other_off">Искључите \"%1$s\" у %2$s да бисте откључали \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Изаберите \"%1$s\" у %2$s да бисте откључали \"%3$s\"</string>
     <string name="tunneled_video_playback_desc">НАПОМЕНА: пауза можда неће радити! Тунелована репродукција обећава бољу синхронизацију и глаткију репродукцију. Захтева Андроид 5+</string>
     <string name="remember_position_of_short_videos">Памти позицију кратких видеа (&lt; 5 мин)</string>
     <string name="remember_position_of_live_videos">Памти позицију живог емитовања</string>
@@ -1051,13 +1052,17 @@
     <string name="alt_app_icon">Алтернативна икона апликације (потребно је поновно покретање)</string>
     <string name="network_stack">Дај предност %s мрежном стеку</string>
     <string name="player_network_stack">Мрежни мотор</string>
+    <string name="network_use_videos">видео снимци</string>
+    <string name="network_use_browsing">прегледање</string>
+    <string name="network_use_thumbnails">сличице</string>
+    <string name="network_engine_note">Видео снимци: слика, звук и титлови. Прегледање: Почетна, претрага, коментари, ваш налог и све остало. %s: уграђени Android механизам.</string>
     <string name="client_order">Редослед YouTube клијената</string>
     <string name="client_signed_in">%s (пријављен, најбољи за премијум)</string>
     <string name="player_client">YouTube клијент</string>
     <string name="cronet_desc">Кронет је Хромиум мрежни стек. Кронет може смањити кашњење и побољшати перформансе мреже, што може помоћи са проблемима баферовања.</string>
     <string name="unlock_all_formats">Откључај све видео формате</string>
     <string name="unlock_all_formats_desc">На неким уређајима фирмвер нетачно пријављује да одређени формати нису подржани, иако јесу.\n(нпр. 1080п паметни телевизори често пријављују да 4к није подржан).</string>
-    <string name="okhttp_desc">Овај мрежни мотор је најспорији али има добру стабилност.</string>
+    <string name="okhttp_desc">Овај мрежни мотор је најбржи и има добру стабилност.</string>
     <string name="select_channel_section">Отвори одговарајући одељак када се апликација покрене са ATV канала</string>
     <string name="enable_voice_search_desc">Званична апликација биће замењена такозваним \"мостом\". Мост помаже да се глобални захтеви претраге проследе нашој апликацији.</string>
     <string name="enable_master_password">Укључи главну лозинку</string>
@@ -1202,7 +1207,7 @@
     <string name="dns_fix">Пређи на Google DNS када упити не успеју</string>
     <string name="dns_fix_desc">Исправљање грешака плејера испробава Google DNS када изабрани DNS не да адресу која ради, и враћа се ако то не помогне</string>
     <string name="ipv6_test">Тест IPv6 повезаности</string>
-    <string name="ipv6_test_desc">Једном по покретању апликације. Ако IPv6 не ради, до поновног покретања користи се само IPv4 да учитавање не запне, а плејер користи OkHttp.</string>
+    <string name="ipv6_test_desc">Једном по покретању апликације. Ако IPv6 не ради, OkHttp до поновног покретања користи само IPv4 да учитавање не запне.</string>
     <string name="long_press_for_settings">ЗАДРЖИ ЗА ПОСТАВКЕ</string>
     <string name="long_press_for_options">ЗАДРЖИ ЗА ОПЦИЈЕ</string>
     <string name="device_specific_backup">Резервна копија само за овај уређај</string>
@@ -1324,7 +1329,7 @@
     <string name="add_remove_from_watch_later">Додај/Уклони из Гледај касније</string>
     <string name="enable_conscrypt">Омогући Conscrypt</string>
     <string name="enable_conscrypt_desc">Побољшава компатибилност HTTPS, TLS и VPN на неким уређајима, али понекад може изазвати проблеме са репродукцијом или спорије мрежне перформансе</string>
-    <string name="network_settings">Подешавања мреже</string>
+    <string name="settings_network">Мрежа</string>
     <string name="comments_disabled">Коментари су онемогућени за овај видео</string>
     <string name="comments_failed">Учитавање коментара није успело: %s</string>
     <plurals name="comment_count">
@@ -1526,7 +1531,6 @@
     <string name="card_desc_aislist">Скрива или означава видео снимке са канала које списак заједнице означава као објављиваче садржаја генерисаног вештачком интелигенцијом</string>
     <string name="card_desc_ai_filtering">Скрива или означава ВИ видее: оне са канала које означава списак заједнице и оне које YouTube означава као направљене помоћу вештачке интелигенције</string>
     <string name="card_desc_auto_frame_rate">Мења учесталост освежавања телевизора према видео снимку, да брзи покрети камере не би трзали</string>
-    <string name="card_desc_network_engine">Бира мрежну библиотеку која учитава видео снимке. Пробајте другу ако се видео снимци баферују или се не учитавају.</string>
     <string name="card_desc_client_order">Редослед којим апликација испробава YouTube клијенте да би добила токове видео снимка, док га један не пусти</string>
     <string name="card_desc_pixel_ratio">Растеже слику за екране који нису 16:9, као што су 16:10, 4:3 или ултрашироки</string>
     <string name="card_desc_places">Приказује ћаскање уживо и коментаре лево од видео снимка уместо десно</string>

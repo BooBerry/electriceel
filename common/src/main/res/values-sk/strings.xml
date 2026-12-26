@@ -838,6 +838,7 @@
     <string name="msg_tunneling_suspended">Tunelové video prehrávanie znova zastavilo video, preto je na tomto zariadení odteraz vypnuté. Ak ho chcete skúsiť znova, vypnite a zapnite ho vo Vývojárskych možnostiach.</string>
     <string name="tunneled_video_playback_suspended_desc">Pozastavené: na tomto zariadení zastavilo video viackrát, preto videá hrajú bez neho. Vypnite a zapnite ho, ak ho chcete skúsiť znova.</string>
     <string name="setting_needs_other_off">Vypnite \"%1$s\" v %2$s, aby ste odomkli \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Vyberte \"%1$s\" v %2$s, aby ste odomkli \"%3$s\"</string>
     <string name="master_volume">Hlavná hlasitosť</string>
     <string name="volume_limit">Obmedzenie hlasitosti</string>
     <string name="player_volume">Hlasitosť</string>
@@ -1062,13 +1063,17 @@
     <string name="alt_app_icon">Alternatívna ikonka aplikácie (potrebný reštart)</string>
     <string name="network_stack">Preferovať sieťový zásobník %s</string>
     <string name="player_network_stack">Sieťový mechanizmus</string>
+    <string name="network_use_videos">videá</string>
+    <string name="network_use_browsing">prehliadanie</string>
+    <string name="network_use_thumbnails">miniatúry</string>
+    <string name="network_engine_note">Videá: obraz, zvuk a titulky. Prehliadanie: Domov, vyhľadávanie, komentáre, váš účet a všetko ostatné. %s: vstavaný engine Androidu.</string>
     <string name="client_order">Poradie klientov YouTube</string>
     <string name="client_signed_in">%s (prihlásený, najlepší pre prémium)</string>
     <string name="player_client">Klient YouTube</string>
     <string name="cronet_desc">Cronet je Chromium sieťový zásobník. Môže znížiť oneskorenie a zvýšiť výkon siete, čo môže pomôcť pri problémoch s ukladaním do medzipamäte.</string>
     <string name="unlock_all_formats">Odblokovať všetky video formáty</string>
     <string name="unlock_all_formats_desc">Na niektorých zariadeniach hlási firmvér niektoré formáty ako nepodporované aj keď podporované sú.\n(napr. smart televízie s rozlíšením 1080p majú tendenciu hlásiť 4K ako nepodporované).</string>
-    <string name="okhttp_desc">Tento sieťový mechanizmus je najpomalší, ale najstabilnejší.</string>
+    <string name="okhttp_desc">Tento sieťový mechanizmus je najrýchlejší a má dobrú stabilitu.</string>
     <string name="select_channel_section">Otvoriť zodpovedajúcu sekciu po otvorení aplikácie z kanálov ATV</string>
     <string name="enable_voice_search_desc">Oficiálna aplikácia bude nahradená tzv. \"mostom\". Most pomáha prenášať požiadavky globálneho vyhľadávania do tejto aplikácie.</string>
     <string name="enable_master_password">Povoliť hlavné heslo</string>
@@ -1218,7 +1223,7 @@
     <string name="dns_fix">Prepnúť na Google DNS, keď vyhľadávanie zlyhá</string>
     <string name="dns_fix_desc">Oprava chýb prehrávača skúsi Google DNS, keď zvolené DNS nevráti funkčnú adresu, a prepne späť, ak to nepomôže</string>
     <string name="ipv6_test">Test pripojenia IPv6</string>
-    <string name="ipv6_test_desc">Raz za spustenie aplikácie. Keď IPv6 zlyhá, do reštartu sa používa len IPv4, aby sa načítavanie nezaseklo, a prehrávač používa OkHttp.</string>
+    <string name="ipv6_test_desc">Raz za spustenie aplikácie. Keď IPv6 zlyhá, OkHttp do reštartu používa len IPv4, aby sa načítavanie nezaseklo.</string>
     <string name="long_press_for_settings">STLAČTE DLHO PRE NASTAVENIA</string>
     <string name="long_press_for_options">STLAČTE DLHO PRE MOŽNOSTI</string>
     <string name="device_specific_backup">Zálohovať len toto zariadenie</string>
@@ -1333,7 +1338,7 @@
     <string name="add_remove_from_watch_later">Pridať/Odobrať z Pozrieť neskôr</string>
     <string name="enable_conscrypt">Povoliť Conscrypt</string>
     <string name="enable_conscrypt_desc">Zlepšuje kompatibilitu HTTPS, TLS a VPN na niektorých zariadeniach, ale môže občas spôsobiť problémy s prehrávaním alebo pomalší výkon siete</string>
-    <string name="network_settings">Nastavenia siete</string>
+    <string name="settings_network">Sieť</string>
     <string name="comments_disabled">Komentáre sú pre toto video vypnuté</string>
     <string name="comments_failed">Komentáre sa nepodarilo načítať: %s</string>
     <plurals name="comment_count">
@@ -1550,7 +1555,6 @@
     <string name="card_desc_aislist">Skrýva alebo označuje videá z kanálov, ktoré komunitný zoznam označuje ako zverejňujúce obsah vytvorený umelou inteligenciou</string>
     <string name="card_desc_ai_filtering">Skrýva alebo označuje AI videá: z kanálov, ktoré označuje komunitný zoznam, a tie, ktoré YouTube označuje ako vytvorené pomocou AI</string>
     <string name="card_desc_auto_frame_rate">Prepína obnovovaciu frekvenciu televízora podľa videa, aby rýchle pohyby kamery nesekali</string>
-    <string name="card_desc_network_engine">Vyberá sieťovú knižnicu, ktorá načítava videá. Ak sa videá stále načítavajú do vyrovnávacej pamäte alebo sa nenačítajú, skúste inú.</string>
     <string name="card_desc_client_order">Poradie, v ktorom aplikácia skúša klientov YouTube, aby získala streamy videa, kým ho jeden neprehrá</string>
     <string name="card_desc_pixel_ratio">Rozťahuje obraz pre obrazovky, ktoré nie sú 16:9, napríklad 16:10, 4:3 alebo ultraširoké</string>
     <string name="card_desc_places">Zobrazuje živý chat a komentáre vľavo od videa namiesto vpravo</string>

@@ -817,6 +817,7 @@
   <string name="msg_tunneling_suspended">Getunnelde videoweergave heeft de video opnieuw gestopt, dus die staat vanaf nu uit op dit apparaat. Zet hem uit en weer aan in Ontwikkelaarsopties om het opnieuw te proberen.</string>
   <string name="tunneled_video_playback_suspended_desc">Opgeschort: hij heeft de video meer dan eens gestopt op dit apparaat, dus video\'s spelen zonder. Zet hem uit en aan om het opnieuw te proberen.</string>
   <string name="setting_needs_other_off">Schakel \"%1$s\" uit bij %2$s om \"%3$s\" te ontgrendelen</string>
+  <string name="setting_needs_other_picked">Selecteer \"%1$s\" bij %2$s om \"%3$s\" te ontgrendelen</string>
   <string name="master_volume">Hoofd volume</string>
   <string name="volume_limit">Volume limiet</string>
   <string name="player_volume">Volume</string>
@@ -1042,7 +1043,7 @@
   <string name="player_client">YouTube-client</string>
   <string name="cronet_desc">Cronet is de Chromium-netwerkstack. Cronet kan de latentie verminderen en de netwerkprestaties verbeteren, wat kan helpen bij bufferingsproblemen.</string>
   <string name="unlock_all_formats">Ontgrendel alle videoformaten</string>
-  <string name="okhttp_desc">Deze netwerkengine is het langzaamst, maar is wel stabiel.</string>
+  <string name="okhttp_desc">Deze netwerkengine is het snelst en is stabiel.</string>
   <string name="select_channel_section">Open de overeenkomstige sectie wanneer de app wordt gestart vanuit ATV-kanalen</string>
   <string name="enable_voice_search_desc">De officiële app wordt vervangen door een zogenaamde \"bridge\". Een bridge helpt om wereldwijde zoekopdrachten over te brengen naar onze app.</string>
   <string name="enable_master_password">Hoofdwachtwoord inschakelen</string>
@@ -1208,7 +1209,7 @@
   <string name="playlists_rows">Sectie Afspeellijsten weergeven als rijen</string>
   <string name="unlock_all_formats_desc">Op sommige apparaten meldt de firmware ten onrechte dat bepaalde formaten niet worden ondersteund, ook al zijn ze dat wel.\n(Bijvoorbeeld: 1080p smart-tv\'s melden 4k vaak als niet ondersteund.)</string>
   <string name="ipv6_test">IPv6-verbindingstest</string>
-  <string name="ipv6_test_desc">Eén keer per app-start. Als IPv6 faalt, wordt tot de herstart alleen IPv4 gebruikt zodat laden niet hapert, en gebruikt de speler OkHttp.</string>
+  <string name="ipv6_test_desc">Eén keer per app-start. Als IPv6 faalt, gebruikt OkHttp tot de herstart alleen IPv4 zodat laden niet hapert.</string>
   <string name="player_loop_shorts">Short herhaald afspelen ipv doorlopend</string>
   <string name="import_subscriptions_group">Importeren</string>
   <string name="lb_playback_controls_closed_captioning_disable">Ondertiteling uitschakelen</string>
@@ -1261,6 +1262,10 @@
   <string name="unhide_channel_pages">Kanaalpagina\'s</string>
   <string name="network_stack">%s-netwerkstack verkiezen</string>
   <string name="player_network_stack">Netwerk-engine</string>
+  <string name="network_use_videos">video\'s</string>
+  <string name="network_use_browsing">bladeren</string>
+  <string name="network_use_thumbnails">miniaturen</string>
+  <string name="network_engine_note">Video\'s: beeld, geluid en ondertitels. Bladeren: Home, zoeken, reacties, je account en de rest. %s: de ingebouwde engine van Android.</string>
   <string name="play_from_start">Afspelen vanaf begin</string>
   <string name="play_as_regular_video">Afspelen als gewone video</string>
   <string name="sidebar_notification">Melding in zijbalk tonen</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Toevoegen/verwijderen uit Later bekijken</string>
   <string name="enable_conscrypt">Conscrypt inschakelen</string>
   <string name="enable_conscrypt_desc">Verbetert de compatibiliteit met HTTPS, TLS en VPN op sommige apparaten, maar kan af en toe afspeelproblemen of tragere netwerkprestaties veroorzaken</string>
-  <string name="network_settings">Netwerkinstellingen</string>
+  <string name="settings_network">Netwerk</string>
   <string name="comments_disabled">Reacties zijn uitgeschakeld voor deze video</string>
   <string name="comments_failed">Kan de reacties niet laden: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Verbergt of markeert video\'s van kanalen die een communitylijst aanmerkt als plaatsers van door AI gegenereerde content</string>
     <string name="card_desc_ai_filtering">Verbergt of markeert AI-video\'s: die van kanalen die een communitylijst aanmerkt, en die YouTube labelt als gemaakt met AI</string>
     <string name="card_desc_auto_frame_rate">Schakelt de verversingssnelheid van de tv naar die van de video, zodat snelle camerabewegingen niet haperen</string>
-    <string name="card_desc_network_engine">Kiest de netwerkbibliotheek die video\'s laadt. Probeer een andere als video\'s bufferen of niet laden.</string>
     <string name="card_desc_client_order">De volgorde waarin de app de YouTube-clients probeert om de streams van een video te krijgen, totdat er één afspeelt</string>
     <string name="card_desc_pixel_ratio">Rekt het beeld uit voor schermen die niet 16:9 zijn, zoals 16:10, 4:3 of ultrawide</string>
     <string name="card_desc_places">Toont de livechat en de reacties links van de video in plaats van rechts</string>

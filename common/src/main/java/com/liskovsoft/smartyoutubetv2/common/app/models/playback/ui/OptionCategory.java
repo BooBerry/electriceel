@@ -170,6 +170,32 @@ public class OptionCategory {
         this.subtitle = subtitle;
     }
 
+    /**
+     * A radio list with nothing to pick, each of its choices greyed out (e.g. Network engine while something needs OkHttp): the row
+     * that opens it is greyed out too
+     */
+    public boolean isLocked() {
+        if (type != TYPE_RADIO_LIST || options == null) {
+            return false;
+        }
+
+        boolean hasChoices = false;
+
+        for (OptionItem item : options) {
+            if (item.isNote() || item.isSeparator() || item.isLabel()) {
+                continue;
+            }
+
+            if (item.isEnabled()) {
+                return false;
+            }
+
+            hasChoices = true;
+        }
+
+        return hasChoices;
+    }
+
     public static final int TYPE_RADIO_LIST = 0;
     public static final int TYPE_CHECKBOX_LIST = 1;
     public static final int TYPE_SINGLE_SWITCH = 2;

@@ -110,6 +110,8 @@ public class AppDialogUtil {
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
     private static final int FILE_PICKER_REQUEST_CODE = 205;
+    private static final String CRONET = "Cronet";
+    private static final String OKHTTP = "OkHttp";
 
     /**
      * Adds share link items to existing dialog.
@@ -1129,10 +1131,6 @@ public class AppDialogUtil {
         );
     }
 
-    public static OptionCategory createNetworkEngineCategory(Context context) {
-        return createNetworkEngineCategory(context, () -> {});
-    }
-
     /**
      * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so,
      * and the VR clients with their own sign-in (see MediaServiceData#isSignedInClient)
@@ -1156,55 +1154,59 @@ public class AppDialogUtil {
                 player != null ? player.getPositionMs() : -1);
     }
 
+    /**
+     * Each choice names the engines used with it, and what for (see getNetworkEngineTitle). They were named alone, as if the one picked
+     * was for everything. The note says what the uses are.
+     */
     public static OptionCategory createNetworkEngineCategory(Context context, Runnable onModeSelected) {
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
+        // Not the one picked while something needs OkHttp: that's the one used then, and shown
+        int dataSource = Utils.getPlayerDataSource(context);
         List<OptionItem> options = new ArrayList<>();
 
-        options.add(UiOptionItem.from(context.getString(R.string.default_lang),
+        options.add(UiOptionItem.from(getNetworkEngineTitle(context, context.getString(R.string.default_lang)),
                 context.getString(R.string.default_stack_desc),
                 option -> {
                     playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
                     onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
                     onModeSelected.run();
                 },
-                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT));
+                dataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT));
 
-        options.add(UiOptionItem.from("Cronet",
+        options.add(UiOptionItem.from(getNetworkEngineTitle(context, CRONET),
                 context.getString(R.string.cronet_desc),
                 option -> {
                     playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
                     onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
                     onModeSelected.run();
                 },
-                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET));
+                dataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET));
 
-        OptionItem okHttp = UiOptionItem.from("OkHttp",
+        options.add(UiOptionItem.from(getNetworkEngineTitle(context, OKHTTP),
                 context.getString(R.string.okhttp_desc),
                 option -> {
                     playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
                     onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
                     onModeSelected.run();
                 },
-                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
-        options.add(okHttp);
+                dataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP));
 
-        // IPv6 doesn't connect: the player uses OkHttp whatever is chosen, till the app restarts (see ExoMediaSourceFactory)
-        if (OkHttpManager.isIpv6Disabled()) {
+        // Something needs OkHttp: nothing's left to pick till it's off (see OptionCategory#isLocked), and the note says where it is. It
+        // switched the engine unseen (SmartTube #6693).
+        String lock = getNetworkEngineLock(context);
+
+        if (lock != null) {
             for (OptionItem option : options) {
                 option.setEnabled(false);
             }
-        } else if (GeneralData.instance(context).isProxyEnabled()) {
-            // A proxy with a login works over OkHttp only: Use Web Proxy switched to it (see GeneralSettingsPresenter#appendProxyManager),
-            // the others are greyed out till it's off, and the note says where it is. They switched the engine unseen (SmartTube #6693).
-            for (OptionItem option : options) {
-                if (option != okHttp) {
-                    option.setEnabled(false);
-                }
-            }
+        }
 
-            OptionItem note = UiOptionItem.from(context.getString(R.string.setting_needs_other_off, context.getString(R.string.enable_web_proxy),
-                    settingsPath(context, R.string.settings_system, R.string.settings_general, R.string.network_settings),
-                    context.getString(R.string.player_network_stack)));
+        OptionItem usesNote = UiOptionItem.from(context.getString(R.string.network_engine_note, context.getString(R.string.default_lang)));
+        usesNote.setNote(true);
+        options.add(usesNote);
+
+        if (lock != null) {
+            OptionItem note = UiOptionItem.from(lock);
             note.setNote(true);
             options.add(note);
         }
@@ -1215,6 +1217,81 @@ public class AppDialogUtil {
                 context.getString(R.string.player_network_stack),
                 options
         );
+    }
+
+    /**
+     * The engines used while one is picked, each with what for, e.g. "Cronet (videos) / OkHttp (browsing) / Default (thumbnails)": the
+     * videos go over the one picked (see ExoMediaSourceFactory#getDataSource), the app's own requests over OkHttp, and the thumbnails over
+     * the device's own, or over OkHttp once IPv6 failed its test (see Ipv6AwareUrlLoader)
+     */
+    private static String getNetworkEngineTitle(Context context, String picked) {
+        Map<String, String> uses = new LinkedHashMap<>();
+        addNetworkUse(uses, picked, context.getString(R.string.network_use_videos));
+        addNetworkUse(uses, OKHTTP, context.getString(R.string.network_use_browsing));
+        addNetworkUse(uses, OkHttpManager.isIpv6Disabled() ? OKHTTP : context.getString(R.string.default_lang),
+                context.getString(R.string.network_use_thumbnails));
+
+        List<String> engines = new ArrayList<>();
+
+        for (Entry<String, String> engine : uses.entrySet()) {
+            engines.add(String.format("%s (%s)", engine.getKey(), engine.getValue()));
+        }
+
+        return TextUtils.join(" / ", engines);
+    }
+
+    private static void addNetworkUse(Map<String, String> uses, String engine, String use) {
+        String others = uses.get(engine);
+        uses.put(engine, others != null ? others + ", " + use : use);
+    }
+
+    /**
+     * The same as a row, for the end of the list the greyed-out Network engine is in. Null while the engine can be changed.
+     */
+    @Nullable
+    public static OptionItem createNetworkEngineLockNote(Context context) {
+        String lock = getNetworkEngineLock(context);
+
+        if (lock == null) {
+            return null;
+        }
+
+        OptionItem note = UiOptionItem.from(lock, option -> {});
+        note.setNote(true);
+
+        return note;
+    }
+
+    /**
+     * What needs the player's engine to be OkHttp (see Utils#getPlayerDataSource), told as what to change and where to unlock the engine.
+     * The first of them: the next one is told once it's off. Null for none.
+     */
+    @Nullable
+    public static String getNetworkEngineLock(Context context) {
+        String engine = context.getString(R.string.player_network_stack);
+
+        // Only OkHttp can leave IPv6 out: kept once it's picked. Another engine picked stays the one used, and any can be picked (see
+        // ExoMediaSourceFactory#getDataSource). Off, the test's answer is forgotten too (see GlobalPreferences#setIpv6TestEnabled).
+        if (OkHttpManager.isIpv6Disabled()
+                && PlayerTweaksData.instance(context).getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
+            return context.getString(R.string.setting_needs_other_off, context.getString(R.string.ipv6_test),
+                    settingsPath(context, R.string.settings_system, R.string.settings_network), engine);
+        }
+
+        // A proxy with a login works over OkHttp only
+        if (GeneralData.instance(context).isProxyEnabled()) {
+            return context.getString(R.string.setting_needs_other_off, context.getString(R.string.enable_web_proxy),
+                    settingsPath(context, R.string.settings_system, R.string.settings_network), engine);
+        }
+
+        // A DNS of the app's own too. Not the system's with IPv4 first, the default: the engine was greyed out for everyone.
+        if (PlayerTweaksData.isPublicDns(PlayerTweaksData.instance(context).getPreferredDnsType())) {
+            return context.getString(R.string.setting_needs_other_picked, context.getString(R.string.dns_system),
+                    settingsPath(context, R.string.settings_system, R.string.settings_network, R.string.settings_dns, R.string.dns_server),
+                    engine);
+        }
+
+        return null;
     }
 
     /**

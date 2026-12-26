@@ -790,6 +790,7 @@
   <string name="msg_tunneling_suspended">La reproducció de vídeo tunelitzada ha tornat a aturar el vídeo, així que d\'ara endavant està desactivada en aquest dispositiu. Per tornar-la a provar, desactiva-la i activa-la a Opcions de desenvolupament.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspesa: ha aturat el vídeo més d\'una vegada en aquest dispositiu, així que els vídeos es reprodueixen sense ella. Desactiva-la i activa-la per tornar-la a provar.</string>
   <string name="setting_needs_other_off">Desactiveu \"%1$s\" a %2$s per desbloquejar \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Seleccioneu \"%1$s\" a %2$s per desbloquejar \"%3$s\"</string>
   <string name="master_volume">Volum mestre</string>
   <string name="volume_limit">	Límit de volum</string>
   <string name="play_video">Reproduir</string>
@@ -1053,10 +1054,14 @@
   <string name="alt_app_icon">Icona alternativa de l\'aplicació (cal reiniciar)</string>
   <string name="network_stack">Prefereix la pila de xarxa %s</string>
   <string name="player_network_stack">Motor de xarxa</string>
+  <string name="network_use_videos">vídeos</string>
+  <string name="network_use_browsing">navegació</string>
+  <string name="network_use_thumbnails">miniatures</string>
+  <string name="network_engine_note">Vídeos: imatge, so i subtítols. Navegació: Inici, cerca, comentaris, el vostre compte i la resta. %s: el motor integrat d\'Android.</string>
   <string name="cronet_desc">Cronet és la pila de xarxa de Chromium. Cronet pot reduir la latència i augmentar el rendiment de la xarxa, cosa que pot ajudar amb els problemes de memòria intermèdia.</string>
   <string name="unlock_all_formats">Desbloqueja tots els formats de vídeo</string>
   <string name="unlock_all_formats_desc">En alguns dispositius, el programari informa incorrectament que alguns formats no són compatibles, tot i que ho són.\n(p. ex., els televisors intel·ligents de 1080p solen informar que el 4K no és compatible).</string>
-  <string name="okhttp_desc">Aquest motor de xarxa és el més lent, però té bona estabilitat.</string>
+  <string name="okhttp_desc">Aquest motor de xarxa és el més ràpid i té bona estabilitat.</string>
   <string name="select_channel_section">Obre la secció corresponent quan l\'aplicació s\'inicia des de ATV Channels</string>
   <string name="enable_voice_search_desc">L\'aplicació oficial se substituirà per l\'anomenat «pont». Un pont ajuda a transferir les sol·licituds de cerca global a la nostra aplicació.</string>
   <string name="enable_master_password">Activa la contrasenya mestra</string>
@@ -1234,7 +1239,7 @@
   <string name="dns_fix">Canvia a Google DNS quan fallin les consultes</string>
   <string name="dns_fix_desc">La correcció d\'errors del reproductor prova Google DNS quan el DNS triat no dona cap adreça que funcioni, i torna enrere si no ajuda</string>
   <string name="ipv6_test">Prova de connectivitat IPv6</string>
-  <string name="ipv6_test_desc">Un cop per inici de l\'aplicació. Si IPv6 falla, només s\'usa IPv4 fins a reiniciar perquè la càrrega no s\'encalli, i el reproductor usa OkHttp.</string>
+  <string name="ipv6_test_desc">Un cop per inici de l\'aplicació. Si IPv6 falla, OkHttp només usa IPv4 fins a reiniciar perquè la càrrega no s\'encalli.</string>
   <string name="long_press_for_settings">PREMEU LLARGAMENT PER A LA CONFIGURACIÓ</string>
   <string name="long_press_for_options">PREMEU LLARGAMENT PER A LES OPCIONS</string>
   <string name="device_specific_backup">Còpia de seguretat només per a aquest dispositiu</string>
@@ -1313,7 +1318,7 @@
   <string name="add_remove_from_watch_later">Afegeix/elimina de Mira-ho més tard</string>
   <string name="enable_conscrypt">Activa Conscrypt</string>
   <string name="enable_conscrypt_desc">Millora la compatibilitat amb HTTPS, TLS i VPN en alguns dispositius, però de vegades pot causar problemes de reproducció o un rendiment de xarxa més lent</string>
-  <string name="network_settings">Configuració de xarxa</string>
+  <string name="settings_network">Xarxa</string>
   <string name="comments_disabled">Els comentaris estan desactivats per a aquest vídeo</string>
   <string name="comments_failed">No s\'han pogut carregar els comentaris: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Amaga o marca els vídeos de canals que una llista de la comunitat assenyala com a publicadors de contingut generat per IA</string>
     <string name="card_desc_ai_filtering">Amaga o marca els vídeos d\'IA: els de canals que una llista de la comunitat assenyala i els que YouTube etiqueta com a fets amb IA</string>
     <string name="card_desc_auto_frame_rate">Canvia la freqüència de refresc del televisor perquè coincideixi amb el vídeo i els moviments ràpids de càmera no tremolin</string>
-    <string name="card_desc_network_engine">Tria la biblioteca de xarxa que carrega els vídeos. Proveu-ne una altra si els vídeos s\'aturen a carregar o no es carreguen.</string>
     <string name="card_desc_client_order">L\'ordre en què l\'aplicació prova els clients de YouTube per obtenir els fluxos d\'un vídeo, fins que un el reprodueix</string>
     <string name="card_desc_pixel_ratio">Estira la imatge per a pantalles que no són 16:9, com ara 16:10, 4:3 o ultrapanoràmiques</string>
     <string name="card_desc_places">Mostra el xat en directe i els comentaris a l\'esquerra del vídeo en lloc de la dreta</string>

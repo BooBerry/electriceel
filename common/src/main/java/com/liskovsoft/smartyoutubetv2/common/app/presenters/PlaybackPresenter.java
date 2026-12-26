@@ -153,10 +153,14 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         // While its player screen comes up and its formats are fetched, not on the main thread once they're there
         Utils.warmUpNetworkEngine(getContext());
 
-        if (getView() != null && getView().isEmbed()) { // switching from the embed player to the fullscreen one
+        // Not getView alone: it's null once the preview's screen is closed (e.g. a link opens the video after the exit), and the preview
+        // still the player, so the video was taken for one (see VideoLoaderController#onNewVideo)
+        PlaybackView player = getView() != null ? getView() : getPlayer();
+
+        if (player != null && player.isEmbed()) { // switching from the embed player to the fullscreen one
             // The embed player doesn't disposed properly
             // NOTE: don't release after init check because this depends on timings
-            getView().finishReally();
+            player.finishReally();
             setView(null);
             //getController(VideoStateController.class).saveState();
         }
@@ -241,7 +245,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         // E.g. when the user pressed back on the Channel content screen
         if (view != null && view.getVideo() != null && mIsEmbedPlayerStarted) {
             mVideo = new WeakReference<>(view.getVideo());
-            Playlist.instance().add(view.getVideo()); // don't show queue
+
+            // Not a card's preview: it isn't a play of the video (see VideoLoaderController#onNewVideo)
+            if (!view.isEmbed()) {
+                Playlist.instance().add(view.getVideo()); // don't show queue
+            }
         }
     }
 

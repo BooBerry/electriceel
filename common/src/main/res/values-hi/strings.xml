@@ -829,6 +829,7 @@
   <string name="msg_tunneling_suspended">टनल वीडियो प्लेबैक ने वीडियो फिर से रोक दिया, इसलिए अब से यह इस डिवाइस पर बंद है। फिर से आज़माने के लिए, डेवलपर विकल्प में इसे बंद करके चालू करें।</string>
   <string name="tunneled_video_playback_suspended_desc">निलंबित: इसने इस डिवाइस पर वीडियो एक से ज़्यादा बार रोका, इसलिए वीडियो इसके बिना चलते हैं। फिर से आज़माने के लिए इसे बंद करके चालू करें।</string>
   <string name="setting_needs_other_off">\"%3$s\" अनलॉक करने के लिए %2$s में \"%1$s\" बंद करें</string>
+  <string name="setting_needs_other_picked">\"%3$s\" अनलॉक करने के लिए %2$s में \"%1$s\" चुनें</string>
   <string name="master_volume">मुख्य ध्वनि</string>
   <string name="volume_limit">ध्वनि सीमा</string>
   <string name="play_video">प्ले</string>
@@ -1001,13 +1002,17 @@
   <string name="alt_app_icon">वैकल्पिक ऐप आइकन</string>
   <string name="network_stack">%s नेटवर्क स्टैक को प्राथमिकता दें</string>
   <string name="player_network_stack">नेटवर्क स्टैक</string>
+  <string name="network_use_videos">वीडियो</string>
+  <string name="network_use_browsing">ब्राउज़िंग</string>
+  <string name="network_use_thumbnails">थंबनेल</string>
+  <string name="network_engine_note">वीडियो: चित्र, आवाज़ और सबटाइटल। ब्राउज़िंग: होम, खोज, टिप्पणियाँ, आपका खाता और बाकी सब। %s: Android का अंतर्निहित इंजन।</string>
   <string name="client_order">YouTube क्लाइंट का क्रम</string>
   <string name="client_signed_in">%s (साइन इन, Premium के लिए सबसे अच्छा)</string>
   <string name="player_client">YouTube क्लाइंट</string>
   <string name="cronet_desc">क्रोनेट क्रोमियम नेटवर्क स्टैक है। क्रोनेट विलंबता को कम कर सकता है और नेटवर्किंग प्रदर्शन को बढ़ा सकता है, जो बफरिंग समस्याओं में मदद कर सकता है।</string>
   <string name="unlock_all_formats">सभी वीडियो प्रारूप अनलॉक करें</string>
   <string name="unlock_all_formats_desc">कुछ डिवाइस पर फ़र्मवेयर कुछ प्रारूपों को असमर्थित के रूप में रिपोर्ट करता है, भले ही वे समर्थित हों।\n(उदाहरण के लिए, 1080p स्मार्ट टीवी 4k को असमर्थित दर्शाता हैं)।</string>
-  <string name="okhttp_desc">यह नेटवर्क स्टैक सबसे धीमा है लेकिन स्थिर है।</string>
+  <string name="okhttp_desc">यह नेटवर्क स्टैक सबसे तेज़ और स्थिर है।</string>
   <string name="select_channel_section">ATV चैनलों से ऐप लॉन्च होने पर संबंधित अनुभाग खोलें</string>
   <string name="enable_voice_search_desc">आधिकारिक ऐप को ब्रिज ऐप से बदल दिया जाएगा। वह खोज अनुरोधों को ऐप पर स्थानांतरित करने में मदद करता है।</string>
   <string name="enable_master_password">मुख्य पासवर्ड चालू करें</string>
@@ -1236,7 +1241,7 @@
   <string name="dns_fix">लुकअप विफल होने पर Google DNS पर जाएँ</string>
   <string name="dns_fix_desc">प्लेयर का त्रुटि सुधार तब Google DNS आज़माता है जब चुना गया DNS काम करने वाला पता नहीं देता, और मदद न मिले तो वापस लौटता है</string>
   <string name="ipv6_test">IPv6 कनेक्टिविटी जाँच</string>
-  <string name="ipv6_test_desc">हर बार ऐप चलने पर एक बार। IPv6 विफल होने पर ऐप दोबारा शुरू होने तक केवल IPv4 चलता है ताकि लोडिंग न अटके, और प्लेयर OkHttp का उपयोग करता है।</string>
+  <string name="ipv6_test_desc">हर बार ऐप चलने पर एक बार। IPv6 विफल होने पर OkHttp ऐप दोबारा शुरू होने तक केवल IPv4 का उपयोग करता है ताकि लोडिंग न अटके।</string>
   <string name="long_press_for_settings">सेटिंग के लिए देर तक दबाएं</string>
   <string name="long_press_for_options">विकल्पों के लिए देर तक दबाएं</string>
   <string name="device_specific_backup">केवल इस डिवाइस के लिए बैकअप</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">बाद में देखें से जोड़ें/निकालें</string>
   <string name="enable_conscrypt">Conscrypt सक्षम करें</string>
   <string name="enable_conscrypt_desc">कुछ डिवाइस पर HTTPS, TLS और VPN संगतता में सुधार करता है, लेकिन कभी-कभी प्लेबैक समस्याएं या धीमा नेटवर्क प्रदर्शन हो सकता है</string>
-  <string name="network_settings">नेटवर्क सेटिंग</string>
+  <string name="settings_network">नेटवर्क</string>
   <string name="comments_disabled">इस वीडियो के लिए टिप्पणियां अक्षम हैं</string>
   <string name="comments_failed">टिप्पणियां लोड नहीं हो सकीं: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">उन चैनलों के वीडियो छिपाता या चिह्नित करता है जिन्हें एक सामुदायिक सूची AI से बनी सामग्री पोस्ट करने वाला बताती है</string>
     <string name="card_desc_ai_filtering">AI वीडियो छिपाता या चिह्नित करता है: सामुदायिक सूची में बताए गए चैनलों के वीडियो, और वे वीडियो जिन्हें YouTube AI से बना हुआ बताता है</string>
     <string name="card_desc_auto_frame_rate">टीवी की रिफ़्रेश दर को वीडियो के अनुसार बदलता है, ताकि कैमरे की तेज़ हलचल झटके न खाए</string>
-    <string name="card_desc_network_engine">वीडियो लोड करने वाली नेटवर्क लाइब्रेरी चुनता है। अगर वीडियो बफ़र होते हैं या लोड नहीं होते, तो दूसरी आज़माएँ।</string>
     <string name="card_desc_client_order">वह क्रम जिसमें ऐप किसी वीडियो की स्ट्रीम पाने के लिए YouTube क्लाइंट आज़माता है, जब तक कोई चल न जाए</string>
     <string name="card_desc_pixel_ratio">उन स्क्रीन के लिए चित्र को खींचता है जो 16:9 नहीं हैं, जैसे 16:10, 4:3 या अल्ट्रावाइड</string>
     <string name="card_desc_places">लाइव चैट और टिप्पणियों को वीडियो के दाईं ओर के बजाय बाईं ओर दिखाता है</string>

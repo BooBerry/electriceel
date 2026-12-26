@@ -827,6 +827,7 @@
     <string name="msg_tunneling_suspended">การเล่นวิดีโอแบบ Tunneled หยุดวิดีโออีกครั้ง จึงปิดไว้ในอุปกรณ์นี้นับจากนี้ หากต้องการลองใหม่ ให้ปิดแล้วเปิดในตัวเลือกนักพัฒนา</string>
     <string name="tunneled_video_playback_suspended_desc">ระงับแล้ว: หยุดวิดีโอในอุปกรณ์นี้มากกว่าหนึ่งครั้ง วิดีโอจึงเล่นโดยไม่ใช้ ปิดแล้วเปิดเพื่อลองใหม่</string>
     <string name="setting_needs_other_off">ปิด \"%1$s\" ใน %2$s เพื่อปลดล็อก \"%3$s\"</string>
+    <string name="setting_needs_other_picked">เลือก \"%1$s\" ใน %2$s เพื่อปลดล็อก \"%3$s\"</string>
     <string name="master_volume">ระดับเสียงหลัก</string>
     <string name="volume_limit">ขีดจำกัดระดับเสียง</string>
     <string name="player_volume">ระดับเสียง</string>
@@ -1113,10 +1114,14 @@
     <string name="alt_app_icon">ไอคอนแอปทางเลือก (ต้องรีบูต)</string>
     <string name="network_stack">ใช้เครือข่ายสแต็ก %s เป็นหลัก</string>
     <string name="player_network_stack">เครื่องมือเครือข่าย</string>
+    <string name="network_use_videos">วิดีโอ</string>
+    <string name="network_use_browsing">การเรียกดู</string>
+    <string name="network_use_thumbnails">ภาพขนาดย่อ</string>
+    <string name="network_engine_note">วิดีโอ: ภาพ เสียง และคำบรรยาย การเรียกดู: หน้าแรก ค้นหา ความคิดเห็น บัญชีของคุณ และส่วนที่เหลือ %s: เอนจินในตัวของ Android</string>
     <string name="cronet_desc">Cronet คือเครือข่ายสแต็กของ Chromium Cronet สามารถลดความหน่วงและเพิ่มประสิทธิภาพเครือข่าย ซึ่งอาจช่วยแก้ปัญหาการบัฟเฟอร์</string>
     <string name="unlock_all_formats">ปลดล็อกรูปแบบวิดีโอทั้งหมด</string>
     <string name="unlock_all_formats_desc">ในบางอุปกรณ์ เฟิร์มแวร์รายงานอย่างไม่ถูกต้องว่าไม่รองรับบางรูปแบบ ทั้งที่จริงรองรับ\n(เช่น สมาร์ททีวี 1080p มักรายงานว่าไม่รองรับ 4K)</string>
-    <string name="okhttp_desc">เครื่องมือเครือข่ายนี้ช้าที่สุดแต่มีความเสถียรดี</string>
+    <string name="okhttp_desc">เครื่องมือเครือข่ายนี้เร็วที่สุดและมีความเสถียรดี</string>
     <string name="select_channel_section">เปิดส่วนที่เกี่ยวข้องเมื่อแอปเปิดจาก ATV Channels</string>
     <string name="enable_voice_search_desc">แอปทางการจะถูกแทนที่ด้วย \"บริดจ์\" บริดจ์ช่วยส่งคำขอค้นหาส่วนกลางมายังแอปของเรา</string>
     <string name="enable_master_password">เปิดใช้รหัสผ่านหลัก</string>
@@ -1294,7 +1299,7 @@
     <string name="dns_fix">สลับไป Google DNS เมื่อการค้นหาล้มเหลว</string>
     <string name="dns_fix_desc">การแก้ไขข้อผิดพลาดของเครื่องเล่นจะลอง Google DNS เมื่อ DNS ที่เลือกไม่ให้ที่อยู่ที่ใช้ได้ และสลับกลับหากไม่ช่วย</string>
     <string name="ipv6_test">ทดสอบการเชื่อมต่อ IPv6</string>
-    <string name="ipv6_test_desc">ตรวจหนึ่งครั้งต่อการเปิดแอป หาก IPv6 ใช้ไม่ได้ จะใช้เฉพาะ IPv4 จนกว่าจะเริ่มแอปใหม่เพื่อไม่ให้การโหลดค้าง และเครื่องเล่นจะใช้ OkHttp</string>
+    <string name="ipv6_test_desc">ตรวจหนึ่งครั้งต่อการเปิดแอป หาก IPv6 ใช้ไม่ได้ OkHttp จะใช้เฉพาะ IPv4 จนกว่าจะเริ่มแอปใหม่เพื่อไม่ให้การโหลดค้าง</string>
     <string name="long_press_for_settings">กดค้างเพื่อตั้งค่า</string>
     <string name="long_press_for_options">กดค้างเพื่อดูตัวเลือก</string>
     <string name="device_specific_backup">สำรองข้อมูลเฉพาะอุปกรณ์นี้</string>
@@ -1373,7 +1378,7 @@
     <string name="add_remove_from_watch_later">เพิ่ม/ลบ จากดูภายหลัง</string>
     <string name="enable_conscrypt">เปิดใช้ Conscrypt</string>
     <string name="enable_conscrypt_desc">ปรับปรุงความเข้ากันได้ของ HTTPS, TLS และ VPN บนบางอุปกรณ์ แต่บางครั้งอาจทำให้เกิดปัญหาการเล่นหรือเครือข่ายช้าลง</string>
-    <string name="network_settings">การตั้งค่าเครือข่าย</string>
+    <string name="settings_network">เครือข่าย</string>
     <string name="comments_disabled">ปิดความคิดเห็นสำหรับวิดีโอนี้</string>
     <string name="comments_failed">ไม่สามารถโหลดความคิดเห็น: %s</string>
     <plurals name="comment_count">
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">ซ่อนหรือทำเครื่องหมายวิดีโอจากช่องที่รายชื่อของชุมชนระบุว่าโพสต์เนื้อหาที่สร้างโดย AI</string>
     <string name="card_desc_ai_filtering">ซ่อนหรือทำเครื่องหมายวิดีโอ AI: วิดีโอจากช่องที่รายชื่อของชุมชนระบุ และวิดีโอที่ YouTube ติดป้ายกำกับว่าสร้างด้วย AI</string>
     <string name="card_desc_auto_frame_rate">สลับอัตรารีเฟรชของทีวีให้ตรงกับวิดีโอ เพื่อให้การเคลื่อนกล้องเร็วๆ ไม่กระตุก</string>
-    <string name="card_desc_network_engine">เลือกไลบรารีเครือข่ายที่ใช้โหลดวิดีโอ ลองตัวอื่นหากวิดีโอบัฟเฟอร์หรือโหลดไม่ขึ้น</string>
     <string name="card_desc_client_order">ลำดับที่แอปลองใช้ไคลเอ็นต์ของ YouTube เพื่อรับสตรีมของวิดีโอ จนกว่าจะมีตัวหนึ่งเล่นได้</string>
     <string name="card_desc_pixel_ratio">ยืดภาพสำหรับหน้าจอที่ไม่ใช่ 16:9 เช่น 16:10, 4:3 หรืออัลตร้าไวด์</string>
     <string name="card_desc_places">แสดงแชทสดและความคิดเห็นทางด้านซ้ายของวิดีโอแทนด้านขวา</string>

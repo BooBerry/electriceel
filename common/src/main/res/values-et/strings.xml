@@ -811,6 +811,7 @@
   <string name="msg_tunneling_suspended">Tunneldatud video taasesitus peatas video uuesti, seega on see sellel seadmel nüüdsest väljas. Uuesti proovimiseks lülita see Arendaja valikutes välja ja sisse.</string>
   <string name="tunneled_video_playback_suspended_desc">Peatatud: see peatas sellel seadmel video rohkem kui korra, seega esitatakse videod ilma selleta. Uuesti proovimiseks lülita see välja ja sisse.</string>
   <string name="setting_needs_other_off">Lülita jaotises %2$s välja \"%1$s\", et avada \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Vali jaotises %2$s \"%1$s\", et avada \"%3$s\"</string>
   <string name="master_volume">Peamine helitugevus</string>
   <string name="volume_limit">Helitugevuse piirang</string>
   <string name="player_volume">Helitugevus</string>
@@ -1013,13 +1014,17 @@
   <string name="alt_app_icon">Alternatiivse rakenduse ikoon (vajab taaskäivitamist)</string>
   <string name="network_stack">Eelista %s võrgutarkvara</string>
   <string name="player_network_stack">Võrgutarkvara</string>
+  <string name="network_use_videos">videod</string>
+  <string name="network_use_browsing">sirvimine</string>
+  <string name="network_use_thumbnails">pisipildid</string>
+  <string name="network_engine_note">Videod: pilt, heli ja subtiitrid. Sirvimine: Avaleht, otsing, kommentaarid, sinu konto ja kõik muu. %s: Androidi sisseehitatud mootor.</string>
   <string name="client_order">YouTube klientide järjekord</string>
   <string name="client_signed_in">%s (sisse logitud, parim Premiumi jaoks)</string>
   <string name="player_client">YouTube\'i klient</string>
   <string name="cronet_desc">Cronet on Chromiumi võrgutarkvara. Võib aidata puhverdusprobleemide korral.</string>
   <string name="unlock_all_formats">Lase kasutada kõiki videovorminguid</string>
   <string name="unlock_all_formats_desc">Mõnes seadmes teatab operatsioonisüsteem valesti, et mõni videovorming pole toetatud, kuigi tegelikkuses on.\n(näiteks 1080p nutitelerid teatavad tihti, et 4K ei toetata).</string>
-  <string name="okhttp_desc">Aeglane kuid stabiilne.</string>
+  <string name="okhttp_desc">Kiireim ja stabiilne.</string>
   <string name="select_channel_section">Saabudes vidina kaudu ava vastav jaotis</string>
   <string name="enable_voice_search_desc">Ametlik äpp asendatakse nn sillaga. Sild aitab globaalseid otsingupäringuid meie rakendusse üle kanda.</string>
   <string name="enable_master_password">Kasuta peaparooli</string>
@@ -1236,7 +1241,7 @@
   <string name="dns_fix">Lülitu Google DNS-ile, kui päringud nurjuvad</string>
   <string name="dns_fix_desc">Pleieri veaparandus proovib Google DNS-i, kui valitud DNS ei anna töötavat aadressi, ja lülitub tagasi, kui see ei aita</string>
   <string name="ipv6_test">IPv6 ühenduse test</string>
-  <string name="ipv6_test_desc">Kord rakenduse käivituse kohta. Kui IPv6 ei tööta, kasutatakse taaskäivituseni ainult IPv4, et laadimine ei takerduks, ja pleier kasutab OkHttp-d.</string>
+  <string name="ipv6_test_desc">Kord rakenduse käivituse kohta. Kui IPv6 ei tööta, kasutab OkHttp taaskäivituseni ainult IPv4, et laadimine ei takerduks.</string>
   <string name="long_press_for_settings">SEADETE JAOKS VAJUTA PIKALT</string>
   <string name="long_press_for_options">VALIKUTE JAOKS VAJUTA PIKALT</string>
   <string name="device_specific_backup">Varundus ainult sellele seadmele</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Lisa/Eemalda esitusloendist Vaata hiljem</string>
   <string name="enable_conscrypt">Luba Conscrypt</string>
   <string name="enable_conscrypt_desc">Parandab HTTPS-i, TLS-i ja VPN-i ühilduvust mõnel seadmel, kuid võib aeg-ajalt põhjustada taasesitusprobleeme või aeglasemat võrgukiirust</string>
-  <string name="network_settings">Võrguseaded</string>
+  <string name="settings_network">Võrk</string>
   <string name="comments_disabled">Selle video kommentaarid on keelatud</string>
   <string name="comments_failed">Kommentaare ei õnnestunud laadida: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Peidab või märgib videod kanalitelt, mille kogukonna loend märgib tehisintellektiga loodud sisu postitajateks</string>
     <string name="card_desc_ai_filtering">Peidab või märgib TI-videod: kogukonna loendis märgitud kanalite videod ja need, mille YouTube märgistab tehisintellektiga loodud videoteks</string>
     <string name="card_desc_auto_frame_rate">Lülitab teleri värskendussageduse videoga sobivaks, et kiired kaameraliikumised ei hakiks</string>
-    <string name="card_desc_network_engine">Valib võrguteegi, mis videod laadib. Proovi teist, kui videod puhverdavad või ei laadi.</string>
     <string name="card_desc_client_order">Järjekord, milles rakendus proovib YouTube\'i kliente video voogude saamiseks, kuni üks neist mängib</string>
     <string name="card_desc_pixel_ratio">Venitab pilti ekraanidele, mis pole 16:9, näiteks 16:10, 4:3 või ülilaiad</string>
     <string name="card_desc_places">Näitab otsevestlust ja kommentaare video vasakul küljel parema asemel</string>

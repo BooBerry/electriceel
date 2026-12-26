@@ -891,6 +891,7 @@
   <string name="msg_tunneling_suspended">Tunelsko predvajanje videa je znova ustavilo video, zato je odslej izklopljeno v tej napravi. Za ponovni poskus ga izklopite in vklopite v Možnostih za razvijalce.</string>
   <string name="tunneled_video_playback_suspended_desc">Začasno ustavljeno: v tej napravi je video ustavilo večkrat, zato se videoposnetki predvajajo brez njega. Izklopite in vklopite ga za ponovni poskus.</string>
   <string name="setting_needs_other_off">Izklopi \"%1$s\" v %2$s, da odkleneš \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Izberi \"%1$s\" v %2$s, da odkleneš \"%3$s\"</string>
   <string name="master_volume">Glavna glasnost</string>
   <string name="volume_limit">Omejitev glasnosti</string>
   <string name="player_volume">Glasnost</string>
@@ -1140,10 +1141,14 @@
     <string name="alt_app_icon">Alternativna ikona aplikacije (potreben ponovni zagon)</string>
     <string name="network_stack">Raje uporabi omrežni sklad %s</string>
     <string name="player_network_stack">Omrežni mehanizem</string>
+    <string name="network_use_videos">videoposnetki</string>
+    <string name="network_use_browsing">brskanje</string>
+    <string name="network_use_thumbnails">sličice</string>
+    <string name="network_engine_note">Videoposnetki: slika, zvok in podnapisi. Brskanje: Domov, iskanje, komentarji, tvoj račun in vse ostalo. %s: vgrajeni pogon Androida.</string>
     <string name="cronet_desc">Cronet je omrežni sklad Chromiuma. Cronet lahko zmanjša zakasnitev in poveča omrežno zmogljivost, kar lahko pomaga pri težavah z medpomnjenjem.</string>
     <string name="unlock_all_formats">Odkleni vse video oblike</string>
     <string name="unlock_all_formats_desc">Na nekaterih napravah vdelana programska oprema napačno poroča, da nekatere oblike niso podprte, čeprav so.\n(npr. pametni televizorji 1080p pogosto poročajo, da 4K ni podprt).</string>
-    <string name="okhttp_desc">Ta omrežni mehanizem je najpočasnejši, a ima dobro stabilnost.</string>
+    <string name="okhttp_desc">Ta omrežni mehanizem je najhitrejši in ima dobro stabilnost.</string>
     <string name="select_channel_section">Odpri ustrezen razdelek, ko je aplikacija zagnana iz ATV Channels</string>
     <string name="enable_voice_search_desc">Uradna aplikacija bo zamenjana s tako imenovanim »mostom«. Most pomaga prenašati globalne iskalne zahteve v našo aplikacijo.</string>
     <string name="enable_master_password">Omogoči glavno geslo</string>
@@ -1321,7 +1326,7 @@
     <string name="dns_fix">Preklopi na Google DNS, ko iskanja ne uspejo</string>
     <string name="dns_fix_desc">Odpravljanje napak predvajalnika poskusi Google DNS, ko izbrani DNS ne da delujočega naslova, in preklopi nazaj, če to ne pomaga</string>
     <string name="ipv6_test">Preizkus povezljivosti IPv6</string>
-    <string name="ipv6_test_desc">Enkrat na zagon aplikacije. Če IPv6 ne deluje, se do ponovnega zagona uporablja samo IPv4, da se nalaganje ne zatakne, predvajalnik pa uporablja OkHttp.</string>
+    <string name="ipv6_test_desc">Enkrat na zagon aplikacije. Če IPv6 ne deluje, OkHttp do ponovnega zagona uporablja samo IPv4, da se nalaganje ne zatakne.</string>
     <string name="long_press_for_settings">DOLGO PRITISNITE ZA NASTAVITVE</string>
     <string name="long_press_for_options">DOLGO PRITISNITE ZA MOŽNOSTI</string>
     <string name="device_specific_backup">Varnostna kopija samo za to napravo</string>
@@ -1400,7 +1405,7 @@
     <string name="add_remove_from_watch_later">Dodaj/odstrani iz Ogled pozneje</string>
     <string name="enable_conscrypt">Omogoči Conscrypt</string>
     <string name="enable_conscrypt_desc">Izboljša združljivost s HTTPS, TLS in VPN na nekaterih napravah, vendar lahko občasno povzroči težave pri predvajanju ali počasnejše omrežje</string>
-    <string name="network_settings">Omrežne nastavitve</string>
+    <string name="settings_network">Omrežje</string>
     <string name="comments_disabled">Komentarji za ta video so onemogočeni</string>
     <string name="comments_failed">Komentarjev ni bilo mogoče naložiti: %s</string>
     <plurals name="comment_count">
@@ -1550,7 +1555,6 @@
     <string name="card_desc_aislist">Skrije ali označi videoposnetke s kanalov, ki jih seznam skupnosti označuje kot objavljalce vsebine, ustvarjene z UI</string>
     <string name="card_desc_ai_filtering">Skrije ali označi videoposnetke UI: tiste s kanalov, ki jih označuje seznam skupnosti, in tiste, ki jih YouTube označi kot ustvarjene z UI</string>
     <string name="card_desc_auto_frame_rate">Preklopi hitrost osveževanja televizorja glede na videoposnetek, da se hitri premiki kamere ne zatikajo</string>
-    <string name="card_desc_network_engine">Izbere omrežno knjižnico, ki nalaga videoposnetke. Poskusi drugo, če se videoposnetki medpomnijo ali ne naložijo.</string>
     <string name="card_desc_client_order">Vrstni red, v katerem aplikacija preizkuša odjemalce YouTube, da dobi tokove videoposnetka, dokler ga eden ne predvaja</string>
     <string name="card_desc_pixel_ratio">Raztegne sliko za zaslone, ki niso 16:9, na primer 16:10, 4:3 ali ultra široke</string>
     <string name="card_desc_places">Prikaže klepet v živo in komentarje levo od videoposnetka namesto desno</string>

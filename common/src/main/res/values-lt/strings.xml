@@ -794,6 +794,7 @@
     <string name="msg_tunneling_suspended">Vaizdo įrašų atkūrimas tuneliu vėl sustabdė vaizdo įrašą, todėl nuo šiol jis šiame įrenginyje išjungtas. Kad bandytumėte vėl, išjunkite ir įjunkite jį Kūrėjo parinktyse.</string>
     <string name="tunneled_video_playback_suspended_desc">Sustabdyta: šiame įrenginyje jis sustabdė vaizdo įrašą ne kartą, todėl vaizdo įrašai groja be jo. Išjunkite ir įjunkite, kad bandytumėte vėl.</string>
     <string name="setting_needs_other_off">Išjunkite \"%1$s\" skiltyje %2$s, kad atrakintumėte \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Pasirinkite \"%1$s\" skiltyje %2$s, kad atrakintumėte \"%3$s\"</string>
     <string name="master_volume">Bendras garsumas</string>
     <string name="volume_limit">Garsumo limitas</string>
     <string name="play_video">Leisti</string>
@@ -1139,10 +1140,14 @@
     <string name="alt_app_icon">Alternatyvi programos piktograma (reikia perkrauti)</string>
     <string name="network_stack">Teikti pirmenybę %s tinklo sluoksniui</string>
     <string name="player_network_stack">Tinklo variklis</string>
+    <string name="network_use_videos">vaizdo įrašai</string>
+    <string name="network_use_browsing">naršymas</string>
+    <string name="network_use_thumbnails">miniatiūros</string>
+    <string name="network_engine_note">Vaizdo įrašai: vaizdas, garsas ir subtitrai. Naršymas: Pagrindinis, paieška, komentarai, jūsų paskyra ir visa kita. %s: „Android“ integruotas variklis.</string>
     <string name="cronet_desc">Cronet yra Chromium tinklo sluoksnis. Cronet gali sumažinti delsą ir pagerinti tinklo našumą, o tai gali padėti sprendžiant buferizavimo problemas.</string>
     <string name="unlock_all_formats">Atrakinti visus vaizdo formatus</string>
     <string name="unlock_all_formats_desc">Kai kuriuose įrenginiuose programinė įranga klaidingai praneša, kad kai kurie formatai nepalaikomi, nors iš tikrųjų palaikomi.\n(pvz., 1080p išmanieji televizoriai dažnai praneša, kad 4K nepalaikomas).</string>
-    <string name="okhttp_desc">Šis tinklo variklis yra lėčiausias, bet pasižymi geru stabilumu.</string>
+    <string name="okhttp_desc">Šis tinklo variklis yra greičiausias ir pasižymi geru stabilumu.</string>
     <string name="select_channel_section">Atidaryti atitinkamą skiltį, kai programa paleidžiama iš ATV Channels</string>
     <string name="enable_voice_search_desc">Oficiali programa bus pakeista vadinamuoju „tiltu“. Tiltas padeda perduoti visuotinės paieškos užklausas mūsų programai.</string>
     <string name="enable_master_password">Įjungti pagrindinį slaptažodį</string>
@@ -1320,7 +1325,7 @@
     <string name="dns_fix">Perjungti į Google DNS, kai užklausos nepavyksta</string>
     <string name="dns_fix_desc">Grotuvo klaidų taisymas bando Google DNS, kai pasirinktas DNS neduoda veikiančio adreso, ir grįžta atgal, jei tai nepadeda</string>
     <string name="ipv6_test">IPv6 ryšio testas</string>
-    <string name="ipv6_test_desc">Kartą per programos paleidimą. Jei IPv6 neveikia, iki paleidimo iš naujo naudojamas tik IPv4, kad įkėlimas nestrigtų, o grotuvas naudoja OkHttp.</string>
+    <string name="ipv6_test_desc">Kartą per programos paleidimą. Jei IPv6 neveikia, „OkHttp“ iki paleidimo iš naujo naudoja tik IPv4, kad įkėlimas nestrigtų.</string>
     <string name="long_press_for_settings">ILGAI SPAUSKITE NUSTATYMAMS</string>
     <string name="long_press_for_options">ILGAI SPAUSKITE PARINKTIMS</string>
     <string name="device_specific_backup">Atsarginė kopija tik šiam įrenginiui</string>
@@ -1399,7 +1404,7 @@
     <string name="add_remove_from_watch_later">Pridėti/pašalinti iš Žiūrėti vėliau</string>
     <string name="enable_conscrypt">Įjungti Conscrypt</string>
     <string name="enable_conscrypt_desc">Pagerina HTTPS, TLS ir VPN suderinamumą kai kuriuose įrenginiuose, bet kartais gali sukelti atkūrimo problemų arba lėtesnį tinklo veikimą</string>
-    <string name="network_settings">Tinklo nustatymai</string>
+    <string name="settings_network">Tinklas</string>
     <string name="comments_disabled">Šio vaizdo įrašo komentarai išjungti</string>
     <string name="comments_failed">Nepavyko įkelti komentarų: %s</string>
     <plurals name="comment_count">
@@ -1549,7 +1554,6 @@
     <string name="card_desc_aislist">Slepia arba pažymi vaizdo įrašus iš kanalų, kuriuos bendruomenės sąrašas nurodo kaip skelbiančius DI sukurtą turinį</string>
     <string name="card_desc_ai_filtering">Slepia arba pažymi DI vaizdo įrašus: iš kanalų, kuriuos nurodo bendruomenės sąrašas, ir tuos, kuriuos YouTube žymi kaip sukurtus naudojant DI</string>
     <string name="card_desc_auto_frame_rate">Pakeičia televizoriaus atnaujinimo dažnį pagal vaizdo įrašą, kad greiti kameros judesiai nestrigtų</string>
-    <string name="card_desc_network_engine">Pasirenka tinklo biblioteką, kuri įkelia vaizdo įrašus. Išbandykite kitą, jei vaizdo įrašai buferizuojami arba neįsikelia.</string>
     <string name="card_desc_client_order">Tvarka, kuria programa bando YouTube klientus, kad gautų vaizdo įrašo srautus, kol vienas jį paleidžia</string>
     <string name="card_desc_pixel_ratio">Ištempia vaizdą ekranams, kurie nėra 16:9, pvz., 16:10, 4:3 ar itin platiems</string>
     <string name="card_desc_places">Rodo tiesioginį pokalbį ir komentarus kairėje vaizdo įrašo pusėje, o ne dešinėje</string>

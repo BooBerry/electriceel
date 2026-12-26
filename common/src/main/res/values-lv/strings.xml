@@ -834,6 +834,7 @@
     <string name="msg_tunneling_suspended">Tuneļa video atskaņošana atkal apturēja video, tāpēc turpmāk tā šajā ierīcē ir izslēgta. Lai mēģinātu vēlreiz, izslēdziet un ieslēdziet to sadaļā Izstrādātāja opcijas.</string>
     <string name="tunneled_video_playback_suspended_desc">Apturēta: šajā ierīcē tā apturēja video vairāk nekā vienreiz, tāpēc video tiek atskaņoti bez tās. Izslēdziet un ieslēdziet, lai mēģinātu vēlreiz.</string>
     <string name="setting_needs_other_off">Izslēdziet \"%1$s\" sadaļā %2$s, lai atbloķētu \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Atlasiet \"%1$s\" sadaļā %2$s, lai atbloķētu \"%3$s\"</string>
     <string name="master_volume">Galvenais skaļums</string>
     <string name="volume_limit">Skaļuma ierobežojums</string>
     <string name="player_volume">Skaļums</string>
@@ -1130,10 +1131,14 @@
     <string name="alt_app_icon">Alternatīva lietotnes ikona (nepieciešama restartēšana)</string>
     <string name="network_stack">Dot priekšroku %s tīkla kopnei</string>
     <string name="player_network_stack">Tīkla dzinējs</string>
+    <string name="network_use_videos">videoklipi</string>
+    <string name="network_use_browsing">pārlūkošana</string>
+    <string name="network_use_thumbnails">sīktēli</string>
+    <string name="network_engine_note">Videoklipi: attēls, skaņa un subtitri. Pārlūkošana: Sākums, meklēšana, komentāri, jūsu konts un viss pārējais. %s: Android iebūvētais dzinējs.</string>
     <string name="cronet_desc">Cronet ir Chromium tīkla kopne. Cronet var samazināt latentumu un palielināt tīkla veiktspēju, kas var palīdzēt ar buferizācijas problēmām.</string>
     <string name="unlock_all_formats">Atbloķēt visus video formātus</string>
     <string name="unlock_all_formats_desc">Dažās ierīcēs aparātprogrammatūra kļūdaini ziņo, ka daži formāti netiek atbalstīti, lai gan tie tiek atbalstīti.\n(piemēram, 1080p viedie televizori mēdz ziņot, ka 4K netiek atbalstīts).</string>
-    <string name="okhttp_desc">Šis tīkla dzinējs ir lēnākais, bet tam ir laba stabilitāte.</string>
+    <string name="okhttp_desc">Šis tīkla dzinējs ir ātrākais, un tam ir laba stabilitāte.</string>
     <string name="select_channel_section">Atvērt atbilstošo sadaļu, kad lietotne tiek palaista no ATV Channels</string>
     <string name="enable_voice_search_desc">Oficiālā lietotne tiks aizstāta ar tā saukto „tiltu“. Tilts palīdz pārsūtīt globālās meklēšanas pieprasījumus uz mūsu lietotni.</string>
     <string name="enable_master_password">Iespējot galveno paroli</string>
@@ -1311,7 +1316,7 @@
     <string name="dns_fix">Pārslēgties uz Google DNS, ja vaicājumi neizdodas</string>
     <string name="dns_fix_desc">Atskaņotāja kļūdu labošana mēģina Google DNS, kad izvēlētais DNS nedod strādājošu adresi, un pārslēdzas atpakaļ, ja tas nepalīdz</string>
     <string name="ipv6_test">IPv6 savienojamības tests</string>
-    <string name="ipv6_test_desc">Reizi katrā lietotnes palaišanā. Ja IPv6 nedarbojas, līdz restartam izmanto tikai IPv4, lai ielāde neiestrēgtu, un atskaņotājs izmanto OkHttp.</string>
+    <string name="ipv6_test_desc">Reizi katrā lietotnes palaišanā. Ja IPv6 nedarbojas, OkHttp līdz restartam izmanto tikai IPv4, lai ielāde neiestrēgtu.</string>
     <string name="long_press_for_settings">ILGI NOSPIEDIET, LAI ATVĒRTU IESTATĪJUMUS</string>
     <string name="long_press_for_options">ILGI NOSPIEDIET, LAI ATVĒRTU OPCIJAS</string>
     <string name="device_specific_backup">Dublējums tikai šai ierīcei</string>
@@ -1390,7 +1395,7 @@
     <string name="add_remove_from_watch_later">Pievienot sarakstam Skatīties vēlāk/noņemt no tā</string>
     <string name="enable_conscrypt">Iespējot Conscrypt</string>
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
-    <string name="network_settings">Tīkla iestatījumi</string>
+    <string name="settings_network">Tīkls</string>
     <string name="comments_disabled">Komentāri šim video ir atspējoti</string>
     <string name="comments_failed">Neizdevās ielādēt komentārus: %s</string>
     <plurals name="comment_count">
@@ -1525,7 +1530,6 @@
     <string name="card_desc_aislist">Paslēpj vai atzīmē videoklipus no kanāliem, kurus kopienas saraksts norāda kā MI ģenerēta satura publicētājus</string>
     <string name="card_desc_ai_filtering">Paslēpj vai atzīmē MI video: no kanāliem, kurus norāda kopienas saraksts, un tos, kurus YouTube iezīmē kā veidotus ar MI</string>
     <string name="card_desc_auto_frame_rate">Pārslēdz televizora atsvaidzes intensitāti atbilstoši videoklipam, lai ātras kameras kustības neraustītos</string>
-    <string name="card_desc_network_engine">Izvēlas tīkla bibliotēku, kas ielādē videoklipus. Izmēģiniet citu, ja videoklipi buferējas vai neielādējas.</string>
     <string name="card_desc_client_order">Secība, kādā lietotne izmēģina YouTube klientus, lai iegūtu videoklipa straumes, līdz kāds to atskaņo</string>
     <string name="card_desc_pixel_ratio">Izstiepj attēlu ekrāniem, kas nav 16:9, piemēram, 16:10, 4:3 vai īpaši platiem</string>
     <string name="card_desc_places">Rāda tiešraides tērzēšanu un komentārus videoklipa kreisajā pusē, nevis labajā</string>

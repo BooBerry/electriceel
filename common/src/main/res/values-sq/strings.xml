@@ -815,6 +815,7 @@
   <string name="msg_tunneling_suspended">Luajtja e videos në tunel e ndaloi sërish videon, prandaj tani e tutje është e çaktivizuar në këtë pajisje. Për ta provuar përsëri, çaktivizoje dhe aktivizoje te Rregullimet për zhvilluesit.</string>
   <string name="tunneled_video_playback_suspended_desc">E pezulluar: e ndaloi videon më shumë se një herë në këtë pajisje, prandaj videot luhen pa të. Çaktivizoje dhe aktivizoje për ta provuar përsëri.</string>
   <string name="setting_needs_other_off">Çaktivizo \"%1$s\" te %2$s për të zhbllokuar \"%3$s\"</string>
+  <string name="setting_needs_other_picked">Zgjidh \"%1$s\" te %2$s për të zhbllokuar \"%3$s\"</string>
   <string name="master_volume">Vëllimi kryesor i zërit</string>
   <string name="volume_limit">Kufiri i vëllimit të zërit</string>
   <string name="player_volume">Vëllimi i zërit</string>
@@ -1024,13 +1025,17 @@
   <string name="alt_app_icon">Ikona alternative e aplikacionit (kërkon rinisje)</string>
   <string name="network_stack">Prefero stivën e rrjetit %s</string>
   <string name="player_network_stack">Motori i rrjetit</string>
+  <string name="network_use_videos">video</string>
+  <string name="network_use_browsing">shfletim</string>
+  <string name="network_use_thumbnails">miniatura</string>
+  <string name="network_engine_note">Video: figura, zëri dhe titrat. Shfletim: Kryefaqja, kërkimi, komentet, llogaria jote dhe pjesa tjetër. %s: motori i integruar i Android-it.</string>
   <string name="client_order">Renditja e klientëve të YouTube</string>
   <string name="client_signed_in">%s (i identifikuar, më i miri për Premium)</string>
   <string name="player_client">Klienti i YouTube</string>
   <string name="cronet_desc">Cronet është stiva e rrjetit të Chromium. Cronet mund të ul vonesën dhe të rrisë performancën e rrjetit, gjë që mund të ndihmojë në problemet me buferimin.</string>
   <string name="unlock_all_formats">Zhblloko të gjitha formatet e videos</string>
   <string name="unlock_all_formats_desc">Në disa pajisje firmueri njofton gabimisht disa formate si të pambështetura, edhe pse janë.\n(për shembull, televizorët e mençur 1080p priten që të njoftojnë 4k si të pambështetur).</string>
-  <string name="okhttp_desc">Ky motor rrjeti është më i ngadalti, por ka qëndrueshmëri të mirë.</string>
+  <string name="okhttp_desc">Ky motor rrjeti është më i shpejti dhe ka qëndrueshmëri të mirë.</string>
   <string name="select_channel_section">Hap seksionin përkatës kur aplikacioni të jetë nisur nga Kanalet ATV</string>
   <string name="enable_voice_search_desc">Aplikacioni zyrtar do të zëvendësohet nga një e ashtuquajtur \"urë\"\. Një urë ndihmon në kalimin e kërkesave globale të kërkimit në aplikacionin tonë.</string>
   <string name="enable_master_password">Aktivizo fjalëkalimin kryesor.</string>
@@ -1169,7 +1174,7 @@
   <string name="dns_fix">Kalo te Google DNS kur kërkimet dështojnë</string>
   <string name="dns_fix_desc">Korrigjimi i gabimeve të luajtësit provon Google DNS kur DNS-ja e zgjedhur nuk jep adresë që funksionon, dhe kthehet nëse nuk ndihmon</string>
   <string name="ipv6_test">Testi i lidhjes IPv6</string>
-  <string name="ipv6_test_desc">Një herë për çdo nisje. Nëse IPv6 dështon, deri në rinisje përdoret vetëm IPv4 që ngarkimi të mos ngecë, dhe luajtësi përdor OkHttp.</string>
+  <string name="ipv6_test_desc">Një herë për çdo nisje. Nëse IPv6 dështon, OkHttp përdor vetëm IPv4 deri në rinisje që ngarkimi të mos ngecë.</string>
   <string name="long_press_for_settings">MBAJ SHTYPUR PËR CILËSIMET</string>
   <string name="device_specific_backup">Kopja rezervë vetëm për këtë pajisje</string>
   <string name="local_backup">Kopje rezervë/rikthim lokal</string>
@@ -1315,7 +1320,7 @@
   <string name="add_remove_from_watch_later">Shto/Hiq nga Shiko më vonë</string>
   <string name="enable_conscrypt">Aktivizo Conscrypt</string>
   <string name="enable_conscrypt_desc">Përmirëson përputhshmërinë me HTTPS, TLS dhe VPN në disa pajisje, por ndonjëherë mund të shkaktojë probleme në luajtje ose performancë më të ngadaltë të rrjetit</string>
-  <string name="network_settings">Cilësimet e rrjetit</string>
+  <string name="settings_network">Rrjeti</string>
   <string name="comments_disabled">Komentet janë çaktivizuar për këtë video</string>
   <string name="comments_failed">Komentet nuk u ngarkuan: %s</string>
   <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Fsheh ose shënon videot nga kanalet që një listë e komunitetit i shënon si publikues të përmbajtjes së krijuar me IA</string>
     <string name="card_desc_ai_filtering">Fsheh ose shënon videot IA: ato nga kanalet që i shënon një listë e komunitetit dhe ato që YouTube i etiketon si të krijuara me IA</string>
     <string name="card_desc_auto_frame_rate">Ndërron shpeshtësinë e rifreskimit të televizorit sipas videos, që lëvizjet e shpejta të kamerës të mos dridhen</string>
-    <string name="card_desc_network_engine">Zgjedh bibliotekën e rrjetit që ngarkon videot. Provo një tjetër nëse videot ngecin në ngarkim ose nuk ngarkohen.</string>
     <string name="card_desc_client_order">Rendi në të cilin aplikacioni provon klientët e YouTube për të marrë transmetimet e një videoje, derisa njëri ta luajë</string>
     <string name="card_desc_pixel_ratio">Shtrin figurën për ekranet që nuk janë 16:9, si 16:10, 4:3 ose ultra të gjera</string>
     <string name="card_desc_places">Shfaq bisedën drejtpërdrejt dhe komentet në të majtë të videos në vend të së djathtës</string>

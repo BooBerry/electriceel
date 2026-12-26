@@ -72,7 +72,6 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
-import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerManager;
@@ -1279,16 +1278,23 @@ public class Utils {
         void process(T listener);
     }
 
-    public static int getFasterDataSource() {
-        return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : preferOkHttp()
-                ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
+    /**
+     * The engine of the player's connections: the one picked, or OkHttp while Use Web Proxy or a DNS of the app's own is on. They work
+     * over it only: over another, the videos went around them. The pick is kept, and used again once they're off. The system's DNS with
+     * IPv4 first isn't one: it's the default.
+     */
+    public static int getPlayerDataSource(Context context) {
+        PlayerTweaksData tweaksData = PlayerTweaksData.instance(context);
+
+        return GeneralData.instance(context).isProxyEnabled() || PlayerTweaksData.isPublicDns(tweaksData.getPreferredDnsType())
+                ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : tweaksData.getPlayerDataSource();
     }
 
     public static final String NETWORK_ENGINE_DEFAULT = "default";
     public static final String NETWORK_ENGINE_OKHTTP = "okhttp";
     public static final String NETWORK_ENGINE_CRONET = "cronet";
     /**
-     * IPv6 doesn't connect this app run: OkHttp, whatever engine is chosen (see OkHttpManager.isIpv6Disabled)
+     * OkHttp, and IPv6 doesn't connect this app run: its lookups leave IPv6 out (see OkHttpManager.isIpv6Disabled)
      */
     public static final String NETWORK_ENGINE_OKHTTP_NO_IPV6 = "okhttp_no_ipv6";
 
@@ -1310,16 +1316,12 @@ public class Utils {
      * The id of the engine the player uses: the chosen one, unless it can't be (see ExoMediaSourceFactory#buildHttpDataSourceFactory)
      */
     public static String getEffectiveNetworkEngine(Context context) {
-        if (OkHttpManager.isIpv6Disabled()) {
-            return NETWORK_ENGINE_OKHTTP_NO_IPV6;
-        }
+        int source = getPlayerDataSource(context);
 
-        // For the video a SABR response was read out of step in: told as OkHttp, with the chosen engine in the failure's engineSelected
-        if (NetworkEngineFallback.isOkHttp()) {
-            return NETWORK_ENGINE_OKHTTP;
+        // For the video a SABR response was read out of step in too: told as OkHttp, with the chosen engine in the failure's engineSelected
+        if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP || NetworkEngineFallback.isOkHttp()) {
+            return OkHttpManager.isIpv6Disabled() ? NETWORK_ENGINE_OKHTTP_NO_IPV6 : NETWORK_ENGINE_OKHTTP;
         }
-
-        int source = PlayerTweaksData.instance(context).getPlayerDataSource();
 
         if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && CronetManager.getEngine(context) == null) {
             return NETWORK_ENGINE_DEFAULT;
@@ -1336,8 +1338,8 @@ public class Utils {
      */
     public static void warmUpNetworkEngine(Context context) {
         try {
-            if (context == null || OkHttpManager.isIpv6Disabled() || NetworkEngineFallback.isOkHttp()
-                    || PlayerTweaksData.instance(context).getPlayerDataSource() != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET) {
+            if (context == null || NetworkEngineFallback.isOkHttp()
+                    || getPlayerDataSource(context) != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET) {
                 return;
             }
 
@@ -1346,16 +1348,6 @@ public class Utils {
             // Made when the player asks for it, as before
             Log.e(TAG, "Can't make the network engine ahead: %s", e.getMessage());
         }
-    }
-
-    public static boolean skipCronet() {
-        // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        return Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-    }
-
-    private static boolean preferOkHttp() {
-        return Helpers.equalsAny(Build.MODEL, "SHIELD Android TV");
     }
 
     public static boolean isEnoughRam() {
@@ -1369,9 +1361,8 @@ public class Utils {
         result.append(throwable.getMessage()).append("\n");
         StackTraceElement[] elements = throwable.getStackTrace();
         if (elements.length > 0) {
-            StackTraceElement topElement = elements[0];
-            result.append(topElement.getMethodName());
-            result.append("(").append(topElement.getFileName()).append(":").append(topElement.getLineNumber()).append(")");
+            // With its class: a release's file name is always SourceFile (see proguard-rules.pro)
+            result.append(elements[0]);
         } else {
             result.append("No stack trace available");
         }

@@ -831,6 +831,7 @@
     <string name="msg_tunneling_suspended">Tünelli video oynatma videoyu yine durdurdu, bu yüzden bu cihazda artık kapalı. Yeniden denemek için Geliştirici seçenekleri\'nden kapatıp açın.</string>
     <string name="tunneled_video_playback_suspended_desc">Askıya alındı: bu cihazda videoyu birden fazla kez durdurdu, bu yüzden videolar onsuz oynatılıyor. Yeniden denemek için kapatıp açın.</string>
     <string name="setting_needs_other_off">\"%3$s\" kilidini açmak için %2$s bölümünde \"%1$s\" seçeneğini kapatın</string>
+    <string name="setting_needs_other_picked">\"%3$s\" kilidini açmak için %2$s bölümünde \"%1$s\" seçeneğini seçin</string>
     <string name="master_volume">Ana ses</string>
     <string name="volume_limit">Ses sınırı</string>
     <string name="player_volume">Ses</string>
@@ -1050,13 +1051,17 @@
     <string name="alt_app_icon">Alternatif uygulama simgesi (yeniden başlatma gerekli)</string>
     <string name="network_stack">%s ağ yığınını tercih et</string>
     <string name="player_network_stack">Ağ motoru</string>
+    <string name="network_use_videos">videolar</string>
+    <string name="network_use_browsing">gezinme</string>
+    <string name="network_use_thumbnails">küçük resimler</string>
+    <string name="network_engine_note">Videolar: görüntü, ses ve altyazılar. Gezinme: Ana Sayfa, arama, yorumlar, hesabınız ve geri kalan her şey. %s: Android\'in yerleşik motoru.</string>
     <string name="client_order">YouTube istemci sırası</string>
     <string name="client_signed_in">%s (oturum açık, Premium için en iyisi)</string>
     <string name="player_client">YouTube istemcisi</string>
     <string name="cronet_desc">Cronet, Chromium ağ motoru. Cronet, ara belleğe alma sorunlarına yardımcı olabilecek gecikmeyi azaltabilir ve ağ performansını artırabilir.</string>
     <string name="unlock_all_formats">Tüm video biçimlerinin kilidini aç</string>
     <string name="unlock_all_formats_desc">Bazı cihazlarda aygıt yazılımı, desteklense bile bazı biçimlerin desteklenmediğini hatalı bir şekilde bildirir.\n(ör. 1080p akıllı TV\'ler genellikle 4k\'yı desteklenmiyor olarak bildirir).</string>
-    <string name="okhttp_desc">Bu ağ motoru en yavaş olanıdır ancak iyi bir kararlılığa sahiptir.</string>
+    <string name="okhttp_desc">Bu ağ motoru en hızlı olanıdır ve iyi bir kararlılığa sahiptir.</string>
     <string name="select_channel_section">Uygulama ATV Kanallarından açıldığında ilgili bölümü aç</string>
     <string name="enable_voice_search_desc">Resmi uygulama sözde bir köprü ile değiştirilecek. Bir köprü, genel arama isteklerini uygulamamıza aktarmaya yardımcı olur.</string>
     <string name="enable_master_password">Ana şifreyi etkinleştir</string>
@@ -1236,7 +1241,7 @@
     <string name="dns_fix">Sorgular başarısız olursa Google DNS\'e geç</string>
     <string name="dns_fix_desc">Oynatıcının hata düzeltmesi, seçilen DNS çalışan bir adres vermediğinde Google DNS\'i dener ve işe yaramazsa geri döner</string>
     <string name="ipv6_test">IPv6 bağlantı testi</string>
-    <string name="ipv6_test_desc">Her uygulama açılışında bir kez. IPv6 çalışmazsa yükleme takılmasın diye yeniden başlatmaya kadar yalnızca IPv4 kullanılır ve oynatıcı OkHttp kullanır.</string>
+    <string name="ipv6_test_desc">Her uygulama açılışında bir kez. IPv6 çalışmazsa yükleme takılmasın diye OkHttp yeniden başlatmaya kadar yalnızca IPv4 kullanır.</string>
     <string name="long_press_for_settings">AYARLAR İÇİN UZUN BASIN</string>
     <string name="long_press_for_options">SEÇENEKLER IÇIN UZUN BASIN</string>
     <string name="device_specific_backup">Yalnızca bu cihaz için yedekleme</string>
@@ -1313,7 +1318,7 @@
     <string name="add_remove_from_watch_later">Daha Sonra İzle listesine Ekle/Kaldır</string>
     <string name="enable_conscrypt">Conscrypt\'i Etkinleştir</string>
     <string name="enable_conscrypt_desc">Bazı cihazlarda HTTPS, TLS ve VPN uyumluluğunu artırır, ancak bazen oynatma sorunlarına veya ağın yavaşlamasına neden olabilir</string>
-    <string name="network_settings">Ağ ayarları</string>
+    <string name="settings_network">Ağ</string>
     <string name="comments_disabled">Bu videoda yorumlar devre dışı bırakıldı</string>
     <string name="comments_failed">Yorumlar yüklenemedi: %s</string>
     <plurals name="comment_count">
@@ -1502,7 +1507,6 @@
     <string name="card_desc_aislist">Bir topluluk listesinin yapay zekâ ile üretilmiş içerik paylaştığını belirttiği kanalların videolarını gizler veya işaretler</string>
     <string name="card_desc_ai_filtering">YZ videolarını gizler veya işaretler: bir topluluk listesinin belirttiği kanalların videolarını ve YouTube\'un yapay zekâ ile yapılmış olarak etiketlediği videoları</string>
     <string name="card_desc_auto_frame_rate">Hızlı kamera hareketleri takılmasın diye TV\'nin yenileme hızını videoya göre değiştirir</string>
-    <string name="card_desc_network_engine">Videoları yükleyen ağ kitaplığını seçer. Videolar arabelleğe alınıyor veya yüklenmiyorsa başka birini deneyin.</string>
     <string name="card_desc_client_order">Uygulamanın bir videonun akışlarını almak için YouTube istemcilerini denediği sıra, biri oynatana kadar</string>
     <string name="card_desc_pixel_ratio">16:9 olmayan ekranlar için görüntüyü uzatır; örneğin 16:10, 4:3 veya ultra geniş</string>
     <string name="card_desc_places">Canlı sohbeti ve yorumları videonun sağı yerine solunda gösterir</string>

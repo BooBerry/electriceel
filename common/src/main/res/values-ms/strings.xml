@@ -834,6 +834,7 @@
     <string name="msg_tunneling_suspended">Main balik video terowong menghentikan video sekali lagi, jadi mulai sekarang ia dimatikan pada peranti ini. Untuk mencubanya lagi, matikan dan hidupkan dalam Pilihan pembangun.</string>
     <string name="tunneled_video_playback_suspended_desc">Digantung: ia menghentikan video lebih sekali pada peranti ini, jadi video dimainkan tanpanya. Matikan dan hidupkan untuk mencubanya lagi.</string>
     <string name="setting_needs_other_off">Matikan \"%1$s\" dalam %2$s untuk membuka kunci \"%3$s\"</string>
+    <string name="setting_needs_other_picked">Pilih \"%1$s\" dalam %2$s untuk membuka kunci \"%3$s\"</string>
     <string name="master_volume">Kelantangan utama</string>
     <string name="volume_limit">Had kelantangan</string>
     <string name="player_volume">Kelantangan</string>
@@ -1048,13 +1049,17 @@
     <string name="alt_app_icon">Ikon aplikasi alternatif (perlu but semula)</string>
     <string name="network_stack">Utamakan tindanan rangkaian %s</string>
     <string name="player_network_stack">Enjin rangkaian</string>
+    <string name="network_use_videos">video</string>
+    <string name="network_use_browsing">penyemakan imbas</string>
+    <string name="network_use_thumbnails">imej kecil</string>
+    <string name="network_engine_note">Video: gambar, bunyi dan sari kata. Penyemakan imbas: Laman Utama, carian, ulasan, akaun anda dan yang lain. %s: enjin terbina dalam Android.</string>
     <string name="client_order">Susunan klien YouTube</string>
     <string name="client_signed_in">%s (log masuk, terbaik untuk Premium)</string>
     <string name="player_client">Klien YouTube</string>
     <string name="cronet_desc">Cronet ialah tindanan rangkaian Chromium. Cronet boleh mengurangkan kependaman dan meningkatkan prestasi rangkaian, yang boleh membantu dengan isu penimbalan.</string>
     <string name="unlock_all_formats">Buka kunci semua format video</string>
     <string name="unlock_all_formats_desc">Pada sesetengah peranti perisian tegar melaporkan secara salah sesetengah format sebagai tidak disokong, walaupun disokong.\n(cth. TV pintar 1080p cenderung melaporkan 4k sebagai tidak disokong).</string>
-    <string name="okhttp_desc">Enjin rangkaian ini adalah yang paling perlahan tetapi mempunyai kestabilan yang baik.</string>
+    <string name="okhttp_desc">Enjin rangkaian ini adalah yang paling pantas dan mempunyai kestabilan yang baik.</string>
     <string name="select_channel_section">Buka bahagian yang sepadan apabila aplikasi dilancarkan daripada Saluran ATV</string>
     <string name="enable_voice_search_desc">Aplikasi rasmi akan digantikan dengan apa yang dipanggil \"jambatan\". Jambatan membantu memindahkan permintaan carian global ke aplikasi kami.</string>
     <string name="enable_master_password">Dayakan kata laluan induk</string>
@@ -1234,7 +1239,7 @@
     <string name="dns_fix">Tukar ke Google DNS apabila carian gagal</string>
     <string name="dns_fix_desc">Pembetulan ralat pemain mencuba Google DNS apabila DNS yang dipilih tidak memberi alamat yang berfungsi, dan menukar balik jika tidak membantu</string>
     <string name="ipv6_test">Ujian ketersambungan IPv6</string>
-    <string name="ipv6_test_desc">Sekali bagi setiap kali apl dijalankan. Jika IPv6 gagal, hanya IPv4 digunakan sehingga dimulakan semula supaya pemuatan tidak tersekat, dan pemain menggunakan OkHttp.</string>
+    <string name="ipv6_test_desc">Sekali bagi setiap kali apl dijalankan. Jika IPv6 gagal, OkHttp hanya menggunakan IPv4 sehingga dimulakan semula supaya pemuatan tidak tersekat.</string>
     <string name="long_press_for_settings">TEKAN LAMA UNTUK TETAPAN</string>
     <string name="long_press_for_options">TEKAN LAMA UNTUK PILIHAN</string>
     <string name="device_specific_backup">Sandaran untuk peranti ini sahaja</string>
@@ -1313,7 +1318,7 @@
     <string name="add_remove_from_watch_later">Tambah/Buang daripada Tonton kemudian</string>
     <string name="enable_conscrypt">Dayakan Conscrypt</string>
     <string name="enable_conscrypt_desc">Meningkatkan keserasian HTTPS, TLS dan VPN pada sesetengah peranti, tetapi kadangkala boleh menyebabkan isu main semula atau prestasi rangkaian yang lebih perlahan</string>
-    <string name="network_settings">Tetapan rangkaian</string>
+    <string name="settings_network">Rangkaian</string>
     <string name="comments_disabled">Komen dilumpuhkan untuk video ini</string>
     <string name="comments_failed">Tidak dapat memuatkan komen: %s</string>
     <plurals name="comment_count">
@@ -1478,7 +1483,6 @@
     <string name="card_desc_aislist">Menyembunyikan atau menandakan video daripada saluran yang ditandakan oleh senarai komuniti sebagai menyiarkan kandungan janaan AI</string>
     <string name="card_desc_ai_filtering">Menyembunyikan atau menandakan video AI: video daripada saluran yang ditandakan oleh senarai komuniti, dan video yang dilabelkan oleh YouTube sebagai dibuat dengan AI</string>
     <string name="card_desc_auto_frame_rate">Menukar kadar segar semula TV agar sepadan dengan video, supaya pergerakan kamera yang pantas tidak tersentak</string>
-    <string name="card_desc_network_engine">Memilih pustaka rangkaian yang memuatkan video. Cuba yang lain jika video menimbal atau tidak dimuatkan.</string>
     <string name="card_desc_client_order">Susunan apl mencuba klien YouTube untuk mendapatkan strim video, sehingga salah satunya memainkannya</string>
     <string name="card_desc_pixel_ratio">Meregangkan gambar untuk skrin yang bukan 16:9, seperti 16:10, 4:3 atau ultralebar</string>
     <string name="card_desc_places">Memaparkan sembang langsung dan ulasan di sebelah kiri video, bukan di sebelah kanan</string>

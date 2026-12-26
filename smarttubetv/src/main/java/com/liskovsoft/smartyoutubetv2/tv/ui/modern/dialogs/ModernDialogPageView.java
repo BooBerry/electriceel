@@ -727,13 +727,28 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         if (page.list == null) {
+            int row = 0;
+
             for (OptionCategory category : page.categories) {
-                if (opensPage(category) && category.options != null && category.options.contains(item)) {
+                if (category.options == null) {
+                    // No row (see createRows)
+                    continue;
+                }
+
+                if (opensPage(category) && category.options.contains(item)) {
+                    // Back goes to the list's row
+                    if (page.focused != row) {
+                        page.focused = row;
+                        page.focusedTop = NO_TOP;
+                    }
+
                     Page listPage = listPage(category);
                     listPage.focusedItem = item;
                     mPages.add(listPage);
                     return;
                 }
+
+                row++;
             }
         }
 
@@ -741,7 +756,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * A list's own page, over the page of its row: its title is the list's (e.g. "Settings - System - DNS - DNS server")
+     * A list's own page, over the page of its row: its title is the list's (e.g. "Settings - System - Network - DNS - DNS server")
      */
     private void openList(OptionCategory list) {
         saveFocus();
@@ -1144,7 +1159,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 row.opens = true;
                 row.indicator = R.drawable.modern_ic_chevron_right;
                 row.onClick = () -> openList(category);
-                row.disabled = !isRequiredChosen(page, category);
+                row.disabled = !isRequiredChosen(page, category) || category.isLocked();
             } else if (category.type == OptionCategory.TYPE_SINGLE_SWITCH && !category.options.isEmpty()) {
                 OptionItem item = category.options.get(0);
                 row.item = item;

@@ -1730,22 +1730,21 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * IPv6 doesn't connect: the player uses OkHttp whatever is chosen, and its lookups tell. The DNS is switched, the engine chosen
+     * OkHttp for the video whatever is chosen (see NetworkEngineFallback), and its lookups tell. The DNS is switched, the engine chosen
      * isn't.
      */
     @Test
     public void theDnsFixKeepsTheEngineChosenWhenOkHttpIsInUse() throws Exception {
         getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
         getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_IPV4);
-        getGlobalPrefs().setIpv6TestEnabled(true);
-        setIpv6Working(false);
         TestController controller = new TestController(video("p5miU3x4Sr8"));
+        NetworkEngineFallback.useOkHttpFor("p5miU3x4Sr8");
         lookupFails();
 
         controller.onLongBuffering();
 
         JSONObject event = mLog.readAll().get(0);
-        assertEquals("okhttp_no_ipv6", event.getJSONObject("player").getString("engineEffective"));
+        assertEquals("okhttp", event.getJSONObject("player").getString("engineEffective"));
         assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(event));
         assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET, getTweaks().getPlayerDataSource());
         assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());

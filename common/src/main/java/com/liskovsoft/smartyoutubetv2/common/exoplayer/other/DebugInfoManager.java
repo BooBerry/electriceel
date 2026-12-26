@@ -47,7 +47,6 @@ import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -640,8 +639,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
     /**
      * IPv4, IPv6 or IPv4/IPv6: the kinds of address the device has on its network (a VPN's while it's on), not counting loopback and
-     * link-local ones. IPv4 only when IPv6 didn't connect this app run (see OkHttpManager#isIpv6Disabled): the app's lookups give IPv4
-     * only then. "none" without a network.
+     * link-local ones. IPv4 only when the player is on OkHttp and IPv6 didn't connect this app run (see OkHttpManager#isIpv6Disabled):
+     * its lookups give IPv4 only then, the other engines' don't. "none" without a network.
      */
     private String getNetworkType() {
         LinkProperties properties = getActiveLinkProperties();
@@ -664,7 +663,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             hasIpv6 |= address instanceof Inet6Address;
         }
 
-        if (OkHttpManager.isIpv6Disabled()) {
+        if (Utils.NETWORK_ENGINE_OKHTTP_NO_IPV6.equals(Utils.getEffectiveNetworkEngine(mContext))) {
             return "IPv4";
         }
 
