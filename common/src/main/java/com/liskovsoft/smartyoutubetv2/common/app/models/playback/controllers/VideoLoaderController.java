@@ -465,14 +465,15 @@ public class VideoLoaderController extends BasePlayerController {
         unshuffle(item);
         resetShuffle();
 
-        if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
-            mPlaylist.add(item);
-        } else {
-            item.fromQueue = false;
-        }
-
-        // A card's preview isn't a play of it
+        // FIX: a card's preview isn't a play of it: it added every card the focus rested on to the queue, between the videos the user
+        // added (#262). Its fromQueue is left for its play too.
         if (!isEmbedPlayer()) {
+            if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
+                mPlaylist.add(item);
+            } else {
+                item.fromQueue = false;
+            }
+
             unqueue(item);
         }
 
@@ -828,7 +829,11 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private void loadVideo(Video item) {
         if (getPlayer() != null && item != null) {
-            mPlaylist.setCurrent(item);
+            // Not a card's preview: the queue stays where it is (see onNewVideo)
+            if (!isEmbedPlayer()) {
+                mPlaylist.setCurrent(item);
+            }
+
             getPlayer().setVideo(item);
             getPlayer().resetPlayerState();
             loadFormatInfo(item);
@@ -1187,9 +1192,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
 
-        if (formatInfo.getPaidContentText() != null && getSponsorBlockData().isPaidContentNotificationEnabled()) {
-            MessageHelpers.showMessage(getContext(), formatInfo.getPaidContentText());
-        }
+        showPaidContent(formatInfo);
 
         // Protected (DRM) in every format its answer has: stopped here, told, before any client, format or reload is tried for it (see
         // ErrorFixerController#stopProtectedMedia). NSY5ACZ7 slSgbbS1XCo: VISIONOS's formats were all protected, and three clients and
@@ -2717,9 +2720,14 @@ public class VideoLoaderController extends BasePlayerController {
 
     /**
      * Whether the end of the video in the mode opens another video (see applyPlaybackModeInt): END_NEXT, END_PREVIOUS, or END_STAY
-     * for what the mode does with this one (repeats it, stops, closes…)
+     * for what the mode does with this one (repeats it, stops, closes…). A card's preview opens none: the queue's next video isn't its
+     * next one (see onNewVideo), and would play in the card.
      */
     private int getEndStep(Video video, int playbackMode) {
+        if (isEmbedPlayer()) {
+            return END_STAY;
+        }
+
         switch (playbackMode) {
             case PlayerConstants.PLAYBACK_MODE_REVERSE_LIST:
                 if (video.hasPlaylist() || video.belongsToChannelUploads() || video.belongsToChannel()) {
@@ -3429,6 +3437,15 @@ public class VideoLoaderController extends BasePlayerController {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
         return playbackMode;
+    }
+
+    /**
+     * The video has a paid promotion. Not said for a card's preview (#262): it's said once the video is opened.
+     */
+    private void showPaidContent(MediaItemFormatInfo formatInfo) {
+        if (formatInfo.getPaidContentText() != null && getSponsorBlockData().isPaidContentNotificationEnabled() && !isEmbedPlayer()) {
+            MessageHelpers.showMessage(getContext(), formatInfo.getPaidContentText());
+        }
     }
 
     /**
