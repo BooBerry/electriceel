@@ -1361,9 +1361,8 @@ public class Utils {
         result.append(throwable.getMessage()).append("\n");
         StackTraceElement[] elements = throwable.getStackTrace();
         if (elements.length > 0) {
-            StackTraceElement topElement = elements[0];
-            result.append(topElement.getMethodName());
-            result.append("(").append(topElement.getFileName()).append(":").append(topElement.getLineNumber()).append(")");
+            // With its class: a release's file name is always SourceFile (see proguard-rules.pro)
+            result.append(elements[0]);
         } else {
             result.append("No stack trace available");
         }

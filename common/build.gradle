@@ -126,7 +126,7 @@ dependencies {
     implementation project(':filepicker-lib')
 
     // The typo distance of the settings search (DamerauLevenshteinDistance). The classes used import nothing from
-    // commons-lang3, and minifyEnabled is off, so it would ship whole: left out.
+    // commons-lang3, and a debug build isn't minified, so it would ship whole there: left out.
     implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
         exclude group: 'org.apache.commons', module: 'commons-lang3'
     }
