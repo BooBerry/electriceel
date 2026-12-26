@@ -17,6 +17,7 @@ package com.liskovsoft.leanbackassistant.media;
 import android.os.Parcel;
 import android.os.Parcelable;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.tvprovider.media.tv.BasePreviewProgram.AspectRatio;
 
 import java.net.URI;
@@ -48,10 +49,12 @@ public class Clip implements Parcelable {
     private final boolean mIsLive;
     private final String mCategory;
     private int mAspectRatio;
+    @Nullable
+    private ClipProgress mProgress;
     private long mProgramId = -1;
     private int mViewCount;
 
-    Clip(String title, String description, long durationMs, String bgImageUrl, String cardImageUrl,
+    public Clip(String title, String description, long durationMs, String bgImageUrl, String cardImageUrl,
             String videoUrl, String previewVideoUrl, boolean isVideoProtected, boolean isLive, String category,
             String clipId, String contentId, int aspectRatio) {
         mClipId = clipId;
@@ -112,6 +115,18 @@ public class Clip implements Parcelable {
 
     public long getDurationMs() {
         return mDurationMs;
+    }
+
+    /**
+     * How far it was watched, as YouTube tells it. Null when not told.
+     */
+    @Nullable
+    public ClipProgress getProgress() {
+        return mProgress;
+    }
+
+    public void setProgress(@Nullable ClipProgress progress) {
+        mProgress = progress;
     }
 
     public String getVideoUrl() {

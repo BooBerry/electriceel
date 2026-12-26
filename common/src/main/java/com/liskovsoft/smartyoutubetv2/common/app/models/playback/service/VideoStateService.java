@@ -48,7 +48,6 @@ public class VideoStateService implements ProfileChangeListener {
     // Reading the history waits for a write of it to finish
     private final Object mFileLock = new Object();
     private final Runnable mPersistStateInt = () -> persistStateInt();
-    private long mSessionStartTimeMs;
 
     private VideoStateService(Context context) {
         mPrefs = AppPrefs.instance(context);
@@ -128,10 +127,6 @@ public class VideoStateService implements ProfileChangeListener {
         return mIsHistoryBroken;
     }
 
-    public long getSessionStartTimeMs() {
-        return mSessionStartTimeMs;
-    }
-
     private void restoreState() {
         mStates.clear();
         mIsHistoryBroken = false;
@@ -145,8 +140,6 @@ public class VideoStateService implements ProfileChangeListener {
         if (data != null && !isBlank(data, 0, data.length)) {
             setStateData(data);
         }
-
-        mSessionStartTimeMs = System.currentTimeMillis();
     }
 
     /**
@@ -204,7 +197,14 @@ public class VideoStateService implements ProfileChangeListener {
         public final long positionMs;
         public final long durationMs;
         public final float speed;
-        public final long timestamp = System.currentTimeMillis();
+        /**
+         * When it was saved, 0 when not known: read from the data of a version that didn't keep it
+         */
+        public final long timestamp;
+        /**
+         * Saved in this launch, not read from the data. Not told by the time: the clock may be behind (not set yet after a power loss).
+         */
+        public final boolean isOfThisLaunch;
 
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
@@ -215,10 +215,16 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true);
+        }
+
+        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch) {
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            this.timestamp = timestamp;
+            this.isOfThisLaunch = isOfThisLaunch;
         }
 
         public static State from(String spec) {
@@ -234,6 +240,7 @@ public class VideoStateService implements ProfileChangeListener {
             long positionMs = Helpers.parseLong(split, 1);
             long durationMs = Helpers.parseLong(split, 2);
             float speed = Helpers.parseFloat(split, 3);
+            long timestamp = Math.max(0, Helpers.parseLong(split, 4));
 
             Video video = Video.fromString(videoId);
 
@@ -251,13 +258,13 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed);
+            return new State(video, positionMs, durationMs, speed, timestamp, false);
         }
 
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed);
+            return Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp);
         }
 
         @Override

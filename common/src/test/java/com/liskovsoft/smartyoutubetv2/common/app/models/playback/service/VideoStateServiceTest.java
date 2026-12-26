@@ -56,6 +56,32 @@ public class VideoStateServiceTest {
         assertEquals("Title b", restored.get(1).video.title);
     }
 
+    /**
+     * What tells it from a newer place on a home screen card (electriceel #260)
+     */
+    @Test
+    public void theTimeSavedSurvivesRestart() throws InterruptedException {
+        State saved = createState("a", 1_000);
+        getService().save(saved);
+
+        restart();
+
+        assertEquals(saved.timestamp, getService().getStates().get(0).timestamp);
+    }
+
+    /**
+     * Saved by a version that didn't keep it: older than any place told since
+     */
+    @Test
+    public void anUnknownTimeIsTheOldest() {
+        String spec = createState("a", 1_000).toString();
+        State old = State.from(spec.substring(0, spec.lastIndexOf("&sf;")));
+
+        assertEquals(1_000, old.positionMs);
+        assertEquals(1f, old.speed, 0);
+        assertEquals(0, old.timestamp);
+    }
+
     @Test
     public void brokenHistorySurvivesRestart() throws InterruptedException {
         VideoStateService service = getService();

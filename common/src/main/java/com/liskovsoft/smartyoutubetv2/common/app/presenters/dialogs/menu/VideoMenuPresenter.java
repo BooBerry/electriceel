@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
@@ -1031,6 +1032,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     MediaServiceManager.instance().updateHistory(mVideo, mVideo.getDurationMs());
                     mVideo.markFullyViewed();
                     VideoStateService.instance(getContext()).save(new State(mVideo, mVideo.getDurationMs()));
+                    HomeScreenProgress.add(getContext(), mVideo, mVideo.getDurationMs(), mVideo.getDurationMs());
+                    HomeScreenProgress.show(getContext());
                     Playlist.instance().sync(mVideo);
                     mDialogPresenter.closeDialog();
                 }));

@@ -19,6 +19,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -35,10 +36,12 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
@@ -62,6 +65,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
      * Shield and 0.75 s on an onn 4K Pro, while the display switched modes
      */
     private static final long LAYOUT_TIMEOUT_MS = 1_500;
+    /**
+     * The longest wait for the app to take the account selected (see selectAccountOf)
+     */
+    private static final long ACCOUNT_TIMEOUT_MS = 3_000;
     @SuppressLint("StaticFieldLeak")
     private static SplashPresenter sInstance;
     private static boolean sRunOnce;
@@ -80,7 +87,21 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private final Runnable mCheckForUpdates = this::checkForUpdates;
     private final Runnable mRunPendingPerViewTasks = this::runPendingPerViewTasks;
     /**
-     * The intent waits for the player's window to be laid out (see runPerViewTasksAfterLayout)
+     * The app has taken the account selected: its settings and saved positions are in use (see selectAccountOf). After the other listeners.
+     */
+    private final AccountChangeListener mOnAccountSelected = account -> Utils.post(mRunPendingPerViewTasks);
+    /**
+     * The intent whose account was selected (see selectAccountOf): once, even if it couldn't be
+     */
+    @Nullable
+    private Intent mAccountIntent;
+    /**
+     * The intent waits for its account to be selected after the master password was entered: it isn't asked again
+     */
+    private boolean mIsMasterPasswordEntered;
+    /**
+     * The intent waits for the player's window to be laid out (see runPerViewTasksAfterLayout) or its account to be selected (see
+     * selectAccountOf)
      */
     private boolean mIsPerViewTasksPending;
     /**
@@ -110,6 +131,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     public static void unhold() {
         if (sInstance != null) {
             Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mCheckForUpdates, sInstance.mRunPendingPerViewTasks);
+            MediaServiceManager.instance().removeAccountListener(sInstance.mOnAccountSelected);
         }
         sInstance = null;
     }
@@ -126,7 +148,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         runPerInstanceTasks();
 
         if (mIsPerViewTasksPending) {
-            // An intent waits for the player's window: this one is the view's newest, and is the one opened then
+            // An intent waits for the player's window or its account: this one is the view's newest, and is the one opened then
             return;
         }
 
@@ -208,8 +230,51 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         Utils.postDelayed(mRunPendingPerViewTasks, LAYOUT_TIMEOUT_MS);
     }
 
+    /**
+     * A home screen channel is its account's (see HomeScreenPlaylistsData): what's opened from it is opened as the account, whichever is
+     * selected, and the account stays selected. Its progress, history and settings are the ones used then.
+     * <p>
+     * The video still playing (e.g. in the background) is saved first, as the account it was played as. The app takes the account's
+     * settings and saved positions a moment after it's selected (see MediaServiceManager#onAccountChanged): the intent waits for that.
+     *
+     * @return the intent waits: it's opened by runPendingPerViewTasks
+     */
+    private boolean selectAccountOf(Intent intent) {
+        String accountId = IntentExtractor.extractATVAccountId(intent);
+        HomeScreenPlaylistsData data = HomeScreenPlaylistsData.instance(getContext());
+
+        if (intent == mAccountIntent || !data.hasAccount(accountId) || data.isSelectedAccount(accountId)) {
+            return false;
+        }
+
+        mAccountIntent = intent;
+        mIsPerViewTasksPending = true;
+
+        if (mWasTopViewVisible == null) {
+            // As the intent came: the wait may change it
+            mWasTopViewVisible = getViewManager().isTopViewVisible();
+        }
+
+        MediaServiceManager manager = MediaServiceManager.instance();
+        VideoStateController stateController = PlaybackPresenter.instance(getContext()).getController(VideoStateController.class);
+
+        if (stateController != null) {
+            stateController.leaveVideo();
+        }
+
+        manager.runAfterHistoryUpdate(() -> {
+            manager.addAccountListener(mOnAccountSelected);
+            Utils.postDelayed(mRunPendingPerViewTasks, ACCOUNT_TIMEOUT_MS);
+            // Not AccountSelectionPresenter's: the channels are of every account, there's nothing to update in them
+            getSignInService().selectAccount(data.findAccount(accountId));
+        });
+
+        return true;
+    }
+
     private void runPendingPerViewTasks() {
         Utils.removeCallbacks(mRunPendingPerViewTasks);
+        MediaServiceManager.instance().removeAccountListener(mOnAccountSelected);
 
         if (!mIsPerViewTasksPending) {
             return;
@@ -221,7 +286,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             runPerViewTasks();
         }
 
-        mWasTopViewVisible = null;
+        if (!mIsPerViewTasksPending) { // it doesn't wait again, for its account
+            mWasTopViewVisible = null;
+            mIsMasterPasswordEntered = false;
+        }
     }
 
     private void runOnceTasks() {
@@ -261,12 +329,19 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void runPerViewTasks() {
+        Intent intent = getView().getNewIntent(); // the view is finished below
+
+        // Before anything of the account's: its password is asked for below. Not before the master password is entered.
+        if (!isMasterPasswordAsked() && selectAccountOf(intent)) {
+            return;
+        }
+
         Utils.postDelayed(mCheckForUpdates, UPDATES_CHECK_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
 
-        showAccountSelectionIfNeeded(); // should be placed after Intent chain
+        showAccountSelectionIfNeeded(intent); // should be placed after Intent chain
         checkAccountPassword();
     }
 
@@ -288,7 +363,11 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         }
     }
 
-    private void showAccountSelectionIfNeeded() {
+    private void showAccountSelectionIfNeeded(Intent intent) {
+        if (HomeScreenPlaylistsData.instance(getContext()).hasAccount(IntentExtractor.extractATVAccountId(intent))) {
+            return; // a home screen channel's: opened as its account (see selectAccountOf)
+        }
+
         AccountSelectionPresenter.instance(getContext()).show();
     }
 
@@ -465,7 +544,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 // The intent the app was started with: the video's start is timed from the start of the process (see VideoStarts)
-                playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito,
+                playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito, IntentExtractor.extractATVProgress(intent),
                         mIsLaunchIntent ? VideoStart.TRIGGER_COLD_INTENT : VideoStart.TRIGGER_INTENT);
 
                 enablePlayerOnlyModeIfNeeded(intent);
@@ -543,26 +622,58 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void checkMasterPassword(Runnable onSuccess) {
         String password = GeneralData.instance(getContext()).getMasterPassword();
 
-        // No passwd or the app already started
-        if (password == null || getViewManager().getTopView() != null) {
+        if (!isMasterPasswordAsked()) {
             onSuccess.run();
-            getView().finishView(); // critical part, fix black screen on app exit
+            finishView();
         } else {
             PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
                     password,
                     newValue -> {
+                        // Asked for twice (an intent came meanwhile) and entered already: the view is finished, or waits for the account
+                        if (getView() == null || mIsPerViewTasksPending) {
+                            return true;
+                        }
+
                         if (Utils.passwordMatch(password, newValue)) {
-                            onSuccess.run();
+                            if (selectAccountOf(getView().getNewIntent())) {
+                                mIsMasterPasswordEntered = true;
+                            } else {
+                                onSuccess.run();
+                            }
+
                             return true;
                         }
 
                         return false;
                     },
-                    () -> getView().finishView() // critical part, fix black screen on app exit
+                    () -> {
+                        if (!mIsPerViewTasksPending) { // the intent still opens from it once its account is selected
+                            finishView();
+                        }
+                    }
             );
         }
+    }
+
+    /**
+     * Critical part, fix black screen on app exit
+     */
+    private void finishView() {
+        SplashView view = getView();
+
+        if (view != null) {
+            view.finishView();
+        }
+    }
+
+    /**
+     * Not without one, nor once the app already started
+     */
+    private boolean isMasterPasswordAsked() {
+        return GeneralData.instance(getContext()).getMasterPassword() != null && getViewManager().getTopView() == null
+                && !mIsMasterPasswordEntered;
     }
 
     /**

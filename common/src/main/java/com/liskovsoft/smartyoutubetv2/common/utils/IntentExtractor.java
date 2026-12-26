@@ -5,6 +5,9 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.leanbackassistant.media.CardProgress;
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
+import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.sharedutils.helpers.GlobalConstants;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
@@ -442,5 +445,23 @@ public class IntentExtractor {
 
     public static boolean isATVIntent(Intent intent) {
         return intent != null && intent.getBooleanExtra(GlobalConstants.ATV_INTENT, false);
+    }
+
+    /**
+     * @return the account whose home screen channel it comes from (see HomeScreenPlaylistsData.getAccountId), null for any other intent
+     */
+    @Nullable
+    public static String extractATVAccountId(Intent intent) {
+        return isATVIntent(intent) ? intent.getStringExtra(AppUtil.ATV_ACCOUNT_ID) : null;
+    }
+
+    /**
+     * @return how far the video of a home screen card was watched, as YouTube told it with the card. Null when it isn't told.
+     */
+    @Nullable
+    public static ClipProgress extractATVProgress(Intent intent) {
+        CardProgress progress = isATVIntent(intent) ? CardProgress.from(intent) : null;
+
+        return progress != null ? progress.getYouTube() : null;
     }
 }
