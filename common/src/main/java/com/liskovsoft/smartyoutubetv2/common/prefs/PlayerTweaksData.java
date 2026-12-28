@@ -201,6 +201,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsLiveButtonEnabled;
+    /**
+     * The second field of the buttons while the old ones are moved (see moveOldLiveButton), null otherwise: the 2nd value of
+     * {@link #LIVE_BUTTON_DATA}
+     */
+    private Integer mMovedButtons2;
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsDecoderFallbackEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
@@ -551,7 +556,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
             List<Long> saved = new ArrayList<>(Helpers.parseLongList(split, player));
 
-            if (isOldLiveButton()) {
+            if (isOldLiveButton() || mMovedButtons2 != null) {
                 Collections.replaceAll(saved, OLD_BUTTON_STREAM_TYPE, PLAYER_BUTTON_STREAM_TYPE);
             }
 
@@ -1294,9 +1299,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
+        String[] liveButton = Helpers.splitData(mPrefs.getProfileData(LIVE_BUTTON_DATA));
+        mIsLiveButtonEnabled = Helpers.parseBoolean(liveButton, 0, false);
+        mMovedButtons2 = liveButton != null && liveButton.length > 1 ? (Integer) Helpers.parseInt(liveButton, 1) : null;
         // Before anything is saved (addNewDefaultButtons): saving saves it too
         restorePlayerButtonsOrder();
-        mIsLiveButtonEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(LIVE_BUTTON_DATA)), 0, false);
         moveOldLiveButton();
 
         updateDefaultValues();
@@ -1330,7 +1337,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsQuickSkipChaptersEnabled
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
-        mPrefs.setProfileData(LIVE_BUTTON_DATA, Helpers.mergeData(mIsLiveButtonEnabled));
+        persistLiveButton();
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(DECODER_FALLBACK_DATA, Helpers.mergeData(mIsDecoderFallbackEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
@@ -1349,14 +1356,32 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) && !TextUtils.isEmpty(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA));
     }
 
+    private void persistLiveButton() {
+        mPrefs.setProfileData(LIVE_BUTTON_DATA, mMovedButtons2 != null ? Helpers.mergeData(mIsLiveButtonEnabled, mMovedButtons2)
+                : Helpers.mergeData(mIsLiveButtonEnabled));
+    }
+
     /**
-     * Once: the bits of then are the ones of now
+     * Once: the bits of then are the ones of now. FIX (fork): what they become is saved first (see mMovedButtons2), in one file with the
+     * mark that they're moved: cut short in between, it's finished from that next time, the bits moved already not moved again.
      */
     private void moveOldLiveButton() {
-        if (!isOldLiveButton()) {
+        if (mMovedButtons2 != null) {
+            mPlayerButtons2 = mMovedButtons2;
+        } else if (isOldLiveButton()) {
+            moveOldButtonBits();
+            mMovedButtons2 = mPlayerButtons2;
+            persistLiveButton();
+        } else {
             return;
         }
 
+        persistDataInt();
+        mMovedButtons2 = null;
+        persistLiveButton();
+    }
+
+    private void moveOldButtonBits() {
         long old = toLong(mPlayerButtons, mPlayerButtons2);
         long buttons = old & ~(OLD_BUTTON_LIVE | OLD_BUTTON_STREAM_TYPE);
 
@@ -1369,7 +1394,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         }
 
         setPlayerButtons(buttons);
-        persistDataInt();
     }
 
     private void updateDefaultValues() {

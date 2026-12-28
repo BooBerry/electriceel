@@ -79,10 +79,15 @@ public class MediaServiceManager implements OnAccountChange {
      */
     private final Map<String, HistoryWrite> mHistoryWaiting = new LinkedHashMap<>();
     private boolean mIsHistoryReset;
+    private long mHistoryWaitEndMs;
     /**
      * The longest wait for it: a slow network doesn't hold up what waits
      */
     private static final long HISTORY_UPDATE_TIMEOUT_MS = 1_500;
+    /**
+     * Of all the positions waiting (see mHistoryWaiting)
+     */
+    private static final long HISTORY_UPDATES_TIMEOUT_MS = 4_000;
     private static final int MIN_GRID_GROUP_SIZE = 13;
     private static final int MIN_ROW_GROUP_SIZE = 5;
     private static final int MIN_SCALED_GRID_GROUP_SIZE = 35;
@@ -561,7 +566,12 @@ public class MediaServiceManager implements OnAccountChange {
      * The only place the account's history is resumed or paused: when the user picks it, never on launch or an account switch
      */
     public void applyHistoryState(Context context, int historyState) {
-        GeneralData.instance(context).setHistoryState(historyState);
+        GeneralData generalData = GeneralData.instance(context);
+        generalData.setHistoryState(historyState);
+
+        if (generalData.isHistoryPaused()) {
+            mHistoryWaiting.clear(); // FIX (fork): not sent anymore, whatever is picked before their turn
+        }
 
         if (historyState == GeneralData.HISTORY_ENABLED || historyState == GeneralData.HISTORY_PAUSED) {
             RxHelper.runAsyncUser(() -> mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED));
@@ -644,10 +654,16 @@ public class MediaServiceManager implements OnAccountChange {
         }
 
         mAfterHistoryUpdate = action;
+        mHistoryWaitEndMs = SystemClock.uptimeMillis() + HISTORY_UPDATES_TIMEOUT_MS;
         Utils.postDelayed(mHistoryUpdateEnded, HISTORY_UPDATE_TIMEOUT_MS);
     }
 
     private void onHistoryUpdateEnded() {
+        // FIX (fork): paused since they were told, e.g. by the storage sync. What tells one has the settings already: no context needed.
+        if (!mHistoryWaiting.isEmpty() && GeneralData.instance(null).isHistoryPaused()) {
+            mHistoryWaiting.clear();
+        }
+
         Iterator<HistoryWrite> waiting = mHistoryWaiting.values().iterator();
         String accountId = getHistoryAccountId();
 
@@ -657,8 +673,9 @@ public class MediaServiceManager implements OnAccountChange {
 
             // It would be sent as the account selected since: not its history
             if (Helpers.equals(write.accountId, accountId)) {
-                if (mAfterHistoryUpdate != null) { // waited for too, as long
-                    Utils.postDelayed(mHistoryUpdateEnded, HISTORY_UPDATE_TIMEOUT_MS);
+                if (mAfterHistoryUpdate != null) { // waited for too, as long, but no longer than all of them may take
+                    long leftMs = mHistoryWaitEndMs - SystemClock.uptimeMillis();
+                    Utils.postDelayed(mHistoryUpdateEnded, Math.max(0, Math.min(leftMs, HISTORY_UPDATE_TIMEOUT_MS)));
                 }
 
                 sendHistory(write);

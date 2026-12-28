@@ -355,6 +355,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         restorePlayback("player hidden");
         releasePlayback("player hidden");
         updateFrameRateHint(null);
+
+        // The apply that would have sent it is called off: into PIP right after the load
+        sendAfrStopOwed();
     }
 
     /**
@@ -898,6 +901,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.postDelayed(mApplyAfrStop, 200);
     }
 
+    /**
+     * See mIsAfrStopOwed
+     */
+    private void sendAfrStopOwed() {
+        if (mIsAfrStopOwed) {
+            Utils.removeCallbacks(mApplyAfrStop);
+            applyAfrStop();
+        }
+    }
+
     private void applyAfrStop() {
         mIsAfrStopOwed = false;
         mIsAfrDaemonStarted = false;
@@ -976,11 +989,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 restorePlayback("player hidden");
                 releasePlayback("player hidden");
 
-                if (mIsAfrStopOwed) {
-                    Utils.removeCallbacks(mApplyAfrStop);
-                    applyAfrStop();
-                }
-
+                sendAfrStopOwed();
                 return;
             }
 

@@ -139,6 +139,7 @@ public final class AudioKeepAlive {
     public static boolean onPlayerTrackRefused() {
         boolean isHeld = sTrack != null;
         sIsHeldBack = true;
+        Log.d(TAG, "Held back till a video plays sound: the device refused the player's track, silence held: %s", isHeld);
         releaseTrack();
 
         return isHeld;

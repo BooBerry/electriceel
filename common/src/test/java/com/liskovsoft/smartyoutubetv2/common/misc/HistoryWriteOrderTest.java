@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
+import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 import org.junit.After;
 import org.junit.Before;
@@ -39,12 +41,15 @@ public class HistoryWriteOrderTest {
     private final List<PublishSubject<Void>> mRunning = new ArrayList<>();
     private Object mItemService;
     private Object mSignInService;
+    private Object mContentService;
     private Account mAccount = FIRST;
     private int mErrors;
 
     @Before
     public void setUp() {
         ReflectionHelpers.setField(mManager, "mHistoryAction", null);
+        setHistoryState(GeneralData.HISTORY_AUTO);
+        mContentService = replace("mContentService", ContentService.class, (proxy, method, args) -> null); // the account's isn't paused
         mItemService = replace("mItemService", MediaItemService.class, (proxy, method, args) -> {
             mSent.add(args[0] + " " + args[1] + " " + mAccount.getName());
             PublishSubject<Void> running = PublishSubject.create();
@@ -63,6 +68,8 @@ public class HistoryWriteOrderTest {
 
         ReflectionHelpers.setField(mManager, "mItemService", mItemService);
         ReflectionHelpers.setField(mManager, "mSignInService", mSignInService);
+        ReflectionHelpers.setField(mManager, "mContentService", mContentService);
+        setHistoryState(GeneralData.HISTORY_AUTO);
     }
 
     @Test
@@ -151,6 +158,102 @@ public class HistoryWriteOrderTest {
         mRunning.get(0).onComplete();
 
         assertSent("a 360.0 %1");
+    }
+
+    /**
+     * Paused or turned off meanwhile: neither a reset nor a position waiting is sent, on again before their turn or not, and another
+     * account doesn't wait for them
+     */
+    @Test
+    public void notOnceTheHistoryIsPaused() {
+        for (int state : new int[] {GeneralData.HISTORY_PAUSED, GeneralData.HISTORY_DISABLED}) {
+            for (boolean isOnAgain : new boolean[] {false, true}) {
+                for (boolean isReset : new boolean[] {false, true}) {
+                    mSent.clear();
+                    mRunning.clear();
+                    mAccount = FIRST;
+
+                    if (isReset) {
+                        mManager.updateHistory(video("a"), 360_000);
+                        reset("a");
+                    } else {
+                        reset("a");
+                        mManager.updateHistory(video("a"), 360_000);
+                    }
+
+                    mManager.runAfterHistoryUpdate(() -> mAccount = SECOND);
+                    mManager.applyHistoryState(RuntimeEnvironment.getApplication(), state);
+
+                    if (isOnAgain) {
+                        mManager.applyHistoryState(RuntimeEnvironment.getApplication(), GeneralData.HISTORY_AUTO);
+                    }
+
+                    mRunning.get(0).onComplete();
+
+                    assertSent(isReset ? "a 360.0 %1" : "a 3.0 %1");
+                    assertEquals(SECOND, mAccount);
+                    setHistoryState(GeneralData.HISTORY_AUTO);
+                }
+            }
+        }
+    }
+
+    /**
+     * Paused by the storage sync: not picked here. After a failure too.
+     */
+    @Test
+    public void notOnceTheHistoryIsPausedElsewhere() {
+        mManager.updateHistory(video("a"), 360_000);
+        reset("a");
+        setHistoryState(GeneralData.HISTORY_PAUSED);
+        mRunning.get(0).onError(new IllegalStateException());
+
+        assertSent("a 360.0 %1");
+    }
+
+    /**
+     * Signed out meanwhile
+     */
+    @Test
+    public void notSignedOut() {
+        mManager.updateHistory(video("a"), 360_000);
+        reset("a");
+        mAccount = null;
+        mRunning.get(0).onComplete();
+
+        assertSent("a 360.0 %1");
+    }
+
+    /**
+     * Each one in time, but all of them too long: another account waits for 4 s at most
+     */
+    @Test
+    public void anotherAccountWaitsNoLongerThanForAll() {
+        reset("a");
+
+        for (String videoId : new String[] {"b", "c", "d", "e"}) {
+            reset(videoId);
+        }
+
+        mManager.runAfterHistoryUpdate(() -> mAccount = SECOND);
+
+        for (int i = 0; i < 3; i++) {
+            ShadowLooper.idleMainLooper(1_200, TimeUnit.MILLISECONDS);
+            mRunning.get(i).onComplete();
+        }
+
+        ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
+        assertEquals(FIRST, mAccount);
+        ShadowLooper.idleMainLooper(200, TimeUnit.MILLISECONDS);
+        assertEquals(SECOND, mAccount);
+
+        // The one after isn't the other account's
+        mRunning.get(3).onComplete();
+        assertEquals(4, mSent.size());
+    }
+
+    private static void setHistoryState(int state) {
+        GeneralData.instance(RuntimeEnvironment.getApplication()).setHistoryState(state);
     }
 
     private void reset(String videoId) {

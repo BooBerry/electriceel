@@ -58,6 +58,29 @@ public class ResetProgressPositionTest {
     }
 
     /**
+     * 6 minutes of 2 hours watched on another device since: little, but a place of its own. Not so the reset, the place before it, nor a
+     * card that tells little and no time, as without a reset.
+     */
+    @Test
+    public void aLittleWatchedSinceIsResumed() {
+        State reset = new State(new Video(), 0, 7_200_000, 1, 60);
+
+        assertFalse(reset.isProgressReset(createItem(360, 7_200)));
+        assertTrue(VideoStateController.isStateOutdated(reset, createItem(360, 7_200)));
+
+        for (Video item : new Video[] {createItem(3, 7_200), createItem(4_320, 7_200), createPercentItem(5), createPercentItem(60)}) {
+            assertTrue(reset.isProgressReset(item));
+            assertFalse(VideoStateController.isStateOutdated(reset, item));
+        }
+    }
+
+    private static Video createPercentItem(int percent) {
+        Video item = createItem(0, 7_200);
+        item.percentWatched = percent;
+        return item;
+    }
+
+    /**
      * Of 10 minutes, told a second after the states
      */
     private static Video createLaterItem(int startTimeSeconds) {

@@ -1910,7 +1910,8 @@ public class AutoFrameRateControllerTest {
     public void aVideoLoadedSoonInPipDoesntKeepTheAfrDaemonOn() throws Exception {
         TestController controller = appliedSetUp(60);
         controller.onEngineReleased();
-        enterPip(controller);
+        mIsInPip = true; // told as hidden before, with no player: nothing was sent then
+        controller.mIsPlayerShown = false;
 
         controller.onNewVideo(mVideo);
         controller.onVideoLoaded(mVideo);
@@ -1923,6 +1924,32 @@ public class AutoFrameRateControllerTest {
         leavePip(controller);
 
         assertEquals(2, countSent(".START_AFR"));
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * The same, into PIP once the video is loaded, before the AFR is applied for it. Without a stop owed, none is sent.
+     */
+    @Test
+    public void pipRightAfterTheLoadDoesntKeepTheAfrDaemonOn() throws Exception {
+        TestController controller = appliedSetUp(60);
+        controller.onEngineReleased();
+        controller.onNewVideo(mVideo);
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+        assertEquals(0, countSent(".STOP_AFR"));
+
+        enterPip(controller);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".START_AFR"));
+        assertEquals(1, countSent(".STOP_AFR"));
+
+        leavePip(controller);
+        assertEquals(2, countSent(".START_AFR"));
+
+        enterPip(controller);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
         assertEquals(1, countSent(".STOP_AFR"));
     }
 

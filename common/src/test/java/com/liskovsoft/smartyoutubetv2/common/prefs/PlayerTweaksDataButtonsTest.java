@@ -374,6 +374,41 @@ public class PlayerTweaksDataButtonsTest {
         }
     }
 
+    /**
+     * The app ended while they were moved: after what they become was saved, after each file since, or before that was cleared. Finished
+     * at the next start, not moved again.
+     */
+    @Test
+    public void theButtonsMovedInPartAreFinished() {
+        for (int old = 0; old < 4; old++) {
+            for (int written = 0; written < 4; written++) {
+                boolean isLive = (old & 1) != 0;
+                boolean isStreamType = (old & 2) != 0;
+                int moved = isStreamType ? 9 : 1;
+                clearSaved();
+                saveButtons(OLD_BUTTONS);
+                List<Long> order = new ArrayList<>(PlayerButtons.getButtons(PlayerButtons.PLAYER_MODERN));
+                order.remove(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+                order.add(0, written >= 3 ? PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE : 1L << 36);
+                getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, Helpers.mergeData(" ", Helpers.mergeList(order)));
+                getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(written >= 2 ? moved : 1 | old << 3));
+                getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false");
+                getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, written >= 1 ? Helpers.mergeData(isLive, moved) : "");
+
+                // The 2nd: finished
+                for (int start = 0; start < 2; start++) {
+                    PlayerTweaksData.resetInstanceForTesting();
+
+                    assertButtons(isLive, isStreamType);
+                    assertEquals(String.valueOf(moved), getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+                    assertEquals(String.valueOf(isLive), getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA));
+                    assertEquals(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
+                            (long) getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN).get(0));
+                }
+            }
+        }
+    }
+
     private static void assertButtons(boolean isLive, boolean isStreamType) {
         assertEquals(isLive, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
         assertEquals(isStreamType, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));

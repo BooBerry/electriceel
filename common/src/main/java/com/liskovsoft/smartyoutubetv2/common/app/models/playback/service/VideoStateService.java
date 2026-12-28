@@ -304,7 +304,9 @@ public class VideoStateService implements ProfileChangeListener {
             float percent = item.startTimeSeconds > 0 && item.getDurationMs() > 0
                     ? item.startTimeSeconds * 100_000f / item.getDurationMs() : item.percentWatched;
 
-            return percent <= Video.MIN_WATCHED_PERCENT || Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
+            // FIX (fork): the little ignored is of a card that tells no time, as the player's (see Video.getPositionMs): a time past the
+            // reset's is from being watched since
+            return item.startTimeSeconds <= 0 && percent <= Video.MIN_WATCHED_PERCENT || Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
         }
 
         /**
