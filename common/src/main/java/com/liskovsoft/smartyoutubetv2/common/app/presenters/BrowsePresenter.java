@@ -2826,7 +2826,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         for (State state : states) {
-            if (isHistoryEmpty || state.timestamp > stateService.getSessionStartTimeMs()) {
+            if (isHistoryEmpty || state.isOfThisLaunch) {
                 videoGroup.addLocal(state.video);
             }
         }

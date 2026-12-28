@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.Collaborator;
@@ -159,6 +160,10 @@ public final class Video {
     private int startSegmentNum;
     private long liveDurationMs = -1;
     private long durationMs = -1;
+    /**
+     * When its position was told (see getPositionMs): with the video, but for a home screen card's (see setProgress)
+     */
+    private long positionTimeMs = timestamp;
     private WeakReference<VideoGroup> group; // Memory leak fix. Used to get next page when scrolling.
     public List<NotificationState> notificationStates;
     /**
@@ -1216,6 +1221,20 @@ public final class Video {
         }
 
         return getPositionFromPercentWatched();
+    }
+
+    public long getPositionTimeMs() {
+        return positionTimeMs;
+    }
+
+    /**
+     * Of a home screen card the video is opened from: as old as the card
+     */
+    public void setProgress(ClipProgress progress) {
+        percentWatched = progress.percentWatched;
+        startTimeSeconds = progress.startTimeSeconds;
+        durationMs = progress.durationMs;
+        positionTimeMs = progress.timeMs;
     }
 
     private long getPositionFromPercentWatched() {

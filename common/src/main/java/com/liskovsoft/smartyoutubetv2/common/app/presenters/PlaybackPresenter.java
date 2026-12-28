@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
 
+import androidx.annotation.Nullable;
+
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -112,15 +115,17 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     public void openVideo(String videoId) {
-        openVideo(videoId, false, -1, false, VideoStart.TRIGGER_OPEN);
+        openVideo(videoId, false, -1, false, null, VideoStart.TRIGGER_OPEN);
     }
 
     /**
      * Opens video item from splash view
      *
+     * @param progress of the home screen card it's opened from, null for any other video
      * @param trigger of the start of the video, e.g. VideoStart#TRIGGER_INTENT (see VideoStarts)
      */
-    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito, String trigger) {
+    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito, @Nullable ClipProgress progress,
+                          String trigger) {
         if (videoId == null) {
             return;
         }
@@ -129,6 +134,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         video.finishOnEnded = finishOnEnded;
         video.pendingPosMs = timeMs;
         video.incognito = incognito;
+
+        if (progress != null) {
+            video.setProgress(progress);
+        }
+
         openVideo(video, trigger);
     }
 

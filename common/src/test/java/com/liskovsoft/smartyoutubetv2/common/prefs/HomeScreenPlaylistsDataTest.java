@@ -362,6 +362,44 @@ public class HomeScreenPlaylistsDataTest {
     /**
      * @param selected null: signed out
      */
+    /**
+     * The account a home screen channel is opened as (electriceel #260), known by its id: the profile
+     */
+    @Test
+    public void theAccountOfAChannel() {
+        HomeScreenPlaylistsData data = getData();
+        Account sameName = TestAccounts.withProfile("First", null, "First#2", null);
+
+        data.setAccountsSourceForTesting(accounts(TestAccounts.FIRST, TestAccounts.FIRST, sameName));
+
+        assertEquals(sameName, data.findAccount("First#2"));
+        assertTrue(data.hasAccount("First#2"));
+        assertTrue(data.isSelectedAccount("First"));
+        assertFalse(data.isSelectedAccount("First#2"));
+        assertTrue("signed out is one too", data.hasAccount(HomeScreenPlaylistsData.getAccountId(null)));
+        assertNull(data.findAccount(HomeScreenPlaylistsData.getAccountId(null)));
+        assertFalse("signed out of since", data.hasAccount("Second"));
+        assertFalse("not a channel's intent", data.hasAccount(null));
+
+        data.setAccountsSourceForTesting(accounts(null, TestAccounts.FIRST));
+
+        assertTrue(data.isSelectedAccount(HomeScreenPlaylistsData.getAccountId(null)));
+        assertFalse(data.isSelectedAccount("First"));
+    }
+
+    /**
+     * The id published with a channel is the one it's found by
+     */
+    @Test
+    public void theIdOfAChannelFindsItsAccount() {
+        HomeScreenPlaylistsData data = getData();
+        data.setAccountsSourceForTesting(accounts(TestAccounts.FIRST, TestAccounts.FIRST, TestAccounts.SECOND));
+
+        for (AccountChannels channels : data.getAccountChannels()) {
+            assertTrue(data.hasAccount(channels.getId()));
+        }
+    }
+
     private static HomeScreenPlaylistsData.AccountsSource accounts(Account selected, Account... accounts) {
         return new HomeScreenPlaylistsData.AccountsSource() {
             @Override

@@ -247,6 +247,7 @@ public class ClipService {
         playlist.setChannelKey(providerId);
         playlist.setProgramsKey(providerId);
         playlist.setPlaylistUrl(PLAYLIST_URL + playlistId);
+        playlist.setAccountId(account.getId());
         playlist.setLogoResId(R.drawable.generic_channels);
 
         return playlist;
@@ -311,6 +312,7 @@ public class ClipService {
         playlist.setChannelKey(channelId);
         playlist.setProgramsKey(programId);
         playlist.setPlaylistUrl(recommendedUrl);
+        playlist.setAccountId(account != null ? account.getId() : null);
         playlist.setLogoResId(logoResId);
 
         return playlist;
