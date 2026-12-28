@@ -1,0 +1,9 @@
+version = 1
+SPDX-PackageName = "SmartTube"
+SPDX-PackageDownloadLocation = "https://github.com/yuliskov/SmartTube"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2020-present yuliskov"
+SPDX-License-Identifier = "MIT"
