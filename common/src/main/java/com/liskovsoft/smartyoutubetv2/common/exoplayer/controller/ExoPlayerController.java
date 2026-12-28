@@ -1531,7 +1531,7 @@ public class ExoPlayerController implements Player.EventListener {
         mSabrManifest = mediaSource instanceof SabrMediaSource ? ((SabrMediaSource) mediaSource).getManifest() : null;
         // The source before's loads go with it
         VideoStarts.onLoadCanceller(VideoStarts.CANCELLED_BY_SOURCE);
-        StartBuffer.onVideo(getStartBufferMs());
+        StartBuffer.onVideo(mPlayer, getStartBufferMs());
         mPlayer.prepare(mediaSource);
         // Where its seeks are from till one is told (see AnalyticsListener#onSeekStarted): one of the source before may not be done
         mSeekFromMs = mPlayer.getCurrentPosition();

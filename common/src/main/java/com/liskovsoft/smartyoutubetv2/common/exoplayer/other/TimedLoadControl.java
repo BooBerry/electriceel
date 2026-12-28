@@ -85,6 +85,10 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
         mMaxBufferBytes = maxBufferBytes;
     }
 
+    StartBuffer getStartBuffer() {
+        return mStartBuffer;
+    }
+
     /**
      * The player's state, on the main thread: it buffers with play asked while a renderer can't play from where it is (a start, a
      * seek, a stall). Paused, nothing waits for the media.

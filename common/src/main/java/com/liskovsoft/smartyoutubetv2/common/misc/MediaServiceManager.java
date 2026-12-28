@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
@@ -44,12 +45,15 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MediaServiceManager implements OnAccountChange {
-    private static final float RESET_POSITION_SEC = 3; // the least the player tells (see VideoStateController.updateHistory)
+    public static final int RESET_POSITION_SEC = 3; // the least the player tells (see VideoStateController.updateHistory)
     private static final String TAG = MediaServiceManager.class.getSimpleName();
     private static final long WARM_UP_AGAIN_MS = 10 * 60 * 1_000;
     private static MediaServiceManager sInstance;
@@ -69,7 +73,12 @@ public class MediaServiceManager implements OnAccountChange {
      * Waits for the watch position being sent (see runAfterHistoryUpdate)
      */
     private Runnable mAfterHistoryUpdate;
-    private final Runnable mHistoryUpdateEnded = this::onHistoryUpdateEnded;
+    private final Runnable mHistoryUpdateEnded = () -> runAfterHistoryUpdate();
+    /**
+     * Sent once the one being sent is, by the video's id, the last one of each. Only while a reset is sent or waits.
+     */
+    private final Map<String, HistoryWrite> mHistoryWaiting = new LinkedHashMap<>();
+    private boolean mIsHistoryReset;
     /**
      * The longest wait for it: a slow network doesn't hold up what waits
      */
@@ -574,27 +583,55 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void updateHistory(Video video, long positionMs) {
-        if (video == null || RxHelper.isAnyActionRunning(mHistoryAction)) {
+        if (video == null) {
             return;
         }
 
-        RxHelper.disposeActions(mHistoryAction);
+        HistoryWrite write = new HistoryWrite(video.mediaItem, video.videoId, positionMs / 1_000f, false, null, getHistoryAccountId());
+
+        if (!RxHelper.isAnyActionRunning(mHistoryAction)) {
+            sendHistory(write);
+        } else if (mIsHistoryReset || !mHistoryWaiting.isEmpty()) {
+            // FIX (fork): not dropped for a reset (see resetHistoryPosition): after it, or instead of the video's own still waiting
+            addHistoryWaiting(write);
+        }
+    }
+
+    private void addHistoryWaiting(HistoryWrite write) {
+        mHistoryWaiting.remove(write.videoId); // last in the order
+        mHistoryWaiting.put(write.videoId, write);
+    }
+
+    private void sendHistory(HistoryWrite write) {
+        mIsHistoryReset = write.isReset;
 
         Observable<Void> historyObservable;
 
-        if (video.mediaItem != null) {
-            historyObservable = mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f);
-        } else { // video launched form ATV channels
-            historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f);
+        if (write.mediaItem != null) {
+            historyObservable = mItemService.updateHistoryPositionObserve(write.mediaItem, write.positionSec);
+        } else { // video launched form ATV channels, or a reset
+            historyObservable = mItemService.updateHistoryPositionObserve(write.videoId, write.positionSec);
         }
 
         mHistoryAction = RxHelper.execute(historyObservable, error -> {
-            setHistoryBroken(true);
+            if (write.isReset) {
+                write.onError.onError(error);
+            } else {
+                setHistoryBroken(true);
+            }
+
             onHistoryUpdateEnded();
         }, () -> {
-            setHistoryBroken(false);
+            if (!write.isReset) {
+                setHistoryBroken(false);
+            }
+
             onHistoryUpdateEnded();
         });
+    }
+
+    private String getHistoryAccountId() {
+        return HomeScreenPlaylistsData.getAccountId(getSelectedAccount());
     }
 
     /**
@@ -611,6 +648,28 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     private void onHistoryUpdateEnded() {
+        Iterator<HistoryWrite> waiting = mHistoryWaiting.values().iterator();
+        String accountId = getHistoryAccountId();
+
+        while (waiting.hasNext()) {
+            HistoryWrite write = waiting.next();
+            waiting.remove();
+
+            // It would be sent as the account selected since: not its history
+            if (Helpers.equals(write.accountId, accountId)) {
+                if (mAfterHistoryUpdate != null) { // waited for too, as long
+                    Utils.postDelayed(mHistoryUpdateEnded, HISTORY_UPDATE_TIMEOUT_MS);
+                }
+
+                sendHistory(write);
+                return;
+            }
+        }
+
+        runAfterHistoryUpdate();
+    }
+
+    private void runAfterHistoryUpdate() {
         Utils.removeCallbacks(mHistoryUpdateEnded);
         Runnable action = mAfterHistoryUpdate;
         mAfterHistoryUpdate = null;
@@ -622,15 +681,21 @@ public class MediaServiceManager implements OnAccountChange {
 
     /**
      * The video as only just started in the account's history, where it stays (see VideoMenuPresenter.resetProgress). Not at 0: YouTube
-     * takes that as fully watched. On its own, unlike updateHistory: that one drops an update while another runs. Nothing is sent signed
-     * out or with history paused.
+     * takes that as fully watched. Nothing is sent signed out or with history paused. FIX (fork): not dropped while another position is
+     * sent, nor sent along with it (the older one could be the last to arrive), but after it.
      */
     public void resetHistoryPosition(Context context, Video video, OnError onError) {
         if (video == null || !mSignInService.isSigned() || GeneralData.instance(context).isHistoryPaused()) {
             return;
         }
 
-        RxHelper.execute(mItemService.updateHistoryPositionObserve(video.videoId, RESET_POSITION_SEC), onError::onError);
+        HistoryWrite write = new HistoryWrite(null, video.videoId, RESET_POSITION_SEC, true, onError, getHistoryAccountId());
+
+        if (RxHelper.isAnyActionRunning(mHistoryAction)) {
+            addHistoryWaiting(write);
+        } else {
+            sendHistory(write);
+        }
     }
 
     public void hideNotification(Video item) {
@@ -813,6 +878,29 @@ public class MediaServiceManager implements OnAccountChange {
 
         if (stateService != null) {
             stateService.setHistoryBroken(isBroken);
+        }
+    }
+
+    /**
+     * A video's position for the account's history (see updateHistory, resetHistoryPosition)
+     */
+    private static final class HistoryWrite {
+        @Nullable
+        final MediaItem mediaItem;
+        final String videoId;
+        final float positionSec;
+        final boolean isReset;
+        @Nullable
+        final OnError onError;
+        final String accountId;
+
+        HistoryWrite(@Nullable MediaItem mediaItem, String videoId, float positionSec, boolean isReset, @Nullable OnError onError, String accountId) {
+            this.mediaItem = mediaItem;
+            this.videoId = videoId;
+            this.positionSec = positionSec;
+            this.isReset = isReset;
+            this.onError = onError;
+            this.accountId = accountId;
         }
     }
 }

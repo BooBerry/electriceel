@@ -3,8 +3,12 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.StartPlaybackCheck;
 import com.google.android.exoplayer2.util.Util;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * FIX (fork): how much a video buffers before it starts to play (see PlayerTweaksData#getStartBufferMs), for a box whose first seconds
@@ -29,13 +33,18 @@ public final class StartBuffer {
     @VisibleForTesting
     static final long STALL_AGAIN_MS = 60_000;
     /**
-     * Of the video opened last, 0 for the player's own: told on the main thread, read on the playback one
+     * Of each player made (see ExoPlayerInitializer#createPlayer), on the main thread
      */
-    private static volatile long sVideoUs;
+    private static final Map<Player, StartBuffer> sPlayers = new WeakHashMap<>();
+    /**
+     * Of the video this player opened last, 0 for the player's own: told on the main thread, read on the playback one. FIX (fork): each
+     * player's own: another's (a card's preview) opened meanwhile gave it its own.
+     */
+    private volatile long mVideoUs;
     /**
      * The most the player loads ahead: no more can be waited for
      */
-    private static volatile long sMaxUs = Long.MAX_VALUE;
+    private volatile long mMaxUs = Long.MAX_VALUE;
     private long mNeededUs;
     private long mPreparedAtMs;
     private volatile boolean mIsStart;
@@ -48,16 +57,28 @@ public final class StartBuffer {
      *
      * @param bufferMs 0 for the player's own, e.g. a live stream's, which has little to load ahead
      */
-    public static void onVideo(int bufferMs) {
-        sVideoUs = C.msToUs(bufferMs);
+    public static void onVideo(Player player, int bufferMs) {
+        StartBuffer buffer = sPlayers.get(player);
+
+        if (buffer != null) {
+            buffer.onVideo(bufferMs);
+        }
     }
 
-    static void onLimits(int maxBufferMs) {
-        sMaxUs = C.msToUs(maxBufferMs);
+    static void onPlayerMade(Player player, StartBuffer buffer) {
+        sPlayers.put(player, buffer);
+    }
+
+    void onVideo(int bufferMs) {
+        mVideoUs = C.msToUs(bufferMs);
+    }
+
+    void onLimits(int maxBufferMs) {
+        mMaxUs = C.msToUs(maxBufferMs);
     }
 
     void onPrepared(long nowMs) {
-        mNeededUs = Math.min(sVideoUs, sMaxUs);
+        mNeededUs = Math.min(mVideoUs, mMaxUs);
         mPreparedAtMs = nowMs;
         mIsStart = mNeededUs > 0;
         mStallAtMs = -1;
@@ -102,7 +123,7 @@ public final class StartBuffer {
 
     private boolean isFilled(long bufferedUs, float speed) {
         // As the player's own limits: of the time it plays for, but no more media than it loads ahead
-        long neededUs = Math.min(Util.getMediaDurationForPlayoutDuration(mNeededUs, speed), sMaxUs);
+        long neededUs = Math.min(Util.getMediaDurationForPlayoutDuration(mNeededUs, speed), mMaxUs);
         StartPlaybackCheck.onLoadControl(bufferedUs, neededUs);
 
         return bufferedUs >= neededUs;

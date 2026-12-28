@@ -5,7 +5,6 @@ import android.os.SystemClock;
 import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.Player;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -26,13 +25,7 @@ public class StartBufferTest {
     @Before
     public void setUp() {
         SystemClock.setCurrentTimeMillis(100_000);
-        StartBuffer.onLimits(30_000);
-    }
-
-    @After
-    public void tearDown() {
-        StartBuffer.onVideo(0);
-        StartBuffer.onLimits(30_000);
+        mControl.getStartBuffer().onLimits(30_000);
     }
 
     @Test
@@ -140,7 +133,7 @@ public class StartBufferTest {
      */
     @Test
     public void noMoreThanThePlayerLoads() {
-        StartBuffer.onLimits(10_000);
+        mControl.getStartBuffer().onLimits(10_000);
         open(20_000);
 
         assertFalse(canStart(9_900));
@@ -162,14 +155,45 @@ public class StartBufferTest {
     @Test
     public void aFullBufferPlays() {
         TimedLoadControl full = new TimedLoadControl(new DefaultLoadControl(), 0);
-        StartBuffer.onVideo(10_000);
+        full.getStartBuffer().onVideo(10_000);
         full.onPrepared();
 
         assertTrue(full.shouldStartPlayback(3_000_000, 1f, false));
     }
 
+    /**
+     * A card's preview, opened between a video and its preparing on the playback thread, and the other way round
+     */
+    @Test
+    public void eachPlayersIsItsOwn() {
+        TimedLoadControl preview = new TimedLoadControl(new DefaultLoadControl(), 100_000_000);
+        mControl.getStartBuffer().onVideo(10_000);
+        preview.getStartBuffer().onVideo(0);
+        preview.getStartBuffer().onLimits(5_000);
+        preview.onPrepared();
+        mControl.onPrepared();
+
+        assertFalse(canStart(9_900));
+        assertTrue(canStart(10_000));
+        assertTrue(preview.shouldStartPlayback(2_500_000, 1f, false));
+    }
+
+    /**
+     * Prepared before the one after it: the last one's
+     */
+    @Test
+    public void theLastVideosOfAPlayer() {
+        mControl.getStartBuffer().onVideo(0);
+        mControl.getStartBuffer().onVideo(10_000);
+        mControl.onPrepared();
+        mControl.onPrepared();
+
+        assertFalse(canStart(2_500));
+        assertTrue(canStart(10_000));
+    }
+
     private void open(int bufferMs) {
-        StartBuffer.onVideo(bufferMs);
+        mControl.getStartBuffer().onVideo(bufferMs);
         mControl.onPrepared();
     }
 

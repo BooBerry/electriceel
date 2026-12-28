@@ -15,7 +15,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -298,7 +300,7 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
-     * In the second field of the buttons (1L << 35): saved there, the first, which SmartTube shares, as it was
+     * Saved apart: both fields of the buttons, which upstream shares, as they were
      */
     @Test
     public void theLiveIndicatorAsAButtonIsKept() {
@@ -306,7 +308,7 @@ public class PlayerTweaksDataButtonsTest {
         restart();
 
         assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
-        assertEquals((int) (PlayerTweaksData.PLAYER_BUTTON_DEFAULT >>> 32) | 1 << 3,
+        assertEquals((int) (PlayerTweaksData.PLAYER_BUTTON_DEFAULT >>> 32),
                 Helpers.parseInt(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA), -1));
         assertEquals((int) PlayerTweaksData.PLAYER_BUTTON_DEFAULT, savedButtons());
 
@@ -314,6 +316,67 @@ public class PlayerTweaksDataButtonsTest {
         restart();
 
         assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+    }
+
+    /**
+     * Upstream's stream type (8 of the second field) is the stream type here
+     */
+    @Test
+    public void upstreamsStreamTypeIsTheStreamType() {
+        assertEquals(1L << 35, PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        saveButtons(OLD_BUTTONS);
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "8");
+        getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, ""); // nothing saved by this app
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
+        restart();
+
+        assertButtons(false, true);
+
+        // Synced later too
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        ShadowLooper.shadowMainLooper().idle();
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "8");
+        getPrefs().onProfileDataSynced(Collections.singleton(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertButtons(true, true);
+        restart();
+        assertButtons(true, true);
+    }
+
+    /**
+     * Saved by this app with the live indicator as 8 and the stream type as 16: each is kept, once, and its place in the order
+     */
+    @Test
+    public void theButtonsOfBeforeAreMoved() {
+        for (int old = 0; old < 4; old++) {
+            boolean isLive = (old & 1) != 0;
+            boolean isStreamType = (old & 2) != 0;
+            clearSaved();
+            saveButtons(OLD_BUTTONS);
+            List<Long> order = new ArrayList<>(PlayerButtons.getButtons(PlayerButtons.PLAYER_MODERN));
+            order.remove(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+            order.add(0, 1L << 36);
+            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, Helpers.mergeData(" ", Helpers.mergeList(order)));
+            getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(1 | old << 3));
+            getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false");
+            getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertButtons(isLive, isStreamType);
+            assertEquals(String.valueOf(isStreamType ? 9 : 1), getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+            assertEquals(String.valueOf(isLive), getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA));
+            assertEquals(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE, (long) getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN).get(0));
+
+            restart();
+            assertButtons(isLive, isStreamType);
+        }
+    }
+
+    private static void assertButtons(boolean isLive, boolean isStreamType) {
+        assertEquals(isLive, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+        assertEquals(isStreamType, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
     }
 
     /**
@@ -358,6 +421,9 @@ public class PlayerTweaksDataButtonsTest {
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA);
+        TestAccounts.clearSaved(prefs, PlayerTweaksData.LIVE_BUTTON_DATA);
+        TestAccounts.clearSaved(prefs, PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA);
+        TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
         PlayerTweaksData.resetInstanceForTesting();
     }
 

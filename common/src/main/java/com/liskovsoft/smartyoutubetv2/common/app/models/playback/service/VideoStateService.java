@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -296,10 +297,28 @@ public class VideoStateService implements ProfileChangeListener {
                 return false;
             }
 
+            if (isResetPosition(item)) {
+                return true;
+            }
+
             float percent = item.startTimeSeconds > 0 && item.getDurationMs() > 0
                     ? item.startTimeSeconds * 100_000f / item.getDurationMs() : item.percentWatched;
 
             return percent <= Video.MIN_WATCHED_PERCENT || Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
+        }
+
+        /**
+         * FIX (fork): what a reset tells YouTube (see MediaServiceManager.resetHistoryPosition), rounded: of a clip shorter than 30 s
+         * it's past the little ignored
+         */
+        private boolean isResetPosition(Video item) {
+            if (item.startTimeSeconds > 0) {
+                return item.startTimeSeconds <= MediaServiceManager.RESET_POSITION_SEC;
+            }
+
+            long itemMs = item.getDurationMs() > 0 ? item.getDurationMs() : durationMs;
+
+            return itemMs > 0 && Math.abs(item.percentWatched - MediaServiceManager.RESET_POSITION_SEC * 100_000f / itemMs) <= 1;
         }
 
         @Override

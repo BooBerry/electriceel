@@ -89,6 +89,18 @@ public class AutoQualityTest {
         assertNull(pick(Collections.<MediaTrack>emptyList(), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
     }
 
+    /**
+     * None fits: the best of the smallest size, in either order of the tracks
+     */
+    @Test
+    public void theBestOfTheSmallestWhenNoneFits() {
+        MediaTrack upscale30 = track("313-sr", "vp09.00.51.08", 3840, 2160, 30, 18_000_000);
+        MediaTrack bigger = track("571", "av01.0.17M.08", 7680, 4320, 60, 60_000_000);
+
+        assertSame(VP9_4K60, pick(Arrays.asList(upscale30, bigger, VP9_4K60), 1920, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertSame(VP9_4K60, pick(Arrays.asList(VP9_4K60, bigger, upscale30), 1920, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
     @Test
     public void thePresetIsToldAndSurvivesItsSave() {
         assertTrue(AutoQuality.isAuto(FormatItem.VIDEO_AUTO_QUALITY));

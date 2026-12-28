@@ -151,6 +151,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsAfrDaemonStarted;
     /**
+     * FIX (fork): the daemon's stop for the engine released was put off for a video loaded since: sent if that one doesn't start it (in
+     * PIP, or its format isn't known), else it stayed in the mode of the video before
+     */
+    private boolean mIsAfrStopOwed;
+    /**
      * The AFR waits for the video's frame rate timed till then at most (see SystemClock#uptimeMillis)
      */
     private long mFrameRateWaitEndMs;
@@ -435,7 +440,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // FIX: the AFR daemon's stop for the engine released (see onEngineReleased) isn't sent once a video is loaded: it switched the
         // display back, and the start (see applyAfr) to the video's mode again. FIX (fork): sent for one the AFR isn't applied for.
         if (getPlayerData().isAfrEnabled() && !skipAfr()) {
-            Utils.removeCallbacks(mApplyAfrStop);
+            Utils.removeCallbacks(mApplyAfrStop); // still owed, see mIsAfrStopOwed
         }
 
         // A block left over without a new video (e.g. the same one loaded again): the play state the load skipped for it, and the
@@ -889,10 +894,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     private void applyAfrStopDelayed() {
+        mIsAfrStopOwed = true;
         Utils.postDelayed(mApplyAfrStop, 200);
     }
 
     private void applyAfrStop() {
+        mIsAfrStopOwed = false;
         mIsAfrDaemonStarted = false;
         // Send data to AFR daemon via tvQuickActions app
         TvQuickActions.sendStopAFR(getContext());
@@ -968,6 +975,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 mIsApplyMissed = true;
                 restorePlayback("player hidden");
                 releasePlayback("player hidden");
+
+                if (mIsAfrStopOwed) {
+                    Utils.removeCallbacks(mApplyAfrStop);
+                    applyAfrStop();
+                }
+
                 return;
             }
 
@@ -983,6 +996,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 Utils.removeCallbacks(mApplyAfrStop);
                 TvQuickActions.sendStartAFR(getContext(), videoFormat);
                 mIsAfrDaemonStarted = true;
+                mIsAfrStopOwed = false;
+            } else if (mIsAfrStopOwed) {
+                Utils.removeCallbacks(mApplyAfrStop);
+                applyAfrStopDelayed(); // its format may be a moment late
             }
         } else {
             // FIX (fork): the AFR turned off, or a video it skips: the daemon stayed in the mode of the video before

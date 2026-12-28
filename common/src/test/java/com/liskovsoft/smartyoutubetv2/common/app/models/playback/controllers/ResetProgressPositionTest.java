@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 
@@ -18,7 +19,7 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class ResetProgressPositionTest {
     @Test
-    public void thePositionBeforeTheResetIsNotResumed() throws Exception {
+    public void thePositionBeforeTheResetIsNotResumed() {
         State reset = new State(new Video(), 0, 600_000, 1, 60);
         State atStart = new State(new Video(), 0, 600_000, 1);
         Video item = createLaterItem(360);
@@ -29,22 +30,43 @@ public class ResetProgressPositionTest {
     }
 
     @Test
-    public void aPositionWatchedSinceIsResumed() throws Exception {
+    public void aPositionWatchedSinceIsResumed() {
         State reset = new State(new Video(), 0, 600_000, 1, 60);
 
         assertTrue(VideoStateController.isStateOutdated(reset, createLaterItem(480)));
     }
 
     /**
-     * Of 10 minutes, loaded after the states before it
+     * The 3 s a reset tells YouTube, however short the video: 15 % of 20 s. Watched since isn't.
      */
-    private static Video createLaterItem(int startTimeSeconds) throws Exception {
-        Thread.sleep(5);
+    @Test
+    public void theResetItselfIsKnownOfAShortVideoToo() {
+        for (int durationSec : new int[] {20, 29, 30, 600}) {
+            State reset = new State(new Video(), 0, durationSec * 1_000, 1, 60);
+            assertTrue(durationSec + " s", reset.isProgressReset(createItem(3, durationSec)));
+
+            for (double percent : new double[] {Math.floor(300.0 / durationSec), Math.ceil(300.0 / durationSec)}) {
+                Video item = new Video(); // no duration of its own
+                item.percentWatched = (float) percent;
+                assertTrue(durationSec + " s, " + percent, reset.isProgressReset(item));
+            }
+
+            assertFalse(durationSec + " s", reset.isProgressReset(createItem(durationSec * 8 / 10, durationSec)));
+        }
+
+        assertFalse(new State(new Video(), 0, 20_000, 1, 60).isProgressReset(createItem(6, 20)));
+    }
+
+    /**
+     * Of 10 minutes, told a second after the states
+     */
+    private static Video createLaterItem(int startTimeSeconds) {
+        return createItem(startTimeSeconds, 600);
+    }
+
+    private static Video createItem(int startTimeSeconds, int durationSec) {
         Video item = new Video();
-        item.startTimeSeconds = startTimeSeconds;
-        java.lang.reflect.Field durationMs = Video.class.getDeclaredField("durationMs");
-        durationMs.setAccessible(true);
-        durationMs.set(item, 600_000);
+        item.setProgress(ClipProgress.from(startTimeSeconds * 1_000, durationSec * 1_000, System.currentTimeMillis() + 1_000));
         return item;
     }
 }

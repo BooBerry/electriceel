@@ -5,6 +5,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.Liv
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
+import android.text.TextUtils;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -68,15 +69,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
     /**
      * Makes the live indicator of a live stream (the dot and LIVE) a button while it's behind its live position, the dot grey: pressed,
-     * to the live position, as Next (see VideoStateController). Not on by default: a label only, as it was.
+     * to the live position, as Next (see VideoStateController). Not on by default: a label only, as it was. Electric Eel's: a bit far
+     * from upstream's next ones, saved apart (see LIVE_BUTTON_DATA).
      */
-    public static final long PLAYER_BUTTON_LIVE = 1L << 35;
+    public static final long PLAYER_BUTTON_LIVE = 1L << 62;
     /**
      * Picks SABR or DASH for the video playing, the one it plays with checked (see HQDialogController#onStreamTypeClicked,
-     * VideoLoaderController#pickStreamType). Not on by default. Upstream's is 1L << 35,
-     * the live indicator's here.
+     * VideoLoaderController#pickStreamType). Not on by default.
      */
-    public static final long PLAYER_BUTTON_STREAM_TYPE = 1L << 36;
+    public static final long PLAYER_BUTTON_STREAM_TYPE = 1L << 35;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
@@ -161,6 +162,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String START_BUFFER_DATA = "start_buffer_data";
     /**
+     * FIX (fork): the live indicator as a button (see PLAYER_BUTTON_LIVE), apart from {@link #PLAYER_BUTTONS2_DATA}, which upstream's
+     * devices share: it was 1L << 35 there, upstream's stream type, which was 1L << 36 here. Synced (see SyncedSettings).
+     */
+    static final String LIVE_BUTTON_DATA = "live_button_data";
+    private static final long OLD_BUTTON_LIVE = 1L << 35;
+    private static final long OLD_BUTTON_STREAM_TYPE = 1L << 36;
+    /**
      * The order of the buttons of each player, at its index (see {@link PlayerButtons#PLAYER_CLASSIC}): empty while it was never
      * changed
      */
@@ -192,6 +200,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsTextureViewEnabled;
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
+    private boolean mIsLiveButtonEnabled;
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsDecoderFallbackEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
@@ -464,12 +473,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * Both fields of the buttons, the second from 1L << 32
      */
     private long getPlayerButtons() {
-        return toLong(mPlayerButtons, mPlayerButtons2);
+        return toLong(mPlayerButtons, mPlayerButtons2) | (mIsLiveButtonEnabled ? PLAYER_BUTTON_LIVE : 0);
     }
 
     private void setPlayerButtons(long playerButtons) {
+        mIsLiveButtonEnabled = (playerButtons & PLAYER_BUTTON_LIVE) != 0;
         mPlayerButtons = (int) playerButtons;
-        mPlayerButtons2 = (int) (playerButtons >>> 32);
+        mPlayerButtons2 = (int) ((playerButtons & ~PLAYER_BUTTON_LIVE) >>> 32);
     }
 
     private static long toLong(int first, int second) {
@@ -539,7 +549,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPlayerButtonsOrder.clear();
 
         for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
-            mPlayerButtonsOrder.add(withNewButtons(Helpers.parseLongList(split, player), PlayerButtons.getButtons(player)));
+            List<Long> saved = new ArrayList<>(Helpers.parseLongList(split, player));
+
+            if (isOldLiveButton()) {
+                Collections.replaceAll(saved, OLD_BUTTON_STREAM_TYPE, PLAYER_BUTTON_STREAM_TYPE);
+            }
+
+            mPlayerButtonsOrder.add(withNewButtons(saved, PlayerButtons.getButtons(player)));
         }
     }
 
@@ -1280,6 +1296,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
         // Before anything is saved (addNewDefaultButtons): saving saves it too
         restorePlayerButtonsOrder();
+        mIsLiveButtonEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(LIVE_BUTTON_DATA)), 0, false);
+        moveOldLiveButton();
 
         updateDefaultValues();
         addNewDefaultButtons();
@@ -1312,6 +1330,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsQuickSkipChaptersEnabled
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
+        mPrefs.setProfileData(LIVE_BUTTON_DATA, Helpers.mergeData(mIsLiveButtonEnabled));
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(DECODER_FALLBACK_DATA, Helpers.mergeData(mIsDecoderFallbackEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
@@ -1321,6 +1340,36 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
         mPrefs.setProfileData(START_BUFFER_DATA, Helpers.mergeData(mStartBufferMs));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
+    }
+
+    /**
+     * The buttons were saved by this app before LIVE_BUTTON_DATA: it always saves KEEP_AUDIO_ALIVE_DATA, upstream's never does
+     */
+    private boolean isOldLiveButton() {
+        return TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) && !TextUtils.isEmpty(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA));
+    }
+
+    /**
+     * Once: the bits of then are the ones of now
+     */
+    private void moveOldLiveButton() {
+        if (!isOldLiveButton()) {
+            return;
+        }
+
+        long old = toLong(mPlayerButtons, mPlayerButtons2);
+        long buttons = old & ~(OLD_BUTTON_LIVE | OLD_BUTTON_STREAM_TYPE);
+
+        if ((old & OLD_BUTTON_LIVE) != 0) {
+            buttons |= PLAYER_BUTTON_LIVE;
+        }
+
+        if ((old & OLD_BUTTON_STREAM_TYPE) != 0) {
+            buttons |= PLAYER_BUTTON_STREAM_TYPE;
+        }
+
+        setPlayerButtons(buttons);
+        persistDataInt();
     }
 
     private void updateDefaultValues() {
@@ -1380,7 +1429,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
                 || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
-                || keys.contains(HOLD_STATS_DATA)) {
+                || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA)) {
             onProfileChanged();
         }
     }

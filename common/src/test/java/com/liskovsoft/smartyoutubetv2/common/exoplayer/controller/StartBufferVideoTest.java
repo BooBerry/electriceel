@@ -1,11 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.controller;
 
-import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.SilenceMediaSource;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -20,6 +22,7 @@ import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 import java.lang.reflect.Proxy;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 
@@ -79,20 +82,33 @@ public class StartBufferVideoTest {
 
     @Test
     public void toldAsAVideoIsOpened() {
-        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(RuntimeEnvironment.getApplication());
+        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        SimpleExoPlayer player = createPlayer(initializer);
+        SimpleExoPlayer other = createPlayer(initializer);
 
         try {
             mController.setPlayer(player);
             open();
-            assertEquals(10_000_000L, (long) ReflectionHelpers.getStaticField(StartBuffer.class, "sVideoUs"));
+            assertEquals(10_000_000L, getVideoUs(player));
+            assertEquals(0L, getVideoUs(other));
 
             mVideo.isLive = true;
             open();
-            assertEquals(0L, (long) ReflectionHelpers.getStaticField(StartBuffer.class, "sVideoUs"));
+            assertEquals(0L, getVideoUs(player));
         } finally {
-            StartBuffer.onVideo(0);
             player.release();
+            other.release();
         }
+    }
+
+    private static SimpleExoPlayer createPlayer(ExoPlayerInitializer initializer) {
+        return initializer.createPlayer(RuntimeEnvironment.getApplication(), new DefaultRenderersFactory(RuntimeEnvironment.getApplication()),
+                new DefaultTrackSelector());
+    }
+
+    private static long getVideoUs(SimpleExoPlayer player) {
+        Map<?, ?> players = ReflectionHelpers.getStaticField(StartBuffer.class, "sPlayers");
+        return ReflectionHelpers.getField(players.get(player), "mVideoUs");
     }
 
     private void open() {

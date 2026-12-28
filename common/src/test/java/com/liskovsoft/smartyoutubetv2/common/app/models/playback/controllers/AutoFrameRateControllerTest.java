@@ -1902,6 +1902,49 @@ public class AutoFrameRateControllerTest {
         assertEquals(2, countSent(".START_AFR"));
     }
 
+    /**
+     * The engine released, then a video loaded in PIP before the stop was sent: it's sent still, once, and the video starts the daemon
+     * once shown
+     */
+    @Test
+    public void aVideoLoadedSoonInPipDoesntKeepTheAfrDaemonOn() throws Exception {
+        TestController controller = appliedSetUp(60);
+        controller.onEngineReleased();
+        enterPip(controller);
+
+        controller.onNewVideo(mVideo);
+        controller.onVideoLoaded(mVideo);
+        assertEquals(0, countSent(".STOP_AFR"));
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".START_AFR"));
+        assertEquals(1, countSent(".STOP_AFR"));
+
+        leavePip(controller);
+
+        assertEquals(2, countSent(".START_AFR"));
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * The same, with the video's format not known
+     */
+    @Test
+    public void aVideoLoadedSoonOfNoFormatDoesntKeepTheAfrDaemonOn() throws Exception {
+        TestController controller = appliedSetUp(60);
+        controller.onEngineReleased();
+        mVideoFormat = null;
+
+        controller.onNewVideo(mVideo);
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+        controller.applyAfr();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, countSent(".START_AFR"));
+        assertEquals(1, countSent(".STOP_AFR"));
+    }
+
     private void enterPip(TestController controller) {
         mIsInPip = true;
         controller.mIsPlayerShown = false;

@@ -92,7 +92,9 @@ public final class AutoQuality {
                 continue;
             }
 
-            if (smallest == null || getSize(track.format) < getSize(smallest.format)) {
+            // FIX (fork): the best of that size, not the first
+            if (smallest == null || getSize(track.format) < getSize(smallest.format) || getSize(track.format) == getSize(smallest.format)
+                    && compare(track, smallest, isHdrDisplay, codecOrder, hdrCodecOrder) > 0) {
                 smallest = track;
             }
 

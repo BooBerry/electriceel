@@ -32,6 +32,7 @@ import java.util.UUID;
 
 public class ExoPlayerInitializer {
     private final int mMaxBufferBytes;
+    private int mMaxBufferMs;
     private final PlayerData mPlayerData;
     private final PlayerTweaksData mPlayerTweaksData;
     private VolumeBooster mVolumeBooster;
@@ -66,6 +67,8 @@ public class ExoPlayerInitializer {
         SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector, timedLoadControl);
         // Told when the player buffers with play asked: a hold is let through then (see TimedLoadControl#isStarvedLoad)
         player.addListener(timedLoadControl);
+        timedLoadControl.getStartBuffer().onLimits(mMaxBufferMs);
+        StartBuffer.onPlayerMade(player, timedLoadControl.getStartBuffer());
         // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
         HeapContents.onPlayerMade(player, loadControl.getAllocator());
 
@@ -168,7 +171,7 @@ public class ExoPlayerInitializer {
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
         // Told with a stall while the loading is held (see LoadHolds#addDetails)
         LoadHolds.onLimits(minBufferMs, maxBufferMs);
-        StartBuffer.onLimits(maxBufferMs);
+        mMaxBufferMs = maxBufferMs;
         // What's asked for ahead of a video over SABR (see SabrVodPrefetcher): within the same buffer, its time and its bytes
         DefaultSabrChunkSource.setBufferLimits(maxBufferMs, mMaxBufferBytes);
         // A live stream's start at its head needs a segment more than these (see LiveStartBuffer)
