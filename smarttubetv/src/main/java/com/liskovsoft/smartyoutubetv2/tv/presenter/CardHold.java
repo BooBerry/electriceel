@@ -3,6 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+
+import androidx.core.view.OneShotPreDrawListener;
+
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 
 import java.util.ArrayList;
@@ -90,6 +93,28 @@ public final class CardHold {
         } else {
             mOnShown.add(action);
         }
+    }
+
+    /**
+     * Runs the action once the cards of the items just given to the view show: they're bound in its next layout, so it waits for that
+     * first (see {@link #runWhenShown}). Never when the view is gone by then (e.g. another section).
+     */
+    public void runWhenLaidOutShown(View view, Runnable action) {
+        OneShotPreDrawListener.add(view, () -> {
+            // Its screen is stopped (e.g. behind the player): this comes without a layout, no card is bound till the screen is back
+            if (view.isLayoutRequested()) {
+                runWhenLaidOutShown(view, action);
+                return;
+            }
+
+            runWhenShown(() -> {
+                if (view.isAttachedToWindow()) {
+                    action.run();
+                }
+            });
+        });
+        // A frame even when nothing else changes
+        view.requestLayout();
     }
 
     private Batch getOpenBatch() {

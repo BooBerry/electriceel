@@ -178,6 +178,10 @@ public final class PlayerFailure {
     public PlayerFailure videoId(@Nullable String videoId) {
         mVideoId = videoId;
 
+        if (videoId != null) {
+            updatePlaybackMode(Video.from(videoId));
+        }
+
         return this;
     }
 
@@ -198,9 +202,25 @@ public final class PlayerFailure {
         if (video != null) {
             mVideoId = video.videoId;
             mIsLive = video.isLive;
+            updatePlaybackMode(video);
         }
 
         return this;
+    }
+
+    /**
+     * The settings are taken before the video is known (see #createOfApp), and a music video may have a playback mode of its own
+     */
+    private void updatePlaybackMode(Video video) {
+        if (mSettings == null) {
+            return;
+        }
+
+        try {
+            mSettings.put("playbackMode", DiagnosticsReport.getPlaybackModeOf(mContext, video));
+        } catch (JSONException | RuntimeException e) {
+            // Recorded with the other videos' one
+        }
     }
 
     /**

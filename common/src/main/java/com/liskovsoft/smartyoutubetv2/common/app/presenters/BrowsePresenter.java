@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.BrowseErrors;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HomeLoads;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.PasswordError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
@@ -125,6 +126,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final Map<MediaGroup, Row> mAddedHomeRows = Collections.synchronizedMap(new IdentityHashMap<>());
     // The rows of channels of the last load of Home, with the channel: their cards don't name it (see findAddedHomeRowChannelId)
     private final Map<VideoGroup, String> mAddedHomeRowChannelIds = Collections.synchronizedMap(new IdentityHashMap<>());
+    /**
+     * The load of Home whose rows are shown or come, timed for the submission (see HomeLoads), null when it isn't the section shown
+     */
+    @Nullable
+    private HomeLoads.Recorder mHomeLoad;
+    /**
+     * The load of Home being started, for its rows' sources (see createHomeObserve): not for a load of its content elsewhere
+     */
+    @Nullable
+    private HomeLoads.Recorder mStartingHomeLoad;
+    /**
+     * Another screen is in front (e.g. the player, or a dialog)
+     */
+    private boolean mIsViewPaused;
     private final Runnable mRefreshSection = this::refresh;
     /**
      * Waits for the device's clock to be set after a section failed on its date (see #waitForClock), null when none waits
@@ -234,6 +249,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onViewInitialized() {
         super.onViewInitialized();
 
+        mIsViewPaused = false;
+
         if (getView() == null) {
             return;
         }
@@ -257,6 +274,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onViewPaused() {
         super.onViewPaused();
 
+        mIsViewPaused = true;
+
+        if (mHomeLoad != null) {
+            mHomeLoad.onPaused();
+        }
+
         saveSelectedItems();
 
         // E.g. a video it found is played: the section's pages aren't read behind it, the rest is read when the screen is back (Watch
@@ -270,6 +293,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @Override
     public void onViewResumed() {
         super.onViewResumed();
+
+        mIsViewPaused = false;
 
         if (mIsSearchPaused) {
             mIsSearchPaused = false;
@@ -414,9 +439,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 return youTubeRows;
             }
 
-            return HomeRowOrderer.order(homeRowsData.getHiddenKinds(), homeRowsData.getRows(), youTubeRows,
-                    row -> createAddedHomeRowObserve(row).doOnNext(group -> mAddedHomeRows.put(group, row)));
+            // The first page may wait for any of them
+            HomeLoads.Recorder homeLoad = mStartingHomeLoad;
+
+            return HomeRowOrderer.order(homeRowsData.getHiddenKinds(), homeRowsData.getRows(),
+                    HomeLoads.track(homeLoad, null, HomeLoads.WAIT_YOUTUBE_PAGE, youTubeRows),
+                    row -> HomeLoads.track(homeLoad, null, getHomeRowWait(row), createAddedHomeRowObserve(row))
+                            .doOnNext(group -> mAddedHomeRows.put(group, row)));
         });
+    }
+
+    private static String getHomeRowWait(Row row) {
+        switch (row.type) {
+            case Row.TYPE_SUBSCRIPTIONS:
+                return HomeLoads.WAIT_ROW_SUBSCRIPTIONS;
+            case Row.TYPE_CHANNEL_GROUP:
+                return HomeLoads.WAIT_ROW_CHANNEL_GROUP;
+            default:
+                return HomeLoads.WAIT_ROW_CHANNEL;
+        }
     }
 
     private Observable<MediaGroup> createAddedHomeRowObserve(Row row) {
@@ -1825,6 +1866,17 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        HomeLoads.Recorder homeLoad = section.getId() == MediaGroup.TYPE_HOME ? HomeLoads.begin() : null;
+        mHomeLoad = homeLoad;
+
+        // Loaded behind another screen (e.g. tried again after an error, with the player in front)
+        if (homeLoad != null && mIsViewPaused) {
+            homeLoad.onPaused();
+        }
+
+        // Before the app looks up what to mark and hide in it
+        Observable<List<MediaGroup>> pages = homeLoad != null ? groups.doOnNext(homeLoad::onPage) : groups;
+
         // While it loads, not after: the first video's player can take longer than the section
         MediaServiceManager.instance().warmUpPlaybackOnLoad();
 
@@ -1840,14 +1892,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // The rows of this load share it: a video is kept by the first row that has it
         DuplicateFilter duplicateFilter = DuplicatesData.instance(getContext()).isSectionEnabled(section.getId()) ? new DuplicateFilter() : null;
 
-        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(), VideoCategoryManager.instance(getContext()).resolveGroups(groups), section,
-                        mLateLookups)
+        mStartingHomeLoad = homeLoad;
+        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(),
+                        VideoCategoryManager.instance(getContext()).resolveGroups(pages, homeLoad), section, mLateLookups, homeLoad)
                 // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
                 // kept as they are (see isHiddenRow).
                 .concatMap(mediaGroups -> {
                     List<VideoGroup> rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter);
 
-                    return MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows), this::continueGroupObserve)
+                    return HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_NEXT_PAGES,
+                            MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows), this::continueGroupObserve))
                             .map(filled -> rows);
                 })
                 .subscribe(
@@ -1859,6 +1913,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             }
 
                             getView().showProgressBar(false);
+                            int shownRows = 0;
 
                             for (VideoGroup videoGroup : videoGroups) {
                                 // Hidden as a whole (see createRowGroups): kept by the view, to show when the filters change. Not
@@ -1868,6 +1923,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                     continue;
                                 }
 
+                                if (!videoGroup.showsNoVideo()) {
+                                    shownRows++;
+                                }
+
                                 getView().updateSection(videoGroup);
                                 mBrowseProcessor.process(videoGroup);
                                 MediaServiceManager.instance().warmUpPlaybackIfNeeded(videoGroup);
@@ -1875,11 +1934,26 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                 continueGroupIfNeeded(videoGroup, false);
                             }
 
+                            if (homeLoad != null && homeLoad.onRows(shownRows)) {
+                                getView().runWhenCardsShown(section, homeLoad::onThumbnails);
+                            }
                         },
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
+
+                            if (homeLoad != null) {
+                                homeLoad.onError(error);
+                            }
+
                             handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                        }, () -> {
+                            if (homeLoad != null) {
+                                homeLoad.onComplete();
+                            }
+
+                            handleLoadError(null);
+                        });
+        mStartingHomeLoad = null;
 
         mActions.add(updateAction);
     }
@@ -2227,7 +2301,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void disposeActions() {
+        // Before its lookups are stopped: it was still waiting for them
+        if (mHomeLoad != null) {
+            mHomeLoad.onLeft();
+            mHomeLoad = null;
+        }
+
         RxHelper.disposeActions(mActions);
+
         // The section's cards go with them
         mLateLookups.clear();
         Utils.removeCallbacks(mRefreshSection);
