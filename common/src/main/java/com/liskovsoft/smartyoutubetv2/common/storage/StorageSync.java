@@ -218,6 +218,15 @@ public final class StorageSync {
         return sInstance;
     }
 
+    /**
+     * Whether it's on, without making it (e.g. from another thread than the main one)
+     */
+    public static boolean isEnabled(Context context) {
+        StorageSync sync = sInstance;
+
+        return (sync != null ? sync.mConfig : new StorageConfig(context)).isEnabled();
+    }
+
     public StorageConfig getConfig() {
         return mConfig;
     }

@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -10,6 +12,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.VideoCategory;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HomeLoads;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CategoryFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -276,13 +279,21 @@ public class VideoCategoryManager {
      * Holds each emission until the categories of its videos are known, so the rows are built without the hidden videos
      */
     public Observable<List<MediaGroup>> resolveGroups(Observable<List<MediaGroup>> groups) {
+        return resolveGroups(groups, null);
+    }
+
+    /**
+     * @param homeLoad the load of Home the emissions are of, to time how long they're held for this, null when they're of another section
+     */
+    public Observable<List<MediaGroup>> resolveGroups(Observable<List<MediaGroup>> groups, @Nullable HomeLoads.Recorder homeLoad) {
         if (groups == null) {
             return null;
         }
 
         // The lookups of an emission start while the one before is still held (see HiddenVideoResolver).
         // A row the categories hide isn't dropped: it's kept hidden, to show when they change (see VideoGroup.isCategoryRowHidden).
-        return groups.concatMapEager(mediaGroups -> resolve(mediaGroups).map(unused -> mediaGroups),
+        return groups.concatMapEager(mediaGroups -> HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_CATEGORIES, resolve(mediaGroups))
+                        .map(unused -> mediaGroups),
                 HiddenVideoResolver.MAX_RESOLVING_EMISSIONS, 1);
     }
 

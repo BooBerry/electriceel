@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.leanback.app.RowsSupportFragment;
@@ -385,6 +386,18 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
         }
 
         restorePosition();
+    }
+
+    /**
+     * Runs the action once the cards of the rows just added show, with their thumbnails (see CardHold#runWhenLaidOutShown). Never when the
+     * fragment's view goes first.
+     */
+    public void runWhenCardsShown(Runnable action) {
+        View rows = getVerticalGridView();
+
+        if (rows != null) {
+            mImageHold.runWhenLaidOutShown(rows, action);
+        }
     }
 
     private void restorePosition() {

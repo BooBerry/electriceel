@@ -10,6 +10,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HomeLoads;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MembersData;
@@ -77,11 +78,23 @@ public class HiddenVideoResolver {
      */
     public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
                                                              @Nullable CompositeDisposable lateLookups) {
+        return resolveGroups(context, groups, section, lateLookups, null);
+    }
+
+    /**
+     * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
+     * @param lateLookups as in {@link #resolveGroups(Context, Observable, BrowseSection, CompositeDisposable)}
+     * @param homeLoad the load of Home the emissions are of, to time how long they're held for each lookup, null when they're of another
+     *                 section
+     */
+    public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
+                                                             @Nullable CompositeDisposable lateLookups,
+                                                             @Nullable HomeLoads.Recorder homeLoad) {
         if (groups == null) {
             return null;
         }
 
-        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section, lateLookups).map(unused -> mediaGroups),
+        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section, lateLookups, homeLoad).map(unused -> mediaGroups),
                 MAX_RESOLVING_EMISSIONS, 1);
     }
 
@@ -103,7 +116,7 @@ public class HiddenVideoResolver {
             return null;
         }
 
-        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section, lateLookups)
+        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section, lateLookups, null)
                 .map(unused -> mediaGroup));
     }
 
@@ -115,7 +128,7 @@ public class HiddenVideoResolver {
     }
 
     private static Observable<Boolean> resolve(Context context, List<MediaGroup> mediaGroups, BrowseSection section,
-                                               @Nullable CompositeDisposable lateLookups) {
+                                               @Nullable CompositeDisposable lateLookups, @Nullable HomeLoads.Recorder homeLoad) {
         // No context before the app is initialized (GlobalPreferences)
         if (context == null || mediaGroups == null) {
             return Observable.just(true);
@@ -203,13 +216,17 @@ public class HiddenVideoResolver {
             }
         }
 
-        Observable<Boolean> shortsDates = ShortsDateManager.instance(context).resolve(mediaGroups);
-        Observable<Boolean> streamed = streamedManager.resolve(streamedIds);
+        // Each is timed for the load of Home the page is of, if it's of one
+        Observable<Boolean> shortsDates = HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_SHORTS_DATES,
+                ShortsDateManager.instance(context).resolve(mediaGroups));
+        Observable<Boolean> streamed = HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_STREAMED, streamedManager.resolve(streamedIds));
         MembershipManager membershipManager = MembershipManager.instance(context);
         // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
-        Observable<Boolean> memberships = membershipManager.isNeededFor(mediaGroups) ? membershipManager.resolve() : Observable.just(true);
+        Observable<Boolean> memberships = membershipManager.isNeededFor(mediaGroups) ?
+                HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_MEMBERSHIPS, membershipManager.resolve()) : Observable.just(true);
         Observable<Boolean> subscriptions = isSubscriptionsNeeded(context, section) ?
-                SubscriptionsManager.instance(context).resolve() : Observable.just(true);
+                HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_SUBSCRIPTIONS, SubscriptionsManager.instance(context).resolve()) :
+                Observable.just(true);
 
         // A name both need is held for
         aiSListNames.keySet().removeAll(blockedNames.keySet());
@@ -223,6 +240,7 @@ public class HiddenVideoResolver {
 
         Observable<Boolean> blockedHandles = aiSListManager.resolveHandles(blockedNames);
         AiSListLookups aiSListLookups = new AiSListLookups(context, isAiSListUsed, aiSListNames, aiLabelIds, lateLookups);
+        aiSListLookups.timeFor(homeLoad, mediaGroups);
         // Not longer than AiSListLookups.MAX_HOLD_MS. The names the page is held for come first.
         Observable<Boolean> aiSList = aiSListLookups.hold(blockedHandles);
 
@@ -236,9 +254,11 @@ public class HiddenVideoResolver {
         return Observable.zip(
                 aiSList,
                 // The cards that might be of a blocked channel are told once the ids of their names are known
-                blockedHandles.concatMap(handles -> blockedChannelManager.resolve(blockedCandidates)),
-                collaborationManager.resolve(authors),
-                isWatchLaterEnabled ? watchLaterManager.resolve() : Observable.just(true),
+                HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_BLOCKED_CHANNELS,
+                        blockedHandles.concatMap(handles -> blockedChannelManager.resolve(blockedCandidates))),
+                HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_COLLABORATIONS, collaborationManager.resolve(authors)),
+                isWatchLaterEnabled ? HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_WATCH_LATER, watchLaterManager.resolve()) :
+                        Observable.just(true),
                 shortsDates,
                 streamed,
                 memberships,
