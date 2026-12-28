@@ -1276,18 +1276,17 @@ public class AutoFrameRateControllerTest {
     @Test
     @Config(sdk = 31)
     public void theHoldAtALoadWaitsForTheFrameRateTimedToo() throws Exception {
-        TestController unconfirmed = new TestController(true);
-
-        switchUnreported(unconfirmed);
-
         keepModeSetUp(false);
-        setDisplayRates(60f, 60_000f / 1_001f);
+        AutoFrameRateHelper helper = setDisplayRates(60f, 60_000f / 1_001f);
+        ExoFormatItem format = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false);
+        format.setMeasuredFrameRate(0);
+        // Not reported to the video's mode: they're counted for each (see getUnconfirmedKey)
+        switchUnreported(new TestController(true), helper.getTargetMode(format));
+
         TestController controller = new TestController(true);
         controller.mIsAppAfrActive = true;
         controller.mIsModeSwitchComing = true;
         controller.mSkipApply = true; // the AFR applied (counted only), no switch: the hold times out
-        ExoFormatItem format = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false);
-        format.setMeasuredFrameRate(0);
         mVideoFormat = format;
         mVideo = new Video();
         mPlayWhenReady.clear();
@@ -1456,8 +1455,12 @@ public class AutoFrameRateControllerTest {
      * DisplaySyncHelper#onModeChanged)
      */
     private void switchUnreported(TestController controller) {
+        switchUnreported(controller, MODE_50HZ);
+    }
+
+    private void switchUnreported(TestController controller, Mode mode) {
         for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            controller.onModeStart(MODE_50HZ, false);
+            controller.onModeStart(mode, false);
             ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
             controller.onModeEnd(false);
         }

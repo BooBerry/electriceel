@@ -9,6 +9,11 @@ public enum HostFailure {
      */
     CONNECTION,
     /**
+     * The network or the server said at once that it can't be connected to ("no route to host", "connection refused"): asked again, it
+     * says so again (see SabrCdnSelector#UNREACHABLE_KEEP_MS)
+     */
+    UNREACHABLE,
+    /**
      * A request has no answer yet, and is sent again on another host while it's still waited for (see SabrNextHost#moveToNextHost)
      */
     UNANSWERED,

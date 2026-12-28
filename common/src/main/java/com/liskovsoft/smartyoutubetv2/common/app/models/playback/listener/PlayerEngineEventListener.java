@@ -5,6 +5,7 @@ import android.net.Uri;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.ExoPlaybackException;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
@@ -84,6 +85,13 @@ public interface PlayerEngineEventListener {
      * ErrorFixerController#onMediaRefused). Nothing by default.
      */
     default void onMediaRefused(PlayerFailure failure) {
+        // NOP
+    }
+    /**
+     * SABR's server refused a media request with an error of its own (see SabrProtocolError), and it isn't sent again: as onMediaRefused,
+     * the player fails with it once it has played what it buffered (see ErrorFixerController#onSabrRefused). Nothing by default.
+     */
+    default void onSabrRefused(SabrProtocolError error) {
         // NOP
     }
     /**

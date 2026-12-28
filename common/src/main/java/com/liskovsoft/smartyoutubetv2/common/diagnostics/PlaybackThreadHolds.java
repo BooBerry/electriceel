@@ -12,6 +12,10 @@ import androidx.annotation.VisibleForTesting;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * How long the player's playback thread was held lately (a message of it ran that long, or it was kept from running), and the runtime's
  * garbage collections then: told with frame drops (see #addDetails). 8GM3WZN2: a frame drop's record had the main thread's longest hold
@@ -20,6 +24,10 @@ import org.json.JSONObject;
  * A probe is posted to the playback thread every PROBE_MS, one at a time, from a thread of its own while a player is set (see #start):
  * how late it ran is how long the thread was held before it. The collections are sampled once a second. Kept per second for
  * SECONDS_KEPT.
+ * <p>
+ * A hold of MIN_HOLD_MS or more is kept with where the thread stood in it, for a start (see #take). QES7H56H: two starts did nothing
+ * for 3.1 and 4.0 s after the player was prepared, not even its seek, and a third had enough buffered and began 3.4 s later, all within
+ * 34 s over Bluetooth sound. Most likely the audio output held the thread, and the report couldn't tell.
  */
 public final class PlaybackThreadHolds {
     @VisibleForTesting
@@ -27,6 +35,17 @@ public final class PlaybackThreadHolds {
     private static final long GC_SAMPLE_MS = 1_000;
     @VisibleForTesting
     static final int SECONDS_KEPT = 30;
+    /**
+     * The shortest hold told with a start (see #take)
+     */
+    @VisibleForTesting
+    static final long MIN_HOLD_MS = 500;
+    /**
+     * Held this long, the thread is looked at: before MIN_HOLD_MS is over, so a hold that's told has been seen
+     */
+    private static final long LOOK_AFTER_MS = 300;
+    private static final int MAX_HOLDS = 8;
+    private static final int MAX_FRAMES = 4;
     private static final String[] GC_STATS = {"art.gc.gc-count", "art.gc.gc-time", "art.gc.blocking-gc-count", "art.gc.blocking-gc-time"};
     private static final String[] GC_NAMES = {"count", "timeMs", "blockingCount", "blockingTimeMs"};
     @VisibleForTesting
@@ -45,12 +64,31 @@ public final class PlaybackThreadHolds {
      * When the probe in flight was posted, -1 for none: held now, the thread is late by the time since
      */
     private static long sPostedAtMs = -1;
+    /**
+     * Where the thread stood in the hold going on (see #describe), null when it wasn't looked at
+     */
+    @Nullable
+    private static String sHeldIn;
+    private static final ArrayDeque<Hold> sHolds = new ArrayDeque<>();
     @Nullable
     private static Handler sWatchHandler;
     @Nullable
     private static Handler sPlaybackHandler;
     private static final Runnable sTick = PlaybackThreadHolds::tick;
     private static long sLastGcSampleMs = -1;
+
+    private static final class Hold {
+        final long startMs;
+        final long endMs;
+        @Nullable
+        final String heldIn;
+
+        Hold(long startMs, long endMs, @Nullable String heldIn) {
+            this.startMs = startMs;
+            this.endMs = endMs;
+            this.heldIn = heldIn;
+        }
+    }
 
     static {
         reset();
@@ -75,6 +113,7 @@ public final class PlaybackThreadHolds {
 
         sPlaybackHandler = new Handler(playbackLooper);
         sPostedAtMs = -1;
+        sHeldIn = null;
         sWatchHandler.removeCallbacks(sTick);
         sWatchHandler.post(sTick);
     }
@@ -85,6 +124,7 @@ public final class PlaybackThreadHolds {
     public static synchronized void stop() {
         sPlaybackHandler = null;
         sPostedAtMs = -1;
+        sHeldIn = null;
 
         if (sWatchHandler != null) {
             sWatchHandler.removeCallbacks(sTick);
@@ -110,6 +150,8 @@ public final class PlaybackThreadHolds {
             onGcSample(nowMs, readGcStats());
         }
 
+        lookAtHold(playbackHandler.getLooper().getThread(), nowMs);
+
         synchronized (PlaybackThreadHolds.class) {
             // The one before hasn't run yet: the thread is held, and its lateness grows till it does
             if (sPostedAtMs >= 0) {
@@ -118,6 +160,7 @@ public final class PlaybackThreadHolds {
 
             long postedAtMs = nowMs;
             sPostedAtMs = postedAtMs;
+            sHeldIn = null;
 
             if (!playbackHandler.post(() -> onProbe(postedAtMs, sClock.now()))) {
                 // Its looper quit (the player released)
@@ -127,17 +170,107 @@ public final class PlaybackThreadHolds {
     }
 
     /**
+     * Held for a while: where the thread stands, looked at once a hold
+     */
+    private static void lookAtHold(Thread thread, long nowMs) {
+        long postedAtMs;
+
+        synchronized (PlaybackThreadHolds.class) {
+            postedAtMs = sPostedAtMs;
+
+            if (postedAtMs < 0 || sHeldIn != null || nowMs - postedAtMs < LOOK_AFTER_MS) {
+                return;
+            }
+        }
+
+        String heldIn = describe(thread.getStackTrace());
+
+        synchronized (PlaybackThreadHolds.class) {
+            // Still the same hold: one that ended meanwhile isn't where it is now
+            if (sPostedAtMs == postedAtMs) {
+                sHeldIn = heldIn;
+            }
+        }
+    }
+
+    /**
+     * The innermost frames, MAX_FRAMES at most, the language's own left out, e.g. "AudioTrack.native_release < AudioTrack.release <
+     * DefaultAudioSink.reset < MediaCodecAudioRenderer.onReset": null for none
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describe(StackTraceElement[] stack) {
+        StringBuilder result = new StringBuilder();
+        int count = 0;
+
+        for (StackTraceElement frame : stack) {
+            String className = frame.getClassName();
+
+            if (className.startsWith("java.") || className.startsWith("jdk.") || className.startsWith("sun.")
+                    || className.startsWith("libcore.") || className.startsWith("dalvik.")) {
+                continue;
+            }
+
+            result.append(count > 0 ? " < " : "").append(className.substring(className.lastIndexOf('.') + 1)).append('.')
+                    .append(frame.getMethodName());
+
+            if (++count >= MAX_FRAMES) {
+                break;
+            }
+        }
+
+        return count > 0 ? result.toString() : null;
+    }
+
+    /**
      * A probe posted at a time ran at another, on the playback thread
      */
     @VisibleForTesting
     static synchronized void onProbe(long postedAtMs, long ranAtMs) {
+        long lateMs = Math.max(0, ranAtMs - postedAtMs);
+
         if (sPostedAtMs == postedAtMs) {
             sPostedAtMs = -1;
+
+            if (lateMs >= MIN_HOLD_MS) {
+                sHolds.addLast(new Hold(postedAtMs, ranAtMs, sHeldIn));
+
+                if (sHolds.size() > MAX_HOLDS) {
+                    sHolds.removeFirst();
+                }
+            }
+
+            sHeldIn = null;
         }
 
         int index = indexOf(ranAtMs);
-        long lateMs = Math.max(0, ranAtMs - postedAtMs);
         sLongestMs[index] = Math.max(sLongestMs[index], lateMs);
+    }
+
+    /**
+     * The holds of MIN_HOLD_MS or more between the times, one going on too, cut to them, as stages of a start's buffering (in the clock's
+     * time): its detail where the thread stood, e.g. "in AudioTrack.native_release < AudioTrack.release < …"
+     */
+    static synchronized List<VideoStart.Stage> take(long fromMs, long toMs) {
+        List<Hold> holds = new ArrayList<>(sHolds);
+
+        if (sPostedAtMs >= 0 && toMs - sPostedAtMs >= MIN_HOLD_MS) {
+            holds.add(new Hold(sPostedAtMs, toMs, sHeldIn));
+        }
+
+        List<VideoStart.Stage> result = new ArrayList<>();
+
+        for (Hold hold : holds) {
+            long startMs = Math.max(hold.startMs, fromMs);
+            long endMs = Math.min(hold.endMs, toMs);
+
+            if (endMs > startMs) {
+                result.add(new VideoStart.Stage(VideoStarts.STAGE_PLAYBACK_THREAD, hold.heldIn != null ? "in " + hold.heldIn : null, 1,
+                        startMs, endMs));
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -283,5 +416,7 @@ public final class PlaybackThreadHolds {
         }
 
         sPostedAtMs = -1;
+        sHeldIn = null;
+        sHolds.clear();
     }
 }

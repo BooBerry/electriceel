@@ -58,6 +58,11 @@ public final class Video {
      */
     public String unlocalizedTitle;
     public CharSequence secondTitle;
+    /**
+     * The channel the second title starts with, null when it doesn't or it isn't known, e.g. a card kept from an earlier run (see
+     * MediaItem.getSecondTitleChannel)
+     */
+    public String secondTitleChannel;
     private String metadataTitle;
     private CharSequence metadataSecondTitle;
     public String description;
@@ -205,6 +210,7 @@ public final class Video {
         video.id = item.getId();
         video.title = item.getTitle();
         video.secondTitle = item.getSecondTitle();
+        video.secondTitleChannel = item.getSecondTitleChannel();
         video.category = item.getContentType();
         video.itemType = item.getType();
         video.videoId = item.getVideoId();
@@ -247,6 +253,7 @@ public final class Video {
         video.category = item.category;
         video.itemType = item.itemType;
         video.secondTitle = item.secondTitle;
+        video.secondTitleChannel = item.secondTitleChannel;
         video.videoId = item.videoId;
         video.channelId = item.channelId;
         video.channelHandle = item.channelHandle;
@@ -1094,6 +1101,7 @@ public final class Video {
         video.title = title;
         video.metadataTitle = metadataTitle;
         video.secondTitle = secondTitle;
+        video.secondTitleChannel = secondTitleChannel;
         video.metadataSecondTitle = metadataSecondTitle;
         video.percentWatched = percentWatched;
         video.cardImageUrl = cardImageUrl;

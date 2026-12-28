@@ -34,6 +34,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.RowPresenter.ViewHolder;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.vkay94.dtpv.DoubleTapPlayerAdapter;
 import com.github.vkay94.dtpv.DoubleTapPlayerView;
@@ -164,6 +165,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private LongClickPresenter mCardPresenter;
     private LongClickPresenter mShortsPresenter;
     private LongClickPresenter mChaptersPresenter;
+    /**
+     * The cards of the rows, for this view of the player (see KeptCardPool)
+     */
+    private KeptCardPool mCardPool = new KeptCardPool();
     private Map<Integer, VideoGroupObjectAdapter> mVideoGroupAdapters;
     private final RowContinuation mRowContinuation = new RowContinuation();
     private ExoPlayerController mExoPlayerController;
@@ -254,6 +259,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = super.onCreateView(inflater, container, savedInstanceState);
+        // The view types of its rows' cards are counted anew (see RowsSupportFragment#onViewCreated)
+        mCardPool = new KeptCardPool();
         // A new corner, at full alpha
         mCornerClocksAlpha = -1;
 
@@ -1200,6 +1207,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             @Override
             protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
                 RowPresenter.ViewHolder holder = super.createRowViewHolder(parent);
+                // Before the rows take the first one's for all (see RowsSupportFragment#setupSharedViewPool)
+                if (holder instanceof ListRowPresenter.ViewHolder) {
+                    ((ListRowPresenter.ViewHolder) holder).getGridView().setRecycledViewPool(mCardPool);
+                }
                 onRowViewHolderCreated(holder);
                 return holder;
             }
@@ -1230,6 +1241,17 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mCardPresenter = onCreateCardPresenter(imageHold);
         mShortsPresenter = onCreateShortsPresenter(imageHold);
         mChaptersPresenter = onCreateChaptersPresenter(imageHold);
+    }
+
+    /**
+     * Keeps the cards of the rows for the rows of the next video. The suggestions are all removed as a video ends, and a pool that no
+     * list uses is cleared: every video made all its cards again, in one layout of up to 723 ms while it started (1JG8XFYF).
+     */
+    private static final class KeptCardPool extends RecyclerView.RecycledViewPool {
+        @Override
+        public void clear() {
+            // Only its lists clear it, as the last one of them goes: it goes itself with the view of the player
+        }
     }
 
     protected int getRowFocusZoomFactor() {
@@ -1621,6 +1643,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void openSabr(MediaItemFormatInfo formatInfo) {
         mExoPlayerController.openSabr(formatInfo);
+        onSourceOpened();
     }
 
     @Override
@@ -1631,6 +1654,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
         mExoPlayerController.openDash(formatInfo);
+        onSourceOpened();
+    }
+
+    /**
+     * The player has been given a video, by its formats' own urls or SABR, and starts to load it
+     */
+    protected void onSourceOpened() {
+        // NOP
     }
 
     @Override
@@ -1683,6 +1714,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setResumePositionMs(long positionMs) {
         mExoPlayerController.setResumePositionMs(positionMs);
+    }
+
+    @Override
+    public void setStartPositionMs(long positionMs, boolean isResume) {
+        mExoPlayerController.setStartPositionMs(positionMs, isResume);
     }
 
     @Override

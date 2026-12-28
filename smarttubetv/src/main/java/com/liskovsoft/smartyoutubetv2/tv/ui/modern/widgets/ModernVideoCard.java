@@ -329,7 +329,7 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
      * As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
      */
     private void bindSecondTitle(Video video) {
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.secondTitleChannel);
         mMeta = meta;
         setTextOrHide(mLabel, meta.label);
         setTextOrHide(mLine2, meta.line2);

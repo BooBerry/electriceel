@@ -21,6 +21,8 @@ import org.json.JSONException;
  */
 public final class BrowseErrors {
     public static final String KIND_BROWSE_ERROR = "browse_error";
+    static final String DETAIL_TOLD = "told";
+    static final String DETAIL_SECTION = "section";
     /**
      * The last /next ended this long before the error at most: told with it (see #create), likely the error's own
      */
@@ -50,13 +52,13 @@ public final class BrowseErrors {
         // The sections are loaded with the app's OkHttp client (see OkHttpManager), not the player's engine
         PlayerFailure failure = PlayerFailure.createOfApp(context, KIND_BROWSE_ERROR).error(error);
         String told = ErrorMessages.describe(error);
-        failure.detail("told", told);
+        failure.detail(DETAIL_TOLD, told);
         // How the told host's server answered (see ErrorAnswers): its code alone said nothing of the answer, nor of whether a 401's
         // authorization was made again (835A3C7V #2)
         failure.detail("answer", Scrubber.scrub(getAnswer(told)));
 
         if (section != null) {
-            failure.detail("section", section.getData() != null ? "pinned" : section.getTitle());
+            failure.detail(DETAIL_SECTION, section.getData() != null ? "pinned" : section.getTitle());
             failure.detail("sectionId", section.getId());
         }
 

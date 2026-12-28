@@ -811,6 +811,10 @@ final class SabrVodPrefetcher {
         private boolean isDone;
         private boolean isCanceled;
         private boolean isAwaitingRoom;
+        /**
+         * For the diagnostics, the playback's it was asked for in
+         */
+        private final SabrAheadLog.Requests log = SabrAheadLog.getPrefetched();
         @Nullable private IOException error;
 
         Fetch(long sequenceNumber, long responseBytes, DataSpec dataSpec, Allocator allocator, Speed speed, Room room) {
@@ -826,6 +830,7 @@ final class SabrVodPrefetcher {
             MeteredDataSource dataSource = new MeteredDataSource(upstream, speed);
             long startMs = SystemClock.elapsedRealtime();
             IOException failure = null;
+            log.onAsked(dataSpec.uri.getHost());
 
             try {
                 dataSource.open(dataSpec);
@@ -834,6 +839,7 @@ final class SabrVodPrefetcher {
 
                 while (!isCanceled() && (read = dataSource.read(buffer, 0, buffer.length)) != C.RESULT_END_OF_INPUT) {
                     append(buffer, read);
+                    log.onBytes(read);
 
                     if (!room.hasRoomFor(this)) {
                         dataSource.pause(); // it isn't loading while it waits
@@ -860,6 +866,7 @@ final class SabrVodPrefetcher {
                     // read already
                 }
 
+                log.onEnded(failure == null && !isCanceled(), SystemClock.elapsedRealtime() - startMs);
                 finish(failure);
             }
         }

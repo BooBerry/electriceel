@@ -23,10 +23,12 @@ public final class StreamRefreshes {
     @VisibleForTesting
     static final long TOLD_MS = 10 * 60_000;
     /**
-     * Why: due before the streams expire while it plays, or played again after a pause close to their expiry
+     * Why: due before the streams expire while it plays, played again after a pause close to their expiry, or the server asking for a
+     * poToken they began without
      */
     public static final String TRIGGER_EXPIRY = "expiry";
     public static final String TRIGGER_RESUME = "resume";
+    public static final String TRIGGER_POTOKEN = "poToken";
     /**
      * How it went: the player plays on with the streams fetched again, they came for another client (the player can't play on with
      * those), they couldn't be fetched, or the player refused them
@@ -64,7 +66,7 @@ public final class StreamRefreshes {
     /**
      * Its streams are fetched again (see VideoLoaderController#refreshStreams)
      *
-     * @param trigger TRIGGER_EXPIRY or TRIGGER_RESUME
+     * @param trigger TRIGGER_EXPIRY, TRIGGER_RESUME or TRIGGER_POTOKEN
      */
     public static synchronized void onStart(String videoId, @Nullable String client, String trigger) {
         sLast = new Refresh(videoId, client, trigger, sClock.now());

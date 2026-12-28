@@ -72,6 +72,12 @@ public final class PlaybackHealth {
      */
     private static final int MAX_DROPS_UNFIXED_RETRIES = 1;
     /**
+     * Drops reported again this long after a report with no fix went on, as a decoder too slow for the rate does, which skips to a
+     * keyframe every few seconds (see #getDropsAgainMs). Later, they're another moment's: Z1EQX261 #4, one skip 8.5 min and 25,000
+     * frames after the last, lowered the format.
+     */
+    public static final long DROPS_AGAIN_MS = 30_000;
+    /**
      * This near the video's end, its picture may stay on its last frame (see #onSample)
      */
     private static final long END_SLACK_MS = 500;
@@ -107,6 +113,17 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long CATCH_UP_MAX_MS = 5_000;
+    /**
+     * A stall this long while it plays: its resume is a catch-up as a seek's is (see #onResumed). R2CZKTF9 #34: 69 of 74 frames of
+     * 4K60 dropped in the 0.5 s after a 14 s stall, with none of the 553 before it, went to another codec and an engine restart.
+     */
+    @VisibleForTesting
+    static final long CATCH_UP_STALL_MS = 2_000;
+    /**
+     * What a renderer still drops once a hold is over, before it's caught up: more than the hold's frames and this long of them are the
+     * decoder's own (see #isMoreThanHold)
+     */
+    private static final long HOLD_CATCH_UP_MS = 1_500;
     /**
      * The position went back this far or more between two samples while it played, with no seek between them: the audio clock started
      * over from earlier media (see #getClockBackMs)
@@ -224,6 +241,11 @@ public final class PlaybackHealth {
      */
     private long mClockStillAtMs = -1;
     /**
+     * Of that stand: how long it was, and the frames dropped before it, -1 when unknown (see #isMoreThanHold)
+     */
+    private long mClockStoodMs;
+    private long mClockStillDropped = -1;
+    /**
      * When the picture had last stood still STILL_PICTURE_MS or more while it played, whatever the clock did (see
      * #isDropsAtStillOrLate), -1 for not in this attempt. How long it has now.
      */
@@ -276,6 +298,14 @@ public final class PlaybackHealth {
      * Frame drops that got no fix and counted again (see #onDropsUnfixed), of the format tried
      */
     private int mDropsUnfixedRetries;
+    /**
+     * When the last report with no fix was, -1 for none
+     */
+    private long mDropsUnfixedAtMs = -1;
+    /**
+     * When it began to buffer while it played, -1 while it doesn't (see CATCH_UP_STALL_MS)
+     */
+    private long mBufferingAtMs = -1;
     /**
      * Played with a video format and no surface, the player's screen in front (see #onSample)
      */
@@ -873,7 +903,12 @@ public final class PlaybackHealth {
             mPictureStillMs = isStill ? mPictureStillMs + elapsedMs : 0;
 
             if (isClockStill) {
+                if (clockStillMs <= 0 || mClockStillAtMs < 0) {
+                    mClockStillDropped = sample.droppedFrames;
+                }
+
                 mClockStillAtMs = sample.nowMs;
+                mClockStoodMs = mClockStillMs;
             }
 
             if (mPictureStillMs >= STILL_PICTURE_MS) {
@@ -958,7 +993,12 @@ public final class PlaybackHealth {
                     && sample.renderedFrames > mCatchUpRendered;
             // Past its time, still dropping: still catching up, for a while (see CATCH_UP_MAX_MS)
             boolean isStillDropping = mCatchUpDropped >= 0 && sample.droppedFrames > mCatchUpDropped && sample.nowMs < mCatchUpMaxMs;
-            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping);
+            // Nothing put out yet: it decodes from the keyframe to the position, and drops what it's late for once it's there. 769BGYCD
+            // #1-#3: the picture turned on 3.8 s into a segment, no frame for 2.0 s, then 34 of 36 and 158 of 170 dropped, and the
+            // format was lowered for the rest of the video.
+            boolean isYetToShow = mCatchUpDropped >= 0 && sample.droppedFrames == mCatchUpDropped
+                    && sample.renderedFrames == mCatchUpRendered && sample.nowMs < mCatchUpMaxMs;
+            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping || isYetToShow);
             mCatchUpDropped = sample.droppedFrames;
             mCatchUpRendered = sample.renderedFrames;
             mCatchUpEndMs = isCatchingUp ? mCatchUpEndMs : -1;
@@ -1168,6 +1208,17 @@ public final class PlaybackHealth {
     }
 
     /**
+     * It buffers to play (see #onInterrupted): how long is told at its resume (see CATCH_UP_STALL_MS)
+     */
+    public void onBuffering(long nowMs) {
+        if (mBufferingAtMs < 0) {
+            mBufferingAtMs = nowMs;
+        }
+
+        onInterrupted(RESUMED_BY_BUFFERING);
+    }
+
+    /**
      * It stopped playing: one of the RESUMED_BY_ kinds. Till it plays again, the one more likely to have started the audio clock over
      * is kept.
      */
@@ -1197,6 +1248,7 @@ public final class PlaybackHealth {
         // after the start's seek, or after it played.
         mSeekMs = -1;
         mBufferedInPause = false;
+        mBufferingAtMs = -1;
         mCatchUpEndMs = -1;
         mCatchUpDropped = -1;
         mCatchUpRendered = -1;
@@ -1216,6 +1268,7 @@ public final class PlaybackHealth {
      */
     public boolean onStarted(long nowMs) {
         mInterruption = null;
+        mBufferingAtMs = -1;
         mBufferedInPause = false;
         endResume();
 
@@ -1246,12 +1299,15 @@ public final class PlaybackHealth {
         // Its decoder catches up from the new position: what the renderer drops meanwhile isn't frames it can't keep up with. 1440p60
         // VP9 dropped 44 of 76 frames in the 1.35 s after a seek's resume, 12 in the 47 s before. So does one that buffered while
         // paused: its renderers weren't ready, and start again from where they are. FC57NGEA #1: 74 frames dropped in the 0.5 s after
-        // a 2 s pause with buffering in it, 14 in the 5847 rendered before; reported, and a second such report lowers the format.
-        if (mSeekMs >= 0 && nowMs - mSeekMs <= SEEK_RESUME_MS || mBufferedInPause) {
+        // a 2 s pause with buffering in it, 14 in the 5847 rendered before; reported, and a second such report lowers the format. And
+        // one after a long stall (see CATCH_UP_STALL_MS).
+        if (mSeekMs >= 0 && nowMs - mSeekMs <= SEEK_RESUME_MS || mBufferedInPause
+                || mBufferingAtMs >= 0 && nowMs - mBufferingAtMs >= CATCH_UP_STALL_MS) {
             startCatchUp(nowMs);
         }
 
         mBufferedInPause = false;
+        mBufferingAtMs = -1;
     }
 
     /**
@@ -1320,10 +1376,20 @@ public final class PlaybackHealth {
      * Proeletronic box's start drops went to FrameDropCodecs as the codec's.
      */
     public boolean isDropsAtStillOrLate(long nowMs) {
+        return isDropsAtStillOrLate(nowMs, 0);
+    }
+
+    /**
+     * @param framesPerSecond the video's, at the playback's speed: the drops are weighed against how long the hold was with it (see
+     *                        #isMoreThanHold), 0 or less when unknown
+     */
+    public boolean isDropsAtStillOrLate(long nowMs, float framesPerSecond) {
         long fromMs = nowMs - getDropsWindowMs(nowMs);
+        long dropped = getDroppedInWindow();
 
         for (long[] late : mLateSamples) {
-            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS && !isDropsBefore(late[0])) {
+            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS && !isDropsBefore(late[0])
+                    && !isMoreThanHold(dropped, late[1], framesPerSecond)) {
                 return true;
             }
         }
@@ -1333,7 +1399,36 @@ public final class PlaybackHealth {
         boolean isPictureStillAtHold = mPictureStillAtMs >= 0 && mPictureStillAtMs >= fromMs && !isDropsRepeatedSkips()
                 && !isDropsBefore(mPictureStillAtMs);
 
-        return isPictureStillAtHold || isDropsAfterStillClock(nowMs) && !isDropsBefore(mClockStillAtMs);
+        if (isPictureStillAtHold) {
+            return true;
+        }
+
+        // Since the clock stood, not in the window alone: it begins where a catch-up ended. 66RYAMN4 #1: 181 of 209 frames dropped in the
+        // 5.8 s after a stand of 0.5 s at the start, 35 of them in the window, let go as the stand's; the format it couldn't play was
+        // lowered 22 s and 650 frames later.
+        long[] last = mFrames.peekLast();
+        long droppedSince = last != null && mClockStillDropped >= 0 ? Math.max(dropped, last[2] - mClockStillDropped) : dropped;
+
+        return isDropsAfterStillClock(nowMs) && !isDropsBefore(mClockStillAtMs)
+                && !isMoreThanHold(droppedSince, mClockStoodMs, framesPerSecond);
+    }
+
+    /**
+     * The frames dropped in the window (see #getDropsWindow)
+     */
+    public long getDroppedInWindow() {
+        long[] first = mFrames.peekFirst();
+        long[] last = mFrames.peekLast();
+
+        return first != null && last != null ? last[2] - first[2] : 0;
+    }
+
+    /**
+     * More frames were dropped than a hold this long can have made late, with HOLD_CATCH_UP_MS to catch up: they went on after it, and
+     * are the decoder's own. False when the video's rate isn't known.
+     */
+    public static boolean isMoreThanHold(long dropped, long holdMs, float framesPerSecond) {
+        return framesPerSecond > 0 && dropped > (Math.max(0, holdMs) + HOLD_CATCH_UP_MS) * framesPerSecond / 1_000;
     }
 
     /**
@@ -1455,11 +1550,23 @@ public final class PlaybackHealth {
      * 28DKREDG #1 (3067 in 48 s), 0MN3HFCF #1 (205 of 761 in 10 s till the user changed the format by hand).
      */
     public void onDropsUnfixed() {
-        if (mDropsUnfixedRetries >= MAX_DROPS_UNFIXED_RETRIES) {
+        onDropsUnfixed(-1, false);
+    }
+
+    /**
+     * @param nowMs -1 when not known
+     * @param isOneSkip they were one skip to a keyframe (see #isDropsOneSkip), another moment's than the last report's: drops that go
+     *                  on after it are still to be told, however many reports came before
+     */
+    public void onDropsUnfixed(long nowMs, boolean isOneSkip) {
+        boolean isAnotherMoment = isOneSkip && getDropsAgainMs(nowMs) > DROPS_AGAIN_MS;
+
+        if (mDropsUnfixedRetries >= MAX_DROPS_UNFIXED_RETRIES && !isAnotherMoment) {
             return;
         }
 
-        mDropsUnfixedRetries++;
+        mDropsUnfixedAtMs = nowMs;
+        mDropsUnfixedRetries = isAnotherMoment ? MAX_DROPS_UNFIXED_RETRIES : mDropsUnfixedRetries + 1;
         mReported.remove(KIND_FRAME_DROPS);
         mFrames.clear();
     }
@@ -1535,6 +1642,13 @@ public final class PlaybackHealth {
      */
     public boolean isDropsReportedAgain() {
         return mDropsUnfixedRetries > 0;
+    }
+
+    /**
+     * How long after the last report with no fix (see DROPS_AGAIN_MS), -1 for none or not known
+     */
+    public long getDropsAgainMs(long nowMs) {
+        return mDropsUnfixedRetries > 0 && mDropsUnfixedAtMs >= 0 && nowMs >= 0 ? Math.max(0, nowMs - mDropsUnfixedAtMs) : -1;
     }
 
     /**
@@ -1849,7 +1963,10 @@ public final class PlaybackHealth {
         mDropsAtHoldAtMs = -1;
         mDropsHoldRearmAtMs = -1;
         mDropsUnfixedRetries = 0;
+        mDropsUnfixedAtMs = -1;
         mClockStillAtMs = -1;
+        mClockStoodMs = 0;
+        mClockStillDropped = -1;
         mPictureStillAtMs = -1;
         mPictureStillMs = 0;
         endCrawl();

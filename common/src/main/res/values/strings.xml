@@ -397,24 +397,36 @@
     <string name="msg_mode_switch_error">Can\'t switch display mode to \"%s\"</string>
     <string name="msg_player_error">Player error occurred %s. Restarting playback…</string>
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
-    <string name="msg_attestation_sign_in">YouTube stopped this video on every client to check that you\'re not a bot. Sign in to play it.</string>
+    <!-- The player's title, one line, and a toast: about 70 letters. msg_attestation_wall is the same. Android cuts a toast to two lines
+    while the app is in the background. -->
+    <string name="msg_attestation_sign_in">Sign in to play this video: YouTube checks that you\'re not a bot.</string>
+    <!-- A toast. The player's title is msg_attestation_sign_in meanwhile. -->
     <string name="msg_bot_check_vpn">YouTube stopped this video on every client to check that you\'re not a bot. Sign in, or turn off the VPN, to play it.</string>
     <string name="msg_protected_media">This video is DRM-protected and can\'t be played in this app.</string>
     <string name="msg_no_playable_video">This device can\'t decode this video\'s picture, so only its sound plays.</string>
-    <!-- The name of the setting that may show it, "Unlock all video formats". Android cuts a message at two lines, about 75 characters. -->
+    <!-- The name of the setting that may show it, "Unlock all video formats". About 75 characters: Android cuts a toast to two lines
+    while the app is in the background. -->
     <string name="msg_no_playable_video_locked">This device can\'t decode the picture. Try \"%s\".</string>
     <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
     <string name="msg_servers_unreachable">This video\'s servers can\'t be reached from this network right now. Trying again…</string>
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
-    <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
-    <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p". Two lines at most: Android cuts the rest of
+    a toast while the app is in the background. -->
+    <string name="msg_too_slow_for_minimum">Connection too slow for %2$s (%1$s): lower the minimum resolution.</string>
+    <!-- The connection's speed, e.g. "1.2 Mbps", the minimum resolution set, e.g. "720p", and the quality it plays at, e.g. "480p". Two
+    lines at most: Android cuts the rest of a toast while the app is in the background. -->
+    <string name="msg_playing_below_minimum">Playing at %3$s: the connection (%1$s) is too slow for %2$s.</string>
+    <!-- "Android System WebView" is the name of a system app. It and the two after it: two lines at most, as above. -->
+    <string name="msg_no_webview_sign_in">Sign in to watch in full: this device has no Android System WebView.</string>
+    <string name="msg_no_webview">Install or enable Android System WebView: videos stop without it.</string>
+    <string name="msg_device_sound_failing">Restart the device: its sound is failing and may soon stop.</string>
     <string name="msg_drops_at_minimum">%1$s at %2$s drops frames on this device. %3$s would play smoothly, but it\'s below the minimum resolution (%4$s): lower it in the player\'s Video settings, or the speed.</string>
     <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
     <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
     <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
     <string name="msg_server_unreachable">The video server can\'t be reached: %s. YouTube itself answers, so your network, a proxy or a VPN may be blocking it. Trying again…</string>
     <string name="msg_internet_unreachable">Neither the video server nor YouTube can be reached: %s. Your internet connection may be down. Trying again…</string>
-    <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
+    <string name="msg_attestation_wall">Try this video again later: YouTube checks that you\'re not a bot.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
     <string name="player_sleep_timer">Sleep timer</string>
@@ -817,7 +829,7 @@
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
     <string name="update_error">Update error</string>
     <string name="update_try_again_later">try again later</string>
-    <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
+    <!-- A toast: while the app is in the background, Android 12 and up show 2 lines at most, about 105 characters on a 1080p TV -->
     <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>

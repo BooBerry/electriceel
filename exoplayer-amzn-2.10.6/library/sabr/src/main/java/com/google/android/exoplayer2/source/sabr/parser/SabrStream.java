@@ -500,6 +500,13 @@ public class SabrStream {
         return processor.getLiveHeadSequenceNumber();
     }
 
+    /**
+     * Its media time, -1 before the server says
+     */
+    public long getLiveHeadTimeMs() {
+        return processor.getLiveHeadTimeMs();
+    }
+
     public void reset(int iTag) {
         processor.reset(iTag);
     }
