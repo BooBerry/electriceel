@@ -136,6 +136,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
         // The channels can be updated with nothing else of the app running
         HomeScreenPlaylistsData.registerChannelsSource(this);
+        HomeScreenPlaylistsData.updateChannelsOnLauncher(this);
         // The system's global search too: "Disable search history" is for its searches as well
         GlobalSearchHistory.init(this);
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)

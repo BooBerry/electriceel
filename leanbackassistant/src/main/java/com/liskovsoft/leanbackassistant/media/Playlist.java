@@ -15,6 +15,7 @@
 package com.liskovsoft.leanbackassistant.media;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.tvprovider.media.tv.TvContractCompat;
 
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
@@ -49,7 +50,9 @@ public final class Playlist {
     private String mAccountId;
     private final GroupCallback mCallback;
     private final boolean mIsDefault;
+    private boolean mIsShownEmpty;
     private static final int MIN_PLAYLIST_SIZE = 40;
+    private static final int MAX_NEXT_PAGES = 3;
 
     public Playlist(String name, String playlistId, GroupCallback callback) {
         this(name, playlistId, callback, false);
@@ -75,6 +78,9 @@ public final class Playlist {
         return mName;
     }
 
+    /**
+     * @return empty when there are none, null when they can't be loaded
+     */
     public List<Clip> getClips() {
         if (mClips == null || mClips.isEmpty()) {
             mClips = createClips();
@@ -96,6 +102,18 @@ public final class Playlist {
      */
     public boolean isDefault() {
         return mIsDefault;
+    }
+
+    /**
+     * The user empties it (e.g. a playlist): its channel is emptied too. Any other is never empty for long: its channel keeps the videos
+     * it has.
+     */
+    public boolean isShownEmpty() {
+        return mIsShownEmpty;
+    }
+
+    public void setShownEmpty(boolean isShownEmpty) {
+        mIsShownEmpty = isShownEmpty;
     }
 
     public boolean isChannelPublished() {
@@ -179,37 +197,50 @@ public final class Playlist {
 
         ServiceManager service = YouTubeServiceManager.instance();
         ContentService contentService = service.getContentService();
-        MediaGroup selectedGroup = mCallback.call(contentService);
+        List<MediaItem> mediaItems = getMediaItems(contentService, mCallback.call(contentService));
 
-        if (selectedGroup != null) {
-            List<MediaItem> mediaItems = selectedGroup.getMediaItems();
-            List<Clip> clips;
+        return mediaItems != null ? convertToClips(mediaItems) : null;
+    }
 
-            if (mediaItems != null && !mediaItems.isEmpty()) {
-                for (int i = 0; i < 3; i++) {
-                    if (mediaItems.size() >= MIN_PLAYLIST_SIZE) {
-                        break;
-                    }
-
-                    MediaGroup mediaGroup = contentService.continueGroup(selectedGroup);
-                    if (mediaGroup == null || mediaGroup.getMediaItems() == null) {
-                        break;
-                    }
-                    mediaItems.addAll(mediaGroup.getMediaItems());
-                }
-
-                // Fix duplicated items inside ATV channels???
-                Helpers.removeDuplicates(mediaItems);
-
-                clips = convertToClips(mediaItems);
-            } else {
-                clips = new ArrayList<>();
-            }
-
-            return clips;
+    /**
+     * Of the group and its next pages, till there are MIN_PLAYLIST_SIZE
+     *
+     * @return empty when the group has none, null when that isn't known: it can't be loaded, or a next page can't
+     */
+    @Nullable
+    @VisibleForTesting
+    static List<MediaItem> getMediaItems(ContentService contentService, @Nullable MediaGroup group) {
+        if (group == null) {
+            return null;
         }
 
-        return null;
+        List<MediaItem> result = new ArrayList<>();
+        MediaGroup page = group;
+        addMediaItems(result, page);
+
+        for (int i = 0; i < MAX_NEXT_PAGES && result.size() < MIN_PLAYLIST_SIZE && page.getNextPageKey() != null; i++) {
+            MediaGroup nextPage = contentService.continueGroup(page);
+
+            if (nextPage == null) {
+                break;
+            }
+
+            page = nextPage;
+            addMediaItems(result, page);
+        }
+
+        // Fix duplicated items inside ATV channels???
+        Helpers.removeDuplicates(result);
+
+        return result.isEmpty() && page.getNextPageKey() != null ? null : result;
+    }
+
+    private static void addMediaItems(List<MediaItem> result, MediaGroup page) {
+        List<MediaItem> mediaItems = page.getMediaItems();
+
+        if (mediaItems != null) {
+            result.addAll(mediaItems);
+        }
     }
 
     @SuppressWarnings("RestrictedApi")

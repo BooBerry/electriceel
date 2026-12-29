@@ -33,7 +33,7 @@ import okhttp3.Response;
 
 /**
  * Which images of i.ytimg.com are there (see WidescreenThumbnail#ofHighRes): a HEAD request each, all at once, whose answers are kept
- * while the process lives, so a video is asked of once and not at each update of the channels (every 15 minutes). A missing one is
+ * while the process lives, so a video is asked of once and not at each update of the channels (every few minutes). A missing one is
  * asked again after MISSING_RECHECK_MS: a new video gets its hq720 once YouTube has made its HD.
  * <p>
  * A request that tells neither (no connection, no answer by WAIT_MS, an error answer) pauses the requests for PAUSE_MS, the images
@@ -49,7 +49,7 @@ public final class ThumbnailCheck implements WidescreenThumbnail.Check {
     @VisibleForTesting
     static final long MISSING_RECHECK_MS = 6 * 60 * 60 * 1_000L;
     /**
-     * Longer than a run (see UpdateRunLimit#MAX_RUN_MS), shorter than the time to the next
+     * Longer than a run (see UpdateRunLimit#MAX_RUN_MS), and than the time to the next one: with no answer lately, that one doesn't ask
      */
     @VisibleForTesting
     static final long PAUSE_MS = 10 * 60 * 1_000L;

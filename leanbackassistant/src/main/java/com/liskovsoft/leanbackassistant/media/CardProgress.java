@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 
 /**
  * The progress of a card of a home screen channel, kept in the card's intent: YouTube's, told with the row, and the player's, told as the
- * video was left. The card shows the later one. The row is published again every 15 minutes, and YouTube may still tell the older place
+ * video was left. The card shows the later one. The row is updated every few minutes, and YouTube may still tell the older place
  * then (or never tell the new one, e.g. with the history paused): the same place told again isn't a later one.
  */
 public final class CardProgress {
