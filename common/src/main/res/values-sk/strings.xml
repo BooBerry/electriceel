@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Žiadny</string>
     <string name="dialog_remove_account">Odstrániť účet</string>
     <string name="dialog_add_account">Pridať účet</string>
+    <string name="web_sign_in">Webové prihlásenie (na vychválenie)</string>
+    <string name="web_signed_in">%s (prihlásené)</string>
+    <string name="web_sign_out">Odhlásiť webové prihlásenie na tomto zariadení</string>
+    <string name="web_sign_in_no_webview">Nainštalujte alebo povoľte Android System WebView: toto prihlásenie ho potrebuje.</string>
+    <string name="web_sign_in_gone">Prihlásenie sa zavrelo: WebView prestal fungovať</string>
+    <string name="hype">Vychváliť</string>
+    <string name="hype_needs_sign_in">Vychválenie vyžaduje webové prihlásenie: Nastavenia &gt; Účty</string>
+    <string name="hype_confirm">Vychváliť (nedá sa vrátiť späť): %s</string>
+    <string name="hype_sent">Vychválené: %s</string>
+    <string name="hype_unknown">Nie je známe, či sa vychválenie započítalo: %s</string>
     <string name="default_lang">Predvolené</string>
     <string name="original_lang">Originálny</string>
     <string name="dialog_select_language">Jazyk</string>

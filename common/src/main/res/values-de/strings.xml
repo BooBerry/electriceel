@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Keine</string>
     <string name="dialog_remove_account">Abmelden</string>
     <string name="dialog_add_account">Anmelden</string>
+    <string name="web_sign_in">Web-Login (fürs Hypen)</string>
+    <string name="web_signed_in">%s (angemeldet)</string>
+    <string name="web_sign_out">Vom Web-Login auf diesem Gerät abmelden</string>
+    <string name="web_sign_in_no_webview">Installieren oder aktivieren Sie Android System WebView: Diese Anmeldung benötigt es.</string>
+    <string name="web_sign_in_gone">Die Anmeldung wurde geschlossen: WebView wurde beendet</string>
+    <string name="hype">Hypen</string>
+    <string name="hype_needs_sign_in">Zum Hypen ist der Web-Login nötig: Einstellungen &gt; Konten</string>
+    <string name="hype_confirm">Hypen (nicht widerrufbar): %s</string>
+    <string name="hype_sent">Gehypt: %s</string>
+    <string name="hype_unknown">Es ist nicht bekannt, ob der Hype gezählt hat: %s</string>
     <string name="default_lang">Standard</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Sprache</string>

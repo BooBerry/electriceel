@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Hiçbiri</string>
     <string name="dialog_remove_account">Oturumu kapat</string>
     <string name="dialog_add_account">Oturum aç</string>
+    <string name="web_sign_in">Web girişi (Hype için)</string>
+    <string name="web_signed_in">%s (oturum açık)</string>
+    <string name="web_sign_out">Bu cihazda web girişi oturumunu kapat</string>
+    <string name="web_sign_in_no_webview">Android System WebView\'u yükleyin veya etkinleştirin: bu giriş için gereklidir.</string>
+    <string name="web_sign_in_gone">Giriş kapandı: WebView durdu</string>
+    <string name="hype">Hype</string>
+    <string name="hype_needs_sign_in">Hype için web girişi gerekir: Ayarlar &gt; Hesaplar</string>
+    <string name="hype_confirm">Hype (geri alınamaz): %s</string>
+    <string name="hype_sent">Hype edildi: %s</string>
+    <string name="hype_unknown">Hype\'ın sayılıp sayılmadığı bilinmiyor: %s</string>
     <string name="default_lang">Varsayılan</string>
     <string name="original_lang">Orijinal</string>
     <string name="dialog_select_language">Uygulama dili</string>

@@ -60,6 +60,16 @@
   <string name="dialog_account_none">Ingen</string>
   <string name="dialog_remove_account">Log ud</string>
   <string name="dialog_add_account">Log ind</string>
+  <string name="web_sign_in">Weblogin (til Hype)</string>
+  <string name="web_signed_in">%s (logget ind)</string>
+  <string name="web_sign_out">Log ud af weblogin på denne enhed</string>
+  <string name="web_sign_in_no_webview">Installer eller aktivér Android System WebView: dette login kræver det.</string>
+  <string name="web_sign_in_gone">Login lukkede: WebView stoppede</string>
+  <string name="hype">Hype</string>
+  <string name="hype_needs_sign_in">Hype kræver weblogin: Indstillinger &gt; Konti</string>
+  <string name="hype_confirm">Hype (kan ikke fortrydes): %s</string>
+  <string name="hype_sent">Hypet: %s</string>
+  <string name="hype_unknown">Det vides ikke, om hypen talte med: %s</string>
   <string name="default_lang">Standard</string>
   <string name="dialog_select_language">Sprog</string>
   <string name="subtitle_default">Standard</string>

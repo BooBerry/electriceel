@@ -70,6 +70,16 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="dialog_account_none">ללא</string>
     <string name="dialog_remove_account">יציאה</string>
     <string name="dialog_add_account">כניסה</string>
+    <string name="web_sign_in">כניסה דרך האינטרנט (להייפ)</string>
+    <string name="web_signed_in">%s (מחובר)</string>
+    <string name="web_sign_out">יציאה מהכניסה דרך האינטרנט במכשיר הזה</string>
+    <string name="web_sign_in_no_webview">יש להתקין או להפעיל את Android System WebView: הכניסה הזו זקוקה לו.</string>
+    <string name="web_sign_in_gone">הכניסה נסגרה: WebView הפסיק לפעול</string>
+    <string name="hype">הייפ</string>
+    <string name="hype_needs_sign_in">להייפ נדרשת כניסה דרך האינטרנט: הגדרות &gt; חשבונות</string>
+    <string name="hype_confirm">הייפ (אי אפשר לבטל): %s</string>
+    <string name="hype_sent">ניתן הייפ: %s</string>
+    <string name="hype_unknown">לא ידוע אם ההייפ נספר: %s</string>
     <string name="default_lang">ברירת מחדל</string>
     <string name="original_lang">מקורית</string>
     <string name="dialog_select_language">שפה</string>

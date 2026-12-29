@@ -42,6 +42,8 @@ public final class ModernActionStyle {
         icon(R.id.action_subscribe, R.drawable.modern_ic_notifications, R.drawable.modern_ic_notifications_filled);
         icon(R.id.action_thumbs_up, R.drawable.modern_ic_thumb_up, R.drawable.modern_ic_thumb_up_filled);
         icon(R.id.action_thumbs_down, R.drawable.modern_ic_thumb_down, R.drawable.modern_ic_thumb_down_filled);
+        // Hype (Electric Eel): a shooting star. It has no on state.
+        icon(R.id.action_hype, R.drawable.modern_ic_hype, R.drawable.modern_ic_hype);
         icon(R.id.action_chat, R.drawable.modern_ic_chat, R.drawable.modern_ic_chat_filled);
         icon(R.id.action_playlist_add, R.drawable.modern_ic_playlist_add, R.drawable.modern_ic_playlist_add_check);
         icon(R.id.action_share, R.drawable.modern_ic_share, R.drawable.modern_ic_share_filled);

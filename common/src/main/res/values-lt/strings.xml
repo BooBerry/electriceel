@@ -61,6 +61,16 @@
     <string name="dialog_account_none">Nėra</string>
     <string name="dialog_remove_account">Pašalinti paskyrą</string>
     <string name="dialog_add_account">Pridėti paskyrą</string>
+    <string name="web_sign_in">Prisijungimas žiniatinklyje (pagyrimui)</string>
+    <string name="web_signed_in">%s (prisijungta)</string>
+    <string name="web_sign_out">Atsijungti nuo žiniatinklio šiame įrenginyje</string>
+    <string name="web_sign_in_no_webview">Įdiekite arba įjunkite „Android System WebView“: šiam prisijungimui tai būtina.</string>
+    <string name="web_sign_in_gone">Prisijungimas uždarytas: „WebView“ sustojo</string>
+    <string name="hype">Išgirti</string>
+    <string name="hype_needs_sign_in">Norint išgirti, reikia prisijungti žiniatinklyje: Nustatymai &gt; Paskyros</string>
+    <string name="hype_confirm">Išgirti (negalima anuliuoti): %s</string>
+    <string name="hype_sent">Išgirta: %s</string>
+    <string name="hype_unknown">Nežinoma, ar pagyrimas įskaitytas: %s</string>
     <string name="default_lang">Numatytasis</string>
     <string name="dialog_select_language">Programos kalba</string>
     <string name="subtitle_default">Numatytasis</string>

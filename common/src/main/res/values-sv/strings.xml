@@ -66,6 +66,16 @@
   <string name="dialog_account_none">Inget</string>
   <string name="dialog_remove_account">Logga ut</string>
   <string name="dialog_add_account">Logga in</string>
+  <string name="web_sign_in">Webbinloggning (för hajpning)</string>
+  <string name="web_signed_in">%s (inloggad)</string>
+  <string name="web_sign_out">Logga ut från webbinloggningen på den här enheten</string>
+  <string name="web_sign_in_no_webview">Installera eller aktivera Android System WebView: inloggningen behöver det.</string>
+  <string name="web_sign_in_gone">Inloggningen stängdes: WebView slutade fungera</string>
+  <string name="hype">Hajpa</string>
+  <string name="hype_needs_sign_in">Hajpning kräver webbinloggning: Inställningar &gt; Konton</string>
+  <string name="hype_confirm">Hajpa (går inte att ångra): %s</string>
+  <string name="hype_sent">Hajpad: %s</string>
+  <string name="hype_unknown">Det är okänt om hajpningen räknades: %s</string>
   <string name="default_lang">Standard</string>
   <string name="original_lang">Ursprungligt</string>
   <string name="dialog_select_language">Språk</string>

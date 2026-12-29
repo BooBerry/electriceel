@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Không có</string>
   <string name="dialog_remove_account">Đăng xuất</string>
   <string name="dialog_add_account">Đăng nhập</string>
+  <string name="web_sign_in">Đăng nhập web (để Khuấy động)</string>
+  <string name="web_signed_in">%s (đã đăng nhập)</string>
+  <string name="web_sign_out">Đăng xuất khỏi đăng nhập web trên thiết bị này</string>
+  <string name="web_sign_in_no_webview">Hãy cài đặt hoặc bật Android System WebView: việc đăng nhập này cần có nó.</string>
+  <string name="web_sign_in_gone">Phần đăng nhập đã đóng: WebView đã dừng</string>
+  <string name="hype">Khuấy động</string>
+  <string name="hype_needs_sign_in">Khuấy động cần đăng nhập web: Cài đặt &gt; Tài khoản</string>
+  <string name="hype_confirm">Khuấy động (không thể hoàn tác): %s</string>
+  <string name="hype_sent">Đã khuấy động: %s</string>
+  <string name="hype_unknown">Không rõ lượt khuấy động có được tính hay không: %s</string>
   <string name="default_lang">Mặc định</string>
   <string name="dialog_select_language">Ngôn ngữ</string>
   <string name="subtitle_default">Mặc định</string>

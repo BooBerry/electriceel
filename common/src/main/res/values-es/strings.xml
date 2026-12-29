@@ -63,6 +63,16 @@
   <string name="dialog_account_none">Ninguna</string>
   <string name="dialog_remove_account">Eliminar cuenta</string>
   <string name="dialog_add_account">Añadir cuenta</string>
+  <string name="web_sign_in">Inicio de sesión web (para Hype)</string>
+  <string name="web_signed_in">%s (sesión iniciada)</string>
+  <string name="web_sign_out">Cerrar la sesión web en este dispositivo</string>
+  <string name="web_sign_in_no_webview">Instala o activa Android System WebView: este inicio de sesión lo necesita.</string>
+  <string name="web_sign_in_gone">El inicio de sesión se cerró: WebView se detuvo</string>
+  <string name="hype">Hype</string>
+  <string name="hype_needs_sign_in">Hype necesita el inicio de sesión web: Configuración &gt; Cuentas</string>
+  <string name="hype_confirm">Hype (no se puede deshacer): %s</string>
+  <string name="hype_sent">Hype enviado: %s</string>
+  <string name="hype_unknown">No se sabe si el Hype ha contado: %s</string>
   <string name="default_lang">Por defecto</string>
   <string name="dialog_select_language">Idioma de la aplicación</string>
   <string name="subtitle_default">Por defecto</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google's own sign-in page (see WebSignInFragment) -->
+<WebView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/web_sign_in_webview"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

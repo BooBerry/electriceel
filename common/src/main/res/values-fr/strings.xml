@@ -63,6 +63,16 @@
   <string name="dialog_account_none">Aucun</string>
   <string name="dialog_remove_account">Supprimer un compte</string>
   <string name="dialog_add_account">Ajouter un compte</string>
+  <string name="web_sign_in">Connexion web (pour booster)</string>
+  <string name="web_signed_in">%s (connecté)</string>
+  <string name="web_sign_out">Se déconnecter du web sur cet appareil</string>
+  <string name="web_sign_in_no_webview">Installez ou activez Android System WebView : cette connexion en a besoin.</string>
+  <string name="web_sign_in_gone">La connexion s\'est fermée : WebView s\'est arrêté</string>
+  <string name="hype">Booster</string>
+  <string name="hype_needs_sign_in">Booster nécessite la connexion web : Paramètres &gt; Comptes</string>
+  <string name="hype_confirm">Booster (irréversible) : %s</string>
+  <string name="hype_sent">Boosté : %s</string>
+  <string name="hype_unknown">On ne sait pas si le boost a été compté : %s</string>
   <string name="default_lang">Par défaut</string>
   <string name="dialog_select_language">Langue de l\'application</string>
   <string name="subtitle_default">Par défaut</string>

@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Heç biri</string>
     <string name="dialog_remove_account">Çıxış et</string>
     <string name="dialog_add_account">Daxil ol</string>
+    <string name="web_sign_in">Veb girişi (Hayp üçün)</string>
+    <string name="web_signed_in">%s (daxil olunub)</string>
+    <string name="web_sign_out">Bu cihazda veb girişindən çıx</string>
+    <string name="web_sign_in_no_webview">Android System WebView-u quraşdırın və ya aktiv edin: bu giriş üçün lazımdır.</string>
+    <string name="web_sign_in_gone">Giriş bağlandı: WebView dayandı</string>
+    <string name="hype">Hayp</string>
+    <string name="hype_needs_sign_in">Hayp üçün veb girişi lazımdır: Tənzimləmələr &gt; Hesablar</string>
+    <string name="hype_confirm">Hayp (geri qaytarıla bilməz): %s</string>
+    <string name="hype_sent">Hayp edildi: %s</string>
+    <string name="hype_unknown">Haypın sayılıb-sayılmadığı bəlli deyil: %s</string>
     <string name="default_lang">İlkin</string>
     <string name="original_lang">Orijinal</string>
     <string name="dialog_select_language">Dil</string>

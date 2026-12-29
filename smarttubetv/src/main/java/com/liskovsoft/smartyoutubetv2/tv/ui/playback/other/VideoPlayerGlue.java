@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ClosedCaptioningAct
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ContentBlockAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.FlipAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.HighQualityAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.HypeAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.NextFrameAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.RotateAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ScreenDimmingAction;
@@ -151,6 +152,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new SoundOffAction(context));
         putAction(new AudioOnlyAction(context));
         putAction(new StreamTypeAction(context));
+        putAction(new HypeAction(context));
         putAction(new NextFrameAction(context));
         putAction(new TimestampsAction(context));
         putAction(new VideoLinksAction(context));

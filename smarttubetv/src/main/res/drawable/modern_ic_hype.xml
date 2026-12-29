@@ -1,0 +1,10 @@
+<!-- A star flying up with three streaks behind it, drawn for this app -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="#FFFFFFFF"
+      android:pathData="M17.16,2.36L17.49,7.42L22.20,9.30L17.49,11.18L17.16,16.24L13.91,12.34L8.99,13.59L11.70,9.30L8.99,5.01L13.91,6.26ZM2.56,13.96L5.96,10.56A0.90,0.90 0 0 1 7.24,11.84L3.84,15.24A0.90,0.90 0 0 1 2.56,13.96ZM2.76,19.96L7.36,15.36A0.90,0.90 0 0 1 8.64,16.64L4.04,21.24A0.90,0.90 0 0 1 2.76,19.96ZM8.96,20.16L12.36,16.76A0.90,0.90 0 0 1 13.64,18.04L10.24,21.44A0.90,0.90 0 0 1 8.96,20.16Z"/>
+</vector>

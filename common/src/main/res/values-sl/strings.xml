@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Brez</string>
   <string name="dialog_remove_account">Odstrani račun</string>
   <string name="dialog_add_account">Dodaj račun</string>
+  <string name="web_sign_in">Spletna prijava (za izražanje navdušenja)</string>
+  <string name="web_signed_in">%s (prijavljeno)</string>
+  <string name="web_sign_out">Odjava iz spletne prijave v tej napravi</string>
+  <string name="web_sign_in_no_webview">Namesti ali omogoči Android System WebView: ta prijava ga potrebuje.</string>
+  <string name="web_sign_in_gone">Prijava se je zaprla: WebView se je ustavil</string>
+  <string name="hype">Izrazi navdušenje</string>
+  <string name="hype_needs_sign_in">Za izražanje navdušenja je potrebna spletna prijava: Nastavitve &gt; Računi</string>
+  <string name="hype_confirm">Izrazi navdušenje (ni mogoče razveljaviti): %s</string>
+  <string name="hype_sent">Navdušenje izraženo: %s</string>
+  <string name="hype_unknown">Ni znano, ali je bilo navdušenje upoštevano: %s</string>
   <string name="default_lang">Privzeto</string>
   <string name="dialog_select_language">Jezik aplikacije</string>
   <string name="subtitle_default">Privzeto</string>

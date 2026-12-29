@@ -104,6 +104,16 @@ public class ModernActionStyleTest {
     }
 
     /**
+     * Hype: with Like and Dislike, a shooting star in either state (it has no on state)
+     */
+    @Test
+    public void hype_withTheSocialButtons() {
+        assertEquals(ModernActionStyle.GROUP_SOCIAL, ModernActionStyle.groupOf(R.id.action_hype, false));
+        assertEquals(R.drawable.modern_ic_hype, ModernActionStyle.iconOf(R.id.action_hype, false));
+        assertEquals(R.drawable.modern_ic_hype, ModernActionStyle.iconOf(R.id.action_hype, true));
+    }
+
+    /**
      * The place of an action in the start pill by default: its place in the modern player's left row, the order the settings
      * start from (PlayerButtons, #164)
      */

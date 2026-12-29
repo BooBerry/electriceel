@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.WebSignInView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
@@ -63,6 +64,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.skin.SkinRegistry;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.websignin.WebSignInActivity;
 
 import org.conscrypt.Conscrypt;
 
@@ -202,6 +204,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         registry.addView(QrCodeView.class, QrCodeActivity.class, false);
         registry.addView(KeywordWordsView.class, KeywordWordsActivity.class, false);
         registry.addView(ReleaseNotesView.class, ReleaseNotesActivity.class, false);
+        registry.addView(WebSignInView.class, WebSignInActivity.class, false);
         registry.addView(KeyTesterView.class, KeyTesterActivity.class, false);
         registry.addView(SettingsCardsView.class, SettingsCardsActivity.class, false);
         registry.addView(CustomThemeView.class, CustomThemeActivity.class, false);

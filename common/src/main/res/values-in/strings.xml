@@ -66,6 +66,16 @@
   <string name="dialog_account_none">Tidak ada</string>
   <string name="dialog_remove_account">Hapus akun</string>
   <string name="dialog_add_account">Tambah akun</string>
+  <string name="web_sign_in">Login web (untuk hype)</string>
+  <string name="web_signed_in">%s (sudah login)</string>
+  <string name="web_sign_out">Logout dari login web di perangkat ini</string>
+  <string name="web_sign_in_no_webview">Instal atau aktifkan Android System WebView: login ini memerlukannya.</string>
+  <string name="web_sign_in_gone">Login ditutup: WebView berhenti</string>
+  <string name="hype">Beri hype</string>
+  <string name="hype_needs_sign_in">Hype memerlukan login web: Setelan &gt; Akun</string>
+  <string name="hype_confirm">Beri hype (tidak bisa dibatalkan): %s</string>
+  <string name="hype_sent">Hype diberikan: %s</string>
+  <string name="hype_unknown">Tidak diketahui apakah hype terhitung: %s</string>
   <string name="default_lang">Default</string>
   <string name="dialog_select_language">Bahasa aplikasi</string>
   <string name="subtitle_default">Default</string>

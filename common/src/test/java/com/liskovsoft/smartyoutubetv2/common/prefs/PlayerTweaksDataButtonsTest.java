@@ -202,6 +202,78 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * The Hype button (#279) follows the web sign-in it needs until it's turned on or off against it. Nothing is saved for it.
+     */
+    @Test
+    public void hypeButtonFollowsTheWebSignIn() {
+        assertFalse(isHypeEnabled(false));
+        assertTrue(isHypeEnabled(true));
+        assertFalse(isHypeEnabled(false));
+        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)));
+    }
+
+    @Test
+    public void hypeButtonTurnedOffWithTheWebSignInStaysOff() {
+        isHypeEnabled(true);
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_HYPE);
+        restart();
+
+        assertFalse(isHypeEnabled(true));
+        assertFalse(isHypeEnabled(false));
+        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
+    }
+
+    @Test
+    public void hypeButtonTurnedOnWithoutTheWebSignInStaysOn() {
+        isHypeEnabled(false);
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HYPE);
+        restart();
+
+        assertTrue(isHypeEnabled(false));
+        assertTrue(isHypeEnabled(true));
+    }
+
+    /**
+     * Turned off and on again: the same as never touched
+     */
+    @Test
+    public void hypeButtonBackToItsDefaultFollowsTheWebSignIn() {
+        isHypeEnabled(true);
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_HYPE);
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HYPE);
+        restart();
+
+        assertTrue(isHypeEnabled(true));
+        assertFalse(isHypeEnabled(false));
+    }
+
+    /**
+     * Child mode turns every button off, then a few on: not this one, web sign-in or not. The defaults are back after it.
+     */
+    @Test
+    public void hypeButtonOffInTheChildMode() {
+        GeneralData general = GeneralData.instance(RuntimeEnvironment.getApplication());
+        isHypeEnabled(true);
+
+        try {
+            general.setChildModeEnabled(true);
+            getData().setPlayerButtonDisabled(Long.MAX_VALUE);
+
+            assertFalse(isHypeEnabled(true));
+
+            general.setChildModeEnabled(false);
+            getData().setPlayerButtonDisabled(Long.MAX_VALUE);
+            getData().setPlayerButtonsDefault();
+
+            assertTrue(isHypeEnabled(true));
+            assertFalse(isHypeEnabled(false));
+            assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT));
+        } finally {
+            general.setChildModeEnabled(false);
+        }
+    }
+
+    /**
      * A button of one field turned off keeps the buttons of the other
      */
     @Test
@@ -287,6 +359,13 @@ public class PlayerTweaksDataButtonsTest {
         getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "");
         getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA, "");
         restart();
+    }
+
+    private static boolean isHypeEnabled(boolean isWebSignedIn) {
+        PlayerTweaksData data = getData();
+        data.setWebSignIn(() -> isWebSignedIn);
+
+        return data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HYPE);
     }
 
     private static int savedButtons() {

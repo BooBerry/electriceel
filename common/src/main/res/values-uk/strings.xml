@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Не обрано</string>
     <string name="dialog_remove_account">Вийти з облікового запису</string>
     <string name="dialog_add_account">Увійти в обліковий запис</string>
+    <string name="web_sign_in">Вхід через веб (для голосування)</string>
+    <string name="web_signed_in">%s (вхід виконано)</string>
+    <string name="web_sign_out">Вийти із входу через веб на цьому пристрої</string>
+    <string name="web_sign_in_no_webview">Установіть або ввімкніть Android System WebView: він потрібен для цього входу.</string>
+    <string name="web_sign_in_gone">Вхід закрито: WebView зупинився</string>
+    <string name="hype">Голосувати</string>
+    <string name="hype_needs_sign_in">Для голосування потрібен вхід через веб: Налаштування &gt; Облікові записи</string>
+    <string name="hype_confirm">Голосувати (не можна скасувати): %s</string>
+    <string name="hype_sent">Проголосовано: %s</string>
+    <string name="hype_unknown">Невідомо, чи зараховано голос: %s</string>
     <string name="default_lang">За замовчуванням</string>
     <string name="original_lang">Оригінальний</string>
     <string name="dialog_select_language">Мова</string>

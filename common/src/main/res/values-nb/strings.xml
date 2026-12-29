@@ -60,6 +60,16 @@
     <string name="dialog_account_none">Ingen</string>
     <string name="dialog_remove_account">Fjern konto</string>
     <string name="dialog_add_account">Legg til konto</string>
+    <string name="web_sign_in">Nettpålogging (for Hype)</string>
+    <string name="web_signed_in">%s (pålogget)</string>
+    <string name="web_sign_out">Logg av nettpåloggingen på denne enheten</string>
+    <string name="web_sign_in_no_webview">Installer eller slå på Android System WebView: denne påloggingen trenger det.</string>
+    <string name="web_sign_in_gone">Påloggingen ble lukket: WebView stoppet</string>
+    <string name="hype">Hype</string>
+    <string name="hype_needs_sign_in">Hype krever nettpålogging: Innstillinger &gt; Kontoer</string>
+    <string name="hype_confirm">Hype (kan ikke angres): %s</string>
+    <string name="hype_sent">Hypet: %s</string>
+    <string name="hype_unknown">Det er ukjent om hypen ble talt med: %s</string>
     <string name="default_lang">Standard</string>
     <string name="dialog_select_language">Språk</string>
     <string name="subtitle_default">Standard</string>

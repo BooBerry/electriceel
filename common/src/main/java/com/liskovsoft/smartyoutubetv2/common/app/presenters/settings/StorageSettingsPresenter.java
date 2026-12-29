@@ -230,7 +230,7 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
                 String description = which == null ? childMode : childMode == null ? which : which + "\n" + childMode;
                 items.add(UiOptionItem.from(name, description,
                         option -> StorageSettings.setAccountSynced(context, key, option.isSelected()),
-                        config.isAccountSynced(key)));
+                        config.isAccountSynced(account)));
             }
         }
 

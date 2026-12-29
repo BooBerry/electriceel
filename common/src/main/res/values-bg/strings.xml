@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Нито един</string>
   <string name="dialog_remove_account">Изтрийте акаунт</string>
   <string name="dialog_add_account">Добавете акаунт</string>
+  <string name="web_sign_in">Вход през уеб (за хайп)</string>
+  <string name="web_signed_in">%s (влезли сте)</string>
+  <string name="web_sign_out">Излизане от входа през уеб на това устройство</string>
+  <string name="web_sign_in_no_webview">Инсталирайте или активирайте Android System WebView: този вход го изисква.</string>
+  <string name="web_sign_in_gone">Входът се затвори: WebView спря</string>
+  <string name="hype">Създаване на хайп</string>
+  <string name="hype_needs_sign_in">Хайпът изисква вход през уеб: Настройки &gt; Акаунти</string>
+  <string name="hype_confirm">Създаване на хайп (не може да се отмени): %s</string>
+  <string name="hype_sent">Създадохте хайп: %s</string>
+  <string name="hype_unknown">Не е известно дали хайпът е отчетен: %s</string>
   <string name="default_lang">По подразбиране</string>
   <string name="dialog_select_language">Език на приложението</string>
   <string name="subtitle_default">По подразбиране</string>

@@ -65,6 +65,16 @@
   <string name="dialog_account_none">Geen account</string>
   <string name="dialog_remove_account">Account verwijderen</string>
   <string name="dialog_add_account">Account toevoegen</string>
+  <string name="web_sign_in">Weblogin (voor Hype)</string>
+  <string name="web_signed_in">%s (ingelogd)</string>
+  <string name="web_sign_out">Uitloggen van de weblogin op dit apparaat</string>
+  <string name="web_sign_in_no_webview">Installeer of activeer Android System WebView: deze login heeft het nodig.</string>
+  <string name="web_sign_in_gone">De login is gesloten: WebView is gestopt</string>
+  <string name="hype">Hype</string>
+  <string name="hype_needs_sign_in">Hype heeft de weblogin nodig: Instellingen &gt; Accounts</string>
+  <string name="hype_confirm">Hype (niet terug te draaien): %s</string>
+  <string name="hype_sent">Gehypet: %s</string>
+  <string name="hype_unknown">Het is niet bekend of de hype heeft geteld: %s</string>
   <string name="default_lang">Standaard</string>
   <string name="dialog_select_language">Taal</string>
   <string name="subtitle_default">Standaard</string>

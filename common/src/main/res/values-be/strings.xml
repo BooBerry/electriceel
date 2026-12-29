@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Няма</string>
     <string name="dialog_remove_account">Выйсці</string>
     <string name="dialog_add_account">Увайсці</string>
+    <string name="web_sign_in">Уваход праз вэб (для галасавання)</string>
+    <string name="web_signed_in">%s (уваход выкананы)</string>
+    <string name="web_sign_out">Выйсці з уваходу праз вэб на гэтай прыладзе</string>
+    <string name="web_sign_in_no_webview">Усталюйце або ўключыце Android System WebView: ён патрэбны для гэтага ўваходу.</string>
+    <string name="web_sign_in_gone">Уваход закрыты: WebView спыніўся</string>
+    <string name="hype">Прагаласаваць</string>
+    <string name="hype_needs_sign_in">Для галасавання патрэбны ўваход праз вэб: Налады &gt; Уліковыя запісы</string>
+    <string name="hype_confirm">Прагаласаваць (нельга адмяніць): %s</string>
+    <string name="hype_sent">Вы прагаласавалі: %s</string>
+    <string name="hype_unknown">Невядома, ці залічаны голас: %s</string>
     <string name="default_lang">Прадвызначаная</string>
     <string name="original_lang">Арыгінальная</string>
     <string name="dialog_select_language">Мова</string>

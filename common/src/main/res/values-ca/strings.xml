@@ -63,6 +63,16 @@
   <string name="dialog_account_none">Cap</string>
   <string name="dialog_remove_account">Tanca sessió</string>
   <string name="dialog_add_account">Inicia sessió</string>
+  <string name="web_sign_in">Inici de sessió web (per fer hype)</string>
+  <string name="web_signed_in">%s (sessió iniciada)</string>
+  <string name="web_sign_out">Tanca la sessió web en aquest dispositiu</string>
+  <string name="web_sign_in_no_webview">Instal·leu o activeu Android System WebView: aquest inici de sessió el necessita.</string>
+  <string name="web_sign_in_gone">L\'inici de sessió s\'ha tancat: WebView s\'ha aturat</string>
+  <string name="hype">Fes hype</string>
+  <string name="hype_needs_sign_in">Per fer hype cal l\'inici de sessió web: Configuració &gt; Comptes</string>
+  <string name="hype_confirm">Fes hype (no es pot desfer): %s</string>
+  <string name="hype_sent">Hype fet: %s</string>
+  <string name="hype_unknown">No se sap si el hype ha comptat: %s</string>
   <string name="default_lang">Per defecte</string>
   <string name="dialog_select_language">Llenguatge</string>
   <string name="subtitle_default">Per defecte</string>
@@ -574,7 +584,7 @@
   <string name="content_block_filler">Fora de tema (emplenament)</string>
   <string name="content_block_hook">Ganxo/salutacions</string>
   <string name="keyboard_auto_show">Mostra el teclat automàticament</string>
-  <string name="cancel_dialog">Cancel · lar</string>
+  <string name="cancel_dialog">Cancel·lar</string>
   <string name="msg_player_error_source2">	La font del vídeo no funciona o l\'hora és incorrecta</string>
   <string name="hide_upcoming">	Amaga les properes subscripcions</string>
   <string name="search_background_playback">Introduïu PIP al canal de cerca/obert</string>

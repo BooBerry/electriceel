@@ -60,6 +60,16 @@
   <string name="dialog_account_none">هیچ‌کدام</string>
   <string name="dialog_remove_account">حذف حساب</string>
   <string name="dialog_add_account">افزودن حساب</string>
+  <string name="web_sign_in">ورود وب (برای هیجان‌افزایی)</string>
+  <string name="web_signed_in">%s (وارد شده)</string>
+  <string name="web_sign_out">خروج از ورود وب در این دستگاه</string>
+  <string name="web_sign_in_no_webview">Android System WebView را نصب یا فعال کنید: این ورود به آن نیاز دارد.</string>
+  <string name="web_sign_in_gone">ورود بسته شد: WebView متوقف شد</string>
+  <string name="hype">هیجان‌افزایی</string>
+  <string name="hype_needs_sign_in">هیجان‌افزایی به ورود وب نیاز دارد: تنظیمات &gt; حساب‌ها</string>
+  <string name="hype_confirm">هیجان‌افزایی (برگشت‌ناپذیر): %s</string>
+  <string name="hype_sent">هیجان‌افزایی انجام شد: %s</string>
+  <string name="hype_unknown">معلوم نیست هیجان‌افزایی حساب شده باشد: %s</string>
   <string name="default_lang">پیش‌فرض</string>
   <string name="dialog_select_language">زبان برنامه</string>
   <string name="header_channels">کانال‌ها</string>

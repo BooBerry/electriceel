@@ -60,6 +60,16 @@
     <string name="dialog_account_none">Ընտրված չէ</string>
     <string name="dialog_remove_account">Հեռացնել հաշիվը</string>
     <string name="dialog_add_account">Ավելացնել հաշիվ</string>
+    <string name="web_sign_in">Վեբ մուտք (հայփի համար)</string>
+    <string name="web_signed_in">%s (մուտքը կատարված է)</string>
+    <string name="web_sign_out">Ելնել վեբ մուտքից այս սարքում</string>
+    <string name="web_sign_in_no_webview">Տեղադրեք կամ միացրեք Android System WebView-ը. այն անհրաժեշտ է այս մուտքի համար։</string>
+    <string name="web_sign_in_gone">Մուտքը փակվեց. WebView-ը կանգ առավ</string>
+    <string name="hype">Հայփել</string>
+    <string name="hype_needs_sign_in">Հայփելու համար անհրաժեշտ է վեբ մուտք՝ Կարգավորումներ &gt; Հաշիվներ</string>
+    <string name="hype_confirm">Հայփել (հնարավոր չէ հետարկել)՝ %s</string>
+    <string name="hype_sent">Հայփված է՝ %s</string>
+    <string name="hype_unknown">Հայտնի չէ, թե արդյոք հայփը հաշվվել է՝ %s</string>
     <string name="default_lang">Լռելյայն</string>
     <string name="dialog_select_language">Ծրագրի լեզուն</string>
     <string name="subtitle_default">Լռելյայն</string>

@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Nessuno</string>
     <string name="dialog_remove_account">Disconnessione</string>
     <string name="dialog_add_account">Registrazione</string>
+    <string name="web_sign_in">Accesso web (per Hype)</string>
+    <string name="web_signed_in">%s (accesso eseguito)</string>
+    <string name="web_sign_out">Esci dall\'accesso web su questo dispositivo</string>
+    <string name="web_sign_in_no_webview">Installa o attiva Android System WebView: questo accesso lo richiede.</string>
+    <string name="web_sign_in_gone">L\'accesso si è chiuso: WebView si è interrotto</string>
+    <string name="hype">Hype</string>
+    <string name="hype_needs_sign_in">Hype richiede l\'accesso web: Impostazioni &gt; Account</string>
+    <string name="hype_confirm">Hype (non si può annullare): %s</string>
+    <string name="hype_sent">Hype dato: %s</string>
+    <string name="hype_unknown">Non si sa se l\'hype sia stato conteggiato: %s</string>
     <string name="default_lang">Predefinita</string>
     <string name="original_lang">Originale</string>
     <string name="dialog_select_language">Lingua</string>

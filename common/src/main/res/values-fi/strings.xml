@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Ei mitään</string>
   <string name="dialog_remove_account">Kirjaudu ulos</string>
   <string name="dialog_add_account">Kirjaudu sisään</string>
+  <string name="web_sign_in">Verkkokirjautuminen (hypetykseen)</string>
+  <string name="web_signed_in">%s (kirjautunut)</string>
+  <string name="web_sign_out">Kirjaudu ulos verkkokirjautumisesta tällä laitteella</string>
+  <string name="web_sign_in_no_webview">Asenna Android System WebView tai ota se käyttöön: tämä kirjautuminen tarvitsee sen.</string>
+  <string name="web_sign_in_gone">Kirjautuminen sulkeutui: WebView pysähtyi</string>
+  <string name="hype">Hypetä</string>
+  <string name="hype_needs_sign_in">Hypetys vaatii verkkokirjautumisen: Asetukset &gt; Tilit</string>
+  <string name="hype_confirm">Hypetä (ei voi kumota): %s</string>
+  <string name="hype_sent">Hypetetty: %s</string>
+  <string name="hype_unknown">Ei tiedetä, laskettiinko hypetys: %s</string>
   <string name="default_lang">Oletus</string>
   <string name="dialog_select_language">Sovelluksen kieli</string>
   <string name="subtitle_default">Oletus</string>
