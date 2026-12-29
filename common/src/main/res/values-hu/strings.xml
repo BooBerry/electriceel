@@ -1268,7 +1268,13 @@
   <string name="fix_empty_subs_and_channels">Az üres feliratkozások és csatornák javítása</string>
   <string name="local_backup_not_supported">Az automatikus biztonsági mentés az Android TV 11+ rendszeren a rendszerkorlátozások miatt nem támogatott. Használja helyette a GDRive-ot.</string>
   <string name="rounded_card_corners">Lekerekített kártya sarkok</string>
+  <string name="settings_bridge">Híd</string>
   <string name="install_bridge">ATV/Amazon híd telepítése</string>
+  <string name="bridge_built_in_title">A YouTube be van építve ebbe az eszközbe</string>
+  <string name="bridge_built_in_desc">Az Android ezen az eszközön nem engedi, hogy egy másik alkalmazás átvegye a YouTube helyét, ezért a híd nem telepíthető. Ha telefonról szeretne videókat küldeni, párosítsa a Távvezérlés menüpontban. Ha azt szeretné, hogy a távirányító YouTube gombja ezt az alkalmazást nyissa meg, használjon gombátrendelő alkalmazást, például a tvQuickActions vagy a Button Mapper alkalmazást.</string>
+  <string name="bridge_cannot_uninstall">A(z) %s csomag eltávolítása nem sikerült</string>
+  <string name="bridge_download_failed">A híd letöltése nem sikerült</string>
+  <string name="bridge_no_launcher">A híd nem telepíthető: ezen az eszközön nem található támogatott Android TV-kezdőlap</string>
   <string name="player_quick_shorts_skip_alt">Rövid klip lapozás fel/le gomb</string>
   <string name="player_quick_skip_videos_alt">A normál videók kihagyása a fel/le gombokkal</string>
   <string name="player_quick_skip_chapters">Következő fejezet a fel gombbal</string>

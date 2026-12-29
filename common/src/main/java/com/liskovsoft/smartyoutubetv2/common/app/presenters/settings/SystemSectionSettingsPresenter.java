@@ -56,6 +56,10 @@ public class SystemSectionSettingsPresenter extends BasePresenter<Void> implemen
                 () -> ScreenshotsSettingsPresenter.instance(context).show(), R.drawable.settings_screenshots)
                 .setPanel(rows -> ScreenshotsSettingsPresenter.appendRows(context, rows))
                 .setDescription(context.getString(R.string.screenshots_desc)));
+        items.add(new SettingsItem(context.getString(R.string.settings_bridge),
+                () -> BridgeSettingsPresenter.instance(context).show(), R.drawable.settings_bridge)
+                .setPanel(rows -> BridgeSettingsPresenter.instance(context).appendRows(rows))
+                .setDescription(context.getString(R.string.enable_voice_search_desc)));
 
         return items;
     }

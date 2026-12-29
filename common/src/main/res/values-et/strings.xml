@@ -1308,7 +1308,13 @@
   <string name="player_time_stretching_desc">Hoiab hääle kiiruse muutmisel loomulikuna. Võib mõnel seadmel jõudlust märkimisväärselt vähendada.</string>
   <string name="queue_respects_playback_mode">Järjekord arvestab taasesitusrežiimi</string>
   <string name="ignore_short_segments">Ignoreeri lühikesi lõike</string>
+  <string name="settings_bridge">Sild</string>
   <string name="install_bridge">Paigalda ATV/Amazoni sild</string>
+  <string name="bridge_built_in_title">YouTube on sellesse seadmesse sisse ehitatud</string>
+  <string name="bridge_built_in_desc">Android ei luba sellel seadmel teisel rakendusel YouTube\'i kohta võtta, seega silda ei saa paigaldada. Telefonist videote saatmiseks siduge see jaotises Kaugjuhtimine. Et puldi YouTube\'i nupp avaks selle rakenduse, kasutage nuppude ümbermääramise rakendust, näiteks tvQuickActions või Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Paketti %s ei õnnestunud eemaldada</string>
+  <string name="bridge_download_failed">Silda ei õnnestunud alla laadida</string>
+  <string name="bridge_no_launcher">Silda ei saa paigaldada: sellest seadmest ei leitud toetatud Android TV käivitajat</string>
   <string name="fix_empty_subs_and_channels">Paranda tühjad Tellimused ja Kanalid</string>
   <string name="local_backup_not_supported">Automaatne varundus Android TV 11+ seadmetes ei ole süsteemipiirangute tõttu toetatud. Kasuta selle asemel GDrive\'i.</string>
   <string name="rounded_card_corners">Ümardatud kaardinurgad</string>

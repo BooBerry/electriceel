@@ -1,7 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
+import android.app.SearchManager;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
 
 import androidx.annotation.Nullable;
 
@@ -10,6 +13,7 @@ import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.sharedutils.helpers.GlobalConstants;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 
@@ -26,6 +30,10 @@ public class IntentExtractor {
      * Amazon: youtube://search?query=linkin+park&isVoice=true
      */
     private static final String[] SEARCH_KEYS = {"search_query", "query", "q"};
+    /**
+     * The Google app's search action. Like MEDIA_PLAY_FROM_SEARCH and SEARCH, it carries its text in SearchManager.QUERY, no link.
+     */
+    private static final String GMS_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION";
     private static final String VIDEO_ID_KEY = "v";
     private static final String VIDEO_TIME_KEY = "t";
     private static final String VIDEO_ID_LIST_KEY = "video_ids";
@@ -47,6 +55,25 @@ public class IntentExtractor {
     private static final String DEVICE_PATH_SEGMENT = "device"; // https://accounts.google.com/device?user_code=<code>
     private static final Pattern timePattern = Pattern.compile("(\\d+)([A-Za-z]{0,2})");
     private static final Pattern voiceQueryPattern = Pattern.compile(":\\{\"query\":\"([^\"]*)\"");
+
+    /**
+     * Another app's intent may have an extra of a class only that app has. Android 12 and older read all the extras at once, so asking for
+     * any of them ended the app (BadParcelableException); 13 reads each one as it's asked for. Android 11 and 12 ask by themselves too, as
+     * the activity the intent opened starts another one. The intent goes on without its extras then, with its action and link. To be called
+     * before anything reads them.
+     */
+    public static void dropUnreadableExtras(@Nullable Intent intent) {
+        if (intent == null) {
+            return;
+        }
+
+        try {
+            intent.hasExtra("");
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Unreadable extras: %s", e.getMessage());
+            intent.replaceExtras((Bundle) null);
+        }
+    }
 
     public static String extractVideoId(Intent intent) {
         if (isEmptyIntent(intent)) {
@@ -92,9 +119,16 @@ public class IntentExtractor {
 
     /**
      * Browser: https://www.youtube.com/results?search_query=twice<br/>
-     * Amazon: youtube://search?query=linkin+park&isVoice=true
+     * Amazon: youtube://search?query=linkin+park&isVoice=true<br/>
+     * Text, no link: MEDIA_PLAY_FROM_SEARCH or SEARCH with a query (Assistant, or forwarded by the bridge)
      */
     public static String extractSearchText(Intent intent) {
+        String textQuery = extractTextQuery(intent);
+
+        if (textQuery != null) {
+            return textQuery;
+        }
+
         if (isEmptyIntent(intent)) {
             return null;
         }
@@ -124,6 +158,28 @@ public class IntentExtractor {
         }
 
         return null;
+    }
+
+    /**
+     * A search sent as text, with no link: MEDIA_PLAY_FROM_SEARCH (play something matching it), SEARCH, or the Google app's search
+     * action. Null for any other intent, and for an empty query: MEDIA_PLAY_FROM_SEARCH's "play anything", which just opens the app.
+     */
+    @Nullable
+    private static String extractTextQuery(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+
+        String action = intent.getAction();
+
+        if (!MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(action) && !Intent.ACTION_SEARCH.equals(action)
+                && !GMS_SEARCH_ACTION.equals(action)) {
+            return null;
+        }
+
+        String query = intent.getStringExtra(SearchManager.QUERY);
+
+        return query != null && !query.trim().isEmpty() ? query.trim() : null;
     }
 
     /**
@@ -308,9 +364,13 @@ public class IntentExtractor {
     }
 
     /**
-     * Detect Amazon Alexa play command
+     * Detect Amazon Alexa play command, and MEDIA_PLAY_FROM_SEARCH with a query: Android's "play something matching this"
      */
     public static boolean isInstantPlayCommand(Intent intent) {
+        if (intent != null && MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(intent.getAction()) && extractTextQuery(intent) != null) {
+            return true;
+        }
+
         return intent != null && extractUri(intent) != null && extractUri(intent).toString().contains("method=play");
     }
 
@@ -382,7 +442,14 @@ public class IntentExtractor {
         // vnd.youtube:8kKDjRmHp0g, the form other apps hand YouTube's videos over in (e.g. trailers), has no host. Read as
         // vnd.youtube://8kKDjRmHp0g, its id is the host and its time (?t=) the query, as with that form.
         if (uri != null && VND_SCHEME.equals(uri.getScheme()) && uri.isOpaque()) {
-            uri = Uri.parse(VND_SCHEME + "://" + uri.getEncodedSchemeSpecificPart());
+            String link = uri.getEncodedSchemeSpecificPart();
+
+            // Some add the parameters with no ?: vnd.youtube:8kKDjRmHp0g&t=30
+            if (!link.contains("?")) {
+                link = link.replaceFirst("&", "?");
+            }
+
+            uri = Uri.parse(VND_SCHEME + "://" + link);
         }
 
         return uri;

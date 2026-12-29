@@ -24,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity.OnResult;
+import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -238,6 +239,8 @@ public class BackupAndRestoreHelper implements OnResult {
             onDone.run();
             return;
         }
+
+        IntentExtractor.dropUnreadableExtras(intent);
 
         Uri zipUri = null;
 

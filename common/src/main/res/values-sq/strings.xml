@@ -1308,7 +1308,13 @@
   <string name="player_time_stretching_desc">E mban zërin natyral kur ndryshon shpejtësia. Mund ta ulë ndjeshëm performancën në disa pajisje.</string>
   <string name="queue_respects_playback_mode">Radha respekton mënyrën e luajtjes</string>
   <string name="ignore_short_segments">Injoro segmentet e shkurtra</string>
+  <string name="settings_bridge">Ura</string>
   <string name="install_bridge">Instalo urën ATV/Amazon</string>
+  <string name="bridge_built_in_title">YouTube është i integruar në këtë pajisje</string>
+  <string name="bridge_built_in_desc">Android nuk lejon që një aplikacion tjetër të zërë vendin e YouTube në këtë pajisje, ndaj ura nuk mund të instalohet. Për të dërguar video nga një telefon, çiftojeni te Kontrolli në largësi. Që butoni YouTube i telekomandës të hapë këtë aplikacion, përdorni një aplikacion për ricaktimin e butonave si tvQuickActions ose Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Paketa %s nuk mund të çinstalohej</string>
+  <string name="bridge_download_failed">Ura nuk mund të shkarkohej</string>
+  <string name="bridge_no_launcher">Ura nuk mund të instalohet: në këtë pajisje nuk u gjet asnjë lëshues Android TV i mbështetur</string>
   <string name="fix_empty_subs_and_channels">Rregullo Abonimet dhe Kanalet bosh</string>
   <string name="local_backup_not_supported">Kopja rezervë automatike në Android TV 11+ nuk mbështetet për shkak të kufizimeve të sistemit. Përdor GDrive.</string>
   <string name="rounded_card_corners">Cepa të rrumbullakosur të kartave</string>

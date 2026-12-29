@@ -1308,7 +1308,13 @@
   <string name="player_time_stretching_desc">هنگام تغییر سرعت، صدا را طبیعی نگه می‌دارد. ممکن است در برخی دستگاه‌ها عملکرد را به‌طور قابل‌توجهی کاهش دهد.</string>
   <string name="queue_respects_playback_mode">صف از حالت پخش پیروی می‌کند</string>
   <string name="ignore_short_segments">نادیده گرفتن بخش‌های کوتاه</string>
+  <string name="settings_bridge">پل</string>
   <string name="install_bridge">نصب پل ATV/Amazon</string>
+  <string name="bridge_built_in_title">YouTube در این دستگاه داخلی است</string>
+  <string name="bridge_built_in_desc">Android اجازه نمی‌دهد برنامه‌ی دیگری در این دستگاه جای YouTube را بگیرد، بنابراین پل نصب نمی‌شود. برای ارسال ویدیو از گوشی، آن را در «کنترل از راه دور» جفت کنید. برای اینکه دکمه‌ی YouTube کنترل این برنامه را باز کند، از یک برنامه‌ی تغییر عملکرد دکمه‌ها مانند tvQuickActions یا Button Mapper استفاده کنید.</string>
+  <string name="bridge_cannot_uninstall">حذف بسته‌ی %s ممکن نشد</string>
+  <string name="bridge_download_failed">دانلود پل ممکن نشد</string>
+  <string name="bridge_no_launcher">پل نصب نمی‌شود: لانچر Android TV پشتیبانی‌شده‌ای در این دستگاه پیدا نشد</string>
   <string name="fix_empty_subs_and_channels">رفع مشکل خالی بودن اشتراک‌ها و کانال‌ها</string>
   <string name="local_backup_not_supported">پشتیبان‌گیری خودکار در Android TV 11 و بالاتر به‌دلیل محدودیت‌های سیستم پشتیبانی نمی‌شود. به‌جای آن از GDrive استفاده کنید.</string>
   <string name="rounded_card_corners">گوشه‌های گرد کارت</string>

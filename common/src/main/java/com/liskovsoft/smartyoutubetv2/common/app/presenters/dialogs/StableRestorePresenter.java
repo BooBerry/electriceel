@@ -6,7 +6,6 @@ import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers.ArchType;
 
 public class StableRestorePresenter extends BridgePresenter {
-    private static final Integer[] STABLE_PKG_HASH = {-1}; // always re-install
     private static final String STABLE_PKG_NAME = "com.teamsmart.videomanager.tv";
     private static final String BETA_PKG_NAME = "com.liskovsoft.smarttubetv.beta";
     private static final String STABLE_PKG_URL_ARM = "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk";
@@ -50,11 +49,6 @@ public class StableRestorePresenter extends BridgePresenter {
             default:
                 return STABLE_PKG_URL_ARM;
         }
-    }
-
-    @Override
-    protected Integer[] getPackageSignatureHash() {
-        return STABLE_PKG_HASH;
     }
 
     @Override

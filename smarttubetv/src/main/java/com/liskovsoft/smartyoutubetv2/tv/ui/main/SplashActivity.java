@@ -8,6 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 
 public class SplashActivity extends MotherActivity implements SplashView {
     private static final String TAG = SplashActivity.class.getSimpleName();
@@ -44,6 +45,7 @@ public class SplashActivity extends MotherActivity implements SplashView {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
 
+        IntentExtractor.dropUnreadableExtras(intent);
         mNewIntent = intent;
 
         mPresenter.onViewInitialized();

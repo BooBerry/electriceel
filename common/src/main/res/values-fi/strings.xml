@@ -1264,7 +1264,13 @@
   <string name="play_from_start">Toista alusta</string>
   <string name="play_as_regular_video">Toista tavallisena videona</string>
   <string name="ignore_short_segments">Ohita lyhyet video-osiot</string>
+  <string name="settings_bridge">Silta</string>
   <string name="install_bridge">Asenna Android TV/Amazon yhteys</string>
+  <string name="bridge_built_in_title">YouTube on sisäänrakennettu tähän laitteeseen</string>
+  <string name="bridge_built_in_desc">Android ei anna toisen sovelluksen ottaa YouTuben paikkaa tällä laitteella, joten yhteyttä ei voi asentaa. Jos haluat lähettää videoita puhelimesta, muodosta pari kohdassa Kaukosäädin. Jotta kaukosäätimen YouTube-painike avaisi tämän sovelluksen, käytä painikkeiden uudelleenmääritykseen sovellusta, kuten tvQuickActions tai Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Pakettia %s ei voitu poistaa</string>
+  <string name="bridge_download_failed">Yhteyttä ei voitu ladata</string>
+  <string name="bridge_no_launcher">Yhteyttä ei voi asentaa: tältä laitteelta ei löytynyt tuettua Android TV -käynnistintä</string>
   <string name="fix_empty_subs_and_channels">Korjaa tyhjät tilaukset ja kanavat</string>
   <string name="local_backup_not_supported">Automaattista varmuuskopiointia ei tueta Android TV 11:ssä tai sitä uudemmissa versioissa järjestelmärajoitusten vuoksi. Käytä sen sijaan GDrivea.</string>
   <string name="rounded_card_corners">Pyöristä videokorttien kulmat</string>

@@ -400,7 +400,11 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             UpdateCheckException.Try last = tries.isEmpty() ? null : tries.get(tries.size() - 1);
 
             if (last != null) {
-                return ErrorMessages.describe(last.error != null ? last.error : error, last.url, last.httpCode);
+                Throwable lastError = last.error != null ? last.error : error;
+
+                // GitHub redirects an apk to another server than the URL's
+                return last.host != null ? ErrorMessages.describeOfHost(lastError, last.host, last.httpCode)
+                        : ErrorMessages.describe(lastError, last.url, last.httpCode);
             }
         }
 

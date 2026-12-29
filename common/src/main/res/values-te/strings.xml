@@ -1378,7 +1378,13 @@
     <string name="player_time_stretching_desc">వేగాన్ని మార్చేటప్పుడు స్వరాన్ని సహజంగా ఉంచుతుంది. కొన్ని పరికరాల్లో పనితీరును గణనీయంగా తగ్గించవచ్చు.</string>
     <string name="queue_respects_playback_mode">క్యూ ప్లేబ్యాక్ మోడ్‌ను అనుసరిస్తుంది</string>
     <string name="ignore_short_segments">చిన్న విభాగాలను విస్మరించండి</string>
+    <string name="settings_bridge">బ్రిడ్జ్</string>
     <string name="install_bridge">ATV/Amazon బ్రిడ్జ్‌ను ఇన్‌స్టాల్ చేయండి</string>
+    <string name="bridge_built_in_title">ఈ పరికరంలో YouTube అంతర్నిర్మితంగా ఉంది</string>
+    <string name="bridge_built_in_desc">ఈ పరికరంలో YouTube స్థానాన్ని మరో యాప్ తీసుకోవడానికి Android అనుమతించదు, కాబట్టి బ్రిడ్జ్‌ను ఇన్‌స్టాల్ చేయడం సాధ్యం కాదు. ఫోన్ నుండి వీడియోలను పంపడానికి, దాన్ని రిమోట్ కంట్రోల్‌లో పెయిర్ చేయండి. రిమోట్‌లోని YouTube బటన్ ఈ యాప్‌ను తెరిచేలా చేయడానికి, tvQuickActions లేదా Button Mapper వంటి బటన్ రీమ్యాపింగ్ యాప్‌ను ఉపయోగించండి.</string>
+    <string name="bridge_cannot_uninstall">%s ప్యాకేజీని అన్‌ఇన్‌స్టాల్ చేయడం సాధ్యం కాలేదు</string>
+    <string name="bridge_download_failed">బ్రిడ్జ్‌ను డౌన్‌లోడ్ చేయడం సాధ్యం కాలేదు</string>
+    <string name="bridge_no_launcher">బ్రిడ్జ్‌ను ఇన్‌స్టాల్ చేయడం సాధ్యం కాదు: ఈ పరికరంలో మద్దతు ఉన్న Android TV లాంచర్ కనుగొనబడలేదు</string>
     <string name="fix_empty_subs_and_channels">ఖాళీ సభ్యత్వాలు మరియు ఛానెల్‌లను పరిష్కరించండి</string>
     <string name="local_backup_not_supported">సిస్టమ్ పరిమితుల కారణంగా Android TV 11+ లో ఆటో బ్యాకప్‌కు మద్దతు లేదు. బదులుగా GDrive ఉపయోగించండి.</string>
     <string name="rounded_card_corners">గుండ్రని కార్డ్ మూలలు</string>
