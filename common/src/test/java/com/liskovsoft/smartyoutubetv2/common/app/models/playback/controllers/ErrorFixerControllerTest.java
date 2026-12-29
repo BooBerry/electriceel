@@ -6321,12 +6321,94 @@ public class ErrorFixerControllerTest {
             PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
             controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
             assertEquals(1440, getPlayerData().getTempVideoFormat().getHeight());
-            assertEquals("Buffering: lowered to 1440p for this video", ShadowToast.getTextOfLatestToast());
+            assertEquals("Buffering: lowered to 1440p", ShadowToast.getTextOfLatestToast());
 
             getPlayerData().setTempVideoFormat(null);
             controller.mVideo = video("jNQXAC9IVRw");
             controller.onNewVideo(controller.mVideo);
             assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The Auto preset goes back up as the line keeps up, to the very format it was lowered from. Lowered again soon after: no more.
+     */
+    @Test
+    public void autoGoesBackUpAsTheLineKeepsUp() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+        FormatItem best = videoFormat("vp09.00.51.08", "video/x-vnd.on2.vp9", 18_000_000, 3840, 2160, 60);
+        List<FormatItem> formats = Arrays.asList(videoFormat("vp09.00.51.08", "video/x-vnd.on2.vp9", 12_000_000, 3840, 2160, 30), best,
+                videoFormat("vp09.00.50.08", "video/x-vnd.on2.vp9", 8_900_000, 2560, 1440, 60),
+                videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 4_000_000, 1920, 1080, 60));
+        FormatItem[] playing = {best};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(formats, playing));
+
+        try {
+            playingAt(18_000_000, 6_000);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(1440, playing[0].getHeight());
+
+            // Too soon, however fast the line
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(110));
+            loadsLatelyAt(8_900_000, 40_000);
+            controller.checkRaise();
+            assertEquals(1440, playing[0].getHeight());
+
+            // 1.5 times its 18 Mbps are needed
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(20));
+            loadsLatelyAt(8_900_000, 20_000);
+            controller.checkRaise();
+            assertEquals(1440, playing[0].getHeight());
+
+            loadsLatelyAt(8_900_000, 40_000);
+            controller.checkRaise();
+            assertEquals(best, playing[0]);
+            assertNull(getPlayerData().getTempVideoFormat());
+
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+            loadsLatelyAt(18_000_000, 6_000);
+            stallAgain(controller);
+            assertEquals(1440, playing[0].getHeight());
+
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(10));
+            loadsLatelyAt(8_900_000, 40_000);
+            controller.checkRaise();
+            assertEquals(1440, playing[0].getHeight());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The same, lowered at once to what a line far too slow keeps up with: a size at a time
+     */
+    @Test
+    public void autoLoweredToTheLineGoesBackUp() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+        FormatItem[] playing = {BITRATES.get(0)};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(BITRATES, playing));
+
+        try {
+            playingAt(18_000_000, 2_500);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(720, playing[0].getHeight());
+
+            for (int height : new int[] {1080, 1440, 2160}) {
+                org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+                loadsLatelyAt(2_000_000, 40_000);
+                controller.checkRaise();
+                assertEquals(height, playing[0].getHeight());
+            }
         } finally {
             getPlayerData().setFormat(saved);
             getPlayerData().setTempVideoFormat(null);

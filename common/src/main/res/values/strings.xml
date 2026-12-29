@@ -54,7 +54,7 @@
     <!-- Auto: max resolution as the display's modes allow -->
     <string name="auto_max_size_display">Display</string>
     <!-- The quality was lowered after repeated buffering, e.g. "Buffering: lowered to 1440p for this video" -->
-    <string name="msg_lowered_for_buffering">Buffering: lowered to %s for this video</string>
+    <string name="msg_lowered_for_buffering">Buffering: lowered to %s</string>
     <string name="video_buffer_size_none">None</string>
     <string name="video_buffer_size_lowest">Lowest</string>
     <string name="video_buffer_size_low">Low</string>

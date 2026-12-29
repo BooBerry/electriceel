@@ -5527,7 +5527,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         long keptUpKbps = FormatAttempts.getKeptUpKbps();
         int upSize = findNextSizeUp(videoFormats, size, toSize);
-        FormatItem up = upSize > 0 ? findOfSize(videoFormats, upSize, getCodecName(raiseTo)) : null;
+        // FIX (fork): the very one it was lowered from, not another of its size and codec (e.g. HDR, or at a lower frame rate)
+        FormatItem up = upSize >= toSize && videoFormats.contains(raiseTo) ? videoFormats.get(videoFormats.indexOf(raiseTo))
+                : upSize > 0 ? findOfSize(videoFormats, upSize, getCodecName(raiseTo)) : null;
         // What it ran at in this video when that's more than it says (see FormatAttempts#getShownKbps): PEXQ65WF #12-#14, a live
         // stream's 1080p60 declared at 2056 kbps had run 11.2 Mbps, was raised to on a line keeping up with 7.5 Mbps, and stalled at once
         int bitrate = up != null ? Math.max(getBitrate(up), FormatAttempts.getShownKbps(up) * 1_000) : -1;
@@ -8157,7 +8159,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Nullable
     private FormatItem lowerVideoFormatToThroughput() {
-        // The Auto preset (see AutoQuality): one size down, for this video only, unless the line is far too slow to play at all
+        // The Auto preset (see AutoQuality): one size down, unless the line is far too slow to play at all. Not for the next videos, and
+        // back up as the line keeps up (see #checkRaise).
         boolean isAutoStep = isAutoRequested() && !FormatAttempts.isFarTooSlow();
         FormatItem lower = isAutoStep ? lowerVideoFormat(Integer.MAX_VALUE, -1, true)
                 : lowerVideoFormat(Integer.MAX_VALUE, FormatAttempts.getKeptUpKbps(), false);
@@ -8177,7 +8180,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * E.g. "Buffering: lowered to 1440p for this video". Not a card's preview.
+     * E.g. "Buffering: lowered to 1440p". Not a card's preview.
      */
     private void tellLoweredForBuffering(FormatItem lower) {
         Context context = getContext();
@@ -8355,6 +8358,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             Context context = getContext();
             LineCaps.remember(context, String.format(Locale.US, "%d,%d,%d,%s", lower.getWidth(), lower.getHeight(), fps, codec),
                     mLineCapKeepMs, context != null ? DeviceCapabilities.getNetworkTransport(context) : null);
+            noteLoweredForLine(videoFormat, limit);
+        } else if (isAutoStep || isByThroughput && isAutoRequested()) {
+            // FIX (fork): a short slowdown held the Auto preset's lowering for the rest of the video
             noteLoweredForLine(videoFormat, limit);
         }
 
