@@ -736,6 +736,7 @@
   <string name="keyword_filter_voice_no_match">Nie rozpoznano słowa kluczowego</string>
   <string name="keyword_filter_voice_unavailable">Wprowadzanie głosowe nie jest dostępne na tym urządzeniu</string>
   <string name="keyword_filter_voice_error">Wprowadzanie głosowe nie powiodło się (błąd %d)</string>
+  <string name="voice_search_no_match">Nie rozpoznano mowy</string>
   <string name="mic_permission_needed">Wprowadzanie głosowe wymaga mikrofonu</string>
   <string name="mic_permission_settings">Wprowadzanie głosowe wymaga mikrofonu: zezwól na niego w uprawnieniach aplikacji</string>
   <string name="keyword_filter_type">Wpisz słowo kluczowe</string>
@@ -1056,6 +1057,8 @@
   <string name="okhttp_desc">Najszybsza biblioteka, zapewnia wysoką stabilność działania</string>
   <string name="select_channel_section">Otwórz odpowiednią sekcję, kiedy aplikacja jest uruchamiana z ATV Channels</string>
   <string name="enable_voice_search_desc">Oficjalna aplikacja będzie zastąpiona aplikacją Bridge, to pomoże przenieść wyszukiwane zapytania do naszej aplikacji</string>
+  <string name="uninstall_search_bridge">Odinstaluj aplikację Bridge wyszukiwania globalnego</string>
+  <string name="uninstall_search_bridge_desc">Zajęła miejsce aplikacji YouTube i otwiera tylko SmartTube, więc wyszukiwanie głosowe w YouTube kończy się błędem.\nAplikację YouTube można potem zainstalować ponownie.</string>
   <string name="enable_master_password">Włącz hasło główne</string>
   <string name="enter_master_password">Wpisz hasło główne</string>
   <string name="disable_stream_buffer">Wyłącz buforowanie dla transmisji</string>

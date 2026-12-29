@@ -1,5 +1,5 @@
 <resources>
     <string name="search_label">Electric Eel</string>
     <string name="settings_description">Electric Eel Videos</string>
-    <string translatable="false" name="search_authority">org.smarttube.stable</string>
+    <string translatable="false" name="search_authority">org.cygnusx1.electriceel.stable</string>
 </resources>

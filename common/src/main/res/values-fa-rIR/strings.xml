@@ -697,6 +697,7 @@
   <string name="keyword_filter_voice_no_match">کلیدواژه‌ای شنیده نشد</string>
   <string name="keyword_filter_voice_unavailable">ورودی صوتی در این دستگاه در دسترس نیست</string>
   <string name="keyword_filter_voice_error">ورودی صوتی ناموفق بود (خطای %d)</string>
+  <string name="voice_search_no_match">گفته‌ی شما تشخیص داده نشد</string>
   <string name="mic_permission_needed">ورودی صوتی به میکروفون نیاز دارد</string>
   <string name="mic_permission_settings">ورودی صوتی به میکروفون نیاز دارد: در مجوزهای برنامه اجازه دهید</string>
   <string name="keyword_filter_type">نوشتن کلیدواژه</string>
@@ -995,6 +996,8 @@
   <string name="live_stream_fix_4k_desc">هشدار، این اصلاح بازپخش پخش زنده را غیرفعال می‌کند. عملکرد پخش زنده را به شدت بهبود می‌بخشد. حداکثر رزولوشن 4K است.</string>
   <string name="live_stream_fix_4k">رفع پخش زنده (4K)</string>
   <string name="enable_voice_search_desc">برنامه رسمی با چیزی به نام \"پل\" جایگزین می‌شود. پل به انتقال درخواست‌های جستجوی جهانی به برنامه ما کمک می‌کند.</string>
+  <string name="uninstall_search_bridge">حذف نصب پل جستجوی سراسری</string>
+  <string name="uninstall_search_bridge_desc">این پل جای برنامه YouTube را گرفته و فقط SmartTube را باز می‌کند، بنابراین جستجوی صوتی برای YouTube با خطا پایان می‌یابد.\nپس از آن می‌توان برنامه YouTube را دوباره نصب کرد.</string>
   <string name="not_recommend_channel">پیشنهاد نکردن این کانال</string>
   <string name="you_wont_see_this_channel">این کانال را در پیشنهادات نخواهید دید</string>
   <string name="enable_master_password">فعال‌سازی رمز عبور اصلی</string>

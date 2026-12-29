@@ -727,6 +727,7 @@
   <string name="keyword_filter_voice_no_match">키워드를 알아듣지 못했습니다</string>
   <string name="keyword_filter_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다</string>
   <string name="keyword_filter_voice_error">음성 입력 실패 (오류 %d)</string>
+  <string name="voice_search_no_match">말씀을 알아듣지 못했습니다</string>
   <string name="mic_permission_needed">음성 입력에는 마이크가 필요합니다</string>
   <string name="mic_permission_settings">음성 입력에는 마이크가 필요합니다: 앱 권한에서 허용하세요</string>
   <string name="keyword_filter_type">키워드 입력</string>
@@ -1029,6 +1030,8 @@
   <string name="okhttp_desc">이 네트워크 스택은 가장 빠르고 안정성이 좋습니다.</string>
   <string name="select_channel_section">앱이 ATV 채널에서 실행될 때 해당 섹션 열기</string>
   <string name="enable_voice_search_desc">공식 앱은 소위 브리지로 대체됩니다. 브리지는 전역 검색 요청을 앱으로 전송하는 데 도움이 됩니다.</string>
+  <string name="uninstall_search_bridge">전역 검색 브리지 제거</string>
+  <string name="uninstall_search_bridge_desc">YouTube 앱을 대체했으며 SmartTube만 열기 때문에 YouTube 음성 검색이 오류로 끝납니다.\n제거한 뒤 YouTube 앱을 다시 설치할 수 있습니다.</string>
   <string name="enable_master_password">마스터 비밀번호 활성화</string>
   <string name="enter_master_password">마스터 비밀번호 입력</string>
   <string name="disable_stream_buffer">스트림에서 버퍼 비활성화</string>

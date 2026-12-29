@@ -742,6 +742,7 @@
     <string name="keyword_filter_voice_no_match">Tidak menangkap kata kunci</string>
     <string name="keyword_filter_voice_unavailable">Input suara tidak tersedia pada peranti ini</string>
     <string name="keyword_filter_voice_error">Input suara gagal (ralat %d)</string>
+    <string name="voice_search_no_match">Pertuturan tidak dikenali</string>
     <string name="mic_permission_needed">Input suara memerlukan mikrofon</string>
     <string name="mic_permission_settings">Input suara memerlukan mikrofon: benarkannya dalam kebenaran apl</string>
     <string name="keyword_filter_type">Taip kata kunci</string>
@@ -1062,6 +1063,8 @@
     <string name="okhttp_desc">Enjin rangkaian ini adalah yang paling pantas dan mempunyai kestabilan yang baik.</string>
     <string name="select_channel_section">Buka bahagian yang sepadan apabila aplikasi dilancarkan daripada Saluran ATV</string>
     <string name="enable_voice_search_desc">Aplikasi rasmi akan digantikan dengan apa yang dipanggil \"jambatan\". Jambatan membantu memindahkan permintaan carian global ke aplikasi kami.</string>
+    <string name="uninstall_search_bridge">Nyahpasang jambatan carian global</string>
+    <string name="uninstall_search_bridge_desc">Ia mengambil tempat aplikasi YouTube dan hanya membuka SmartTube, jadi carian suara untuk YouTube berakhir dengan ralat.\nSelepas itu aplikasi YouTube boleh dipasang semula.</string>
     <string name="enable_master_password">Dayakan kata laluan induk</string>
     <string name="enter_master_password">Masukkan kata laluan induk</string>
     <string name="disable_stream_buffer">Lumpuhkan penimbal pada strim</string>

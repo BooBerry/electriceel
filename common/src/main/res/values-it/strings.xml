@@ -738,6 +738,7 @@
     <string name="keyword_filter_voice_no_match">Nessuna parola chiave riconosciuta</string>
     <string name="keyword_filter_voice_unavailable">L\'input vocale non è disponibile su questo dispositivo</string>
     <string name="keyword_filter_voice_error">Input vocale non riuscito (errore %d)</string>
+    <string name="voice_search_no_match">Non ho capito</string>
     <string name="mic_permission_needed">L\'input vocale richiede il microfono</string>
     <string name="mic_permission_settings">L\'input vocale richiede il microfono: consentilo nelle autorizzazioni dell\'app</string>
     <string name="keyword_filter_type">Digita una parola chiave</string>
@@ -1064,6 +1065,8 @@
     <string name="okhttp_desc">Questo motore di rete è il più veloce e ha una buona stabilità.</string>
     <string name="select_channel_section">Apri la sezione corrispondente quando l\'app è stata avviata dai canali ATV</string>
     <string name="enable_voice_search_desc">L\'app ufficiale verrà sostituita da un cosiddetto \"bridge\". Un bridge aiuta a trasferire le richieste di ricerca globali alla nostra app.</string>
+    <string name="uninstall_search_bridge">Disinstalla il bridge della ricerca globale</string>
+    <string name="uninstall_search_bridge_desc">Ha preso il posto dell\'app YouTube e apre solo SmartTube, quindi una ricerca vocale per YouTube termina con un errore.\nL\'app YouTube può poi essere reinstallata.</string>
     <string name="enable_master_password">Abilita password principale.</string>
     <string name="enter_master_password">Immetti password principale</string>
     <string name="disable_stream_buffer">Disabilita buffer sui flussi</string>

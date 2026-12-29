@@ -744,6 +744,7 @@
     <string name="keyword_filter_voice_no_match">Klíčové slovo nebylo rozpoznáno</string>
     <string name="keyword_filter_voice_unavailable">Hlasové zadávání není na tomto zařízení k dispozici</string>
     <string name="keyword_filter_voice_error">Hlasové zadávání selhalo (chyba %d)</string>
+    <string name="voice_search_no_match">Řeč nebyla rozpoznána</string>
     <string name="mic_permission_needed">Hlasový vstup potřebuje mikrofon</string>
     <string name="mic_permission_settings">Hlasový vstup potřebuje mikrofon: povolte ho v oprávněních aplikace</string>
     <string name="keyword_filter_type">Napsat klíčové slovo</string>
@@ -1082,6 +1083,8 @@
     <string name="okhttp_desc">Tento síťový vyhledávač je nejrychlejší a má dobrou stabilitu.</string>
     <string name="select_channel_section">Otevřít odpovídající sekci při spuštění aplikace z kanálů ATV</string>
     <string name="enable_voice_search_desc">Oficiální aplikace bude nahrazena tzv. \"mostem\". Most pomáhá přenášet požadavky globálního vyhledávání do této aplikace.</string>
+    <string name="uninstall_search_bridge">Odinstalovat most globálního vyhledávání</string>
+    <string name="uninstall_search_bridge_desc">Nahradil aplikaci YouTube a otevírá pouze SmartTube, takže hlasové vyhledávání na YouTube končí chybou.\nAplikaci YouTube lze poté znovu nainstalovat.</string>
     <string name="enable_master_password">Povolit hlavní heslo</string>
     <string name="enter_master_password">Zadejte hlavní heslo</string>
     <string name="disable_stream_buffer">Zakázat vyrovnávací paměť u vysílání</string>

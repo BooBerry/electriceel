@@ -694,6 +694,7 @@
   <string name="keyword_filter_voice_no_match">Δεν αναγνωρίστηκε λέξη-κλειδί</string>
   <string name="keyword_filter_voice_unavailable">Η φωνητική εισαγωγή δεν είναι διαθέσιμη σε αυτή τη συσκευή</string>
   <string name="keyword_filter_voice_error">Η φωνητική εισαγωγή απέτυχε (σφάλμα %d)</string>
+  <string name="voice_search_no_match">Δεν αναγνωρίστηκε αυτό που είπατε</string>
   <string name="mic_permission_needed">Η φωνητική εισαγωγή χρειάζεται το μικρόφωνο</string>
   <string name="mic_permission_settings">Η φωνητική εισαγωγή χρειάζεται το μικρόφωνο: επιτρέψτε το στις άδειες της εφαρμογής</string>
   <string name="keyword_filter_type">Πληκτρολογήστε μια λέξη-κλειδί</string>
@@ -992,6 +993,8 @@
   <string name="okhttp_desc">Αυτή η στοίβα δικτύου είναι η πιο γρήγορη και παρέχει σταθερότητα.</string>
   <string name="select_channel_section">Άνοιγμα σχετικού τμήματος όταν η εφαρμογή ανοίγει από τα Κανάλια ATV</string>
   <string name="enable_voice_search_desc">Η επίσημη εφαρμογή θα αντικατασταθεί από τη λεγόμενη γέφυρα. Μια γέφυρα βοηθάει στη μεταφορά καθολικών αποτελεσμάτων αναζήτησης στην εφαρμογή μας.</string>
+  <string name="uninstall_search_bridge">Απεγκατάσταση της γέφυρας καθολικής αναζήτησης</string>
+  <string name="uninstall_search_bridge_desc">Πήρε τη θέση της εφαρμογής YouTube και ανοίγει μόνο το SmartTube, οπότε η φωνητική αναζήτηση για το YouTube καταλήγει σε σφάλμα.\nΈπειτα η εφαρμογή YouTube μπορεί να εγκατασταθεί ξανά.</string>
   <string name="enable_master_password">Ενεργοποίηση κύριου κωδικού πρόσβασης</string>
   <string name="enter_master_password">Εισαγάγετε τον κύριο κωδικό πρόσβασης</string>
   <string name="disable_stream_buffer">Απενεργοποίηση buffer στις ροές</string>

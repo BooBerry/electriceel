@@ -702,6 +702,7 @@
   <string name="keyword_filter_voice_no_match">Opfattede ikke noget nøgleord</string>
   <string name="keyword_filter_voice_unavailable">Stemmeinput er ikke tilgængeligt på denne enhed</string>
   <string name="keyword_filter_voice_error">Stemmeinput mislykkedes (fejl %d)</string>
+  <string name="voice_search_no_match">Opfattede ikke, hvad du sagde</string>
   <string name="mic_permission_needed">Stemmeinput kræver mikrofonen</string>
   <string name="mic_permission_settings">Stemmeinput kræver mikrofonen: tillad den i appens tilladelser</string>
   <string name="keyword_filter_type">Skriv et nøgleord</string>
@@ -776,6 +777,8 @@
   <string name="enter_master_password">Indtast global adgangskode</string>
   <string name="enable_master_password">Aktivér global adgangskode</string>
   <string name="enable_voice_search_desc">Den officielle app erstattes med en såkaldt \"bro\", som videresender globale søgeforespørgsler til Electric Eel.</string>
+  <string name="uninstall_search_bridge">Afinstaller broen til global søgning</string>
+  <string name="uninstall_search_bridge_desc">Den har erstattet YouTube-appen og åbner kun SmartTube, så en stemmesøgning på YouTube ender med en fejl.\nYouTube-appen kan installeres igen bagefter.</string>
   <string name="select_channel_section">Åbn tilsvarende sektion, når Electric Eel startes fra en sektion i Android TV-launcheren. </string>
   <string name="msg_player_error_video_source">Video-URL virker ikke, ellers er enhedens ur forkert.\nDette er normalt en fejl i Electric Eel.</string>
   <string name="msg_player_error_audio_source">Lyd-URL virker ikke, ellers er enhedens ur forkert.\nDette er normalt en fejl i Electric Eel.</string>

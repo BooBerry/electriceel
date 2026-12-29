@@ -733,6 +733,7 @@
   <string name="keyword_filter_voice_no_match">Geen trefwoord verstaan</string>
   <string name="keyword_filter_voice_unavailable">Spraakinvoer is niet beschikbaar op dit apparaat</string>
   <string name="keyword_filter_voice_error">Spraakinvoer mislukt (fout %d)</string>
+  <string name="voice_search_no_match">Niet verstaan</string>
   <string name="mic_permission_needed">Spraakinvoer heeft de microfoon nodig</string>
   <string name="mic_permission_settings">Spraakinvoer heeft de microfoon nodig: sta die toe in de machtigingen van de app</string>
   <string name="keyword_filter_type">Een trefwoord typen</string>
@@ -1046,6 +1047,8 @@
   <string name="okhttp_desc">Deze netwerkengine is het snelst en is stabiel.</string>
   <string name="select_channel_section">Open de overeenkomstige sectie wanneer de app wordt gestart vanuit ATV-kanalen</string>
   <string name="enable_voice_search_desc">De officiële app wordt vervangen door een zogenaamde \"bridge\". Een bridge helpt om wereldwijde zoekopdrachten over te brengen naar onze app.</string>
+  <string name="uninstall_search_bridge">Bridge voor globaal zoeken verwijderen</string>
+  <string name="uninstall_search_bridge_desc">Deze heeft de YouTube-app vervangen en opent alleen SmartTube, dus een spraakzoekopdracht voor YouTube eindigt met een fout.\nDe YouTube-app kan daarna opnieuw worden geïnstalleerd.</string>
   <string name="enable_master_password">Hoofdwachtwoord inschakelen</string>
   <string name="enter_master_password">Voer het hoofdwachtwoord in</string>
   <string name="disable_stream_buffer">Buffer op streams uitschakelen</string>

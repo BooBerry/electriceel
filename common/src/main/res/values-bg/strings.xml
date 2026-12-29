@@ -719,6 +719,7 @@
   <string name="keyword_filter_voice_no_match">Не беше разпозната ключова дума</string>
   <string name="keyword_filter_voice_unavailable">Гласовото въвеждане не е налично на това устройство</string>
   <string name="keyword_filter_voice_error">Гласовото въвеждане не успя (грешка %d)</string>
+  <string name="voice_search_no_match">Казаното не беше разпознато</string>
   <string name="mic_permission_needed">Гласовото въвеждане изисква микрофона</string>
   <string name="mic_permission_settings">Гласовото въвеждане изисква микрофона: разрешете го в разрешенията на приложението</string>
   <string name="keyword_filter_type">Въведете ключова дума</string>
@@ -1020,6 +1021,8 @@
   <string name="okhttp_desc">Този мрежов стек е най-бързият и има добра стабилност.</string>
   <string name="select_channel_section">Отваряне на съответния раздел при стартиране на приложението от ATV Channels</string>
   <string name="enable_voice_search_desc">Официалното приложение ще бъде заменено с т.нар. мост. Мостът помага да се прехвърлят глобалните заявки за търсене към нашето приложение.</string>
+  <string name="uninstall_search_bridge">Деинсталиране на моста за глобално търсене</string>
+  <string name="uninstall_search_bridge_desc">Той зае мястото на приложението YouTube и отваря само SmartTube, затова гласовото търсене за YouTube завършва с грешка.\nСлед това приложението YouTube може да се инсталира отново.</string>
   <string name="enable_master_password">Активиране на главната парола</string>
   <string name="enter_master_password">Въведи главната парола</string>
   <string name="disable_stream_buffer">Деактивиране на буфера на потоците</string>

@@ -709,6 +709,7 @@
     <string name="keyword_filter_voice_no_match">Raktinis žodis neatpažintas</string>
     <string name="keyword_filter_voice_unavailable">Balso įvestis šiame įrenginyje nepasiekiama</string>
     <string name="keyword_filter_voice_error">Balso įvestis nepavyko (klaida %d)</string>
+    <string name="voice_search_no_match">Kalba neatpažinta</string>
     <string name="mic_permission_needed">Balso įvesčiai reikia mikrofono</string>
     <string name="mic_permission_settings">Balso įvesčiai reikia mikrofono: leiskite jį programos leidimuose</string>
     <string name="keyword_filter_type">Įvesti raktinį žodį</string>
@@ -1150,6 +1151,8 @@
     <string name="okhttp_desc">Šis tinklo variklis yra greičiausias ir pasižymi geru stabilumu.</string>
     <string name="select_channel_section">Atidaryti atitinkamą skiltį, kai programa paleidžiama iš ATV Channels</string>
     <string name="enable_voice_search_desc">Oficiali programa bus pakeista vadinamuoju „tiltu“. Tiltas padeda perduoti visuotinės paieškos užklausas mūsų programai.</string>
+    <string name="uninstall_search_bridge">Pašalinti visuotinės paieškos tiltą</string>
+    <string name="uninstall_search_bridge_desc">Jis užėmė „YouTube“ programos vietą ir atidaro tik „SmartTube“, todėl „YouTube“ paieška balsu baigiasi klaida.\nVėliau „YouTube“ programą galima įdiegti iš naujo.</string>
     <string name="enable_master_password">Įjungti pagrindinį slaptažodį</string>
     <string name="enter_master_password">Įveskite pagrindinį slaptažodį</string>
     <string name="disable_stream_buffer">Išjungti transliacijų buferį</string>

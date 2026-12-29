@@ -740,6 +740,7 @@
     <string name="keyword_filter_voice_no_match">Ключове слово не розпізнано</string>
     <string name="keyword_filter_voice_unavailable">Голосове введення недоступне на цьому пристрої</string>
     <string name="keyword_filter_voice_error">Помилка голосового введення (код %d)</string>
+    <string name="voice_search_no_match">Мовлення не розпізнано</string>
     <string name="mic_permission_needed">Для голосового введення потрібен мікрофон</string>
     <string name="mic_permission_settings">Для голосового введення потрібен мікрофон: дозвольте його в дозволах застосунку</string>
     <string name="keyword_filter_type">Ввести ключове слово</string>
@@ -1076,6 +1077,8 @@
     <string name="okhttp_desc">Цей мережевий рушій є найшвидшим і має добру стабільність.</string>
     <string name="select_channel_section">Відкривати відповідний розділ, коли застосунок запущений з каналів ATV</string>
     <string name="enable_voice_search_desc">Офіційний застосунок буде замінений на так званий міст. Міст допомагає передавати запити глобального пошуку в наш застосунок.</string>
+    <string name="uninstall_search_bridge">Видалити міст глобального пошуку</string>
+    <string name="uninstall_search_bridge_desc">Він зайняв місце застосунку YouTube і відкриває лише SmartTube, тому голосовий пошук для YouTube завершується помилкою.\nПісля цього застосунок YouTube можна встановити знову.</string>
     <string name="enable_master_password">Увімкнути головний пароль</string>
     <string name="enter_master_password">Введіть головний пароль</string>
     <string name="disable_stream_buffer">Вимкнути буфер на стрімах</string>

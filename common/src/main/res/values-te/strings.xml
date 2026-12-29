@@ -739,6 +739,7 @@
     <string name="keyword_filter_voice_no_match">కీవర్డ్ అర్థం కాలేదు</string>
     <string name="keyword_filter_voice_unavailable">ఈ పరికరంలో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు</string>
     <string name="keyword_filter_voice_error">వాయిస్ ఇన్‌పుట్ విఫలమైంది (లోపం %d)</string>
+    <string name="voice_search_no_match">మీరు చెప్పింది అర్థం కాలేదు</string>
     <string name="mic_permission_needed">వాయిస్ ఇన్‌పుట్‌కు మైక్రోఫోన్ అవసరం</string>
     <string name="mic_permission_settings">వాయిస్ ఇన్‌పుట్‌కు మైక్రోఫోన్ అవసరం: యాప్ అనుమతులలో దాన్ని అనుమతించండి</string>
     <string name="keyword_filter_type">కీవర్డ్ టైప్ చేయండి</string>
@@ -1136,6 +1137,8 @@
     <string name="okhttp_desc">ఈ నెట్‌వర్క్ ఇంజిన్ అన్నిటికంటే వేగవంతమైనది మరియు మంచి స్థిరత్వం కలిగి ఉంది.</string>
     <string name="select_channel_section">యాప్ ATV ఛానెల్స్ నుండి ప్రారంభించినప్పుడు సంబంధిత విభాగాన్ని తెరవండి</string>
     <string name="enable_voice_search_desc">అధికారిక యాప్ \"బ్రిడ్జ్\" అని పిలవబడే దానితో భర్తీ చేయబడుతుంది. గ్లోబల్ శోధన అభ్యర్థనలను మా యాప్‌కు బదిలీ చేయడానికి బ్రిడ్జ్ సహాయపడుతుంది.</string>
+    <string name="uninstall_search_bridge">గ్లోబల్ శోధన బ్రిడ్జ్‌ను అన్‌ఇన్‌స్టాల్ చేయండి</string>
+    <string name="uninstall_search_bridge_desc">ఇది YouTube యాప్ స్థానాన్ని తీసుకుంది మరియు SmartTubeను మాత్రమే తెరుస్తుంది, కాబట్టి YouTube కోసం వాయిస్ శోధన లోపంతో ముగుస్తుంది.\nఆ తర్వాత YouTube యాప్‌ను మళ్లీ ఇన్‌స్టాల్ చేయవచ్చు.</string>
     <string name="enable_master_password">మాస్టర్ పాస్‌వర్డ్‌ను ప్రారంభించండి</string>
     <string name="enter_master_password">మాస్టర్ పాస్‌వర్డ్‌ను నమోదు చేయండి</string>
     <string name="disable_stream_buffer">స్ట్రీమ్‌లపై బఫర్‌ను నిలిపివేయండి</string>

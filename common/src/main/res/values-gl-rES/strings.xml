@@ -730,6 +730,7 @@
   <string name="keyword_filter_voice_no_match">Non se entendeu ningunha palabra clave</string>
   <string name="keyword_filter_voice_unavailable">A entrada de voz non está dispoñible neste dispositivo</string>
   <string name="keyword_filter_voice_error">Fallou a entrada de voz (erro %d)</string>
+  <string name="voice_search_no_match">Non se entendeu o que dixeches</string>
   <string name="mic_permission_needed">A entrada de voz necesita o micrófono</string>
   <string name="mic_permission_settings">A entrada de voz necesita o micrófono: permíteo nos permisos da aplicación</string>
   <string name="keyword_filter_type">Escribir unha palabra clave</string>
@@ -1039,6 +1040,8 @@
   <string name="okhttp_desc">Este motor de rede é o máis rápido e ten unha boa estabilidade.</string>
   <string name="select_channel_section">Abre a sección correspondente cando se lance a aplicación desde as canles ATV</string>
   <string name="enable_voice_search_desc">A aplicación oficial será substituída pola chamada \"ponte\". Unha ponte axuda a transferir solicitudes de busca globais á nosa aplicación.</string>
+  <string name="uninstall_search_bridge">Desinstalar a ponte da busca global</string>
+  <string name="uninstall_search_bridge_desc">Ocupou o lugar da aplicación de YouTube e só abre SmartTube, polo que unha busca por voz en YouTube remata nun erro.\nDespois pódese volver instalar a aplicación de YouTube.</string>
   <string name="enable_master_password">Activa o contrasinal mestre</string>
   <string name="enter_master_password">Introduza o contrasinal mestre</string>
   <string name="disable_stream_buffer">Desactiva o búfer nas emisións</string>

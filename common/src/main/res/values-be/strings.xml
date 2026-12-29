@@ -751,6 +751,7 @@
     <string name="keyword_filter_voice_no_match">Ключавое слова не распазнана</string>
     <string name="keyword_filter_voice_unavailable">Галасавы ўвод недаступны на гэтай прыладзе</string>
     <string name="keyword_filter_voice_error">Памылка галасавога ўводу (код %d)</string>
+    <string name="voice_search_no_match">Не ўдалося распазнаць сказанае</string>
     <string name="mic_permission_needed">Для галасавога ўводу патрэбны мікрафон</string>
     <string name="mic_permission_settings">Для галасавога ўводу патрэбны мікрафон: дазвольце доступ да яго ў дазволах праграмы</string>
     <string name="keyword_filter_type">Увесці ключавое слова</string>
@@ -1087,6 +1088,8 @@
     <string name="okhttp_desc">Гэты сеткавы механізм самы хуткі і даволі стабільны.</string>
     <string name="select_channel_section">Адкрываць адпаведны раздзел пры запуску праграмы з ATV Channels</string>
     <string name="enable_voice_search_desc">Афіцыйная праграма будзе заменена так званым «мастом». Мост дапамагае перадаваць глабальныя пошукавыя запыты ў нашу праграму.</string>
+    <string name="uninstall_search_bridge">Выдаліць мост глабальнага пошуку</string>
+    <string name="uninstall_search_bridge_desc">Ён заняў месца праграмы YouTube і адкрывае толькі SmartTube, таму галасавы пошук для YouTube заканчваецца памылкай.\nПасля гэтага праграму YouTube можна ўсталяваць зноў.</string>
     <string name="enable_master_password">Уключыць галоўны пароль</string>
     <string name="enter_master_password">Увядзіце галоўны пароль</string>
     <string name="disable_stream_buffer">Адключыць буферызацыю трансляцый</string>

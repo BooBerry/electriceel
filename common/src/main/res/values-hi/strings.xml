@@ -701,6 +701,7 @@
   <string name="keyword_filter_voice_no_match">कोई कीवर्ड समझ नहीं आया</string>
   <string name="keyword_filter_voice_unavailable">इस डिवाइस पर वॉइस इनपुट उपलब्ध नहीं है</string>
   <string name="keyword_filter_voice_error">वॉइस इनपुट विफल रहा (त्रुटि %d)</string>
+  <string name="voice_search_no_match">आपकी बात समझ नहीं आई</string>
   <string name="mic_permission_needed">आवाज़ से इनपुट के लिए माइक्रोफ़ोन चाहिए</string>
   <string name="mic_permission_settings">आवाज़ से इनपुट के लिए माइक्रोफ़ोन चाहिए: ऐप की अनुमतियों में इसकी अनुमति दें</string>
   <string name="keyword_filter_type">कीवर्ड टाइप करें</string>
@@ -1015,6 +1016,8 @@
   <string name="okhttp_desc">यह नेटवर्क स्टैक सबसे तेज़ और स्थिर है।</string>
   <string name="select_channel_section">ATV चैनलों से ऐप लॉन्च होने पर संबंधित अनुभाग खोलें</string>
   <string name="enable_voice_search_desc">आधिकारिक ऐप को ब्रिज ऐप से बदल दिया जाएगा। वह खोज अनुरोधों को ऐप पर स्थानांतरित करने में मदद करता है।</string>
+  <string name="uninstall_search_bridge">ग्लोबल खोज का ब्रिज अनइंस्टॉल करें</string>
+  <string name="uninstall_search_bridge_desc">इसने YouTube ऐप की जगह ले ली है और केवल SmartTube खोलता है, इसलिए YouTube के लिए वॉइस खोज त्रुटि पर समाप्त होती है।\nइसके बाद YouTube ऐप फिर से इंस्टॉल किया जा सकता है।</string>
   <string name="enable_master_password">मुख्य पासवर्ड चालू करें</string>
   <string name="enter_master_password">मुख्य पासवर्ड दर्ज करें</string>
   <string name="disable_stream_buffer">स्ट्रीम पर बफ़र रोके</string>

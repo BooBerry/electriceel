@@ -744,6 +744,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="keyword_filter_voice_no_match">לא נקלטה מילת מפתח</string>
     <string name="keyword_filter_voice_unavailable">קלט קולי אינו זמין במכשיר זה</string>
     <string name="keyword_filter_voice_error">הקלט הקולי נכשל (שגיאה %d)</string>
+    <string name="voice_search_no_match">הדיבור לא נקלט</string>
     <string name="mic_permission_needed">קלט קולי צריך את המיקרופון</string>
     <string name="mic_permission_settings">קלט קולי צריך את המיקרופון: אשרו אותו בהרשאות האפליקציה</string>
     <string name="keyword_filter_type">הקלדת מילת מפתח</string>
@@ -1071,6 +1072,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="okhttp_desc">מנוע רשת זה הוא המהיר ביותר ובעל יציבות טובה.</string>
     <string name="select_channel_section">פתיחת המדור המתאים כאשר היישום שוגר מערוצי טלוויזיית אנדרואיד</string>
     <string name="enable_voice_search_desc">היישום הרשמי יוחלף במה שנקרא \"גשר\". גשר עוזר להעביר בקשות חיפוש גלובליות ליישום שלנו.</string>
+    <string name="uninstall_search_bridge">הסרת הגשר של החיפוש הגלובלי</string>
+    <string name="uninstall_search_bridge_desc">הוא תפס את מקומו של יישום YouTube ופותח רק את SmartTube, ולכן חיפוש קולי ב-YouTube מסתיים בשגיאה.\nלאחר מכן אפשר להתקין שוב את יישום YouTube.</string>
     <string name="enable_master_password">הפעלת סיסמה ראשית</string>
     <string name="enter_master_password">יש להזין את הסיסמה הראשית</string>
     <string name="disable_stream_buffer">השבתת חוצץ בשידורים</string>

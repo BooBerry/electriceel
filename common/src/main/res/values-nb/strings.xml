@@ -751,6 +751,7 @@
     <string name="keyword_filter_voice_no_match">Fikk ikke med meg noe nøkkelord</string>
     <string name="keyword_filter_voice_unavailable">Taleinndata er ikke tilgjengelig på denne enheten</string>
     <string name="keyword_filter_voice_error">Taleinndata mislyktes (feil %d)</string>
+    <string name="voice_search_no_match">Fikk ikke med meg hva du sa</string>
     <string name="mic_permission_needed">Taleinndata trenger mikrofonen</string>
     <string name="mic_permission_settings">Taleinndata trenger mikrofonen: tillat den i appens tillatelser</string>
     <string name="keyword_filter_type">Skriv et nøkkelord</string>
@@ -1056,6 +1057,8 @@
     <string name="okhttp_desc">Denne nettverksmotoren er den raskeste og har god stabilitet.</string>
     <string name="select_channel_section">Åpne tilsvarende seksjon når appen startes fra ATV-kanaler</string>
     <string name="enable_voice_search_desc">Den offisielle appen vil bli erstattet med en såkalt «bro». En bro hjelper med å overføre globale søkeforespørsler til vår app.</string>
+    <string name="uninstall_search_bridge">Avinstaller broen for globalt søk</string>
+    <string name="uninstall_search_bridge_desc">Den tok plassen til YouTube-appen og åpner bare SmartTube, så et talesøk etter YouTube ender med en feil.\nYouTube-appen kan installeres på nytt etterpå.</string>
     <string name="enable_master_password">Aktiver hovedpassord</string>
     <string name="enter_master_password">Skriv inn hovedpassord</string>
     <string name="disable_stream_buffer">Deaktiver buffer på strømminger</string>

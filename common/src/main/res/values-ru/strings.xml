@@ -740,6 +740,7 @@
     <string name="keyword_filter_voice_no_match">Ключевое слово не распознано</string>
     <string name="keyword_filter_voice_unavailable">Голосовой ввод недоступен на этом устройстве</string>
     <string name="keyword_filter_voice_error">Ошибка голосового ввода (код %d)</string>
+    <string name="voice_search_no_match">Речь не распознана</string>
     <string name="mic_permission_needed">Для голосового ввода нужен микрофон</string>
     <string name="mic_permission_settings">Для голосового ввода нужен микрофон: разрешите его в разрешениях приложения</string>
     <string name="keyword_filter_type">Ввести ключевое слово</string>
@@ -1076,6 +1077,8 @@
     <string name="okhttp_desc">Этот сетевой движок является самым быстрым и имеет хорошую стабильность.</string>
     <string name="select_channel_section">Открывать соответствующий раздел при запуске приложения с каналов ATV.</string>
     <string name="enable_voice_search_desc">Официальное приложение будет заменено так называемым мостом. Мост помогает передавать глобальные поисковые запросы в наше приложение.</string>
+    <string name="uninstall_search_bridge">Удалить мост глобального поиска</string>
+    <string name="uninstall_search_bridge_desc">Он занял место приложения YouTube и открывает только SmartTube, поэтому голосовой поиск для YouTube заканчивается ошибкой.\nПосле этого приложение YouTube можно установить снова.</string>
     <string name="enable_master_password">Включить мастер-пароль</string>
     <string name="enter_master_password">Введите мастер-пароль</string>
     <string name="disable_stream_buffer">Отключить буфер на стримах</string>

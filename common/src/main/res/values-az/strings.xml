@@ -738,6 +738,7 @@
     <string name="keyword_filter_voice_no_match">Açar söz başa düşülmədi</string>
     <string name="keyword_filter_voice_unavailable">Səsli daxiletmə bu cihazda mövcud deyil</string>
     <string name="keyword_filter_voice_error">Səsli daxiletmə alınmadı (xəta %d)</string>
+    <string name="voice_search_no_match">Deyilən başa düşülmədi</string>
     <string name="mic_permission_needed">Səsli daxiletmə üçün mikrofon lazımdır</string>
     <string name="mic_permission_settings">Səsli daxiletmə üçün mikrofon lazımdır: tətbiqin icazələrində ona icazə verin</string>
     <string name="keyword_filter_type">Açar söz yazın</string>
@@ -1064,6 +1065,8 @@
     <string name="okhttp_desc">Bu şəbəkə mühərriki ən sürətlisidir və yaxşı sabitliyə malikdir.</string>
     <string name="select_channel_section">Tətbiq ATV Kanallarından işə salındıqda müvafiq bölməni aç</string>
     <string name="enable_voice_search_desc">Rəsmi tətbiq \"bridge\" ilə əvəz olunacaq. Körpü qlobal axtarış sorğularını bizim tətbiqimizə ötürməyə kömək edir.</string>
+    <string name="uninstall_search_bridge">Qlobal axtarış körpüsünü sil</string>
+    <string name="uninstall_search_bridge_desc">O, YouTube tətbiqinin yerini tutub və yalnız SmartTube-u açır, buna görə YouTube üçün səsli axtarış xəta ilə bitir.\nSonra YouTube tətbiqini yenidən quraşdırmaq olar.</string>
     <string name="enable_master_password">Əsas şifrəni aktivləşdir</string>
     <string name="enter_master_password">Əsas şifrəni daxil edin</string>
     <string name="disable_stream_buffer">Yayımlarda buferi söndür</string>

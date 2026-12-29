@@ -740,6 +740,7 @@
     <string name="keyword_filter_voice_no_match">Atslēgvārds netika atpazīts</string>
     <string name="keyword_filter_voice_unavailable">Balss ievade šajā ierīcē nav pieejama</string>
     <string name="keyword_filter_voice_error">Balss ievade neizdevās (kļūda %d)</string>
+    <string name="voice_search_no_match">Runa netika atpazīta</string>
     <string name="mic_permission_needed">Balss ievadei vajag mikrofonu</string>
     <string name="mic_permission_settings">Balss ievadei vajag mikrofonu: atļaujiet to lietotnes atļaujās</string>
     <string name="keyword_filter_type">Ierakstīt atslēgvārdu</string>
@@ -1141,6 +1142,8 @@
     <string name="okhttp_desc">Šis tīkla dzinējs ir ātrākais, un tam ir laba stabilitāte.</string>
     <string name="select_channel_section">Atvērt atbilstošo sadaļu, kad lietotne tiek palaista no ATV Channels</string>
     <string name="enable_voice_search_desc">Oficiālā lietotne tiks aizstāta ar tā saukto „tiltu“. Tilts palīdz pārsūtīt globālās meklēšanas pieprasījumus uz mūsu lietotni.</string>
+    <string name="uninstall_search_bridge">Atinstalēt globālās meklēšanas tiltu</string>
+    <string name="uninstall_search_bridge_desc">Tas ieņēma YouTube lietotnes vietu un atver tikai SmartTube, tāpēc YouTube balss meklēšana beidzas ar kļūdu.\nPēc tam YouTube lietotni var instalēt no jauna.</string>
     <string name="enable_master_password">Iespējot galveno paroli</string>
     <string name="enter_master_password">Ievadiet galveno paroli</string>
     <string name="disable_stream_buffer">Atspējot buferi straumēm</string>

@@ -733,6 +733,7 @@
   <string name="keyword_filter_voice_no_match">Niciun cuvânt cheie înțeles</string>
   <string name="keyword_filter_voice_unavailable">Introducerea vocală nu este disponibilă pe acest dispozitiv</string>
   <string name="keyword_filter_voice_error">Introducerea vocală a eșuat (eroarea %d)</string>
+  <string name="voice_search_no_match">Nu s-a înțeles ce ați spus</string>
   <string name="mic_permission_needed">Introducerea vocală are nevoie de microfon</string>
   <string name="mic_permission_settings">Introducerea vocală are nevoie de microfon: permiteți-l în permisiunile aplicației</string>
   <string name="keyword_filter_type">Scrie un cuvânt cheie</string>
@@ -1048,6 +1049,8 @@
   <string name="okhttp_desc">Acest motor de rețea este cel mai rapid și are o stabilitate bună.</string>
   <string name="select_channel_section">Deschideți secțiunea corespunzătoare atunci când aplicația se lansează de pe Canalele ATV</string>
   <string name="enable_voice_search_desc">Aplicația oficială va fi înlocuită cu un așa-numit \"pod\". Un pod ajută la transferul solicitărilor de căutare globală în aplicația noastră.</string>
+  <string name="uninstall_search_bridge">Dezinstalează podul căutării globale</string>
+  <string name="uninstall_search_bridge_desc">A luat locul aplicației YouTube și deschide doar SmartTube, așa că o căutare vocală pentru YouTube se termină cu o eroare.\nAplicația YouTube poate fi instalată din nou după aceea.</string>
   <string name="enable_master_password">Activați parola principală</string>
   <string name="enter_master_password">Introduceți parola principală</string>
   <string name="disable_stream_buffer">Dezactivați redarea pe fluxuri</string>

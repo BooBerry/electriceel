@@ -730,6 +730,7 @@
   <string name="keyword_filter_voice_no_match">Nuk u kap asnjë fjalë kyçe</string>
   <string name="keyword_filter_voice_unavailable">Futja me zë nuk ofrohet në këtë pajisje</string>
   <string name="keyword_filter_voice_error">Futja me zë dështoi (gabim %d)</string>
+  <string name="voice_search_no_match">Nuk u kuptua ajo që thatë</string>
   <string name="mic_permission_needed">Hyrja me zë ka nevojë për mikrofonin</string>
   <string name="mic_permission_settings">Hyrja me zë ka nevojë për mikrofonin: lejoje te lejet e aplikacionit</string>
   <string name="keyword_filter_type">Shkruaj një fjalë kyçe</string>
@@ -1038,6 +1039,8 @@
   <string name="okhttp_desc">Ky motor rrjeti është më i shpejti dhe ka qëndrueshmëri të mirë.</string>
   <string name="select_channel_section">Hap seksionin përkatës kur aplikacioni të jetë nisur nga Kanalet ATV</string>
   <string name="enable_voice_search_desc">Aplikacioni zyrtar do të zëvendësohet nga një e ashtuquajtur \"urë\"\. Një urë ndihmon në kalimin e kërkesave globale të kërkimit në aplikacionin tonë.</string>
+  <string name="uninstall_search_bridge">Çinstalo urën e kërkimit global</string>
+  <string name="uninstall_search_bridge_desc">Ajo zuri vendin e aplikacionit YouTube dhe hap vetëm SmartTube, prandaj një kërkim me zë për YouTube përfundon me gabim.\nMë pas aplikacioni YouTube mund të instalohet përsëri.</string>
   <string name="enable_master_password">Aktivizo fjalëkalimin kryesor.</string>
   <string name="enter_master_password">Fut fjalëkalimin kryesor</string>
   <string name="disable_stream_buffer">Çaktivizo buferin në transmetime</string>

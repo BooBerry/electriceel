@@ -707,6 +707,7 @@
   <string name="keyword_filter_voice_no_match">No s\'ha entès cap paraula clau</string>
   <string name="keyword_filter_voice_unavailable">L\'entrada de veu no està disponible en aquest dispositiu</string>
   <string name="keyword_filter_voice_error">L\'entrada de veu ha fallat (error %d)</string>
+  <string name="voice_search_no_match">No s\'ha entès el que has dit</string>
   <string name="mic_permission_needed">L\'entrada de veu necessita el micròfon</string>
   <string name="mic_permission_settings">L\'entrada de veu necessita el micròfon: permet-lo als permisos de l\'aplicació</string>
   <string name="keyword_filter_type">Escriu una paraula clau</string>
@@ -1064,6 +1065,8 @@
   <string name="okhttp_desc">Aquest motor de xarxa és el més ràpid i té bona estabilitat.</string>
   <string name="select_channel_section">Obre la secció corresponent quan l\'aplicació s\'inicia des de ATV Channels</string>
   <string name="enable_voice_search_desc">L\'aplicació oficial se substituirà per l\'anomenat «pont». Un pont ajuda a transferir les sol·licituds de cerca global a la nostra aplicació.</string>
+  <string name="uninstall_search_bridge">Desinstal·la el pont de la cerca global</string>
+  <string name="uninstall_search_bridge_desc">Ha ocupat el lloc de l\'aplicació YouTube i només obre SmartTube, de manera que una cerca per veu a YouTube acaba en un error.\nDesprés es pot tornar a instal·lar l\'aplicació YouTube.</string>
   <string name="enable_master_password">Activa la contrasenya mestra</string>
   <string name="enter_master_password">Introduïu la contrasenya mestra</string>
   <string name="disable_stream_buffer">Desactiva la memòria intermèdia a les emissions</string>

@@ -708,6 +708,7 @@
   <string name="keyword_filter_voice_no_match">Nem sikerült kulcsszót felismerni</string>
   <string name="keyword_filter_voice_unavailable">A hangbevitel nem érhető el ezen az eszközön</string>
   <string name="keyword_filter_voice_error">A hangbevitel sikertelen (hiba: %d)</string>
+  <string name="voice_search_no_match">Nem sikerült felismerni a beszédet</string>
   <string name="mic_permission_needed">A hangbevitelhez mikrofon kell</string>
   <string name="mic_permission_settings">A hangbevitelhez mikrofon kell: engedélyezze az alkalmazás engedélyeiben</string>
   <string name="keyword_filter_type">Kulcsszó beírása</string>
@@ -995,6 +996,8 @@
   <string name="okhttp_desc">A leggyorsabb, stabil hálózati verem.</string>
   <string name="select_channel_section">A megfelelő kategória megnyitása, ha az alkalmazást az Android TV csatornákon keresztül indítjuk el.</string>
   <string name="enable_voice_search_desc">A hivatalos alkalmazást egy úgynevezett híd váltja fel. A híd segít a globális keresési kérelmek átvitelében az alkalmazásunkba.</string>
+  <string name="uninstall_search_bridge">A globális keresés hídjának eltávolítása</string>
+  <string name="uninstall_search_bridge_desc">A YouTube alkalmazás helyére került, és csak a SmartTube-ot nyitja meg, ezért a YouTube hangalapú keresése hibával végződik.\nA YouTube alkalmazás ezután újra telepíthető.</string>
   <string name="enable_master_password">Mester jelszó engedélyezése</string>
   <string name="enter_master_password">Adja meg a Mester jelszót</string>
   <string name="disable_stream_buffer">Puffer letiltása az adatfolyamokon</string>

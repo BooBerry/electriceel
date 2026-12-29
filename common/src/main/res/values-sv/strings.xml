@@ -738,6 +738,7 @@
   <string name="keyword_filter_voice_no_match">Uppfattade inget nyckelord</string>
   <string name="keyword_filter_voice_unavailable">Röstinmatning är inte tillgänglig på den här enheten</string>
   <string name="keyword_filter_voice_error">Röstinmatningen misslyckades (fel %d)</string>
+  <string name="voice_search_no_match">Uppfattade inte vad du sa</string>
   <string name="mic_permission_needed">Röstinmatning behöver mikrofonen</string>
   <string name="mic_permission_settings">Röstinmatning behöver mikrofonen: tillåt den i appens behörigheter</string>
   <string name="keyword_filter_type">Skriv ett nyckelord</string>
@@ -1064,6 +1065,8 @@
   <string name="okhttp_desc">Den här nätverksmotorn är den snabbaste och har bra stabilitet.</string>
   <string name="select_channel_section">Öppna motsvarande avsnitt när appen startas från ATV-kanaler</string>
   <string name="enable_voice_search_desc">Den officiella appen byts ut mot en så kallad \"brygga\". En brygga hjälper till att överföra globala sökförfrågningar till vår app.</string>
+  <string name="uninstall_search_bridge">Avinstallera bryggan för global sökning</string>
+  <string name="uninstall_search_bridge_desc">Den har tagit YouTube-appens plats och öppnar bara SmartTube, så en röstsökning för YouTube slutar med ett fel.\nYouTube-appen kan installeras igen efteråt.</string>
   <string name="enable_master_password">Aktivera huvudlösenord</string>
   <string name="enter_master_password">Ange huvudlösenord</string>
   <string name="disable_stream_buffer">Inaktivera buffert för livesändningar</string>

@@ -710,6 +710,7 @@
     <string name="keyword_filter_voice_no_match">Ključna riječ nije prepoznata</string>
     <string name="keyword_filter_voice_unavailable">Glasovni unos nije dostupan na ovom uređaju</string>
     <string name="keyword_filter_voice_error">Glasovni unos nije uspio (greška %d)</string>
+    <string name="voice_search_no_match">Govor nije prepoznat</string>
     <string name="mic_permission_needed">Glasovni unos treba mikrofon</string>
     <string name="mic_permission_settings">Glasovni unos treba mikrofon: dopusti ga u dopuštenjima aplikacije</string>
     <string name="keyword_filter_type">Upiši ključnu riječ</string>
@@ -1147,6 +1148,8 @@
     <string name="okhttp_desc">Ovaj mrežni mehanizam je najbrži i ima dobru stabilnost.</string>
     <string name="select_channel_section">Otvori odgovarajući odjeljak kada se aplikacija pokrene iz ATV Channels</string>
     <string name="enable_voice_search_desc">Službena aplikacija bit će zamijenjena takozvanim „mostom“. Most pomaže u prosljeđivanju globalnih zahtjeva za pretraživanje našoj aplikaciji.</string>
+    <string name="uninstall_search_bridge">Deinstaliraj most globalnog pretraživanja</string>
+    <string name="uninstall_search_bridge_desc">Zauzeo je mjesto aplikacije YouTube i otvara samo SmartTube, pa glasovno pretraživanje YouTubea završava pogreškom.\nAplikacija YouTube nakon toga može se ponovno instalirati.</string>
     <string name="enable_master_password">Omogući glavnu lozinku</string>
     <string name="enter_master_password">Unesite glavnu lozinku</string>
     <string name="disable_stream_buffer">Onemogući međuspremnik na streamovima</string>

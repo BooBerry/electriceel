@@ -44,6 +44,6 @@ public class AmazonBridgePresenter extends BridgePresenter {
 
     @Override
     protected boolean checkLauncher() {
-        return Helpers.isAmazonFireTVDevice();
+        return IS_GLOBAL_SEARCH_ENABLED && Helpers.isAmazonFireTVDevice();
     }
 }

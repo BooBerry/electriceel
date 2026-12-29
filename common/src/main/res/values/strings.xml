@@ -795,6 +795,7 @@
     <string name="keyword_filter_voice_no_match">Didn\'t catch a keyword</string>
     <string name="keyword_filter_voice_unavailable">Voice input isn\'t available on this device</string>
     <string name="keyword_filter_voice_error">Voice input failed (error %d)</string>
+    <string name="voice_search_no_match">Didn\'t catch that</string>
     <string name="mic_permission_needed">Voice input needs the microphone</string>
     <string name="mic_permission_settings">Voice input needs the microphone: allow it in the app\'s permissions</string>
     <string name="keyword_filter_type">Type a keyword</string>
@@ -1138,6 +1139,8 @@
     <string name="okhttp_desc">This network engine is the fastest one and has good stability.</string>
     <string name="select_channel_section">Open corresponding section when the app launched from ATV Channels</string>
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
+    <string name="uninstall_search_bridge">Uninstall the global search bridge</string>
+    <string name="uninstall_search_bridge_desc">It took the place of the YouTube app and only opens SmartTube, so a voice search for YouTube ends in an error.\nThe YouTube app can be installed again afterwards.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
     <string name="password_style_keyboard">Keyboard</string>
