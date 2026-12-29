@@ -99,6 +99,22 @@ public class SettingsCatalogTest {
         assertTrue(isListed);
     }
 
+    /**
+     * It installs Electric Eel's own bridge (#86, see BridgePresenter)
+     */
+    @Test
+    public void build_globalSearchIsListed() {
+        Application app = RuntimeEnvironment.getApplication();
+        String globalSearch = app.getString(R.string.enable_voice_search);
+        boolean isListed = false;
+
+        for (SettingEntry entry : SettingsCatalog.build(app).getEntries()) {
+            isListed |= globalSearch.equals(entry.title);
+        }
+
+        assertTrue(isListed);
+    }
+
     @Test
     public void search_findsSubtitles() {
         SettingsCatalog catalog = SettingsCatalog.build(RuntimeEnvironment.getApplication());

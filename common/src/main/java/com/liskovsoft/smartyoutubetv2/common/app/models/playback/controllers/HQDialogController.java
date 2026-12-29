@@ -120,6 +120,13 @@ public class HQDialogController extends BasePlayerController {
         appendOptions(mCategoriesInt);
         appendOptions(mCategories);
 
+        // Last, so no row moves: why Network engine is greyed out
+        OptionItem lockNote = AppDialogUtil.createNetworkEngineLockNote(getContext());
+
+        if (lockNote != null && getPlayer() != null) {
+            mAppDialogPresenter.appendSingleButton(lockNote);
+        }
+
         mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
     }
 
@@ -279,6 +286,9 @@ public class HQDialogController extends BasePlayerController {
     }
 
     private void addPitchEffectCategory() {
+        if (getPlayer() == null) {
+            return;
+        }
         addCategoryInt(AppDialogUtil.createPitchEffectCategory(getContext()));
     }
 

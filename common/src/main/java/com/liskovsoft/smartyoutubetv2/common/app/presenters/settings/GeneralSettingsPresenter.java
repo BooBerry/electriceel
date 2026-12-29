@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -51,6 +52,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class GeneralSettingsPresenter extends BasePresenter<Void> {
@@ -138,18 +140,53 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Network settings card of the System settings, in General (was in the General panel)
+     * The Network card of the System settings (was Network settings, in General)
      */
     public void showNetwork() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.network_settings),
-                this::appendNetworkRows, mOnFinish);
+        showNetwork(0);
+    }
+
+    /**
+     * @param focusedResId the title of the row that has the focus when it opens (the one just changed), 0 for the first row
+     */
+    private void showNetwork(int focusedResId) {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_network),
+                rows -> appendNetworkRows(rows, focusedResId), mOnFinish);
     }
 
     /**
      * The rows of the panel showNetwork shows (see SettingsPanel)
      */
     public void appendNetworkRows(SettingsRows settingsPresenter) {
-        appendInternetCensorship(settingsPresenter);
+        appendNetworkRows(settingsPresenter, 0);
+    }
+
+    /**
+     * Network engine is under the settings that need OkHttp: it's greyed out while one does, and the note that says so is last, so no
+     * row moves (see AppDialogUtil#getNetworkEngineLock)
+     */
+    private void appendNetworkRows(SettingsRows settingsPresenter, int focusedResId) {
+        appendDnsMenu(settingsPresenter, focusedResId);
+        appendInternetCensorship(settingsPresenter, focusedResId);
+        appendNetworkEngine(settingsPresenter);
+    }
+
+    /**
+     * Built again after a change of what its other rows show (e.g. Network engine greyed out), titled as the System card opens it:
+     * "System - Network" (see ModernSettingsCardsFragment)
+     *
+     * @param isReplace in place of the card shown: the card is closed otherwise
+     */
+    private void showNetworkAgain(int focusedResId, boolean isReplace) {
+        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+
+        settingsPresenter.enableReplace(isReplace);
+        settingsPresenter.setTitlePrefix(getContext().getString(R.string.settings_system));
+        settingsPresenter.enableNestedTitles(true);
+        showNetwork(focusedResId);
+        // Only this card
+        settingsPresenter.setTitlePrefix(null);
+        settingsPresenter.enableNestedTitles(false);
     }
 
     /**
@@ -184,10 +221,18 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The DNS card of the System settings (was Prefers in the Player settings)
+     * The row of the DNS menu, in the Network card (was a card of the System settings)
      */
-    public void showDns() {
-        showDns(0);
+    private void appendDnsMenu(SettingsRows settingsPresenter, int focusedResId) {
+        OptionItem dnsMenu = UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.settings_dns),
+                getContext().getString(R.string.card_desc_dns), option -> showDns(0)));
+        // Opens a panel: its rows are found by the settings search (see setPanel)
+        dnsMenu.setPanel(rows -> appendDnsRows(rows, 0));
+        settingsPresenter.appendSingleButton(dnsMenu);
+
+        if (focusedResId == R.string.settings_dns) {
+            settingsPresenter.setFocusedItem(dnsMenu);
+        }
     }
 
     /**
@@ -196,30 +241,27 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      *
      * @param focusedResId the title of the row that has the focus when it opens (the one just changed), 0 for the first row
      */
-    private void showDns(int focusedResId) {
+    @VisibleForTesting
+    void showDns(int focusedResId) {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_dns),
                 rows -> appendDnsRows(rows, focusedResId), mOnFinish);
     }
 
     /**
-     * The rows of the DNS card (see SettingsPanel)
+     * The rows of the DNS menu (see SettingsPanel)
      */
-    public void appendDnsRows(SettingsRows rows) {
-        appendDnsRows(rows, 0);
-    }
-
     private void appendDnsRows(SettingsRows settingsPresenter, int focusedResId) {
         int dnsType = mPlayerTweaksData.getPreferredDnsType();
 
         appendDnsServer(settingsPresenter, focusedResId);
 
-        if (isPublicDns(dnsType)) {
+        if (PlayerTweaksData.isPublicDns(dnsType)) {
             appendDnsProtocol(settingsPresenter, focusedResId);
         }
 
         if (dnsType == PlayerTweaksData.DNS_TYPE_CUSTOM) {
             appendCustomDns(settingsPresenter, focusedResId);
-        } else if (isPublicDns(dnsType) && mPlayerTweaksData.getPreferredDnsProtocol() == PlayerTweaksData.DNS_PROTOCOL_DOH) {
+        } else if (PlayerTweaksData.isPublicDns(dnsType) && mPlayerTweaksData.getPreferredDnsProtocol() == PlayerTweaksData.DNS_PROTOCOL_DOH) {
             appendDohUrl(settingsPresenter, dnsType);
         } else {
             appendDnsAddresses(settingsPresenter, dnsType);
@@ -230,38 +272,44 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * Built again, titled as the System card opens it, "System - DNS" (see ModernSettingsCardsFragment)
-     *
-     * @param isReplace in place of the card shown (e.g. after a change of the server, which changes its rows): the card is closed
-     *                  otherwise
+     * Built again after a change of the server, which changes its rows, in place of the menu shown. The Network card under it too, which
+     * Back goes to: Network engine is greyed out by a DNS of the app's own.
      */
-    private void showDnsAgain(int focusedResId, boolean isReplace) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        settingsPresenter.enableReplace(isReplace);
-        settingsPresenter.setTitlePrefix(getContext().getString(R.string.settings_system));
-        settingsPresenter.enableNestedTitles(true);
+    private void showDnsAgain(int focusedResId) {
+        showNetworkAgain(R.string.settings_dns, true);
         showDns(focusedResId);
-        // Only this card
-        settingsPresenter.setTitlePrefix(null);
-        settingsPresenter.enableNestedTitles(false);
     }
 
     /**
-     * Asked by the app itself (see PreferredDns in SharedModules): the system's DNS (System, System IPv4-first, a type of a newer
-     * version) isn't
+     * The same after the card was closed (see showCustomDnsDialog): opened again where it was, the menu over it
+     *
+     * @param isPage the card was a page (see AppDialogPresenter#isPage): opened again as one, not as the side panel
      */
-    private static boolean isPublicDns(int dnsType) {
-        switch (dnsType) {
-            case PlayerTweaksData.DNS_TYPE_GOOGLE:
-            case PlayerTweaksData.DNS_TYPE_CLOUDFLARE:
-            case PlayerTweaksData.DNS_TYPE_QUAD9:
-            case PlayerTweaksData.DNS_TYPE_ADGUARD:
-            case PlayerTweaksData.DNS_TYPE_CUSTOM:
-                return true;
-            default:
-                return false;
+    private void reopenDns(int focusedResId, boolean isPage) {
+        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+
+        // Over the card, once it's shown
+        settingsPresenter.setOnStart(() -> Utils.post(() -> showDns(focusedResId)));
+        settingsPresenter.setTitlePath(SettingsCardsPresenter.getPath(getContext(),
+                Collections.singletonList(SystemSectionSettingsPresenter.instance(getContext())), getContext().getString(R.string.settings_network)));
+        settingsPresenter.enablePage(isPage);
+        showNetworkAgain(R.string.settings_dns, false);
+        // Only this card
+        settingsPresenter.setTitlePath(null);
+        settingsPresenter.enablePage(false);
+    }
+
+    /**
+     * The one picked: a page opens the list again on it (see ModernDialogPageView#focus)
+     */
+    private static OptionItem getPicked(List<OptionItem> options) {
+        for (OptionItem option : options) {
+            if (option.isSelected()) {
+                return option;
+            }
         }
+
+        return options.get(0);
     }
 
     /**
@@ -285,7 +333,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
             options.add(UiOptionItem.from(getContext().getString(server[1]),
                     option -> {
                         setDnsType(dnsType);
-                        showDnsAgain(R.string.dns_server, true);
+                        showDnsAgain(R.string.dns_server);
                     },
                     mPlayerTweaksData.getPreferredDnsType() == dnsType));
         }
@@ -293,30 +341,22 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.dns_server), options);
 
         if (focusedResId == R.string.dns_server) {
-            settingsPresenter.setFocusedItem(options.get(0));
+            settingsPresenter.setFocusedItem(getPicked(options));
         }
     }
 
     /**
-     * A DNS of the app's own is OkHttp's only: the player is switched to it, and to the faster engine for the system's DNS, but while
-     * Use Web Proxy needs OkHttp (see appendProxyManager). The DNS is read at each lookup (see PreferredDns in SharedModules): only a
-     * switch of the engine asks for a restart.
+     * The DNS is read at each lookup (see PreferredDns in SharedModules): only a change of the player's engine asks for a restart. A DNS
+     * of the app's own is OkHttp's only (see Utils#getPlayerDataSource).
      */
     private void setDnsType(int dnsType) {
-        int dnsDataSource = dnsType == PlayerTweaksData.DNS_TYPE_SYSTEM ? Utils.getFasterDataSource() : PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
-        int dataSource = mGeneralData.isProxyEnabled() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : dnsDataSource;
-
-        // The proxy's on: its engine is given back as it's turned off, the one this DNS gives (as it does without the proxy)
-        if (mGeneralData.isProxyEnabled() && mPlayerTweaksData.getPreferredDnsType() != dnsType) {
-            mPlayerTweaksData.setEngineBeforeProxy(dnsDataSource);
-        }
-
-        if (mPlayerTweaksData.getPreferredDnsType() != dnsType && mPlayerTweaksData.getPlayerDataSource() != dataSource) {
-            mPlayerTweaksData.setPlayerDataSource(dataSource);
-            mRestartApp = true;
-        }
+        int dataSource = Utils.getPlayerDataSource(getContext());
 
         mPlayerTweaksData.setPreferredDnsType(dnsType);
+
+        if (Utils.getPlayerDataSource(getContext()) != dataSource) {
+            mRestartApp = true;
+        }
     }
 
     /**
@@ -337,13 +377,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.dns_protocol), options);
 
         if (focusedResId == R.string.dns_protocol) {
-            settingsPresenter.setFocusedItem(options.get(0));
+            settingsPresenter.setFocusedItem(getPicked(options));
         }
     }
 
     private void setDnsProtocol(int protocol) {
         mPlayerTweaksData.setPreferredDnsProtocol(protocol);
-        showDnsAgain(R.string.dns_protocol, true);
+        showDnsAgain(R.string.dns_protocol);
     }
 
     /**
@@ -380,7 +420,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private List<String> getDnsAddresses(int dnsType) {
         boolean isIpv6Working = isIpv6Working();
 
-        if (isPublicDns(dnsType)) {
+        if (PlayerTweaksData.isPublicDns(dnsType)) {
             return PreferredDns.getAddresses(dnsType, isIpv6Working);
         }
 
@@ -506,12 +546,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
     /**
      * Over the System settings, the card closed: the field would be behind it otherwise. Empty clears it. Not valid: the field stays,
-     * with a message. Closed by OK, Cancel or Back: the DNS card again, at the row edited, with its value.
+     * with a message. Closed by OK, Cancel or Back: the DNS menu again, at the row edited, with its value.
      *
      * @param isIpv4Address typed on the number pad: the URL keyboard otherwise
      */
     private void showCustomDnsDialog(AppDialogPresenter settingsPresenter, int titleResId, int hintResId, String value,
                                      DnsValueSetter setter, DnsValueCheck check, int invalidResId, boolean isIpv4Address) {
+        boolean isPage = settingsPresenter.isPage();
         settingsPresenter.closeDialog();
 
         SimpleEditDialog.OnChange onChange = newValue -> {
@@ -525,7 +566,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
             setter.set(trimmed.isEmpty() ? null : trimmed);
             return true;
         };
-        Runnable onDismiss = () -> showDnsAgain(titleResId, false);
+        Runnable onDismiss = () -> reopenDns(titleResId, isPage);
         String title = getContext().getString(titleResId);
         String hint = getContext().getString(hintResId);
 
@@ -596,7 +637,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         int dnsType = mPlayerTweaksData.getPreferredDnsType();
         boolean isDoh = mPlayerTweaksData.getPreferredDnsProtocol() == PlayerTweaksData.DNS_PROTOCOL_DOH;
 
-        if (isPublicDns(dnsType) && (isDoh || dnsType == PlayerTweaksData.DNS_TYPE_CUSTOM)) {
+        if (PlayerTweaksData.isPublicDns(dnsType) && (isDoh || dnsType == PlayerTweaksData.DNS_TYPE_CUSTOM)) {
             DnsCheck check = DnsCheck.ofSettings();
 
             if (check.getServers().get(0) != null) {
@@ -1197,43 +1238,51 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> showDataApiKeyDialog(AppDialogPresenter.instance(getContext()))));
     }
 
-    private void appendInternetCensorship(SettingsRows settingsPresenter) {
+    private void appendInternetCensorship(SettingsRows settingsPresenter, int focusedResId) {
         List<OptionItem> options = new ArrayList<>();
 
-        appendProxyManager(settingsPresenter, options);
+        appendProxyManager(options);
 
-        appendConscrypt(settingsPresenter, options);
+        appendConscrypt(options);
 
         appendIpv6Test(options);
 
-        settingsPresenter.appendToggleCategory(getContext().getString(R.string.network_settings), options);
+        // A row each: beside a list, theirs would be one more to open
+        for (OptionItem item : options) {
+            settingsPresenter.appendSingleSwitch(item);
+
+            if (focusedResId != 0 && TextUtils.equals(getContext().getString(focusedResId), item.getTitle())) {
+                settingsPresenter.setFocusedItem(item);
+            }
+        }
     }
 
-    private void appendProxyManager(SettingsRows settingsPresenter, List<OptionItem> options) {
+    /**
+     * What the videos go over, and what the rest of the app does. Greyed out while OkHttp is needed, the note under it says by what.
+     */
+    private void appendNetworkEngine(SettingsRows settingsPresenter) {
+        settingsPresenter.appendCategory(AppDialogUtil.createNetworkEngineCategory(getContext(), () -> {
+            // OkHttp picked while something needs it: greyed out from now on. The focus is on the row above, it can't be on this one.
+            if (AppDialogUtil.getNetworkEngineLock(getContext()) != null) {
+                showNetworkAgain(R.string.ipv6_test, true);
+            }
+        }));
+
+        OptionItem lockNote = AppDialogUtil.createNetworkEngineLockNote(getContext());
+
+        if (lockNote != null) {
+            settingsPresenter.appendSingleButton(lockNote);
+        }
+    }
+
+    private void appendProxyManager(List<OptionItem> options) {
         ProxyManager proxyManager = new ProxyManager(getContext());
 
         if (proxyManager.isProxySupported()) {
             options.add(UiOptionItem.from(getContext().getString(R.string.enable_web_proxy),
                     option -> {
-                        // Proxy with authentication supported only by OkHttp: on, the player is switched to it, and the other engines
-                        // are greyed out till it's off (see AppDialogUtil#createNetworkEngineCategory). Off again, the engine picked
-                        // before is given back. It was the device's own engine, unseen (SmartTube #6693): that one still when none is
-                        // kept (Cronet isn't every device's, see Utils#getFasterDataSource), and OkHttp while the app's own DNS needs it
-                        // (see setDnsType).
-                        if (option.isSelected()) {
-                            if (!mGeneralData.isProxyEnabled()) {
-                                mPlayerTweaksData.setEngineBeforeProxy(mPlayerTweaksData.getPlayerDataSource());
-                            }
-
-                            mPlayerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
-                        } else {
-                            int engineBefore = mPlayerTweaksData.getEngineBeforeProxy();
-                            mPlayerTweaksData.setPlayerDataSource(
-                                    mPlayerTweaksData.getPreferredDnsType() != PlayerTweaksData.DNS_TYPE_SYSTEM ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
-                                    : engineBefore >= 0 ? engineBefore : Utils.getFasterDataSource());
-                            mPlayerTweaksData.setEngineBeforeProxy(-1);
-                        }
-
+                        // Proxy with authentication supported only by OkHttp: the player uses it while it's on (see
+                        // Utils#getPlayerDataSource), and the engines are greyed out (see AppDialogUtil#createNetworkEngineCategory)
                         mGeneralData.setProxyEnabled(option.isSelected());
                         new WebProxyDialog(getContext()).enable(option.isSelected());
                         if (option.isSelected()) {
@@ -1241,12 +1290,17 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                         }
 
                         OkHttpManager.unhold();
+
+                        // Network engine shows the one picked, and isn't greyed out by the proxy anymore
+                        if (!option.isSelected()) {
+                            showNetworkAgain(R.string.enable_web_proxy, true);
+                        }
                     },
                     mGeneralData.isProxyEnabled()));
         }
     }
 
-    private void appendConscrypt(SettingsRows settingsPresenter, List<OptionItem> options) {
+    private void appendConscrypt(List<OptionItem> options) {
         options.add(UiOptionItem.from(getContext().getString(R.string.enable_conscrypt),
                 getContext().getString(R.string.enable_conscrypt_desc),
                 option -> {
@@ -1260,7 +1314,15 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.ipv6_test),
                 getContext().getString(R.string.ipv6_test_desc),
                 // Applies at the next connection, no restart (see Ipv6CheckDns)
-                option -> mPlayerTweaksData.setIpv6TestEnabled(option.isSelected()),
+                option -> {
+                    boolean isIpv6Disabled = OkHttpManager.isIpv6Disabled();
+                    mPlayerTweaksData.setIpv6TestEnabled(option.isSelected());
+
+                    // Turned off after it failed: Network engine isn't greyed out by it anymore, and the thumbnails change their engine
+                    if (isIpv6Disabled != OkHttpManager.isIpv6Disabled()) {
+                        showNetworkAgain(R.string.ipv6_test, true);
+                    }
+                },
                 mPlayerTweaksData.isIpv6TestEnabled()));
     }
 

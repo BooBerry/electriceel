@@ -1,8 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.os.SystemClock;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.RemoteControlService;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -18,14 +30,20 @@ import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.InterfaceAddress;
 import java.net.MulticastSocket;
 import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.URLDecoder;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -39,6 +57,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@code POST /apps/YouTube} and a body of {@code pairingCode=...&theme=cl&dialLaunch=watch|browse}.
  * We register that pairing code for our lounge screen, after which the sender controls us through the lounge
  * session the app already listens to for "Link with TV code".
+ *
+ * <p>It's started with the app, on a boot before the network is up, and runs for as long as the app does: both listeners start again
+ * after an error, and the one for the searches after the network changed too. Each used to end at its first error, for as long as the
+ * app ran (TSWWYHMB: both of its runs had the requests' thread and not the searches' one, one of them with the Wi-Fi up).
  */
 public class DialServer {
     private static final String TAG = DialServer.class.getSimpleName();
@@ -60,6 +82,20 @@ public class DialServer {
      */
     private static final int MAX_CLIENTS = 8;
     /**
+     * A listener that failed starts again after this long, twice as long each time it fails again, or at once when the network changed
+     */
+    private static final int MIN_RETRY_MS = 3_000;
+    private static final int MAX_RETRY_MS = 30_000;
+    /**
+     * The network's addresses are looked at this often, for a change the system didn't tell of (see watchNetwork)
+     */
+    private static final int ADDRESS_CHECK_MS = 15_000;
+    /**
+     * The multicast group is joined anew this often: a switch or an access point that only passes a group's packets on to its members
+     * forgets one it hasn't heard of for 260 s (the default of RFC 3376), when nothing on the network asks for them
+     */
+    private static final int REJOIN_MS = 2 * 60_000;
+    /**
      * Who the device says made it, to a sender that reads its description
      */
     private static final String MANUFACTURER = "Electric Eel";
@@ -71,11 +107,52 @@ public class DialServer {
     private final RemoteControlService mRemoteControlService;
     private final Runnable mOnLaunch;
     private WifiManager.MulticastLock mMulticastLock;
+    /**
+     * Of the sockets, mRunning and mRestarts: a socket opened as the server stops, or as the network changes, is closed too
+     */
+    private final Object mLock = new Object();
     private MulticastSocket mSsdpSocket;
-    private ServerSocket mHttpSocket;
+    private volatile ServerSocket mHttpSocket;
+    /**
+     * How many times the listeners were told to start again (see restartSearches)
+     */
+    private volatile int mRestarts;
+    /**
+     * The addresses the searches are listened for on (see getLanAddresses), null while they aren't
+     */
+    @Nullable private volatile String mSearchedAddresses;
+    private boolean mIsNetworkWatched;
     private volatile boolean mRunning;
     private volatile boolean mAppRunning;
     private final AtomicInteger mClients = new AtomicInteger();
+    private final ConnectivityManager.NetworkCallback mNetworkCallback = new ConnectivityManager.NetworkCallback() {
+        @Override
+        public void onAvailable(@NonNull Network network) {
+            restartSearches();
+        }
+
+        @Override
+        public void onLost(@NonNull Network network) {
+            restartSearches();
+        }
+
+        @Override
+        public void onLinkPropertiesChanged(@NonNull Network network, @NonNull LinkProperties linkProperties) {
+            // Told of its DNS servers, its IPv6 addresses and the like too
+            if (!getLanAddresses().toString().equals(mSearchedAddresses)) {
+                restartSearches();
+            }
+        }
+    };
+    /**
+     * The network may have forgotten the device while it slept (see REJOIN_MS), with its Wi-Fi on all along
+     */
+    private final BroadcastReceiver mScreenOnReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            restartSearches();
+        }
+    };
 
     public interface Factory {
         DialServer create();
@@ -109,6 +186,9 @@ public class DialServer {
             mMulticastLock.acquire();
         }
 
+        watchNetwork();
+        mContext.registerReceiver(mScreenOnReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
+
         Thread httpThread = new Thread(this::runHttp, "DialHttp");
         httpThread.setDaemon(true);
         httpThread.start();
@@ -119,52 +199,217 @@ public class DialServer {
     }
 
     private void stop() {
-        mRunning = false;
-        closeQuietly(mSsdpSocket);
-        closeQuietly(mHttpSocket);
+        synchronized (mLock) {
+            mRunning = false;
+            closeQuietly(mSsdpSocket);
+            closeQuietly(mHttpSocket);
+            mLock.notifyAll();
+        }
+        mContext.unregisterReceiver(mScreenOnReceiver);
+        if (mIsNetworkWatched) {
+            getConnectivityManager().unregisterNetworkCallback(mNetworkCallback);
+            mIsNetworkWatched = false;
+        }
         if (mMulticastLock != null && mMulticastLock.isHeld()) {
             mMulticastLock.release();
         }
     }
 
-    // SSDP
+    private ConnectivityManager getConnectivityManager() {
+        return (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+    }
 
-    private void runSsdp() {
+    /**
+     * Asks to be told of the Wi-Fi and Ethernet networks as they come, go and change, one without internet too
+     */
+    private void watchNetwork() {
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                .build();
+
         try {
-            mSsdpSocket = new MulticastSocket(null);
-            mSsdpSocket.setReuseAddress(true);
-            mSsdpSocket.bind(new InetSocketAddress(SSDP_PORT));
-            mSsdpSocket.joinGroup(InetAddress.getByName(SSDP_ADDRESS));
-            Log.d(TAG, "SSDP listening");
-
-            byte[] buffer = new byte[2048];
-            while (mRunning) {
-                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-                mSsdpSocket.receive(packet);
-                String request = new String(packet.getData(), 0, packet.getLength(), "UTF-8");
-                if (!request.startsWith("M-SEARCH")) {
-                    continue;
-                }
-                String st = getHeader(request, "ST");
-                if (!DIAL_ST.equals(st) && !"ssdp:all".equals(st)) {
-                    continue;
-                }
-                answerSearch(packet.getAddress(), packet.getPort());
-            }
-        } catch (IOException e) {
-            if (mRunning) {
-                Log.e(TAG, "SSDP error: %s", e.getMessage());
-            }
-        } finally {
-            closeQuietly(mSsdpSocket);
+            getConnectivityManager().registerNetworkCallback(request, mNetworkCallback);
+            mIsNetworkWatched = true;
+        } catch (RuntimeException e) {
+            // E.g. the app has too many of them. A change is found all the same, only later (see ADDRESS_CHECK_MS).
+            Log.e(TAG, "Can't watch the network: %s", e.getMessage());
         }
     }
 
-    private void answerSearch(InetAddress address, int port) throws UnsupportedEncodingException {
-        String ip = getLocalIp();
-        if (ip == null) {
+    /**
+     * The searches are listened for anew, on the network as it is now: at once, also when it's waited for after an error
+     */
+    private void restartSearches() {
+        synchronized (mLock) {
+            mRestarts++;
+            closeQuietly(mSsdpSocket);
+            mLock.notifyAll();
+        }
+    }
+
+    /**
+     * After an error of a listener
+     *
+     * @param restarts mRestarts when the listener started
+     * @return how long to wait after the next one
+     */
+    private int awaitRetry(int retryMs, int restarts) {
+        long endMs = SystemClock.elapsedRealtime() + retryMs;
+
+        synchronized (mLock) {
+            while (mRunning && mRestarts == restarts) {
+                long leftMs = endMs - SystemClock.elapsedRealtime();
+
+                if (leftMs <= 0) {
+                    return Math.min(retryMs * 2, MAX_RETRY_MS);
+                }
+
+                try {
+                    mLock.wait(leftMs);
+                } catch (InterruptedException e) {
+                    // Nobody interrupts the listeners: they're told by the lock
+                }
+            }
+        }
+
+        return MIN_RETRY_MS;
+    }
+
+    // SSDP
+
+    private void runSsdp() {
+        int retryMs = MIN_RETRY_MS;
+
+        while (mRunning) {
+            int restarts = mRestarts;
+
+            try (MulticastSocket socket = new MulticastSocket(null)) {
+                synchronized (mLock) {
+                    if (!mRunning || mRestarts != restarts) {
+                        continue;
+                    }
+
+                    mSsdpSocket = socket;
+                }
+
+                List<LanAddress> addresses = getLanAddresses();
+                socket.setReuseAddress(true);
+                socket.bind(new InetSocketAddress(SSDP_PORT));
+                joinGroup(socket, addresses);
+                mSearchedAddresses = addresses.toString();
+                retryMs = MIN_RETRY_MS;
+                Log.d(TAG, "SSDP listening");
+                answerSearches(socket, addresses);
+                continue; // listened for anew
+            } catch (IOException | RuntimeException e) {
+                // Uncaught on this thread, a RuntimeException would end the app. Closed by a restart or the stop, it's no error.
+                if (mRunning && mRestarts == restarts) {
+                    Log.e(TAG, "SSDP error, trying again in %s ms: %s", retryMs, e.getMessage());
+                }
+            } finally {
+                mSearchedAddresses = null;
+            }
+
+            retryMs = awaitRetry(retryMs, restarts);
+        }
+    }
+
+    /**
+     * On each of the device's interfaces: with both Wi-Fi and Ethernet, the sender may be on either's network
+     *
+     * @throws IOException when it's joined on none
+     */
+    private static void joinGroup(MulticastSocket socket, List<LanAddress> addresses) throws IOException {
+        InetSocketAddress group = new InetSocketAddress(InetAddress.getByName(SSDP_ADDRESS), SSDP_PORT);
+        IOException error = new IOException("No network yet");
+        List<String> joined = new ArrayList<>();
+
+        for (LanAddress address : addresses) {
+            String name = address.networkInterface.getName();
+
+            if (joined.contains(name)) {
+                continue; // it has more than one address
+            }
+
+            try {
+                socket.joinGroup(group, address.networkInterface);
+                joined.add(name);
+            } catch (IOException e) {
+                Log.e(TAG, "Can't join the group on %s: %s", name, e.getMessage());
+                error = e;
+            }
+        }
+
+        if (joined.isEmpty()) {
+            throw error;
+        }
+    }
+
+    /**
+     * Till it's to be listened for them anew: the network's addresses changed, or the group is to be joined anew (see REJOIN_MS)
+     */
+    private void answerSearches(MulticastSocket socket, List<LanAddress> addresses) throws IOException {
+        byte[] buffer = new byte[2048];
+        long nowMs = SystemClock.elapsedRealtime();
+        long rejoinMs = nowMs + REJOIN_MS;
+        long checkMs = nowMs + ADDRESS_CHECK_MS;
+
+        while (mRunning && nowMs < rejoinMs) {
+            if (nowMs >= checkMs) {
+                if (!getLanAddresses().toString().equals(addresses.toString())) {
+                    return;
+                }
+
+                checkMs = nowMs + ADDRESS_CHECK_MS;
+            }
+
+            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+            socket.setSoTimeout((int) (checkMs - nowMs));
+
+            try {
+                socket.receive(packet);
+                handleSearch(packet, addresses);
+            } catch (SocketTimeoutException e) {
+                // Nobody searched meanwhile
+            }
+
+            nowMs = SystemClock.elapsedRealtime();
+        }
+    }
+
+    private void handleSearch(DatagramPacket packet, List<LanAddress> addresses) throws UnsupportedEncodingException {
+        String request = new String(packet.getData(), 0, packet.getLength(), "UTF-8");
+        if (!request.startsWith("M-SEARCH")) {
             return;
         }
+        String st = getHeader(request, "ST");
+        if (!DIAL_ST.equals(st) && !"ssdp:all".equals(st)) {
+            return;
+        }
+        // Nothing to find while another app has the port (see runHttp)
+        ServerSocket httpSocket = mHttpSocket;
+        if (httpSocket == null || !httpSocket.isBound() || httpSocket.isClosed()) {
+            return;
+        }
+        answerSearch(packet.getAddress(), packet.getPort(), getAddressFor(packet.getAddress(), addresses));
+    }
+
+    /**
+     * The device's address on the sender's network. A sender of none of them (e.g. its search was passed on from another VLAN) gets the
+     * first one, which it may reach through its router.
+     */
+    private static String getAddressFor(InetAddress sender, List<LanAddress> addresses) {
+        for (LanAddress address : addresses) {
+            if (address.isSameNetwork(sender)) {
+                return address.address.getHostAddress();
+            }
+        }
+
+        return addresses.get(0).address.getHostAddress();
+    }
+
+    private void answerSearch(InetAddress address, int port, String ip) throws UnsupportedEncodingException {
         String response = "HTTP/1.1 200 OK\r\n" +
                 "CACHE-CONTROL: max-age=1800\r\n" +
                 "EXT:\r\n" +
@@ -185,31 +430,50 @@ public class DialServer {
     // HTTP
 
     private void runHttp() {
-        try {
-            mHttpSocket = new ServerSocket();
-            mHttpSocket.setReuseAddress(true);
-            mHttpSocket.bind(new InetSocketAddress(HTTP_PORT));
-            Log.d(TAG, "HTTP listening on %s", HTTP_PORT);
-            while (mRunning) {
-                Socket client = mHttpSocket.accept();
+        int retryMs = MIN_RETRY_MS;
 
-                if (mClients.incrementAndGet() > MAX_CLIENTS) {
-                    mClients.decrementAndGet();
-                    closeQuietly(client);
-                    continue;
+        while (mRunning) {
+            int restarts = mRestarts;
+
+            try (ServerSocket socket = new ServerSocket()) {
+                synchronized (mLock) {
+                    // Stopped before, the stop had nothing to close: the port would stay taken, and the next start couldn't bind it
+                    if (!mRunning) {
+                        return;
+                    }
+
+                    mHttpSocket = socket;
                 }
 
-                Thread thread = new Thread(() -> handle(client), "DialClient");
-                thread.setDaemon(true);
-                thread.start();
+                socket.setReuseAddress(true);
+                socket.bind(new InetSocketAddress(HTTP_PORT));
+                retryMs = MIN_RETRY_MS;
+                Log.d(TAG, "HTTP listening on %s", HTTP_PORT);
+                acceptClients(socket);
+            } catch (IOException | RuntimeException e) {
+                // E.g. another app has the port
+                if (mRunning) {
+                    Log.e(TAG, "HTTP error, trying again in %s ms: %s", retryMs, e.getMessage());
+                }
             }
-        } catch (IOException e) {
-            if (mRunning) {
-                Log.e(TAG, "HTTP error: %s", e.getMessage());
+
+            retryMs = awaitRetry(retryMs, restarts);
+        }
+    }
+
+    private void acceptClients(ServerSocket socket) throws IOException {
+        while (mRunning) {
+            Socket client = socket.accept();
+
+            if (mClients.incrementAndGet() > MAX_CLIENTS) {
+                mClients.decrementAndGet();
+                closeQuietly(client);
+                continue;
             }
-        } finally {
-            // Stopped before it was bound, the stop had nothing to close: the port would stay taken, and the next start couldn't bind it
-            closeQuietly(mHttpSocket);
+
+            Thread thread = new Thread(() -> handle(client), "DialClient");
+            thread.setDaemon(true);
+            thread.start();
         }
     }
 
@@ -259,8 +523,8 @@ public class DialServer {
             }
 
             OutputStream out = socket.getOutputStream();
-            String ip = getLocalIp();
-            String base = "http://" + ip + ":" + HTTP_PORT;
+            // The address the sender reached the device by, one of its own (see getAddressFor)
+            String base = "http://" + socket.getLocalAddress().getHostAddress() + ":" + HTTP_PORT;
             String appPath = "/apps/" + APP_NAME;
 
             if ("GET".equals(method) && path.startsWith("/dd.xml")) {
@@ -317,7 +581,8 @@ public class DialServer {
 
         // On the request's own thread, answered already: a thread per launch had no limit (see MAX_CLIENTS)
         try {
-            if (mRemoteControlService.registerPairingCode(pairingCode) && mOnLaunch != null) {
+            // Not once the setting was turned off meanwhile
+            if (mRunning && mRemoteControlService.registerPairingCode(pairingCode) && mRunning && mOnLaunch != null) {
                 mOnLaunch.run();
             }
         } catch (RuntimeException e) {
@@ -411,9 +676,18 @@ public class DialServer {
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
-    private static String getLocalIp() {
+    /**
+     * The device's IPv4 addresses on its Wi-Fi and Ethernet networks, empty for none
+     */
+    private static List<LanAddress> getLanAddresses() {
+        List<LanAddress> result = new ArrayList<>();
+
         try {
-            for (NetworkInterface networkInterface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            Enumeration<NetworkInterface> networkInterfaces = NetworkInterface.getNetworkInterfaces();
+            if (networkInterfaces == null) {
+                return result;
+            }
+            for (NetworkInterface networkInterface : Collections.list(networkInterfaces)) {
                 if (!networkInterface.isUp() || networkInterface.isLoopback() || networkInterface.isVirtual()) {
                     continue;
                 }
@@ -421,16 +695,53 @@ public class DialServer {
                 if (!name.startsWith("wlan") && !name.startsWith("eth")) {
                     continue;
                 }
-                for (InetAddress address : Collections.list(networkInterface.getInetAddresses())) {
-                    if (address instanceof Inet4Address && !address.isLoopbackAddress()) {
-                        return address.getHostAddress();
+                for (InterfaceAddress address : networkInterface.getInterfaceAddresses()) {
+                    if (address.getAddress() instanceof Inet4Address && !address.getAddress().isLoopbackAddress()) {
+                        result.add(new LanAddress(networkInterface, address.getAddress(), address.getNetworkPrefixLength()));
                     }
                 }
             }
-        } catch (SocketException e) {
+        } catch (SocketException | RuntimeException e) {
+            // Also called on the system's thread (see mNetworkCallback): uncaught there, it would end the app
             Log.e(TAG, "Can't get local address: %s", e.getMessage());
         }
-        return null;
+
+        return result;
+    }
+
+    private static final class LanAddress {
+        final NetworkInterface networkInterface;
+        final InetAddress address;
+        final int prefixLength;
+
+        LanAddress(NetworkInterface networkInterface, InetAddress address, int prefixLength) {
+            this.networkInterface = networkInterface;
+            this.address = address;
+            this.prefixLength = prefixLength;
+        }
+
+        boolean isSameNetwork(InetAddress other) {
+            if (!(other instanceof Inet4Address) || prefixLength <= 0) {
+                return false;
+            }
+
+            int mask = -1 << (32 - prefixLength);
+
+            return (toInt(address) & mask) == (toInt(other) & mask);
+        }
+
+        private static int toInt(InetAddress address) {
+            return ByteBuffer.wrap(address.getAddress()).getInt();
+        }
+
+        /**
+         * The same for the same address on the same interface. One that went and came back is another one, by its index.
+         */
+        @NonNull
+        @Override
+        public String toString() {
+            return networkInterface.getName() + "#" + networkInterface.getIndex() + " " + address.getHostAddress() + "/" + prefixLength;
+        }
     }
 
     private static void closeQuietly(DatagramSocket socket) {

@@ -71,6 +71,23 @@ public class SabrStreamSegmentStartTest {
         assertEquals(-1, sabrStream.getFirstSegmentStartMs(ITAG));
     }
 
+    /**
+     * As a start's init response tells it: its first segment is read by the index then (see DefaultSabrChunkSource's VodAhead). Known only
+     * from the first segment's end on, it was asked of the one server instead: 5 to 7 s where its blocks were there after 2 (I_aHYfA0AIw,
+     * 1r9wSp5HYdY, 2026-12-23).
+     */
+    @Test
+    public void theLastSegmentsNumberIsKnownBeforeTheFirstOne() throws Exception {
+        SabrStream sabrStream = newStream();
+        assertEquals(-1, sabrStream.getEndSegmentNumber(ITAG));
+
+        read(sabrStream, response(new long[0], 1));
+        assertEquals(100, sabrStream.getEndSegmentNumber(ITAG));
+
+        read(sabrStream, response(new long[] {0}, 1));
+        assertEquals(100, sabrStream.getEndSegmentNumber(ITAG));
+    }
+
     private static SabrStream newStream() {
         SabrStream sabrStream = new SabrStream(
                 "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),

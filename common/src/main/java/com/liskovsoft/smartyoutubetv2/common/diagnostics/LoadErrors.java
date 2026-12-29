@@ -1,11 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import android.net.Uri;
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
@@ -19,6 +21,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,6 +46,11 @@ public final class LoadErrors {
      */
     private static final int MAX_REFUSAL_VALUE = 60;
     private static final ArrayDeque<LoadError> sErrors = new ArrayDeque<>();
+    /**
+     * Of the last one (see #getHost)
+     */
+    @Nullable
+    private static WeakReference<IOException> sLastError;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     /**
@@ -102,10 +110,21 @@ public final class LoadErrors {
      * @param trackType of the load, e.g. C#TRACK_TYPE_AUDIO
      */
     public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error) {
+        onLoadError(startMs, endMs, dataType, trackType, error, null);
+    }
+
+    /**
+     * @param uri of the load's last request, for an error that doesn't name its server: the extractor's EOFException on a body cut
+     *            short, four in a row of an outage and none with its host (2VZF9GV7 #2). Null when not known.
+     */
+    public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error,
+                                                @Nullable Uri uri) {
         LoadError loadError = new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error));
         loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
         String host = serverOf(error);
-        loadError.host = host != null ? host : hostOf(loadError.told);
+        host = host != null ? host : hostOf(loadError.told);
+        loadError.host = host != null || uri == null ? host : uri.getHost();
+        sLastError = new WeakReference<>(error);
         loadError.refusal = describeRefusal(error);
         sErrors.addLast(loadError);
 
@@ -209,6 +228,31 @@ public final class LoadErrors {
     }
 
     /**
+     * Of the player's error, the server of the load it's of, when that load's was the last to fail: the player gives up with the same
+     * error. Null for another, or a server not known.
+     */
+    @Nullable
+    public static synchronized String getHost(@Nullable Throwable error) {
+        IOException lastError = sLastError != null ? sLastError.get() : null;
+
+        if (lastError == null || sErrors.isEmpty()) {
+            return null;
+        }
+
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause == lastError) {
+                return sErrors.getLast().host;
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The servers whose loads failed for that reason this recently, e.g. ConnectionErrors#NO_ADDRESS: how many, told by host (see
      * LoadError#told). Over the reloads too, not only the source's last one: a reload's host is the one that failed after the last.
      *
@@ -241,7 +285,8 @@ public final class LoadErrors {
 
     /**
      * Of a load's failure, the host of the server its request went to: the request's own (see HttpDataSourceException#dataSpec), or
-     * the one a SABR server's message was told with (see SabrStreamError#getHost). Null for neither. Never the query: the host alone.
+     * the one a SABR server's message or broken response was told with (see SabrStreamError#getHost, BrokenResponseError#getHost). Null
+     * for neither. Never the query: the host alone.
      */
     @Nullable
     private static String serverOf(@Nullable Throwable error) {
@@ -256,6 +301,10 @@ public final class LoadErrors {
 
             if (cause instanceof SabrStreamError && ((SabrStreamError) cause).getHost() != null) {
                 return ((SabrStreamError) cause).getHost();
+            }
+
+            if (cause instanceof BrokenResponseError && ((BrokenResponseError) cause).getHost() != null) {
+                return ((BrokenResponseError) cause).getHost();
             }
 
             if (cause.getCause() == cause) {
@@ -472,6 +521,7 @@ public final class LoadErrors {
     @VisibleForTesting
     static synchronized void resetForTesting(@Nullable VideoStarts.Clock clock) {
         sErrors.clear();
+        sLastError = null;
         sPreparedMs = -1;
         sPlayedMs = -1;
         sVideoId = null;

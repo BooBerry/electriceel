@@ -8,12 +8,19 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 
+import androidx.annotation.Nullable;
+
+import com.liskovsoft.leanbackassistant.media.CardProgress;
 import com.liskovsoft.sharedutils.configparser.AssetPropertyParser2;
 import com.liskovsoft.sharedutils.configparser.ConfigParser;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.GlobalConstants;
 
 public class AppUtil {
+    /**
+     * The account whose home screen channel an intent comes from (see AccountChannels.getId)
+     */
+    public static final String ATV_ACCOUNT_ID = "ATV_ACCOUNT_ID";
     private final Context mContext;
     private ConfigParser mParser;
     @SuppressLint("StaticFieldLeak")
@@ -65,6 +72,30 @@ public class AppUtil {
         intent.setData(Uri.parse(url));
         intent.setClassName(mContext.getPackageName(), mainActivityName);
         intent.putExtra(GlobalConstants.ATV_INTENT, true);
+
+        return intent;
+    }
+
+    /**
+     * Of a home screen channel, or a card of it
+     *
+     * @param accountId whose channel it is (see Playlist.getAccountId): it's opened as the account
+     * @param progress the card's, null for the channel's
+     */
+    public Intent createChannelIntent(String url, @Nullable String accountId, @Nullable CardProgress progress) {
+        Intent intent = createAppIntent(url);
+
+        if (intent == null) {
+            return null;
+        }
+
+        if (accountId != null) {
+            intent.putExtra(ATV_ACCOUNT_ID, accountId);
+        }
+
+        if (progress != null) {
+            progress.putTo(intent);
+        }
 
         return intent;
     }

@@ -112,7 +112,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
   private final Timeline.Window window;
   private final Timeline.Period period;
   private final long backBufferDurationUs;
-  private final boolean retainBackBufferFromKeyframe;
   private final DefaultMediaClock mediaClock;
   private final PlaybackInfoUpdate playbackInfoUpdate;
   private final ArrayList<PendingMessageInfo> pendingMessages;
@@ -161,7 +160,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
     this.queue = new MediaPeriodQueue();
 
     backBufferDurationUs = loadControl.getBackBufferDurationUs();
-    retainBackBufferFromKeyframe = loadControl.retainBackBufferFromKeyframe();
 
     seekParameters = SeekParameters.DEFAULT;
     playbackInfo =
@@ -601,8 +599,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
     updatePlaybackPositions();
     long rendererPositionElapsedRealtimeUs = SystemClock.elapsedRealtime() * 1000;
 
+    // MOD: asked each time, not once: a load control may let it go when the memory is needed ahead (see the app's TimedLoadControl)
     playingPeriodHolder.mediaPeriod.discardBuffer(playbackInfo.positionUs - backBufferDurationUs,
-        retainBackBufferFromKeyframe);
+        loadControl.retainBackBufferFromKeyframe());
 
     boolean renderersEnded = true;
     boolean renderersReadyOrEnded = true;
@@ -794,7 +793,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
       if (newPlayingPeriodHolder.hasEnabledTracks) {
         periodPositionUs = newPlayingPeriodHolder.mediaPeriod.seekToUs(periodPositionUs);
         newPlayingPeriodHolder.mediaPeriod.discardBuffer(
-            periodPositionUs - backBufferDurationUs, retainBackBufferFromKeyframe);
+            periodPositionUs - backBufferDurationUs, loadControl.retainBackBufferFromKeyframe());
       }
       resetRendererPosition(periodPositionUs);
       maybeContinueLoading();

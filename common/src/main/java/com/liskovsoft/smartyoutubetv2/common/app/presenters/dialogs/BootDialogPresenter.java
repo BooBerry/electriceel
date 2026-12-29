@@ -31,6 +31,7 @@ public class BootDialogPresenter extends BasePresenter<Void> {
 
     public void start() {
         startUpdatePresenter();
+        BridgeRemovalPresenter.instance(getContext()).start();
     }
 
     private void startUpdatePresenter() {

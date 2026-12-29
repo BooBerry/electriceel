@@ -4,10 +4,12 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.leanbackassistant.R;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -57,6 +59,10 @@ public class ClipService {
     private static final String RECOMMENDED_URL = "https://www.youtube.com/tv#/zylon-surface?c=default&resume";
     private static final String MY_VIDEOS_URL = "https://www.youtube.com/tv#/zylon-surface?c=FEmy_videos&resume";
     private static final String PLAYLIST_URL = "https://www.youtube.com/playlist?list=";
+    /**
+     * YouTube's id of each account's Watch later
+     */
+    private static final String WATCH_LATER_PLAYLIST_ID = "WL";
     @SuppressLint("StaticFieldLeak")
     private static ClipService mInstance;
     private static ChannelsSource sChannelsSource;
@@ -173,7 +179,7 @@ public class ClipService {
     }
 
     private Playlist getHistoryPlaylist(@Nullable AccountChannels account) {
-        return createPlaylist(
+        Playlist playlist = createPlaylist(
                 account,
                 R.string.header_history,
                 HISTORY_ID,
@@ -183,6 +189,9 @@ public class ClipService {
                 R.drawable.generic_channels,
                 ContentService::getHistory,
                 false);
+        playlist.setShownEmpty(true);
+
+        return playlist;
     }
 
     private Playlist getRecommendedPlaylist(@Nullable AccountChannels account) {
@@ -243,11 +252,14 @@ public class ClipService {
 
     private Playlist createUserPlaylist(AccountChannels account, String playlistId, String title) {
         String providerId = createProviderId(account, USER_PLAYLIST_ID_PREFIX + playlistId);
-        Playlist playlist = new Playlist(createChannelTitle(account, title), providerId, contentService -> getPlaylistGroup(playlistId));
+        Playlist playlist = new Playlist(createChannelTitle(account, title), providerId,
+                contentService -> getPlaylistGroup(contentService, YouTubeServiceManager.instance().getMediaItemService(), playlistId));
         playlist.setChannelKey(providerId);
         playlist.setProgramsKey(providerId);
         playlist.setPlaylistUrl(PLAYLIST_URL + playlistId);
+        playlist.setAccountId(account.getId());
         playlist.setLogoResId(R.drawable.generic_channels);
+        playlist.setShownEmpty(true);
 
         return playlist;
     }
@@ -266,12 +278,29 @@ public class ClipService {
     }
 
     /**
-     * The videos of the playlist, loaded the way the app opens it (YouTube's or one kept on the device)
-     * @return null when it can't be loaded, so the channel keeps the videos it has
+     * The videos of the playlist, YouTube's or one kept on the device. Watch later's as its section has them. Another's as the player shows
+     * them, the playlist itself asked for when there are none: the player's answer is the same for one with no videos and one that can't be
+     * loaded.
+     * @return empty when it has no videos, null when it can't be loaded, so the channel keeps the videos it has
      */
     @Nullable
-    private static MediaGroup getPlaylistGroup(String playlistId) {
-        MediaItemMetadata metadata = YouTubeServiceManager.instance().getMediaItemService().getMetadata(null, playlistId, 0, null);
+    @VisibleForTesting
+    static MediaGroup getPlaylistGroup(ContentService contentService, MediaItemService mediaItemService, String playlistId) {
+        if (WATCH_LATER_PLAYLIST_ID.equals(playlistId)) {
+            MediaGroup watchLater = contentService.getWatchLater();
+            return watchLater != null ? watchLater : getPlayerRow(mediaItemService, playlistId);
+        }
+
+        MediaGroup playerRow = getPlayerRow(mediaItemService, playlistId);
+        return playerRow != null ? playerRow : contentService.getPlaylist(playlistId);
+    }
+
+    /**
+     * @return the row of the playlist's videos the player shows, null when it has none
+     */
+    @Nullable
+    private static MediaGroup getPlayerRow(MediaItemService mediaItemService, String playlistId) {
+        MediaItemMetadata metadata = mediaItemService.getMetadata(null, playlistId, 0, null);
         List<MediaGroup> suggestions = metadata != null ? metadata.getSuggestions() : null;
 
         if (suggestions == null) {
@@ -311,6 +340,7 @@ public class ClipService {
         playlist.setChannelKey(channelId);
         playlist.setProgramsKey(programId);
         playlist.setPlaylistUrl(recommendedUrl);
+        playlist.setAccountId(account != null ? account.getId() : null);
         playlist.setLogoResId(logoResId);
 
         return playlist;

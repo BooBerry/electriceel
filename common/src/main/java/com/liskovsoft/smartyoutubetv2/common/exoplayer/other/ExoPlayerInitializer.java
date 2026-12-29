@@ -18,6 +18,7 @@ import com.google.android.exoplayer2.drm.ExoMediaDrm.ProvisionRequest;
 import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
 import com.google.android.exoplayer2.drm.MediaDrmCallback;
 import com.google.android.exoplayer2.drm.UnsupportedDrmException;
+import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.upstream.BandwidthMeter;
 import com.google.android.exoplayer2.upstream.TransferListener;
@@ -146,6 +147,9 @@ public class ExoPlayerInitializer {
             case PlayerData.BUFFER_MEDIUM:
                 //minBufferMs = 30_000;
                 //maxBufferMs = 30_000;
+                // 30 s of a 4K60 scene of 100 Mbps are 375 MB. The responses asked for ahead (see SabrVodPrefetcher) load such scenes
+                // faster than before, and count toward the same bytes.
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_LOW:
                 minBufferMs = 5_000; // LIVE fix
@@ -164,6 +168,8 @@ public class ExoPlayerInitializer {
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
         // Told with a stall while the loading is held (see LoadHolds#addDetails)
         LoadHolds.onLimits(minBufferMs, maxBufferMs);
+        // What's asked for ahead of a video over SABR (see SabrVodPrefetcher): within the same buffer, its time and its bytes
+        DefaultSabrChunkSource.setBufferLimits(maxBufferMs, mMaxBufferBytes);
         // A live stream's start at its head needs a segment more than these (see LiveStartBuffer)
         LiveStartBuffer.onLimits(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
 
@@ -174,12 +180,13 @@ public class ExoPlayerInitializer {
     }
 
     /**
-     * The high buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let a 4K60 video
-     * at 44 Mbps buffer 275 MB ahead, and as much again behind with the 50 s back buffer these kept, on a 384 MB heap: HD8DF2S4 #2 ran
-     * out of memory at 383 MB (on the main thread, its subtitles' menu the victim). The byte target is the limit below the minimum
-     * duration too: ExoPlayer's default puts the time first and loads to the minimum whatever the bytes (the target only applied past
-     * 50 s, as HIGHEST's did). The back buffer is only the keyframe before the position, as the others': the bytes behind count toward
-     * the same target, and 50 s of them at such a bitrate would fill it alone, leaving nothing to load ahead.
+     * The high and medium buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let
+     * a 4K60 video at 44 Mbps buffer 275 MB ahead, and as much again behind with the 50 s back buffer these kept, on a 384 MB heap:
+     * HD8DF2S4 #2 ran out of memory at 383 MB (on the main thread, its subtitles' menu the victim). The byte target is the limit
+     * below the minimum duration too: ExoPlayer's default puts the time first and loads to the minimum whatever the bytes (the
+     * target only applied past 50 s, as HIGHEST's did). But for a track that would run out (see TimedLoadControl#MIN_LOADED_US). The
+     * back buffer is only the keyframe before the position, as the others': the bytes behind count toward the same target, and 50 s
+     * of them at such a bitrate would fill it alone, leaving nothing to load ahead.
      */
     private void applyByteLimit(DefaultLoadControl.Builder builder) {
         builder.setTargetBufferBytes(mMaxBufferBytes);

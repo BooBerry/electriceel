@@ -5,6 +5,10 @@ import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
 
+import androidx.annotation.Nullable;
+
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -112,15 +116,17 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     public void openVideo(String videoId) {
-        openVideo(videoId, false, -1, false, VideoStart.TRIGGER_OPEN);
+        openVideo(videoId, false, -1, false, null, VideoStart.TRIGGER_OPEN);
     }
 
     /**
      * Opens video item from splash view
      *
+     * @param progress of the home screen card it's opened from, null for any other video
      * @param trigger of the start of the video, e.g. VideoStart#TRIGGER_INTENT (see VideoStarts)
      */
-    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito, String trigger) {
+    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito, @Nullable ClipProgress progress,
+                          String trigger) {
         if (videoId == null) {
             return;
         }
@@ -129,6 +135,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         video.finishOnEnded = finishOnEnded;
         video.pendingPosMs = timeMs;
         video.incognito = incognito;
+
+        if (progress != null) {
+            video.setProgress(progress);
+        }
+
         openVideo(video, trigger);
     }
 
@@ -153,10 +164,14 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         // While its player screen comes up and its formats are fetched, not on the main thread once they're there
         Utils.warmUpNetworkEngine(getContext());
 
-        if (getView() != null && getView().isEmbed()) { // switching from the embed player to the fullscreen one
+        // Not getView alone: it's null once the preview's screen is closed (e.g. a link opens the video after the exit), and the preview
+        // still the player, so the video was taken for one (see VideoLoaderController#onNewVideo)
+        PlaybackView player = getView() != null ? getView() : getPlayer();
+
+        if (player != null && player.isEmbed()) { // switching from the embed player to the fullscreen one
             // The embed player doesn't disposed properly
             // NOTE: don't release after init check because this depends on timings
-            getView().finishReally();
+            player.finishReally();
             setView(null);
             //getController(VideoStateController.class).saveState();
         }
@@ -241,7 +256,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         // E.g. when the user pressed back on the Channel content screen
         if (view != null && view.getVideo() != null && mIsEmbedPlayerStarted) {
             mVideo = new WeakReference<>(view.getVideo());
-            Playlist.instance().add(view.getVideo()); // don't show queue
+
+            // Not a card's preview: it isn't a play of the video (see VideoLoaderController#onNewVideo)
+            if (!view.isEmbed()) {
+                Playlist.instance().add(view.getVideo()); // don't show queue
+            }
         }
     }
 
@@ -384,6 +403,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onMediaRefused(PlayerFailure failure) {
         process(listener -> listener.onMediaRefused(failure));
+    }
+
+    @Override
+    public void onSabrRefused(SabrProtocolError error) {
+        process(listener -> listener.onSabrRefused(error));
     }
 
     @Override

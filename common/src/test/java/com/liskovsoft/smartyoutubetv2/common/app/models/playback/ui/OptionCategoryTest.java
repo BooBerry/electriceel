@@ -66,6 +66,26 @@ public class OptionCategoryTest {
         assertTrue(other.isToggle());
     }
 
+    /**
+     * Each choice greyed out: nothing to pick. A note isn't a choice.
+     */
+    @Test
+    public void radioList_isLockedWithEachChoiceGreyedOut() {
+        OptionItem first = UiOptionItem.from("First", option -> {}, true);
+        OptionItem second = UiOptionItem.from("Second", option -> {}, false);
+        OptionItem note = UiOptionItem.from("Note");
+        note.setNote(true);
+        OptionCategory list = OptionCategory.radioList("Title", new ArrayList<>(Arrays.asList(first, second, note)));
+
+        first.setEnabled(false);
+        assertFalse("One can be picked", list.isLocked());
+
+        second.setEnabled(false);
+        assertTrue(list.isLocked());
+
+        assertFalse("No choices", OptionCategory.radioList("Title", new ArrayList<>(Arrays.asList(note))).isLocked());
+    }
+
     @Test
     public void checkedList_keepsItsCheckboxes() {
         OptionItem item = UiOptionItem.from("Item", option -> {}, false);

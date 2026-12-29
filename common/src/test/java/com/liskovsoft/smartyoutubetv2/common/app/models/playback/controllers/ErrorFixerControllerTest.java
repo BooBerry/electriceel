@@ -161,6 +161,8 @@ public class ErrorFixerControllerTest {
         getPlayerData().setTempAudioFormat(null);
         // No segment loaded or loading
         VideoStarts.onPrepare();
+        // Nor a line proven fast by another test's responses (see FormatAttempts#getProvenLineKbps)
+        FormatAttempts.resetForTesting();
         // Nor a server asked of: another test's aren't this one's (see FormatAttempts#getHostNumber)
         FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "noHosts");
         FormatAttempts.onRequest("no.host.invalid");
@@ -646,8 +648,9 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * Nothing is picked ahead for a video that never played (its error comes at once, with fixes of its own), a SABR stream (its
-     * refusals have their own), nor one whose end is buffered (it ends there)
+     * Nothing is picked ahead for a video that never played (its error comes at once, with fixes of its own), nor one whose end is
+     * buffered (it ends there). A SABR stream's refusals have a fix of their own: its client stays, and its player response is fetched
+     * again while the buffer plays out.
      */
     @Test
     public void aSegmentRefusedIsLeftToItsErrorWhereThatHasItsOwnFix() throws Exception {
@@ -662,15 +665,16 @@ public class ErrorFixerControllerTest {
         assertEquals(0, controller.mSwitches);
 
         controller.onPlay();
-        controller.mProtocol = PlayerFailure.PROTOCOL_SABR;
-        controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
-        assertEquals(0, controller.mSwitches);
-
-        controller.mProtocol = PlayerFailure.PROTOCOL_DASH;
         answers.put("getBufferedPositionMs", 599_000L);
         controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
         assertEquals(0, controller.mSwitches);
         assertEquals(0, controller.mReloadPrefetches);
+
+        answers.remove("getBufferedPositionMs");
+        controller.mProtocol = PlayerFailure.PROTOCOL_SABR;
+        controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
+        assertEquals(0, controller.mSwitches);
+        assertEquals(1, controller.mReloadPrefetches);
     }
 
     /**
@@ -1639,22 +1643,21 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * IPv6 doesn't connect: the player uses OkHttp whatever is chosen, and its lookups tell. The DNS is switched, the engine chosen
+     * OkHttp for the video whatever is chosen (see NetworkEngineFallback), and its lookups tell. The DNS is switched, the engine chosen
      * isn't.
      */
     @Test
     public void theDnsFixKeepsTheEngineChosenWhenOkHttpIsInUse() throws Exception {
         getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
         getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_IPV4);
-        getGlobalPrefs().setIpv6TestEnabled(true);
-        setIpv6Working(false);
         TestController controller = new TestController(video("p5miU3x4Sr8"));
+        NetworkEngineFallback.useOkHttpFor("p5miU3x4Sr8");
         lookupFails();
 
         controller.onLongBuffering();
 
         JSONObject event = mLog.readAll().get(0);
-        assertEquals("okhttp_no_ipv6", event.getJSONObject("player").getString("engineEffective"));
+        assertEquals("okhttp", event.getJSONObject("player").getString("engineEffective"));
         assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(event));
         assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET, getTweaks().getPlayerDataSource());
         assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
@@ -2462,6 +2465,77 @@ public class ErrorFixerControllerTest {
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
+    }
+
+    /**
+     * Every client's request was refused: the player's title says why and by which host, a message too, once a run. It stayed black,
+     * saying nothing. Waited for as the network.
+     */
+    @Test
+    public void anEmptyFetchSaysWhyWithItsHost() throws Exception {
+        ClientAttempts.clear("refused");
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("TV", new ConnectException("ECONNREFUSED")));
+        ClientAttempts.record("refused", ClientAttempts.Attempt.exception("WEB", new ConnectException("ECONNREFUSED")));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("refused"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: refused (www.youtube.com)"));
+
+        String shown = "loadFormatInfo error: refused (www.youtube.com)";
+        assertEquals(Arrays.asList(shown, shown), titles);
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals(shown, ShadowToast.getTextOfLatestToast());
+        assertEquals("network_wait", getActions(mLog.readAll().get(0)).get(0));
+    }
+
+    /**
+     * No request failed: there's nothing to say, as before
+     */
+    @Test
+    public void anEmptyFetchWithoutAReasonShowsNothing() throws Exception {
+        ClientAttempts.clear("empty");
+        ClientAttempts.record("empty", ClientAttempts.Attempt.nullResponse("TV"));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("empty"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null"));
+
+        assertEquals(Collections.emptyList(), titles);
+        assertEquals(0, ShadowToast.shownToastCount());
+    }
+
+    /**
+     * What the clients said of the video goes before the request that failed: it's unplayable, not a format error
+     */
+    @Test
+    public void anUnplayableVideosFailedRequestIsntItsReason() throws Exception {
+        ClientAttempts.clear("blocked");
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.unplayable("TV", "UNPLAYABLE", "This live stream recording is not available."));
+        ClientAttempts.record("blocked", ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()));
+        List<Object> titles = new ArrayList<>();
+        TestController controller = new TestController(video("blocked"), null, titledPlayerStub(titles));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null: TLS failed (www.google.com)"));
+
+        assertEquals("unplayable", mLog.readAll().get(0).getString("kind"));
+        assertEquals(Collections.singletonList("This live stream recording is not available."), titles);
+    }
+
+    /**
+     * @param titles the player's, in order, as they're set
+     */
+    private static PlaybackView titledPlayerStub(List<Object> titles) {
+        PlaybackView stub = playerStub();
+
+        return (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("setTitle".equals(method.getName())) {
+                        titles.add(args[0]);
+                    }
+
+                    return method.invoke(stub, args);
+                });
     }
 
     /**

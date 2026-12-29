@@ -21,8 +21,18 @@ public final class SubtitleLoads {
     private static final String PARAM_LANGUAGE = "lang";
     // E.g. asr: automatic captions
     private static final String PARAM_KIND = "kind";
+    /**
+     * YouTube refuses the network's translations from this many requests of them answered with HTTP 429, none loaded, till this long
+     * after the last (see #isTranslationsRefused)
+     */
+    private static final int TRANSLATIONS_REFUSED = 3;
+    private static final long TRANSLATIONS_REFUSED_MS = 60 * 60_000;
+    private static final int CODE_TOO_MANY_REQUESTS = 429;
     private static int sTranslatedLoaded;
     private static int sTranslatedRefused;
+    // Of those refused, the ones with HTTP 429, and when the last was, in the clock's time
+    private static int sTranslatedLimited;
+    private static long sTranslatedLimitedMs;
     private static int sOwnLoaded;
     private static int sOwnRefused;
     // When a translation last loaded, in the clock's time, -1 for none
@@ -54,6 +64,28 @@ public final class SubtitleLoads {
         } else {
             sOwnRefused++;
         }
+    }
+
+    /**
+     * As #onRefused(boolean), with the answer's HTTP code
+     */
+    public static synchronized void onRefused(boolean isTranslated, int code) {
+        onRefused(isTranslated);
+
+        if (isTranslated && code == CODE_TOO_MANY_REQUESTS) {
+            sTranslatedLimited++;
+            sTranslatedLimitedMs = sClock.now();
+        }
+    }
+
+    /**
+     * YouTube refused every translation asked for since the app started, the last within the hour: a video's start doesn't ask for one
+     * then, only the user's pick does. 7R315NP4: not one loaded in four days, two asked for and refused at each start, and the network
+     * was asked to sign in or prove it's no bot later on.
+     */
+    public static synchronized boolean isTranslationsRefused() {
+        return sTranslatedLoaded == 0 && sTranslatedLimited >= TRANSLATIONS_REFUSED
+                && sClock.now() - sTranslatedLimitedMs < TRANSLATIONS_REFUSED_MS;
     }
 
     /**
@@ -212,6 +244,8 @@ public final class SubtitleLoads {
         sOwnLoaded = 0;
         sOwnRefused = 0;
         sTranslatedLoadedMs = -1;
+        sTranslatedLimited = 0;
+        sTranslatedLimitedMs = 0;
         sClock = clock != null ? clock : SystemClock::elapsedRealtime;
     }
 }

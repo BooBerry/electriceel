@@ -38,10 +38,9 @@ public class SystemSectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_general),
                 () -> SystemGeneralSettingsPresenter.instance(context).show(), R.drawable.settings_general)
                 .setCards(SystemGeneralSettingsPresenter.instance(context)));
-        items.add(new SettingsItem(context.getString(R.string.settings_dns),
-                () -> GeneralSettingsPresenter.instance(context).showDns(), R.drawable.settings_dns)
-                .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendDnsRows(rows))
-                .setDescription(context.getString(R.string.card_desc_dns)));
+        items.add(new SettingsItem(context.getString(R.string.settings_network),
+                () -> GeneralSettingsPresenter.instance(context).showNetwork(), R.drawable.settings_network)
+                .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendNetworkRows(rows)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_remote_control),
                 () -> RemoteControlSettingsPresenter.instance(context).show(), R.drawable.settings_cast)
                 .setPanel(rows -> RemoteControlSettingsPresenter.appendRows(context, rows))

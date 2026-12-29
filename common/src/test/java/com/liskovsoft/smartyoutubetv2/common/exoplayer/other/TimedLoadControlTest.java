@@ -106,6 +106,39 @@ public class TimedLoadControlTest {
     }
 
     /**
+     * q1hkPJvQDQ0, 2026-12-24: a video segment of 30 s and 195 MB filled the buffer, and the sound ran out 16 s into it
+     */
+    @Test
+    public void aTrackThatRunsOutIsLoadedWhateverTheBytes() {
+        mTimed.onPlayerStateChanged(true, Player.STATE_READY);
+        mControl.allocatedBytes = (int) MAX_BYTES * 2;
+
+        assertFalse(mTimed.shouldContinueLoading(TimedLoadControl.MIN_LOADED_US, 1f));
+        assertTrue(mTimed.shouldContinueLoading(TimedLoadControl.MIN_LOADED_US - 1, 1f));
+    }
+
+    /**
+     * It's kept from its keyframe on, for a resume: 195 MB till the segment's end
+     */
+    @Test
+    public void whatWasPlayedIsLetGoWhenItsBytesHoldWhatComesNext() {
+        mTimed.onPlayerStateChanged(true, Player.STATE_READY);
+        mTimed.shouldContinueLoading(TimedLoadControl.SHORT_US - 1, 1f);
+        assertTrue(mTimed.retainBackBufferFromKeyframe()); // held by the time, as the low buffer's
+
+        mControl.allocatedBytes = (int) MAX_BYTES;
+        mTimed.shouldContinueLoading(TimedLoadControl.SHORT_US, 1f);
+        assertTrue(mTimed.retainBackBufferFromKeyframe()); // enough is buffered ahead
+
+        mTimed.shouldContinueLoading(TimedLoadControl.SHORT_US - 1, 1f);
+        assertFalse(mTimed.retainBackBufferFromKeyframe());
+
+        mControl.allocatedBytes = (int) MAX_BYTES / 2;
+        mTimed.shouldContinueLoading(TimedLoadControl.SHORT_US - 1, 1f);
+        assertTrue(mTimed.retainBackBufferFromKeyframe());
+    }
+
+    /**
      * The heap's share of bytes is buffered (see ExoPlayerInitializer#applyByteLimit): held, whatever starves
      */
     @Test
@@ -157,7 +190,7 @@ public class TimedLoadControlTest {
 
         @Override
         public boolean retainBackBufferFromKeyframe() {
-            return false;
+            return true;
         }
 
         @Override

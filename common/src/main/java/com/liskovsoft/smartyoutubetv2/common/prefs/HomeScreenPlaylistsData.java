@@ -1,10 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
+import android.app.Application;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.leanbackassistant.channels.UpdateChannelsTrigger;
 import com.liskovsoft.leanbackassistant.media.AccountChannels;
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -96,7 +98,15 @@ public class HomeScreenPlaylistsData {
     }
 
     /**
-     * The launcher shows the channels of the app, and they're updated
+     * Updates the channels each time the launcher is about to be seen, e.g. the app is left. Called when the app starts, before its first
+     * activity.
+     */
+    public static void updateChannelsOnLauncher(Application app) {
+        UpdateChannelsTrigger.install(app);
+    }
+
+    /**
+     * The system keeps the channels of the app for a launcher to show, and they're updated
      */
     public static boolean isSupported(Context context) {
         return Helpers.isATVChannelsSupported(context) && GlobalPreferences.instance(context).isChannelsServiceEnabled();
@@ -162,6 +172,35 @@ public class HomeScreenPlaylistsData {
     }
 
     /**
+     * @param account null: signed out
+     * @return the id its channels are known by (see AccountChannels.getId)
+     */
+    public static String getAccountId(@Nullable Account account) {
+        String profileName = account != null ? account.getProfileName() : null;
+
+        return profileName != null ? profileName : ANONYMOUS_ID;
+    }
+
+    /**
+     * @return null for the ones chosen signed out, and for an account signed out of since (see hasAccount)
+     */
+    @Nullable
+    public Account findAccount(String accountId) {
+        return Helpers.findFirst(getAccounts(), account -> getAccountId(account).equals(accountId));
+    }
+
+    /**
+     * The channels of an account signed out of stay in the launcher till they're updated
+     */
+    public boolean hasAccount(@Nullable String accountId) {
+        return accountId != null && (ANONYMOUS_ID.equals(accountId) || findAccount(accountId) != null);
+    }
+
+    public boolean isSelectedAccount(String accountId) {
+        return getAccountId(mAccountsSource.getSelectedAccount()).equals(accountId);
+    }
+
+    /**
      * Read by the account's profile, not by whether it's selected: the profile changes after the account does
      * (see AppPrefs.onAccountChanged)
      */
@@ -176,10 +215,7 @@ public class HomeScreenPlaylistsData {
             }
         }
 
-        String profileName = account != null ? account.getProfileName() : null;
-
-        return new AccountChannels(
-                account, profileName != null ? profileName : ANONYMOUS_ID, name, parsePlaylists(playlistsData), enabledChannels);
+        return new AccountChannels(account, getAccountId(account), name, parsePlaylists(playlistsData), enabledChannels);
     }
 
     private List<Account> getAccounts() {

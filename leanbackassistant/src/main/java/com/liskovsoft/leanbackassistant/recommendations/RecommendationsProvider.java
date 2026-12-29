@@ -14,6 +14,9 @@ import com.liskovsoft.leanbackassistant.media.Playlist;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+
+import java.util.List;
+
 import okhttp3.Response;
 
 @RequiresApi(21)
@@ -25,9 +28,12 @@ public class RecommendationsProvider {
         if (playlist != null) {
             NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
-            if (notificationManager != null) {
+            // Null: they can't be loaded (e.g. offline)
+            List<Clip> clips = playlist.getClips();
+
+            if (notificationManager != null && clips != null) {
                 int clipCounter = 0;
-                for (Clip clip : playlist.getClips()) {
+                for (Clip clip : clips) {
                     if (clipCounter++ > MAX_RECOMMENDATIONS) {
                         break;
                     }

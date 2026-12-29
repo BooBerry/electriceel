@@ -23,6 +23,11 @@ public interface BrowseView {
     boolean isProgressBarShowing();
     void focusOnContent();
     boolean isEmpty();
+    /**
+     * Runs the action once the cards of the section's rows just given (see updateSection) show: they're hidden till all their thumbnails
+     * are in or failed. Never when the section goes first, or isn't one of rows.
+     */
+    void runWhenCardsShown(BrowseSection section, Runnable action);
     void updateBadge();
     /**
      * The search of the section shown (e.g. History or Subscriptions) whose results are shown in place of its cards, null when its cards

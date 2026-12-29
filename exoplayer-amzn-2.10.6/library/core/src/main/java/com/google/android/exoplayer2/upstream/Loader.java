@@ -264,6 +264,21 @@ public final class Loader implements LoaderErrorThrower {
   }
 
   /**
+   * MOD: ends the read a load is blocked in without canceling the load: what it waits for is to be had elsewhere. The read fails as a
+   * canceled load's does, with the thread's interrupt set: the load clears it, and goes on.
+   *
+   * @param loadThread the loader's thread of the load (see getCurrentLoadThread)
+   */
+  public static void abortRead(Thread loadThread) {
+    loadThread.interrupt();
+    CancelListener listener = cancelListener;
+
+    if (listener != null) {
+      listener.onLoadCanceled(loadThread);
+    }
+  }
+
+  /**
    * @param threadName A name for the loader's thread.
    */
   public Loader(String threadName) {

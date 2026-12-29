@@ -20,7 +20,6 @@ import com.liskovsoft.sharedutils.rx.SchedulerProvider;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.disposables.CompositeDisposable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -60,8 +59,17 @@ public class VideoContentProvider extends ContentProvider {
     };
     private CompositeDisposable mDisposable;
     private SchedulerProvider mSchedulerProvider;
-    private static List<MediaItem> sCachedMediaItems = new ArrayList<>();
-    private MediaGroup mSearch;
+
+    @Nullable
+    private static volatile Runnable sOnSearched;
+
+    /**
+     * @param onSearched runs after each search the system asked for, on the thread of the search: the settings of the search (e.g. its
+     *                   history) are the app's, which this module doesn't know
+     */
+    public static void setOnSearched(@Nullable Runnable onSearched) {
+        sOnSearched = onSearched;
+    }
 
     @Override
     public boolean onCreate() {
@@ -69,7 +77,7 @@ public class VideoContentProvider extends ContentProvider {
 
         // Init the global ctx in case the app isn't started yet
         // Testing. Stop the app and run:
-        // adb shell content query --uri content://org.smarttube.stable/search/search_suggest_query/test
+        // adb shell content query --uri content://org.cygnusx1.electriceel.stable/search/search_suggest_query/test
         GlobalPreferences.instance(getContext());
 
         return true;
@@ -112,76 +120,85 @@ public class VideoContentProvider extends ContentProvider {
 
             //String limitStr = uri.getQueryParameter("limit");
             //int limit = limitStr != null ? Integer.parseInt(limitStr) : SEARCH_LIMIT;
-            return search(uri.getLastPathSegment(), SEARCH_LIMIT);
+            String query = uri.getLastPathSegment();
+
+            // Nothing typed yet (see searchSuggestThreshold): the path's own last part was searched for, and got into the search history
+            if (SearchManager.SUGGEST_URI_PATH_QUERY.equals(query)) {
+                return new MatrixCursor(queryProjection);
+            }
+
+            return search(query, SEARCH_LIMIT);
         } else {
             Log.d(TAG, "Unknown uri to query: " + uri);
             throw new IllegalArgumentException("Unknown Uri: " + uri);
         }
     }
 
-    public static MediaItem findVideoWithId(int id) {
-        if (sCachedMediaItems == null) {
-            return null;
-        }
-
-        for (MediaItem video : sCachedMediaItems) {
-            if (video != null && video.getId() == id) {
-                return video;
-            }
-        }
-
-        return null;
-    }
-
+    /**
+     * As the selected account, like the app's own search: the results are the ones YouTube picks for it. The query gets into the search
+     * history as one made in the app does (see setOnSearched).
+     */
     private Cursor search(String query, int limit) {
         MatrixCursor matrixCursor = new MatrixCursor(queryProjection);
 
-        List<MediaGroup> searchRows = YouTubeServiceManager.instance().getContentService().getSearch(query);
-        mSearch = searchRows != null && !searchRows.isEmpty() ? searchRows.get(0) : null;
-
-        if (mSearch != null) {
-            List<MediaItem> mediaItems = mSearch.getMediaItems();
-
-            Log.d(TAG, "Search result received: " + mediaItems);
-
-            sCachedMediaItems.clear();
-
-            apply(matrixCursor, mediaItems, limit);
-        } else {
-            Log.e(TAG, "Search is empty");
+        try {
+            search(matrixCursor, query, limit);
+        } catch (RuntimeException e) {
+            // With the results so far
+            Log.e(TAG, "Search failed: %s", e.getMessage());
         }
 
+        Runnable onSearched = sOnSearched;
+
+        if (onSearched != null) {
+            onSearched.run();
+        }
 
         return matrixCursor;
     }
 
-    private void nextSearch(MatrixCursor cursor, int limit) {
-        mSearch = YouTubeServiceManager.instance().getContentService().continueGroup(mSearch);
+    private void search(MatrixCursor matrixCursor, String query, int limit) {
+        List<MediaGroup> searchRows = YouTubeServiceManager.instance().getContentService().getSearch(query);
+        // Not a field: the system can ask for several searches at once, each on a thread of its own
+        MediaGroup search = searchRows != null && !searchRows.isEmpty() ? searchRows.get(0) : null;
 
-        if (mSearch != null) {
-            List<MediaItem> mediaItems = mSearch.getMediaItems();
+        if (search != null) {
+            Log.d(TAG, "Search result received: " + search.getMediaItems());
 
-            Log.d(TAG, "Next search result received: " + mediaItems);
+            apply(matrixCursor, search, limit);
+        } else {
+            Log.e(TAG, "Search is empty");
+        }
+    }
 
-            apply(cursor, mediaItems, limit);
+    private void nextSearch(MatrixCursor cursor, MediaGroup search, int limit) {
+        MediaGroup nextSearch = YouTubeServiceManager.instance().getContentService().continueGroup(search);
+
+        if (nextSearch != null) {
+            Log.d(TAG, "Next search result received: " + nextSearch.getMediaItems());
+
+            apply(cursor, nextSearch, limit);
         } else {
             Log.e(TAG, "Next search is empty");
         }
     }
 
-    private void apply(MatrixCursor matrixCursor, List<MediaItem> mediaItems, int limit) {
+    private void apply(MatrixCursor matrixCursor, MediaGroup search, int limit) {
+        List<MediaItem> mediaItems = search.getMediaItems();
+
         if (mediaItems != null) {
             int idx = 0;
 
             for (MediaItem mediaItem : mediaItems) {
-                matrixCursor.addRow(convertVideoIntoRow(mediaItem));
+                // Nothing to open otherwise, e.g. an item without even a title
+                if (getIntentDataId(mediaItem) != null) {
+                    matrixCursor.addRow(convertVideoIntoRow(mediaItem));
+                }
                 idx++;
             }
 
-            sCachedMediaItems.addAll(mediaItems);
-
             if (idx < limit) {
-                nextSearch(matrixCursor, limit - idx);
+                nextSearch(matrixCursor, search, limit - idx);
             }
         }
     }
@@ -220,8 +237,17 @@ public class VideoContentProvider extends ContentProvider {
             mediaItem.getProductionDate(),
             mediaItem.getDurationMs(),
             "GLOBALSEARCH",
-            mediaItem.getId()
+            getIntentDataId(mediaItem)
         };
+    }
+
+    /**
+     * What SearchableActivity opens when the result is picked: the video's id, or the channel's. Not the item's number, which only the
+     * process that searched knows: the system may have ended it by then, and the result opened nothing.
+     */
+    @Nullable
+    private static String getIntentDataId(MediaItem mediaItem) {
+        return mediaItem.getVideoId() != null ? mediaItem.getVideoId() : mediaItem.getChannelId();
     }
 
     @Nullable

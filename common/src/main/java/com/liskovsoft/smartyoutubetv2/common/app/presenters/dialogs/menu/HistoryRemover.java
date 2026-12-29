@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -166,9 +167,18 @@ public final class HistoryRemover {
         Context context = removal.context;
         List<Video> removed = getRemoved(removal.videos, removal.tokens, removal.removedTokens);
         VideoStateService stateService = VideoStateService.instance(context);
+        Set<String> removedIds = new HashSet<>();
 
         for (Video video : removed) {
             stateService.removeByVideoId(video.videoId);
+
+            if (video.videoId != null) {
+                removedIds.add(video.videoId);
+            }
+        }
+
+        if (!removedIds.isEmpty()) {
+            HomeScreenProgress.remove(context, removedIds);
         }
 
         if (removal.onFinish != null) {

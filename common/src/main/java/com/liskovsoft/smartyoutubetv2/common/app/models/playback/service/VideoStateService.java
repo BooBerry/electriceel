@@ -14,8 +14,10 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -35,6 +37,12 @@ public class VideoStateService implements ProfileChangeListener {
     // As one video might correspond to multiple Video objects.
     //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
     private final List<State> mStates;
+    /**
+     * Of mStates, by the video's id: null when they changed since it was made (see getByVideoId)
+     */
+    @Nullable
+    private Map<String, State> mStatesById;
+    private final Object mStatesByIdLock = new Object();
     private final int mMaxSize;
     private final AppPrefs mPrefs;
     private static final String DELIM = "&si;";
@@ -48,7 +56,6 @@ public class VideoStateService implements ProfileChangeListener {
     // Reading the history waits for a write of it to finish
     private final Object mFileLock = new Object();
     private final Runnable mPersistStateInt = () -> persistStateInt();
-    private long mSessionStartTimeMs;
 
     private VideoStateService(Context context) {
         mPrefs = AppPrefs.instance(context);
@@ -91,18 +98,39 @@ public class VideoStateService implements ProfileChangeListener {
         return mStates.get(mStates.size() - 1);
     }
 
+    /**
+     * FIX: by a map: each card of a row looks its video up (see VideoGroup.syncWithApp), and with up to 5,000 states each looked
+     * through them, on the main thread: 215 cards filtered again held it for 516 ms, 31 frames dropped (RWE20VR3 #1)
+     */
     public State getByVideoId(String videoId) {
-        for (State state : mStates) {
-            if (Helpers.equals(videoId, state.video.videoId)) {
-                return state;
-            }
-        }
+        synchronized (mStatesByIdLock) {
+            if (mStatesById == null) {
+                mStatesById = new HashMap<>(mStates.size() * 2);
 
-        return null;
+                for (State state : mStates) {
+                    // The first one of a video, as before (a mix and the video itself have one each, see Video.equals)
+                    if (!mStatesById.containsKey(state.video.videoId)) {
+                        mStatesById.put(state.video.videoId, state);
+                    }
+                }
+            }
+
+            return mStatesById.get(videoId);
+        }
+    }
+
+    /**
+     * After each change of mStates
+     */
+    private void onStatesChanged() {
+        synchronized (mStatesByIdLock) {
+            mStatesById = null;
+        }
     }
 
     public void removeByVideoId(String videoId) {
         Helpers.removeIf(mStates, state -> Helpers.equals(state.video.videoId, videoId));
+        onStatesChanged();
         persistState();
     }
 
@@ -112,11 +140,13 @@ public class VideoStateService implements ProfileChangeListener {
 
     public void save(State state) {
         mStates.add(state);
+        onStatesChanged();
         persistState();
     }
 
     public void clear() {
         mStates.clear();
+        onStatesChanged();
         persistState();
     }
 
@@ -126,10 +156,6 @@ public class VideoStateService implements ProfileChangeListener {
 
     public boolean isHistoryBroken() {
         return mIsHistoryBroken;
-    }
-
-    public long getSessionStartTimeMs() {
-        return mSessionStartTimeMs;
     }
 
     private void restoreState() {
@@ -146,7 +172,7 @@ public class VideoStateService implements ProfileChangeListener {
             setStateData(data);
         }
 
-        mSessionStartTimeMs = System.currentTimeMillis();
+        onStatesChanged();
     }
 
     /**
@@ -204,7 +230,14 @@ public class VideoStateService implements ProfileChangeListener {
         public final long positionMs;
         public final long durationMs;
         public final float speed;
-        public final long timestamp = System.currentTimeMillis();
+        /**
+         * When it was saved, 0 when not known: read from the data of a version that didn't keep it
+         */
+        public final long timestamp;
+        /**
+         * Saved in this launch, not read from the data. Not told by the time: the clock may be behind (not set yet after a power loss).
+         */
+        public final boolean isOfThisLaunch;
 
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
@@ -215,10 +248,16 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true);
+        }
+
+        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch) {
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            this.timestamp = timestamp;
+            this.isOfThisLaunch = isOfThisLaunch;
         }
 
         public static State from(String spec) {
@@ -234,6 +273,7 @@ public class VideoStateService implements ProfileChangeListener {
             long positionMs = Helpers.parseLong(split, 1);
             long durationMs = Helpers.parseLong(split, 2);
             float speed = Helpers.parseFloat(split, 3);
+            long timestamp = Math.max(0, Helpers.parseLong(split, 4));
 
             Video video = Video.fromString(videoId);
 
@@ -251,13 +291,13 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed);
+            return new State(video, positionMs, durationMs, speed, timestamp, false);
         }
 
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed);
+            return Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp);
         }
 
         @Override

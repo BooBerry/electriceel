@@ -3,28 +3,63 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 import android.os.Build;
 import android.os.Build.VERSION;
+import android.util.Pair;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
+import com.liskovsoft.smartyoutubetv2.common.misc.DurationFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ViewsFilter;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.CaptionStylesData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.CategoryFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DuplicatesData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DurationData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ExploreTopicsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MembersData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.TopChannelsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ViewsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
+import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -36,6 +71,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -43,6 +79,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.function.IntPredicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -61,6 +98,36 @@ public final class DiagnosticsReport {
     private static final Pattern VIDEO_ID = Pattern.compile("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{11}(?![A-Za-z0-9_-])");
     private static final Pattern LOCK_HOLDER_ID = Pattern.compile("\\b(fetch|prefetch) [A-Za-z0-9_-]{11}(?![A-Za-z0-9_-])");
     private static final String NO_VIDEO_ID = "<video>";
+    /**
+     * Of a load of Home: the longest ones, e.g. of a Home with a row added for each of many channels
+     */
+    private static final int MAX_HOME_LOAD_WAITS = 30;
+    // In the order of CategoryFilterData#all
+    private static final String[] CATEGORY_NAMES = {"music", "gaming", "sports", "news", "tech"};
+    // By AiSListFilterData.SECTION_*
+    private static final String[] AI_SECTION_NAMES = {
+            "home", "search", "subscriptions", "suggestions", "channels", "history", "playlists", "watch_later", "channel_groups"};
+    // The options of Hide content. Not the ones other settings replaced: the Home categories are told by their marking (see
+    // CategoryFilterData#getDefaultMode).
+    private static final int[] HIDDEN_CONTENT = {
+            MediaServiceData.CONTENT_MIXES, MediaServiceData.CONTENT_STATIONS, MediaServiceData.CONTENT_WATCHED_HOME,
+            MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, MediaServiceData.CONTENT_WATCHED_SHORTS, MediaServiceData.CONTENT_SHORTS_HOME,
+            MediaServiceData.CONTENT_SHORTS_SEARCH, MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS, MediaServiceData.CONTENT_SHORTS_CHANNEL,
+            MediaServiceData.CONTENT_SHORTS_NEWS, MediaServiceData.CONTENT_SHORTS_GAMING, MediaServiceData.CONTENT_SHORTS_MUSIC,
+            MediaServiceData.CONTENT_SHORTS_SPORTS, MediaServiceData.CONTENT_SHORTS_LIVE, MediaServiceData.CONTENT_SHORTS_MY_VIDEOS,
+            MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, MediaServiceData.CONTENT_UPCOMING_HOME,
+            MediaServiceData.CONTENT_UPCOMING_SUBSCRIPTIONS, MediaServiceData.CONTENT_UPCOMING_CHANNEL,
+            MediaServiceData.CONTENT_NON_GAMING_GAMING};
+    // In the order of HIDDEN_CONTENT
+    private static final String[] HIDDEN_CONTENT_NAMES = {
+            "mixes", "stations", "watched_home",
+            "watched_subscriptions", "watched_shorts", "shorts_home",
+            "shorts_search", "shorts_subscriptions", "shorts_channel",
+            "shorts_news", "shorts_gaming", "shorts_music",
+            "shorts_sports", "shorts_live", "shorts_my_videos",
+            "shorts_history_row", "upcoming_home",
+            "upcoming_subscriptions", "upcoming_channel",
+            "non_gaming_gaming"};
 
     private DiagnosticsReport() {
     }
@@ -220,6 +287,13 @@ public final class DiagnosticsReport {
         }
 
         try {
+            // How long Home took to show in this run (see HomeLoads)
+            result.put("homeLoads", buildHomeLoads(android.os.SystemClock.elapsedRealtime()));
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
+        try {
             // The bot checks that set clients aside (see BotChecks): a start on another client said only "TV at the bot check 2 s ago"
             result.put("botChecks", buildBotChecks(android.os.SystemClock.elapsedRealtime(), debuggingData.isVideoIdsIncluded()));
         } catch (JSONException | RuntimeException e) {
@@ -299,6 +373,84 @@ public final class DiagnosticsReport {
         }
 
         return runs;
+    }
+
+    /**
+     * [{"agoMs", "processUpMs", "pageMs", "rowsMs", "thumbnailsMs", "ms" (null till they come), "rows", "waits": [{"name", "startMs",
+     * "ms" (null while waited for)}], "result" (once it ended), "paused" (when it was)}], the oldest first (see HomeLoads#snapshot). All
+     * but the first two and the waits' ms are from the load's beginning.
+     *
+     * @param nowMs elapsed realtime, as the loads' times are
+     */
+    @VisibleForTesting
+    static JSONArray buildHomeLoads(long nowMs) throws JSONException {
+        JSONArray loads = new JSONArray();
+
+        for (HomeLoads.Load load : HomeLoads.snapshot()) {
+            JSONObject item = new JSONObject();
+            item.put("agoMs", Math.max(0, nowMs - load.startMs));
+            item.put("processUpMs", Math.max(0, load.startMs - load.processStartMs));
+            item.put("pageMs", getHomeLoadTime(load, load.pageMs));
+            item.put("rowsMs", getHomeLoadTime(load, load.rowsMs));
+            item.put("thumbnailsMs", getHomeLoadTime(load, load.thumbnailsMs));
+            item.put("ms", getHomeLoadTime(load, load.endMs));
+            item.put("rows", load.rows);
+
+            JSONArray waits = new JSONArray();
+
+            for (HomeLoads.Wait wait : getLongestWaits(load)) {
+                JSONObject waitJson = new JSONObject();
+                waitJson.put("name", wait.name);
+                waitJson.put("startMs", wait.startMs - load.startMs);
+                waitJson.put("ms", wait.endMs == HomeLoads.NONE ? JSONObject.NULL : wait.endMs - wait.startMs);
+                waits.put(waitJson);
+            }
+
+            item.put("waits", waits);
+
+            if (load.result != null) {
+                item.put("result", load.result);
+            }
+
+            if (load.isPaused) {
+                item.put("paused", true);
+            }
+
+            loads.put(item);
+        }
+
+        return loads;
+    }
+
+    /**
+     * From the load's beginning, null for a moment that hasn't come
+     */
+    private static Object getHomeLoadTime(HomeLoads.Load load, long timeMs) {
+        return timeMs == HomeLoads.NONE ? JSONObject.NULL : timeMs - load.startMs;
+    }
+
+    /**
+     * The ones that took the longest when there are too many, in the order they began
+     */
+    private static List<HomeLoads.Wait> getLongestWaits(HomeLoads.Load load) {
+        if (load.waits.size() <= MAX_HOME_LOAD_WAITS) {
+            return load.waits;
+        }
+
+        List<HomeLoads.Wait> byLength = new ArrayList<>(load.waits);
+        byLength.sort((wait, other) -> Long.compare(getWaitLength(other), getWaitLength(wait)));
+
+        List<HomeLoads.Wait> result = new ArrayList<>(byLength.subList(0, MAX_HOME_LOAD_WAITS));
+        result.sort((wait, other) -> Long.compare(wait.startMs, other.startMs));
+
+        return result;
+    }
+
+    /**
+     * One still waited for is the longest
+     */
+    private static long getWaitLength(HomeLoads.Wait wait) {
+        return wait.endMs == HomeLoads.NONE ? Long.MAX_VALUE : wait.endMs - wait.startMs;
     }
 
     /**
@@ -479,6 +631,14 @@ public final class DiagnosticsReport {
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it
         video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled());
         video.put("networkErrorFixingDisabled", tweaksData.isNetworkErrorFixingDisabled());
+        // Live stream fix (1080p) and (4K): a live stream plays from its HLS or DASH manifest, without rewinding
+        video.put("liveHlsForced", tweaksData.isHlsStreamsForced());
+        video.put("liveDashUrlForced", tweaksData.isDashUrlStreamsForced());
+        // Ambilight/Aspect ratio/Video scale/Screenshots fix: a TextureView, slower than a SurfaceView
+        video.put("textureView", tweaksData.isTextureViewEnabled());
+        video.put("amazonFrameDropFix", tweaksData.isAmazonFrameDropFixEnabled());
+        video.put("vsyncSnappingDisabled", tweaksData.isSnappingToVsyncDisabled());
+        video.put("profileLevelCheckSkipped", tweaksData.isProfileLevelCheckSkipped());
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither
         FormatItem videoFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
@@ -519,8 +679,24 @@ public final class DiagnosticsReport {
         autoFrameRate.put("keepModeMinRate", playerData.getAfrKeepModeMinRate());
         settings.put("autoFrameRate", autoFrameRate);
 
-        settings.put("subtitles", buildSubtitleSettings(playerData));
+        JSONObject subtitles = buildSubtitleSettings(playerData);
+        // Each is of its own: the second subtitles are a request more, for a video whose first ones may be off
+        subtitles.put("second", SecondSubtitlesData.instance(context).getLanguage() != null);
+        subtitles.put("sentences", SentenceSubtitlesData.instance(context).isEnabled());
+        subtitles.put("captionStyles", CaptionStylesData.instance(context).isApplied());
+        settings.put("subtitles", subtitles);
+
+        JSONObject player = new JSONObject();
+        player.put("sponsorBlock", SponsorBlockData.instance(context).isSponsorBlockEnabled());
+        player.put("suggestionsDisabled", tweaksData.isSuggestionsDisabled());
+        player.put("liveChat", playerData.isLiveChatEnabled());
+        player.put("keepFinishedActivities", tweaksData.isKeepFinishedActivityEnabled());
+        settings.put("player", player);
+
         settings.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()));
+        // The music videos' own, null when they have the one above (see MusicAutoplayManager)
+        settings.put("musicPlaybackMode", MusicAutoplayManager.isEnabled(context) ?
+                getPlaybackModeName(MusicAutoplayData.instance(context).getMusicPlaybackMode()) : JSONObject.NULL);
         // What the player does when it goes behind another screen: picture-in-picture's state changes reached a destroyed activity in
         // Android 14's framework crashes (MZX5291X #94, #128, #143, #145), and the settings didn't say whether it was set
         settings.put("backgroundMode", getBackgroundModeName(playerData.getBackgroundMode()));
@@ -535,6 +711,11 @@ public final class DiagnosticsReport {
         // The user's own YouTube Data API key is set (see VideoCategoryManager#isAvailable): whether one is, never the key. The 591
         // submissions analyzed by 2026-12-15 couldn't say how many users had one: its lookups aren't recorded anywhere else
         settings.put("dataApiKey", VideoCategoryManager.isAvailable());
+        // Fix empty Subscriptions and Channels: older pages of YouTube's, parsed another way
+        settings.put("legacyUi", serviceData.isLegacyUIEnabled());
+        // Whether they're on, nothing of what they're linked to
+        settings.put("remoteControl", RemoteControlData.instance(context).isDeviceLinkEnabled());
+        settings.put("storageSync", StorageSync.isEnabled(context));
 
         // The skin and its card previews: a preview opens the focused card's video, its fetch holds the fetches' lock like a video
         // opened (CGHFJ3BZ: a start waited behind the fetch of a video no start was recorded for)
@@ -542,7 +723,19 @@ public final class DiagnosticsReport {
         JSONObject ui = new JSONObject();
         ui.put("skin", getSkinName(Skins.getAppliedSkinId()));
         ui.put("cardPreview", getCardPreviewName(mainUIData.getCardPreviewType()));
+        // Smaller cards: more of them are needed before a row of Home shows (see MediaServiceManager#fillRowGroups), and more thumbnails
+        // before its cards do
+        ui.put("scale", toDouble(mainUIData.getUIScale()));
+        ui.put("gridScale", toDouble(mainUIData.getVideoGridScale()));
+        ui.put("thumbnailQuality", getThumbnailQualityName(mainUIData.getThumbQuality()));
+        // Looked up before the cards show (see ShortsDateManager)
+        ui.put("shortsDates", mainUIData.isShortsDateEnabled());
+        ui.put("unlocalizedTitles", mainUIData.isUnlocalizedTitlesEnabled());
+        ui.put("oculusQuestFix", tweaksData.isOculusQuestFixEnabled());
         settings.put("ui", ui);
+
+        settings.put("homeRows", buildHomeRowsSettings(HomeRowsData.instance(context)));
+        settings.put("contentFiltering", buildContentFilteringSettings(context));
 
         // The ones YouTube is asked for: chosen in the app, else the system's
         LocaleManager localeManager = LocaleManager.instance();
@@ -576,6 +769,304 @@ public final class DiagnosticsReport {
         subtitles.put("autoTranslated", isEnabled && SubtitleTrack.isAuto(format.getLanguage()));
 
         return subtitles;
+    }
+
+    /**
+     * The rows added to Home and its order: a row waits for the ones before it (see HomeRowOrderer). Counts only, never which channel or
+     * subscription group.
+     */
+    @VisibleForTesting
+    static JSONObject buildHomeRowsSettings(HomeRowsData data) throws JSONException {
+        boolean isSubscriptionsAdded = false;
+        int channels = 0;
+        int channelGroups = 0;
+
+        for (HomeRowsData.Row row : data.getRows()) {
+            isSubscriptionsAdded |= row.type == HomeRowsData.Row.TYPE_SUBSCRIPTIONS;
+            channels += row.type == HomeRowsData.Row.TYPE_CHANNEL ? 1 : 0;
+            channelGroups += row.type == HomeRowsData.Row.TYPE_CHANNEL_GROUP ? 1 : 0;
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("ordered", data.isYouTubeOrdered());
+        result.put("hidden", data.getHiddenKinds().size());
+        result.put("subscriptions", isSubscriptionsAdded);
+        result.put("channels", channels);
+        result.put("channelGroups", channelGroups);
+
+        return result;
+    }
+
+    /**
+     * What Content Filtering marks and hides, and where: finding it out may hold Home's rows back (see HomeLoads). A user said Home took
+     * 8 s to load, and whether the marking was on couldn't be told (NP6NAV29). Never a channel, a keyword or a title.
+     */
+    @VisibleForTesting
+    static JSONObject buildContentFilteringSettings(Context context) throws JSONException {
+        JSONObject markings = new JSONObject();
+        markings.put("collaborations", buildMarking(CollaborationsData.instance(context)));
+        markings.put("watchLater", buildMarking(WatchLaterData.instance(context)));
+        markings.put("streamed", buildMarking(StreamedData.instance(context)));
+        markings.put("shows", buildMarking(ShowsData.instance(context)));
+        markings.put("members", buildMarking(MembersData.instance(context)));
+        markings.put("topChannels", buildMarking(TopChannelsData.instance(context)));
+        markings.put("exploreTopics", buildMarking(ExploreTopicsData.instance(context)));
+        // Of Home only, and with the user's own Data API key only (see dataApiKey)
+        CategoryFilterData[] categories = CategoryFilterData.all(context);
+
+        for (int i = 0; i < categories.length; i++) {
+            markings.put(CATEGORY_NAMES[i], buildMarking(categories[i]));
+        }
+
+        AiSListFilterData aiData = AiSListFilterData.instance(context);
+        JSONObject aiFiltering = new JSONObject();
+        aiFiltering.put("blocklist", buildAiList(aiData, AiSListFilterData.LIST_BLOCKLIST));
+        aiFiltering.put("warnlist", buildAiList(aiData, AiSListFilterData.LIST_WARNLIST));
+        aiFiltering.put("youtubeLabel", buildAiList(aiData, AiSListFilterData.LIST_YOUTUBE_LABEL));
+        aiFiltering.put("hidingPaused", aiData.isHidingPaused());
+
+        DeArrowData deArrowData = DeArrowData.instance(context);
+        JSONObject deArrow = new JSONObject();
+        deArrow.put("titles", deArrowData.isReplaceTitlesEnabled());
+        deArrow.put("thumbnails", deArrowData.isReplaceThumbnailsEnabled());
+
+        // A row left short by it reads its next pages before Home shows it (see MediaServiceManager#fillRowGroups)
+        MediaServiceData serviceData = MediaServiceData.instance();
+        JSONArray hidden = new JSONArray();
+
+        for (int i = 0; i < HIDDEN_CONTENT.length; i++) {
+            if (serviceData.isContentHiddenInSettings(HIDDEN_CONTENT[i])) {
+                hidden.put(HIDDEN_CONTENT_NAMES[i]);
+            }
+        }
+
+        JSONObject hideContent = new JSONObject();
+        hideContent.put("hidden", hidden);
+        hideContent.put("shortsPaused", serviceData.isShortsQuickToggleEnabled() && !serviceData.isShortsQuickToggleHiding());
+        hideContent.put("watchedPaused", serviceData.isWatchedQuickToggleShowing());
+
+        JSONObject result = new JSONObject();
+        result.put("markings", markings);
+        result.put("aiFiltering", aiFiltering);
+        result.put("deArrow", deArrow);
+        result.put("hideContent", hideContent);
+        result.put("filters", buildFilters(context));
+        result.put("subscriptionGroups", buildSubscriptionGroups(ChannelGroupFilterData.instance(context)));
+        result.put("blockedChannels", buildBlockedChannels(BlockedChannelData.instance(context)));
+
+        return result;
+    }
+
+    /**
+     * The filters of Hide content apart from its options: where each hides something now (none while it's off or its quick toggle is),
+     * never what. A row of Home they leave short reads its next pages first, as with the options.
+     */
+    private static JSONObject buildFilters(Context context) throws JSONException {
+        OldVideosData oldVideosData = OldVideosData.instance(context);
+        DurationData durationData = DurationData.instance(context);
+        ViewsData viewsData = ViewsData.instance(context);
+        DuplicatesData duplicatesData = DuplicatesData.instance(context);
+
+        JSONObject result = new JSONObject();
+        result.put("oldVideos", buildSections(id -> OldVideoFilter.isSupportedSection(id) && oldVideosData.isHidingEnabled(id)));
+        result.put("duration", buildSections(id -> DurationFilter.isSupportedSection(id) && durationData.isHidingEnabled(id)));
+        result.put("views", buildSections(id -> ViewsFilter.isSupportedSection(id) && viewsData.isHidingEnabled(id)));
+        result.put("duplicates", buildSections(duplicatesData::isSectionEnabled));
+        // Their sections aren't picked
+        result.put("keywords", !KeywordFilterData.instance(context).isEmpty());
+        result.put("openedVideos", OpenedVideosData.instance(context).isHidden());
+
+        return result;
+    }
+
+    /**
+     * Where the channels of the subscription groups, and all the subscribed ones, are hidden: Home waits for the subscriptions then (see
+     * HiddenVideoResolver)
+     */
+    private static JSONObject buildSubscriptionGroups(ChannelGroupFilterData data) throws JSONException {
+        JSONArray groupsHidden = buildSections(data::isHidden);
+
+        if (data.isHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW)) {
+            groupsHidden.put("home_subscriptions_row");
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("groupsHidden", groupsHidden);
+        result.put("subscribedHidden", buildSections(data::isSubscribedHidden));
+        result.put("watchedHidden", data.isWatchedHidden());
+
+        return result;
+    }
+
+    /**
+     * How many, never which. With one blocked with its id, the channels of the cards that have their name alone are looked up before they
+     * show (see BlockedChannelManager).
+     */
+    private static JSONObject buildBlockedChannels(BlockedChannelData data) throws JSONException {
+        int withId = 0;
+
+        for (Pair<String, String> channel : data.getChannelIdsWithNames()) {
+            withId += BlockedChannelData.isChannelId(channel.first) ? 1 : 0;
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("count", data.getChannelCount());
+        result.put("withId", withId);
+
+        return result;
+    }
+
+    /**
+     * The names of the sections that match (see getSectionName)
+     */
+    private static JSONArray buildSections(IntPredicate matches) {
+        JSONArray sections = new JSONArray();
+
+        for (int sectionId = 0; sectionId <= SectionFilterData.SECTION_CHANNEL_GROUPS; sectionId++) {
+            String name = getSectionName(sectionId);
+
+            if (name != null && matches.test(sectionId)) {
+                sections.put(name);
+            }
+        }
+
+        return sections;
+    }
+
+    /**
+     * {"home": "mark", "sections": {"subscriptions": "hide"}, "hidingPaused": true}: the sections that differ from Home, when one does,
+     * and its quick toggle, when it's off (what it'd hide is marked for now)
+     */
+    private static JSONObject buildMarking(SectionFilterData data) throws JSONException {
+        int homeMode = data.getMode(MediaGroup.TYPE_HOME);
+        JSONObject sections = new JSONObject();
+
+        for (int sectionId = 0; sectionId <= SectionFilterData.SECTION_CHANNEL_GROUPS; sectionId++) {
+            String name = getSectionName(sectionId);
+
+            if (name == null || !data.isFilteredSection(sectionId)) {
+                continue;
+            }
+
+            int mode = data.getMode(sectionId);
+            // Nothing is hidden from History: Hide marks there (see SectionFilterData#getMode)
+            boolean isHiddenHistory = sectionId == MediaGroup.TYPE_HISTORY && homeMode == SectionFilterData.MODE_HIDE
+                    && mode == SectionFilterData.MODE_MARK;
+
+            if (mode != homeMode && !isHiddenHistory) {
+                sections.put(name, getMarkingModeName(mode));
+            }
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("home", getMarkingModeName(homeMode));
+
+        if (sections.length() > 0) {
+            result.put("sections", sections);
+        }
+
+        if (data.isHidingPaused()) {
+            result.put("hidingPaused", true);
+        }
+
+        return result;
+    }
+
+    /**
+     * {"enabled": true, "sections": ["home", "search"], "mode": "hide"}, or only that it's off
+     */
+    private static JSONObject buildAiList(AiSListFilterData data, int list) throws JSONException {
+        JSONObject result = new JSONObject();
+        boolean isUsed = data.isUsed(list);
+        result.put("enabled", isUsed);
+
+        if (!isUsed) {
+            return result;
+        }
+
+        JSONArray sections = new JSONArray();
+
+        for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+            if (data.isHideEnabled(list, section)) {
+                sections.put(AI_SECTION_NAMES[section]);
+            }
+        }
+
+        result.put("sections", sections);
+        result.put("mode", getAiModeName(data.getMarkMode(list)));
+
+        return result;
+    }
+
+    private static String getMarkingModeName(int mode) {
+        switch (mode) {
+            case SectionFilterData.MODE_HIDE:
+                return "hide";
+            case SectionFilterData.MODE_MARK:
+                return "mark";
+            default:
+                return "show";
+        }
+    }
+
+    private static String getAiModeName(int markMode) {
+        switch (markMode) {
+            case AiSListFilterData.MARK_MODE_ALL:
+                return "mark";
+            case AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS:
+                return "hide_and_mark";
+            default:
+                return "hide";
+        }
+    }
+
+    /**
+     * The sections a filter's settings list (see SectionFilterSettingsPresenter), null for the other ids
+     */
+    @Nullable
+    private static String getSectionName(int sectionId) {
+        switch (sectionId) {
+            case MediaGroup.TYPE_HOME:
+                return "home";
+            case MediaGroup.TYPE_SEARCH:
+                return "search";
+            case MediaGroup.TYPE_HISTORY:
+                return "history";
+            case MediaGroup.TYPE_SUBSCRIPTIONS:
+                return "subscriptions";
+            case MediaGroup.TYPE_MUSIC:
+                return "music";
+            case MediaGroup.TYPE_NEWS:
+                return "news";
+            case MediaGroup.TYPE_GAMING:
+                return "gaming";
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return "playlists";
+            case MediaGroup.TYPE_SUGGESTIONS:
+                return "suggestions";
+            case MediaGroup.TYPE_CHANNEL:
+                return "channel_pages";
+            case MediaGroup.TYPE_CHANNEL_UPLOADS:
+                return "channels";
+            case MediaGroup.TYPE_KIDS_HOME:
+                return "kids_home";
+            case MediaGroup.TYPE_SHORTS:
+                return "shorts";
+            case MediaGroup.TYPE_NOTIFICATIONS:
+                return "notifications";
+            case MediaGroup.TYPE_SPORTS:
+                return "sports";
+            case MediaGroup.TYPE_LIVE:
+                return "live";
+            case MediaGroup.TYPE_MY_VIDEOS:
+                return "my_videos";
+            case MediaGroup.TYPE_WATCH_LATER:
+                return "watch_later";
+            case SectionFilterData.SECTION_CHANNEL_GROUPS:
+                return "channel_groups";
+            default:
+                return null;
+        }
     }
 
     private static JSONObject buildSystem() throws JSONException {
@@ -625,9 +1116,23 @@ public final class DiagnosticsReport {
         result.put("audioSyncFix", tweaksData.isAudioSyncFixEnabled());
         result.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()));
         // The player's, not a setting: 50 fps at 1.5x is 75 frames a second to decode (0HCC641V #1, #2)
-        result.put("speed", Double.parseDouble(Float.toString(PlaybackSpeed.get())));
+        result.put("speed", toDouble(PlaybackSpeed.get()));
 
         return result;
+    }
+
+    /**
+     * The playback mode the video has: a music video's own with Music autoplay (see MusicAutoplayManager)
+     */
+    static String getPlaybackModeOf(Context context, Video video) {
+        return getPlaybackModeName(MusicAutoplayManager.getPlaybackMode(context, video));
+    }
+
+    /**
+     * As it's written: 0.7, not 0.699999988079071
+     */
+    private static double toDouble(float value) {
+        return Double.parseDouble(Float.toString(value));
     }
 
     /**
@@ -706,6 +1211,22 @@ public final class DiagnosticsReport {
                 return "full";
             default:
                 return "off";
+        }
+    }
+
+    /**
+     * Where the thumbnails are from: the uploader's, or a frame of the video
+     */
+    private static String getThumbnailQualityName(int thumbQuality) {
+        switch (thumbQuality) {
+            case ClickbaitRemover.THUMB_QUALITY_START:
+                return "start";
+            case ClickbaitRemover.THUMB_QUALITY_MIDDLE:
+                return "middle";
+            case ClickbaitRemover.THUMB_QUALITY_END:
+                return "end";
+            default:
+                return "default";
         }
     }
 

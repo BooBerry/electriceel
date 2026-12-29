@@ -50,8 +50,13 @@ public final class BridgeActivity extends Activity {
             return;
         }
 
+        Intent outgoing = createForwardIntent(incoming, target);
+        // Android 11 and 12 look for an extra of autofill's in the intent of the activity that starts another one, which reads all of its
+        // extras: one of a class only the sender knows ended the bridge (BadParcelableException)
+        setIntent(new Intent());
+
         try {
-            startActivity(createForwardIntent(incoming, target));
+            startActivity(outgoing);
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.e(TAG, "Couldn't start " + target, e);
             showMessage(R.string.app_cannot_open);

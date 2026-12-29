@@ -57,6 +57,16 @@ public class SabrCdnSelectorTest {
     }
 
     @Test
+    public void givesItsUrlOnEachOfItsHosts() {
+        SabrCdnSelector selector = new SabrCdnSelector(PRIMARY_URL);
+
+        assertEquals(PRIMARY_URL, selector.getUrl("rr1---sn-primary.googlevideo.com"));
+        assertEquals(FALLBACK_URL, selector.getUrl("r4---sn-secondary.googlevideo.com"));
+        assertNull(selector.getUrl("rr1---sn-other.googlevideo.com"));
+        assertEquals(PRIMARY_URL, selector.getCurrentUrl());
+    }
+
+    @Test
     public void onlyTheSecondNetworkIsUsedWhateverTheirCount() {
         String primary = "https://rr1---sn-primary.googlevideo.com/videoplayback?"
                 + "mn=sn-primary%2Csn-secondary%2Csn-tertiary&fvip=2&sig=signed";

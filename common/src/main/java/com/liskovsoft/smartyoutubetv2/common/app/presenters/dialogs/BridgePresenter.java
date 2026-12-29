@@ -10,6 +10,7 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.Uri;
 import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManagerTask;
 import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManagerTask.DownloadListener;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -20,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 
 abstract class BridgePresenter extends BasePresenter<Void> implements MotherActivity.OnResult {
@@ -173,7 +175,8 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
         LoadingManager.showLoading(getContext(), false);
 
         if (mForceInstall) {
-            MessageHelpers.showLongMessage(getContext(), R.string.bridge_download_failed);
+            MessageHelpers.showLongMessage(getContext(),
+                    RetrofitHelper.withHost(getContext().getString(R.string.bridge_download_failed), ErrorMessages.hostOf(getPackageUrl())));
         }
     }
 

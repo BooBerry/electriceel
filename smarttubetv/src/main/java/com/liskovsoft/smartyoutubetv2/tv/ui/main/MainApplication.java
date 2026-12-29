@@ -38,12 +38,12 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.misc.GlobalSearchHistory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity;
@@ -136,6 +136,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
         // The channels can be updated with nothing else of the app running
         HomeScreenPlaylistsData.registerChannelsSource(this);
+        HomeScreenPlaylistsData.updateChannelsOnLauncher(this);
+        // The system's global search too: "Disable search history" is for its searches as well
+        GlobalSearchHistory.init(this);
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
         ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll);
         // A change of Watch later too
@@ -294,14 +297,10 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         if (e instanceof OutOfMemoryError || e.getCause() instanceof OutOfMemoryError) {
             Class<?> view = ViewManager.instance(getApplicationContext()).getTopView();
             if (view == PlaybackView.class) {
-                PlayerTweaksData tweaksData = PlayerTweaksData.instance(getApplicationContext());
                 PlayerData playerData = PlayerData.instance(getApplicationContext());
-                int playerDataSource = tweaksData.getPlayerDataSource();
                 int videoBufferType = playerData.getVideoBufferType();
-                if (playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
-                    tweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
-                    tweaksData.persistNow();
-                } else if (videoBufferType == PlayerData.BUFFER_HIGH || videoBufferType == PlayerData.BUFFER_HIGHEST) {
+                // Not the engine: OkHttp is the default one, and it was switched from for good
+                if (videoBufferType == PlayerData.BUFFER_HIGH || videoBufferType == PlayerData.BUFFER_HIGHEST) {
                     playerData.setVideoBufferType(PlayerData.BUFFER_MEDIUM);
                     playerData.persistNow();
                 }

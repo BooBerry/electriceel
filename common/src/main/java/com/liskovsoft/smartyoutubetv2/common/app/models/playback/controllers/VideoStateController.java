@@ -2,7 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -12,7 +14,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -20,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -67,7 +73,7 @@ public class VideoStateController extends BasePlayerController {
      */
     private static final long LIVE_JOIN_MAX_AHEAD_MS = 2_000;
     /**
-     * And no nearer to the end of the window than this: two 5 s segments made already. Not with the buffer on streams off, then.
+     * And no nearer to the end of the window than this: two 5 s segments made already. With the buffer on streams off, one segment.
      */
     private static final long LIVE_JOIN_MIN_BUFFER_MS = 10_000;
     /**
@@ -122,6 +128,24 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private String mLiveSegmentsVideoId;
     private long mLiveSegmentDurationUs = -1;
+    /**
+     * The subtitles the video offers (see setSubtitles), null for none
+     */
+    @Nullable
+    private String mSubtitlesVideoId;
+    @Nullable
+    private List<MediaSubtitle> mSubtitles;
+    /**
+     * Of the video in mMediaDurationVideoId (see setMediaDurationMs), -1 when not known
+     */
+    @Nullable
+    private String mMediaDurationVideoId;
+    private long mMediaDurationMs = -1;
+    /**
+     * Played as another account than the one selected now (see leaveVideo): not saved anymore. Null for none.
+     */
+    @Nullable
+    private Video mLeftVideo;
 
     @Override
     public void onInit() {
@@ -145,6 +169,8 @@ public class VideoStateController extends BasePlayerController {
             // In case video opened from phone and other stuff.
             saveState();
         }
+
+        mLeftVideo = null;
 
         if (item != null && !item.equals(getVideo())) {
             mNewVideoTimeMs = System.currentTimeMillis();
@@ -242,6 +268,37 @@ public class VideoStateController extends BasePlayerController {
             setPlayEnabled(getPlayer().getPlayWhenReady());
             saveState();
         }
+
+        HomeScreenProgress.show(getContext());
+    }
+
+    /**
+     * Left while it plays on, e.g. in the background: the engine isn't released, and the home screen's card shows where the video is
+     * by now. Not for a dialog over the player.
+     */
+    @Override
+    public void onViewPaused() {
+        if (getPlayer() == null || !getPlayer().isEngineBlocked() || getAppDialogPresenter().isDialogShown()
+                || isMutedEmbed() || isVideoLeft()) {
+            return;
+        }
+
+        savePosition();
+        HomeScreenProgress.show(getContext());
+    }
+
+    /**
+     * Another account is about to be selected (see SplashPresenter#selectAccountOf): the video is saved as the one it was played as, now,
+     * and not again as the other
+     */
+    public void leaveVideo() {
+        saveState();
+        HomeScreenProgress.show(getContext());
+        mLeftVideo = getVideo();
+    }
+
+    private boolean isVideoLeft() {
+        return mLeftVideo != null && mLeftVideo == getVideo();
     }
 
     @Override
@@ -444,6 +501,8 @@ public class VideoStateController extends BasePlayerController {
         mIsRestoreActualLive = null;
         mIsRestoringActualLive = false;
         mIsStartPlayed = false;
+
+        placeStart(item);
     }
 
     @Override
@@ -645,12 +704,61 @@ public class VideoStateController extends BasePlayerController {
             result = FormatItem.SUBTITLE_NONE;
         }
 
-        getPlayer().setFormat(result);
+        getPlayer().setFormat(withoutRefusedTranslation(video, result));
+    }
+
+    /**
+     * YouTube refuses the network's translations for now (see SubtitleLoads#isTranslationsRefused): in place of one, the subtitles the
+     * error fixer shows once it's refused, the video's own (see ErrorFixerController#onSubtitleLoadError), with no request of it. The
+     * user's pick in the player isn't changed, nor their setting.
+     *
+     * @param picked by the settings: of each video, the subtitles whose name begins with its language (see SubtitleTrack#inBounds)
+     */
+    private FormatItem withoutRefusedTranslation(@Nullable Video video, FormatItem picked) {
+        if (video == null || mSubtitles == null || !Helpers.equals(video.videoId, mSubtitlesVideoId) || picked == null
+                || picked.getLanguage() == null || !SubtitleLoads.isTranslationsRefused()) {
+            return picked;
+        }
+
+        String language = SubtitleTrack.trim(Util.normalizeLanguageCode(picked.getLanguage()));
+        boolean isTranslated = false;
+
+        for (MediaSubtitle subtitle : mSubtitles) {
+            // As the tracks are named (see SabrManifestParser, YouTubeMPDBuilder)
+            String name = Util.normalizeLanguageCode(subtitle.getName() != null ? subtitle.getName() : subtitle.getLanguageCode());
+
+            if (!Helpers.startsWith(name, language)) {
+                continue;
+            }
+
+            // The video has its own in the language: shown first
+            if (!SubtitleLoads.isTranslated(subtitle.getBaseUrl())) {
+                return picked;
+            }
+
+            isTranslated = true;
+        }
+
+        if (isTranslated) {
+            Log.d(TAG, "YouTube refuses the translations for now, the video's own subtitles are shown in place of %s",
+                    picked.getLanguage());
+            return FormatItem.SUBTITLE_ORIGINAL;
+        }
+
+        return picked;
+    }
+
+    /**
+     * The subtitles the video offers, told with its formats before they're opened (see VideoLoaderController#processFormatInfo)
+     */
+    void setSubtitles(@Nullable String videoId, @Nullable List<MediaSubtitle> subtitles) {
+        mSubtitlesVideoId = videoId;
+        mSubtitles = subtitles;
     }
 
     private void saveState() {
         // Skip mini player, but don't save for the previews (mute enabled)
-        if (isMutedEmbed()) {
+        if (isMutedEmbed() || isVideoLeft()) {
             return;
         }
 
@@ -706,13 +814,88 @@ public class VideoStateController extends BasePlayerController {
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
+            addToHomeScreen(video, positionMs, durationMs);
         } else { // fully viewed
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
             getStateService().save(new State(video, durationMs, durationMs, getPlayer().getSpeed()));
             video.markFullyViewed();
+            addToHomeScreen(video, durationMs, durationMs);
         }
 
         Playlist.instance().sync(video);
+    }
+
+    /**
+     * Its cards on the launcher's home screen show it as the player is left (see HomeScreenProgress#show)
+     */
+    private void addToHomeScreen(Video video, long positionMs, long durationMs) {
+        if (!mIncognito && durationMs > 0) {
+            HomeScreenProgress.add(getContext(), video, positionMs, durationMs);
+        }
+    }
+
+    /**
+     * How long the media of the video is, told with its formats before they're opened (see VideoLoaderController#processFormatInfo)
+     *
+     * @param durationMs -1 when not known
+     */
+    void setMediaDurationMs(@Nullable String videoId, long durationMs) {
+        mMediaDurationVideoId = videoId;
+        mMediaDurationMs = durationMs;
+    }
+
+    /**
+     * The video is loaded from where it goes on (see PlayerEngine#setStartPositionMs), not from 0:00 till its tracks are known and
+     * restoreState sends it there. A live stream's place depends on its window, known with them.
+     */
+    private void placeStart(@Nullable Video item) {
+        if (getPlayer() == null || getStateService() == null || item == null || item.videoId == null || item.isLive
+                || !item.videoId.equals(mMediaDurationVideoId) || mMediaDurationMs <= 0) {
+            return;
+        }
+
+        State state = item.pendingPosMs > 0 ? null : getStateToRestore(item, mMediaDurationMs);
+        long positionMs = item.pendingPosMs > 0 ? item.pendingPosMs : state != null ? state.positionMs : 0;
+
+        // At its end it's placed once the player tells where that is (see getBeforeEndMs)
+        if (positionMs > 0 && positionMs < mMediaDurationMs - VideoLoaderController.STOP_BEFORE_END_MS) {
+            getPlayer().setStartPositionMs(positionMs, item.pendingPosMs <= 0);
+        }
+    }
+
+    /**
+     * Before its formats come: the furthest in the video may start, by what is known of it (see placeStart). It may start before that,
+     * e.g. from 0:00 when it was watched to its end.
+     */
+    long getExpectedStartMs(Video item) {
+        if (item.pendingPosMs > 0) {
+            return item.pendingPosMs;
+        }
+
+        State state = getStateService() != null && item.videoId != null ? getStateService().getByVideoId(item.videoId) : null;
+
+        return Math.max(state != null ? state.positionMs : 0, item.getPositionMs());
+    }
+
+    /**
+     * Where the video was left, here or in the user's history (e.g. on another device)
+     *
+     * @param durationMs of the video
+     */
+    @Nullable
+    private State getStateToRestore(Video item, long durationMs) {
+        State state = getStateService().getByVideoId(item.videoId);
+
+        boolean stateIsOutdated = isStateOutdated(state, item);
+        if (stateIsOutdated) { // check that the user logged in
+            // Web state is buggy on short videos (e.g. video clips)
+            boolean isLongVideo = durationMs > MUSIC_VIDEO_MAX_DURATION_MS;
+            if (isLongVideo) {
+                state = new State(item, item.getPositionMs());
+            }
+        }
+
+        return state;
     }
 
     private void restorePosition() {
@@ -722,16 +905,7 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        State state = getStateService().getByVideoId(item.videoId);
-
-        boolean stateIsOutdated = isStateOutdated(state, item);
-        if (stateIsOutdated) { // check that the user logged in
-            // Web state is buggy on short videos (e.g. video clips)
-            boolean isLongVideo = getPlayer().getDurationMs() > MUSIC_VIDEO_MAX_DURATION_MS;
-            if (isLongVideo) {
-                state = new State(item, item.getPositionMs());
-            }
-        }
+        State state = getStateToRestore(item, getPlayer().getDurationMs());
 
         // Set actual position for live videos with uncommon length. At 0 its position was reset with its speed kept (see resetPosition):
         // it played from the start of its window.
@@ -744,15 +918,21 @@ public class VideoStateController extends BasePlayerController {
             isLiveJoin = true;
         }
 
+        // The time picked is next (see restorePendingPosition), where it may be already (see placeStart): not sent here on the way
+        boolean isTimePicked = !item.isLive && item.pendingPosMs > 0 && item.pendingPosMs <= getPlayer().getDurationMs();
+
         // Do I need to check that item isn't live? (state != null && !item.isLive)
-        if (state != null) {
+        if (state != null && !isTimePicked) {
             if (isLiveJoin) {
                 // The start of a segment: a keyframe
                 getPlayer().setPositionMs(getLiveJoinMs(item, state.positionMs));
             } else {
                 // From the keyframe before it, without decoding every frame to it first. A live stream's place in its window too:
                 // JKNY4QKW 19:27:52 decoded 132 frames in 3.8 s to a live restore 15.9 s before the end, from a chunk 1.6 s before it.
-                getPlayer().setResumePositionMs(item.isLive ? state.positionMs : getBeforeEndMs(state.positionMs));
+                // That one from its segment's start: it needs no exact place, and the go-back comes only once the decoder is on its way
+                // (EHAN719X, 84XTSEC8, 36TPTSHD: 122-249 frames, 1.0-1.5 s of 2.0-3.6 s starts 4-5 s into a segment).
+                getPlayer().setResumePositionMs(
+                        item.isLive ? getLiveSegmentStartMs(item, state.positionMs) : getBeforeEndMs(state.positionMs));
             }
         }
 
@@ -790,6 +970,31 @@ public class VideoStateController extends BasePlayerController {
     void setLiveSegmentDurationUs(@Nullable String videoId, long segmentDurationUs) {
         mLiveSegmentsVideoId = videoId;
         mLiveSegmentDurationUs = segmentDurationUs;
+        LiveEdge.setSegmentDurationMs(segmentDurationUs / 1_000);
+    }
+
+    /**
+     * -1 when not known
+     */
+    private long getLiveSegmentDurationUs(Video video) {
+        return video.videoId != null && video.videoId.equals(mLiveSegmentsVideoId) ? mLiveSegmentDurationUs : -1;
+    }
+
+    /**
+     * The start of the live stream's segment that has the position, just past it (see LIVE_JOIN_PAST_SEGMENT_MS). The position itself
+     * when the segments aren't known, or it's there already.
+     */
+    private long getLiveSegmentStartMs(Video video, long positionMs) {
+        long segmentUs = getLiveSegmentDurationUs(video);
+
+        if (segmentUs <= 0 || positionMs <= 0) {
+            return positionMs;
+        }
+
+        // Rounded up to the ms: rounded down, it's in the segment before
+        long startMs = (positionMs * 1_000 / segmentUs * segmentUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
+
+        return Math.min(startMs, positionMs);
     }
 
     /**
@@ -803,7 +1008,7 @@ public class VideoStateController extends BasePlayerController {
      * frames in 2.4 s of a 4.3 s start, PYFF31BJ c660thEPeeY 121 in 0.5 s, each 0.9 s before the next one's start.
      */
     private long getLiveJoinMs(Video video, long positionMs) {
-        long segmentUs = video.videoId != null && video.videoId.equals(mLiveSegmentsVideoId) ? mLiveSegmentDurationUs : -1;
+        long segmentUs = getLiveSegmentDurationUs(video);
 
         if (segmentUs <= 0 || positionMs <= 0) {
             return positionMs;
@@ -820,8 +1025,10 @@ public class VideoStateController extends BasePlayerController {
 
         long nextJoinMs = (segmentStartUs + segmentUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
         long aheadMs = nextJoinMs - positionMs;
+        long minBufferMs = getPlayerTweaksData().isBufferOnStreamsDisabled()
+                ? segmentUs / 1_000 - LIVE_JOIN_PAST_SEGMENT_MS : LIVE_JOIN_MIN_BUFFER_MS;
 
-        return aheadMs > 0 && aheadMs <= LIVE_JOIN_MAX_AHEAD_MS && getLiveBuffer() - aheadMs >= LIVE_JOIN_MIN_BUFFER_MS
+        return aheadMs > 0 && aheadMs <= LIVE_JOIN_MAX_AHEAD_MS && getLiveBuffer() - aheadMs >= minBufferMs
                 ? nextJoinMs : positionMs;
     }
 
@@ -879,9 +1086,10 @@ public class VideoStateController extends BasePlayerController {
 
         // Position: back to the live position from the end the playback caught up with. Not before the start has played:
         // restorePosition has just placed it, and each such seek cancelled the loads in flight (MD8RQZM2: 6 live starts with 2-3
-        // seeks each). Nor with the buffer on streams off: the live position is the end itself, so the position was at the end again
-        // straight away, and each call sent it to the end as it was by then (2M1DY5CD -BwLZBMKW4g: placed at the end at 0.74 s, sent
-        // there again 26 ms and 1.02 s later, the last cutting off its first media loads; 4961 ms).
+        // seeks each). Nor with the live position at the end itself (the buffer on streams off, as it was before LiveEdge kept a segment
+        // for it): the position was at the end again straight away, and each call sent it to the end as it was by then (2M1DY5CD
+        // -BwLZBMKW4g: placed at the end at 0.74 s, sent there again 26 ms and 1.02 s later, the last cutting off its first media loads;
+        // 4961 ms).
         if (liveEnd && mIsStartPlayed && getLiveBuffer() > LIVE_END_MS) {
             getPlayer().setPositionMs(getPlayer().getDurationMs() - getLiveBuffer());
         }
@@ -1061,7 +1269,7 @@ public class VideoStateController extends BasePlayerController {
         float posPercents1 = state.positionMs * 100f / state.durationMs;
         float posPercents2 = item.getPositionMs() * 100f / item.getDurationMs();
 
-        return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > 3) && state.timestamp < item.timestamp;
+        return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > 3) && state.timestamp < item.getPositionTimeMs();
     }
 
     private void syncWithNotifications() {

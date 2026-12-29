@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
@@ -94,21 +95,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendMusicAutoplayRows(SettingsRows rows) {
         appendMusicAutoplayCategory(rows);
-    }
-
-    /**
-     * The Network engine card of the Player settings, in General (was in the General panel)
-     */
-    public void showNetworkEngine() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_network_stack),
-                this::appendNetworkEngineRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showNetworkEngine shows (see SettingsPanel)
-     */
-    public void appendNetworkEngineRows(SettingsRows rows) {
-        appendNetworkEngineCategory(rows);
     }
 
     /**
@@ -278,6 +264,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.player_most_replayed_desc),
                 option -> mostReplayedData.setShowEnabled(option.isSelected()),
                 mostReplayedData.isShowEnabled()));
+
+        // Taken by the next video
+        AutoChaptersData autoChaptersData = AutoChaptersData.instance(getContext());
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_auto_chapters),
+                getContext().getString(R.string.player_auto_chapters_desc),
+                option -> autoChaptersData.setShowEnabled(option.isSelected()),
+                autoChaptersData.isShowEnabled()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }
@@ -960,11 +953,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.music_autoplay), options);
-    }
-
-    private void appendNetworkEngineCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createNetworkEngineCategory(getContext());
-        settingsPresenter.appendCategory(category);
     }
 
     /**

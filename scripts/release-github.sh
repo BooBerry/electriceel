@@ -14,14 +14,23 @@ fi
 APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
 ASSEMBLE_TASK=":smarttubetv:assembleStstableRelease"
 
-# Only these two go on the release; scripts/update-manifest.py points the in-app updater at them.
-# The x86 and universal APKs built next to them, and older versions' APKs, stay behind.
+# Only these APKs go on the release; scripts/update-manifest.py (ABIS) points the in-app updater at
+# them. The universal APK built next to them, and older versions' APKs, stay behind.
 APKS=(
   "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_arm64-v8a.apk"
   "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
+  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_x86.apk"
+  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_x86_64.apk"
 )
 
-# The same two APKs are also copied, under names without the version, onto the release tagged
+# R8 changes the line numbers in the release's stack traces and drops the calls it inlined. Its
+# mapping.txt, one for all the APKs, turns them back, so it goes on the release too, gzipped (68 MB
+# down to 5.5). To read a trace, gunzip it and run the Android SDK's
+#   cmdline-tools/latest/bin/retrace mapping.txt trace.txt
+MAPPING="smarttubetv/build/outputs/mapping/ststableRelease/mapping.txt"
+MAPPING_ASSET_NAME="ElectricEel_stable_${VERSION_NAME}_mapping.txt.gz"
+
+# The same APKs are also copied, under names without the version, onto the release tagged
 # "latest", so a link or Downloader code always gets the current build, e.g.
 #   https://github.com/cygnusx-1-org/electriceel/releases/download/latest/ElectricEel_stable_arm64-v8a.apk
 LATEST_TAG="latest"
@@ -82,6 +91,27 @@ for APK in "${APKS[@]}"; do
   fi
 done
 
+# R8 writes the mapping's ID into the dex. A mapping.txt left by an older build, e.g. after
+# minifyEnabled was turned off, would turn a trace into the wrong lines without a word.
+MAPPING_ID=$(sed -n 's/^# pg_map_id: //p;20q' "${MAPPING}")
+if [ -z "${MAPPING_ID}" ]; then
+  echo "Error: ${MAPPING} was not built, or has no ID."
+  exit 1
+fi
+
+for APK in "${APKS[@]}"; do
+  if ! unzip -p "${APK}" classes.dex | grep -qaF "${MAPPING_ID}"; then
+    echo "Error: ${MAPPING} is not from the build of ${APK}."
+    exit 1
+  fi
+done
+
+TEMP_DIR=$(mktemp -d) || exit 1
+trap 'rm -rf "${TEMP_DIR}"' EXIT
+
+MAPPING_ASSET="${TEMP_DIR}/${MAPPING_ASSET_NAME}"
+gzip -9 -n -c "${MAPPING}" > "${MAPPING_ASSET}" || exit 1
+
 # Create the "latest" release the first time, before this version's. Discoverium picks the newest
 # release by publish date, and replacing assets doesn't change that date, so "latest" stays older
 # than every versioned release only if it is published first. --latest=false keeps GitHub's
@@ -100,8 +130,8 @@ fi
 # so each link 404s for the seconds its upload takes. This goes before this version's release:
 # uploading again is harmless, while creating that release twice fails, so a failure anywhere here
 # is fixed by running the script again.
-LATEST_DIR=$(mktemp -d) || exit 1
-trap 'rm -rf "${LATEST_DIR}"' EXIT
+LATEST_DIR="${TEMP_DIR}/latest"
+mkdir "${LATEST_DIR}" || exit 1
 
 for APK in "${APKS[@]}"; do
   APK_NAME=$(basename "${APK}")
@@ -114,7 +144,7 @@ if ! gh release upload "${LATEST_TAG}" "${LATEST_DIR}"/*.apk --repo "${GITHUB_RE
 fi
 
 # --verify-tag: the tag must already be on GitHub, or gh would create it from master instead
-gh release create "${VERSION_NAME}" "${APKS[@]}" \
+gh release create "${VERSION_NAME}" "${APKS[@]}" "${MAPPING_ASSET}" \
   --repo "${GITHUB_REPO}" \
   --verify-tag \
   --title "${VERSION_NAME}" \

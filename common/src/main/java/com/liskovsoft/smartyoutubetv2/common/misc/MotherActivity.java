@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.screenshots.ScreenshotWindowCallback;
 import com.liskovsoft.smartyoutubetv2.common.screenshots.Screenshots;
+import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.r0adkll.slidr.Slidr;
@@ -114,6 +115,9 @@ public class MotherActivity extends FragmentActivity {
         //    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         //}
         super.onCreate(savedInstanceState);
+
+        // Some of the screens are opened by other apps too
+        IntentExtractor.dropUnreadableExtras(getIntent());
 
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 
@@ -756,6 +760,27 @@ public class MotherActivity extends FragmentActivity {
         if (rootThemeResId > 0) {
             setTheme(rootThemeResId);
         }
+    }
+
+    /**
+     * With the app's density (see initDpi), whatever Android did with the resources since. Making a WebView (e.g. the poToken's, seconds
+     * after the start) gives every activity's resources a new implementation, with the display's metrics: a UI scale was lost till the
+     * next resume, and the Classic sidebar mixed texts of the two sizes, by when each was made.
+     */
+    @Override
+    public Resources getResources() {
+        Resources resources = super.getResources();
+        DisplayMetrics appMetrics = sCachedDisplayMetrics;
+
+        if (resources != null && appMetrics != null) {
+            DisplayMetrics metrics = resources.getDisplayMetrics();
+
+            if (metrics.density != appMetrics.density || metrics.scaledDensity != appMetrics.scaledDensity) {
+                metrics.setTo(appMetrics);
+            }
+        }
+
+        return resources;
     }
 
     private void initDpi() {

@@ -74,7 +74,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private static final int PLAY_BLOCK_TIMEOUT_MS = 5_000;
     /**
-     * The wait on a display that didn't report UNCONFIRMED_SWITCHES switches running: as long as the stall the hold is for (see
+     * The wait for a mode the display didn't report UNCONFIRMED_SWITCHES switches to running: as long as the stall the hold is for (see
      * holdPlayback), not the whole timeout each time (DBRPJG76: 12 starts held 5.5 s, none reported)
      */
     private static final long UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS = 2_000;
@@ -87,6 +87,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @VisibleForTesting
     static final long AUTO_PAUSE_MARGIN_MS = 1_000;
     private static final String PREFS = "afr_mode_switches";
+    /**
+     * With the mode after it (see getUnconfirmedKey)
+     */
     private static final String KEY_UNCONFIRMED = "unconfirmed";
     /**
      * The display's modes the switches not reported were counted for (see getUnconfirmedSwitches)
@@ -101,6 +104,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private static final String PLAY_BLOCK_HOLD = "AFR hold";
     private static final String PLAY_BLOCK_PAUSE = "AFR pause";
+    /**
+     * Why a hold ends (see releasePlayback): the engine, and the video it held with it, let go
+     */
+    private static final String HOLD_ENDED_ENGINE_RELEASED = "engine released";
     private final AutoFrameRateHelper mAutoFrameRateHelper;
     private final ModeSyncManager mModeSyncManager;
     private final Runnable mApplyAfr = this::applyAfr;
@@ -125,6 +132,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * The hold for a switch timed out while the switch went on (see countModeSwitch): counted as not reported once it ends unreported
      */
     private boolean mIsUnconfirmedPending;
+    /**
+     * The mode last asked for, or to be asked for the video loaded: the one its switches are counted for (see getUnconfirmedSwitches)
+     */
+    @Nullable
+    private Mode mCountedMode;
     /**
      * The AFR was on when last applied (see applyAfr): turned off since, the display is restored (see onViewResumed)
      */
@@ -410,6 +422,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mIsSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode);
         mSwitchComingDetail = mIsSwitchComing ? describeSwitchComing(targetMode) : null;
 
+        if (mIsSwitchComing) {
+            // Null for a video the AFR skips: back to the original mode (see isModeSwitchComing)
+            setCountedMode(targetMode != null ? targetMode : mAutoFrameRateHelper.getOriginalMode());
+        }
+
         // FIX: keep the player's play blocks until maybeHoldPlayback() / updatePlayBlock() below: if a new block is taken,
         // the pending play state isn't restored between blocks; if none is taken, updatePlayBlock() lets go and restores the
         // reload's pending play state (see VideoStateController#blockPlay).
@@ -630,6 +647,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         AfrStatus.onModeSwitch("Switching to " + UhdHelper.toShortResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
         mRequestedMode = newMode;
+        setCountedMode(newMode);
         mIsRequestedSeamless = seamless;
         mIsUnconfirmedPending = false; // the switch before wasn't seen to end: not known if the display would have reported it
 
@@ -791,7 +809,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mIsFrameRateCheckPending = false;
         mIsTrackCheckPending = false;
 
-        releasePlayback("engine released");
+        releasePlayback(HOLD_ENDED_ENGINE_RELEASED);
         mIsVideoLoaded = false; // loaded again with the engine
 
         // FIX: the player left (Back, Home) before the display switched: the switch is never made without its window, and its timeout
@@ -1321,7 +1339,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         Utils.removeCallbacks(mReleasePlayback);
         Utils.removeCallbacks(mReleasePlaybackAfterMargin); // another switch: held till it's reported
-        // The display may never report it: on one that didn't for the last switches, no longer than the stall it holds for
+        // The display may never report it: for a mode it didn't report the last switches to, no longer than the stall it holds for
         long timeoutMs = getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS : MODE_SWITCH_TIMEOUT_MS;
 
         // FIX: from the AFR applied, at a load that waits for the video's frame rate timed (see isFrameRateAwaited): on such a display
@@ -1360,8 +1378,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         VideoStarts.onModeSwitchEnd(how);
         countModeSwitch(how);
 
-        // FIX: still paused for the user's pause (see maybePausePlayback): it plays at its end
-        if (getPlayer() != null && !mIsPlayBlocked) {
+        // FIX: still paused for the user's pause (see maybePausePlayback): it plays at its end. FIX: nor with the engine let go: the
+        // video played a moment as the player was left, and its start, given up during the hold, was recorded as played (S1TJNCED: two
+        // autoplays left after 1.8 and 4.6 s of a switch). Loaded again, it plays by the state kept (see onEngineReleased).
+        if (getPlayer() != null && !mIsPlayBlocked && !HOLD_ENDED_ENGINE_RELEASED.equals(how)) {
             getPlayer().setPlayWhenReady(mIsHeldPlay);
         }
 
@@ -1434,8 +1454,24 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         return true;
     }
 
+    private void setCountedMode(@Nullable Mode mode) {
+        if (mode != null) {
+            mCountedMode = mode;
+        }
+    }
+
     /**
-     * The switches running the display didn't report (see holdPlayback): kept over the app's runs, as the display is the same
+     * FIX: the switches are counted for the mode asked for, not for all of them together: XEP8D10X's TV never reported one from 50 to
+     * 60 Hz (5 of 5) and always one from 60 to 50 Hz (6 of 6), each of which began the count again, and every start at 60 Hz was held
+     * for the whole timeout with its first frame decoded.
+     */
+    private String getUnconfirmedKey() {
+        return mCountedMode != null ? KEY_UNCONFIRMED + " " + UhdHelper.toShortResolution(mCountedMode) : KEY_UNCONFIRMED;
+    }
+
+    /**
+     * The switches running to the mode asked for (see mCountedMode) that the display didn't report (see holdPlayback): kept over the
+     * app's runs, as the display is the same
      */
     @VisibleForTesting
     int getUnconfirmedSwitches() {
@@ -1449,11 +1485,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         String modes = getModesSignature();
 
         if (modes != null && !modes.equals(prefs.getString(KEY_MODES, null))) {
-            prefs.edit().putString(KEY_MODES, modes).putInt(KEY_UNCONFIRMED, 0).apply();
+            prefs.edit().clear().putString(KEY_MODES, modes).apply();
             return 0;
         }
 
-        return prefs.getInt(KEY_UNCONFIRMED, 0);
+        return prefs.getInt(getUnconfirmedKey(), 0);
     }
 
     private void countModeSwitch(String how) {
@@ -1463,7 +1499,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         if (VideoStarts.MODE_SWITCH_REPORTED.equals(how)) {
             mIsUnconfirmedPending = false;
-            getPrefs().edit().putInt(KEY_UNCONFIRMED, 0).apply();
+            getPrefs().edit().remove(getUnconfirmedKey()).apply();
         } else if (VideoStarts.MODE_SWITCH_TIMED_OUT.equals(how) && isPlayerShown()) {
             // FIX: not with the player hidden meanwhile (e.g. Home pressed during the hold): Android doesn't switch the display for it
             // (see onVideoLoaded), so it wasn't the display's to report, and two cut the holds after short. FIX: the switch still going
@@ -1489,7 +1525,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     private void addUnconfirmedSwitch() {
         if (getContext() != null) {
-            getPrefs().edit().putInt(KEY_UNCONFIRMED, getUnconfirmedSwitches() + 1).apply();
+            getPrefs().edit().putInt(getUnconfirmedKey(), getUnconfirmedSwitches() + 1).apply();
         }
     }
 

@@ -674,6 +674,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_AUDIO_NOT_READY:
             case VideoStarts.STAGE_START_CHECK:
             case VideoStarts.STAGE_SUBTITLES_LOADING:
+            case VideoStarts.STAGE_PLAYBACK_THREAD:
             case "lock wait":
                 return Category.WAIT;
             case VideoStarts.STAGE_FORMATS:
@@ -716,6 +717,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_LIVE_STATE:
             case VideoStarts.STAGE_CLIENT_REASON:
             case VideoStarts.STAGE_POSITION_MOVED:
+            case VideoStarts.STAGE_PLAYER_STATE:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:
             case VideoStarts.STAGE_RESTART_PUT_OFF:

@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -25,8 +26,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,8 +56,19 @@ public final class PlayerFailureLog {
      * The window of a failure that waits for the network (its first action network_wait or fix_pending, see #getRepeatWindowMs): an
      * outage's come every 30-50 s, each the only repeat of its minute, and each took a line. BWA1P6Z1: 44 records of 15 KB in 21
      * minutes of an outage, and its first 20 minutes, how it began, rotated out of the two files.
+     * <p>
+     * It goes on from the last repeat: R2CZKTF9's Home failed every 39 s or so for 2 h, and each 10 min of it took two lines, 18 of its 79
+     * records.
      */
     static final long OUTAGE_REPEAT_WINDOW_MS = 10 * 60_000;
+    /**
+     * An outage's repeats are written this often while it lasts: the app killed in it loses no more of their count
+     */
+    static final long OUTAGE_WRITE_MS = 60 * 60_000;
+    /**
+     * Of the failures counted as repeats, what they were each of (see PlayerFailure#getRepeatedOf): so many at most
+     */
+    private static final int MAX_REPEATED_OF = 12;
     /**
      * The window of a subtitle file refused with HTTP 429 (see PlayerFailure#isSubtitleRateLimit): YouTube's limit of the network's
      * captions lasts, and each video and each time the user turns them on again is refused again
@@ -118,10 +132,34 @@ public final class PlayerFailureLog {
          */
         @Nullable
         JSONObject lastState;
+        /**
+         * What its repeats were each of (see PlayerFailure#getRepeatedOf), MAX_REPEATED_OF at most
+         */
+        final Set<String> repeatedOf = new LinkedHashSet<>();
 
         Repeat(long writtenTs, long windowMs) {
             this.writtenTs = writtenTs;
             this.windowMs = windowMs;
+        }
+
+        boolean isOutage() {
+            return windowMs == OUTAGE_REPEAT_WINDOW_MS;
+        }
+
+        /**
+         * No repeat came in its window: an outage's from the last one, another's from the line written
+         */
+        boolean isOver(long now) {
+            long fromTs = isOutage() && last != null ? Math.max(writtenTs, last.optLong("ts", writtenTs)) : writtenTs;
+
+            return now - fromTs >= windowMs;
+        }
+
+        /**
+         * An outage that goes on: its repeats so far are written
+         */
+        boolean isDue(long now) {
+            return isOutage() && count > 0 && now - writtenTs >= OUTAGE_WRITE_MS;
         }
     }
 
@@ -175,8 +213,9 @@ public final class PlayerFailureLog {
         String signature = failure.getSignature();
         StateSource state = failure.getStateSource();
         long windowMs = getRepeatWindowMs(failure);
+        String repeatedOf = failure.getRepeatedOf();
 
-        mExecutor.execute(() -> write(signature, ts, json, state, windowMs));
+        mExecutor.execute(() -> write(signature, ts, json, state, windowMs, repeatedOf));
     }
 
     /**
@@ -485,7 +524,8 @@ public final class PlayerFailureLog {
         return isOutage ? OUTAGE_REPEAT_WINDOW_MS : REPEAT_WINDOW_MS;
     }
 
-    private synchronized void write(String signature, long ts, JSONObject json, @Nullable StateSource state, long windowMs) {
+    private synchronized void write(String signature, long ts, JSONObject json, @Nullable StateSource state, long windowMs,
+                                    @Nullable String repeatedOf) {
         flushRepeats(ts, false);
 
         Repeat repeat = mRepeats.get(signature);
@@ -496,6 +536,11 @@ public final class PlayerFailureLog {
             // Now, where the device is at when it happened: built when its minute is written, it was minutes late (KKSJMSQX #2: a
             // stall's state from 312 s after it, with the display mode and the heap of then)
             repeat.lastState = buildState(state);
+
+            if (repeatedOf != null && repeat.repeatedOf.size() < MAX_REPEATED_OF) {
+                repeat.repeatedOf.add(repeatedOf);
+            }
+
             return;
         }
 
@@ -538,22 +583,27 @@ public final class PlayerFailureLog {
 
     /**
      * The repeats of the failures whose minute is over (all of them when forced) are written: the last one, with the count of
-     * the ones before it
+     * the ones before it, and what they were each of ("repeatedOf" in its details, see PlayerFailure#getRepeatedOf)
      */
     private synchronized void flushRepeats(long now, boolean force) {
         Iterator<Repeat> iterator = mRepeats.values().iterator();
 
         while (iterator.hasNext()) {
             Repeat repeat = iterator.next();
-            boolean isOver = now - repeat.writtenTs >= repeat.windowMs;
+            boolean isOver = repeat.isOver(now);
 
-            if (!isOver && !force) {
+            if (!isOver && !force && !repeat.isDue(now)) {
                 continue;
             }
 
             if (repeat.count > 0) {
                 try {
                     repeat.last.put("repeats", repeat.count - 1);
+                    JSONObject details = repeat.last.optJSONObject("details");
+
+                    if (details != null && !repeat.repeatedOf.isEmpty()) {
+                        details.put("repeatedOf", new JSONArray(repeat.repeatedOf));
+                    }
                 } catch (JSONException e) {
                     throw new IllegalStateException(e);
                 }
@@ -570,6 +620,7 @@ public final class PlayerFailureLog {
                 repeat.count = 0;
                 repeat.last = null;
                 repeat.lastState = null;
+                repeat.repeatedOf.clear();
             }
         }
     }

@@ -117,6 +117,26 @@ public class SearchBar extends RelativeLayout {
 
     }
 
+    /**
+     * MOD: told when the recognizer fails. The bar itself only plays a sound, which says nothing of why.
+     */
+    public interface RecognitionErrorListener {
+        /**
+         * @param error one of the ERROR_ constants of SpeechRecognizer
+         */
+        void onRecognitionError(int error);
+    }
+
+    /**
+     * MOD: asked before the bar listens. Android itself says nothing when there's no recognizer to listen with.
+     */
+    public interface RecognizerCheck {
+        /**
+         * @return the bar doesn't listen, and tells its {@link RecognitionErrorListener} so
+         */
+        boolean isRecognizerMissing();
+    }
+
     SearchBarListener mSearchBarListener;
     SearchEditText mSearchTextEditor;
     SpeechOrbView mSpeechOrbView;
@@ -146,6 +166,8 @@ public class SearchBar extends RelativeLayout {
     private final Context mContext;
     private AudioManager mAudioManager;
     private SearchBarPermissionListener mPermissionListener;
+    private RecognitionErrorListener mRecognitionErrorListener;
+    private RecognizerCheck mRecognizerCheck;
 
     public SearchBar(Context context) {
         this(context, null);
@@ -595,6 +617,26 @@ public class SearchBar extends RelativeLayout {
         mPermissionListener = listener;
     }
 
+    /**
+     * MOD: see {@link RecognitionErrorListener}. Not told of the errors of a {@link SpeechRecognitionCallback}.
+     */
+    public void setRecognitionErrorListener(RecognitionErrorListener listener) {
+        mRecognitionErrorListener = listener;
+    }
+
+    /**
+     * MOD: see {@link RecognizerCheck}. Not asked for a {@link SpeechRecognitionCallback}.
+     */
+    public void setRecognizerCheck(RecognizerCheck check) {
+        mRecognizerCheck = check;
+    }
+
+    private void notifyRecognitionError(int error) {
+        if (mRecognitionErrorListener != null) {
+            mRecognitionErrorListener.onRecognitionError(error);
+        }
+    }
+
     public void startRecognition() {
         if (DEBUG) Log.v(TAG, String.format("startRecognition (listening: %s, recognizing: %s)",
                 mListening, mRecognizing));
@@ -611,6 +653,11 @@ public class SearchBar extends RelativeLayout {
             return;
         }
         if (null == mSpeechRecognizer) return;
+        // MOD: nothing on the device to listen with
+        if (mRecognizerCheck != null && mRecognizerCheck.isRecognizerMissing()) {
+            notifyRecognitionError(SpeechRecognizer.ERROR_CLIENT);
+            return;
+        }
         int res = getContext().checkCallingOrSelfPermission(Manifest.permission.RECORD_AUDIO);
         if (PackageManager.PERMISSION_GRANTED != res) {
             if (Build.VERSION.SDK_INT >= 23 && mPermissionListener != null) {
@@ -700,8 +747,13 @@ public class SearchBar extends RelativeLayout {
                         break;
                 }
 
+                // MOD: stopped by the user already, and the error was on its way
+                boolean isStopped = !mRecognizing;
                 stopRecognition();
                 playSearchFailure();
+                if (!isStopped) {
+                    notifyRecognitionError(error);
+                }
             }
 
             @Override
@@ -759,6 +811,11 @@ public class SearchBar extends RelativeLayout {
             // MOD: Swallow the exception
             // Not allowed to bind to service Intent { act=android.speech.RecognitionService cmp=com.touchtype.swiftkey/com.swiftkey.microsoftspeechservice.MicrosoftSpeechRecognitionService }
             e.printStackTrace();
+            stopRecognition();
+            // Android 11 and older keep the refused connection as if it was made: the next press would listen to nothing, without a word
+            mSpeechRecognizer.destroy();
+            // The code Android itself gives for a recognizer it can't bind to
+            notifyRecognitionError(SpeechRecognizer.ERROR_CLIENT);
         }
     }
 

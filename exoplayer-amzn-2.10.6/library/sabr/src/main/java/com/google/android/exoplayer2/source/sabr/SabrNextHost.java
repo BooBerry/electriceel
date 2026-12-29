@@ -36,6 +36,13 @@ public interface SabrNextHost {
     }
 
     /**
+     * On the load's thread. The request's headers came, and its body doesn't in a while: the server fetches it, it hadn't cached it (see
+     * SabrCacheWarmer). On a slow connection the body comes with the headers.
+     */
+    default void onBodyHeld() {
+    }
+
+    /**
      * A data source that sends a request with no answer again
      */
     interface Receiver {

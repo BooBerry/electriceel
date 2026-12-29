@@ -37,7 +37,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
@@ -52,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveHeadWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
@@ -112,6 +112,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -386,6 +387,29 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final int BELOW_MINIMUM_LOWERED_HEIGHT = 360;
     /**
+     * Stalls of a video on a line too slow for the user's minimum before it plays below the minimum (see #onTooSlowForMinimum)
+     */
+    private static final int MINIMUM_STALLS = 2;
+    /**
+     * A stall left to its loads is left to them again only when they buffered this much more since (see #keepLoading)
+     */
+    private static final long KEPT_LOADING_MIN_MS = 500;
+    /**
+     * A load receives at this rate or more: far slower than any format plays, it isn't told from one that hangs (see
+     * LoadsInFlight#isReceiving, #waitForSlowLoad)
+     */
+    private static final long RECEIVING_MIN_KBPS = 50;
+    /**
+     * And when a byte of it came this lately: its answer comes in TLS records of up to 16 KB, each read once it's whole, 2.6 s apart at
+     * RECEIVING_MIN_KBPS. So does one ended for crawling this lately (see CrawlCutDataSource): the request for the rest has too few
+     * bytes to tell.
+     */
+    private static final long RECEIVING_BYTE_MS = 3_000;
+    /**
+     * A start is left to a slow load this many times in a row before it's reloaded with the same client (see #waitForSlowLoad)
+     */
+    private static final int SLOW_LOAD_WAITS = 2;
+    /**
      * A lowering for the line's speed caps the videos opened this long after it (see applyLineCap)
      */
     private static final long LINE_CAP_MS = 10 * 60 * 1_000;
@@ -430,6 +454,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * A pause this long leaves the video's session and poToken old: a poToken error on resuming is theirs (see applySabrPoTokenAction)
      */
     private static final long LONG_PAUSE_MS = 30 * 60 * 1_000;
+    /**
+     * Away from the app this long or more, with less than this buffered, the formats without a poToken are fetched again (see
+     * prepareReturn); they're used for as long
+     */
+    private static final long RETURN_REFETCH_MS = 60_000;
+    private static final long RETURN_BUFFERED_MS = 30_000;
     /**
      * Played again after a pause this long or more, the video's loading is checked to go on (see #checkLoadsAfterPause), every
      * LOADS_AFTER_PAUSE_CHECK_MS while it holds since before the play. Played on with LOADS_AFTER_PAUSE_AHEAD_MS or less ahead, it
@@ -657,6 +687,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private String mStuckLoadVideoId;
     /**
+     * The video whose formats were fetched again for a start none of its servers answered (see #onStartUnanswered): once a video
+     */
+    @Nullable
+    private String mSilentServersVideoId;
+    /**
      * The video last reloaded for its loads crawling (see #isCrawlAfterFastPlay), and when (elapsed realtime): lowered when it crawls
      * again within CRAWL_RELOAD_AGAIN_MS
      */
@@ -699,6 +734,28 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private String mFormatPickedVideoId;
     @Nullable
     private String mTooSlowToldVideoId;
+    /**
+     * The video that stalled on a line too slow for the user's minimum, how often (see #onTooSlowForMinimum), and whether it's lowered
+     * past the minimum since
+     */
+    @Nullable
+    private String mMinimumStallVideoId;
+    private int mMinimumStalls;
+    @Nullable
+    private String mBelowMinimumVideoId;
+    /**
+     * The stall left to its loads (see #keepLoading): its video, where it stands and what it had buffered when it was
+     */
+    @Nullable
+    private String mKeptLoadingVideoId;
+    private long mKeptLoadingPositionMs;
+    private long mKeptLoadingBufferedMs;
+    /**
+     * The start left to its slow load (see #waitForSlowLoad), and how many times in a row
+     */
+    @Nullable
+    private String mSlowLoadVideoId;
+    private int mSlowLoadWaits;
     /**
      * The video whose frame drops at a speed the user's minimum leaves no fix for were told (see tellDropsAtMinimum): once a video
      */
@@ -902,6 +959,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private long mRefusalFixSourceMs;
     private long mRefusalFixMs;
     /**
+     * Till when it's one, elapsed realtime: formats fetched as the app came back (see prepareReturn) are old themselves after a while
+     */
+    private long mRefusalFixUntilMs;
+    /**
+     * The app went to the background (elapsed realtime), -1 for not since it came back
+     */
+    private long mViewPausedMs = -1;
+    /**
      * The decoded buffers with sound in them when it last played (see SilenceDetector#getSoundBuffers): more by the check, its codec was
      * heard (see SoundCodecs)
      */
@@ -1035,11 +1100,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 long positionMs = getPlayer().getPositionMs();
                 long bufferedPositionMs = getPlayer().getBufferedPositionMs();
                 FormatAttempts.addStallDetails(failure, positionMs);
-                failure.detail("bufferedMs", bufferedPositionMs >= 0 ? bufferedPositionMs - positionMs : null);
+                failure.buffered(bufferedPositionMs, positionMs);
             }
 
             failure.detail("loadErrors", LoadErrors.describeSincePlay());
-            int hostNumber = FormatAttempts.getHostNumber(getFailedHost(error));
+            String host = getFailedHost(error);
+            int hostNumber = FormatAttempts.getHostNumber(host != null ? host : LoadErrors.getHost(error));
             failure.detail("hostNumber", hostNumber > 0 ? hostNumber : null);
             SabrRefusedRequest refused = SabrRefusedRequest.of(error);
 
@@ -1140,7 +1206,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatAttempts.addStallDetails(failure, positionMs);
         // What the player has past the position, the least of its tracks: where the last segments loaded end (see
         // FormatAttempts#addStallDetails) isn't, a stall with "33 s" of video loaded ahead didn't tell why it waited (J9T6DZWN #2)
-        failure.detail("bufferedMs", bufferedPositionMs >= 0 ? bufferedPositionMs - positionMs : null);
+        failure.buffered(bufferedPositionMs, positionMs);
         // Why nothing loads, and what the video decoder was given and showed: a stall with 30-35 s buffered and nothing loaded for 20 s
         // didn't tell whether the player held its loading back or a decoder had taken it all (96YV3AK4)
         LoadHolds.addDetails(failure);
@@ -1160,6 +1226,54 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 failure.record();
             }
         }
+    }
+
+    /**
+     * Every server the start's request was sent to is silent, their connections made (see InitResends#isSilent): the session's, which new
+     * formats end. Fetched at once beside the loads, which go on, and the video is reloaded with them once they came, unless a server
+     * answered meanwhile: on a network that's down they don't come, and nothing is thrown away. Once a video, then the hung start's fixes
+     * (see #isStartHung). K06D7ST9 #2, #3, #5, #6, #19, #34: 9.3-9.8 s on every host, where the reload at 10 s played in 1-2 s, or came
+     * 0.7 s before the picture; NBKZ7JQT #1 and 4BHEPKH4 #1, two silent hosts, reloaded at 14 and 16 s.
+     */
+    @Override
+    public boolean onStartUnanswered() {
+        Video video = getVideo();
+
+        if (!isOfflineVideo() || video == null || getPlayer() == null || Helpers.equals(video.videoId, mSilentServersVideoId)) {
+            return true;
+        }
+
+        if (!isStartSilent()) {
+            return false;
+        }
+
+        mSilentServersVideoId = video.videoId;
+        String silent = InitResends.describeSilent();
+        Log.d(TAG, "The start's servers don't answer (%s): its formats are fetched again", silent);
+        long askedMs = SystemClock.elapsedRealtime();
+
+        mVideoLoaderController.refetchForReload(() -> {
+            if (!isStartSilent()) {
+                return;
+            }
+
+            PlayerFailure failure = newFailure(PlayerFailure.KIND_STALL);
+            FormatAttempts.onStallFailure();
+            FormatAttempts.addStallDetails(failure, getPlayer().getPositionMs());
+            failure.detail("silentServers", silent);
+            failure.detail("formatsFetchedMs", SystemClock.elapsedRealtime() - askedMs);
+            failure.action("silent_servers_refetch").action("reload_video");
+            mBufferingDetector.reset();
+            mVideoLoaderController.reloadWithPrefetch(failure.getKind());
+            failure.record();
+        });
+
+        return true;
+    }
+
+    private boolean isStartSilent() {
+        return getPlayer() != null && getPlayer().getPlayWhenReady() && !getPlayer().isPlaying() && !mBufferingDetector.isPlayable()
+                && !mVideoLoaderController.isFixPending() && InitResends.isSilent();
     }
 
     /**
@@ -1277,9 +1391,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // 113-frame jump after 16 min, was counted as the codec's drops and restarted the engine on another; 671PQG5E #3 restarted a live
         // stream to 720p for one 40-frame jump. Not drops reported again after a report with no fix (dropsAgain): they went on, and a
         // decoder too slow for the rate skips to a keyframe every few seconds. E2S887JN #2: VP9 4K60 at 2x, 676 of 735 dropped in its
-        // re-report, read as one skip and let go.
+        // re-report, read as one skip and let go. One long after that report is another moment's (see PlaybackHealth#DROPS_AGAIN_MS).
         if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && Boolean.TRUE.equals(failure.getDetail("oneSkip"))
-                && !Boolean.TRUE.equals(failure.getDetail("dropsAgain"))) {
+                && (!Boolean.TRUE.equals(failure.getDetail("dropsAgain")) || isDropsLongAfterReport(failure))) {
             return;
         }
 
@@ -1332,8 +1446,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // Only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): told why it stalls, as a start too slow
             // for the minimum is (see runLongBufferingAction)
             if (isBelowMinimumOffered()) {
-                failure.action("too_slow_for_minimum");
-                tellTooSlowForMinimum();
+                FormatItem below = onTooSlowForMinimum(failure);
+
+                if (below != null) {
+                    setLowerFormat(below);
+                }
+
                 return;
             }
         }
@@ -1448,6 +1566,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        // No picture at all, the sound playing (see applyNoPictureRestart)
+        if ((PlaybackHealth.KIND_NO_VIDEO.equals(kind) || PlaybackHealth.KIND_STALLS.equals(kind)) && applyNoPictureRestart(failure)) {
+            return;
+        }
+
         // Silent for all it played: the stream's. A sound that came and went is the video's.
         if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind)) {
             if (Boolean.TRUE.equals(failure.getDetail("silentFromStart"))) {
@@ -1532,8 +1655,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // a format the user picked is above. TT9GX87Y #2: VP9 1080p60 at 3.96 Mbps on a 2.3 Mbps line with a 1080 minimum, nothing done
         // and nothing said; NSY5ACZ7 #19, 4K at its 2160 minimum on 12.5 Mbps, the same.
         if (isTooSlow && isBelowMinimumOffered()) {
-            failure.action("too_slow_for_minimum");
-            tellTooSlowForMinimum();
+            FormatItem below = onTooSlowForMinimum(failure);
+
+            if (below != null) {
+                setLowerFormat(below);
+            }
+
             return;
         }
 
@@ -2585,8 +2712,42 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         return isVideoDecoderStuck(failure)
                 && Boolean.TRUE.equals(failure.getDetail("audioRendererReady"))
                 && !Boolean.TRUE.equals(failure.getDetail("tunneled"))
-                && getLongDetail(failure, "videoRenderedFrames") == 0
+                && (getLongDetail(failure, "videoRenderedFrames") == 0 || Boolean.TRUE.equals(failure.getDetail("videoFlushedInVain")))
                 && getLongDetail(failure, "videoNoOutputMs") >= DECODER_STUCK_MS;
+    }
+
+    /**
+     * It hasn't played yet, or its decoder was flushed and has shown nothing since (see applyDecoderFlush): a decoder that stands is
+     * told by what it has then (see isStartDecoderStuck)
+     */
+    private boolean isWaitingForFirstFrame() {
+        return !mBufferingDetector.isPlayable() || VideoDecoderState.isFlushedInVain();
+    }
+
+    /**
+     * No picture came while the sound plays, and the video decoder, not tunneled, takes its input and gives nothing out: the engine is
+     * restarted, as for a start that waits for such a decoder (see runLongBufferingAction). XEP8D10X #5: 1,453 buffers taken in 16 s of
+     * sound and no frame, reported only as stalls, and nothing done till the user left. Once for the video, then its other codec.
+     *
+     * @return whether something was done
+     */
+    private boolean applyNoPictureRestart(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || isEmbedPlayer() || VideoDecoderState.isTunneling()
+                || getLongDetail(failure, "renderedFrames") != 0 || VideoDecoderState.getNoOutputMs() < DECODER_STUCK_MS) {
+            return false;
+        }
+
+        if (isStuckDecoderAgain()) {
+            return applyStuckDecoderCodec(failure);
+        }
+
+        mStuckDecoderVideoId = video.videoId;
+        failure.action("restart_engine");
+        mVideoLoaderController.restartEngine(failure.getKind());
+
+        return true;
     }
 
     /**
@@ -2632,6 +2793,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         mDecoderFlushVideoId = video.videoId;
+        VideoDecoderState.onFlushed();
         failure.action("flush_decoder");
         Log.d(TAG, "The picture stands still, its decoder took no sample for %s ms: fed again from %s ms", inputStillMs, positionMs);
         getPlayer().setPositionMs(positionMs + 1);
@@ -2775,35 +2937,130 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * Once a source: the other track's refusal follows the first. Not a video that never played (its error comes at once, and has
      * fixes of its own), a live stream, a card's preview, one whose end is buffered (it ends, see runEngineErrorAction), nor over a fix
      * asked for already. Only the video formats' DASH: its 401 and 403 aren't sent again (see DashDefaultLoadErrorHandlingPolicy), the
-     * stop is sure to come. SABR's refusals have fixes of their own (a refetch, the wall), and the HLS of a merged source and a URL
-     * list's progressive loads are asked again after a 403 (ExoPlayer's default policy), which may answer.
+     * stop is sure to come. SABR's refusals have fixes of their own: the refetch is made ready (see applySabrRefusedRefetch), the
+     * wall's switch isn't. Not a merged source's HLS nor a URL list's file, whose fixes begin with other things.
      */
     @Override
     public void onMediaRefused(PlayerFailure failure) {
         Video video = getVideo();
-        PlaybackView player = getPlayer();
 
-        if (video == null || video.videoId == null || video.isLive || video.isLiveEnd || player == null || isEmbedPlayer()
-                || !mBufferingDetector.isPlayable() || mVideoLoaderController.isFixPending()
-                || !PlayerFailure.PROTOCOL_DASH.equals(mVideoLoaderController.getFormatProtocol()) || isRefusalFixPrepared(video)) {
+        if (!isRefusalFixToPrepare(video)) {
             return;
         }
 
-        long durationMs = player.getDurationMs();
+        if (PlayerFailure.PROTOCOL_SABR.equals(mVideoLoaderController.getFormatProtocol())) {
+            if (!isAttestationPending() && !isSabrRefetchedLately(video)) {
+                failure.action("refetch_player").action("prefetch_formats");
+                prepareSabrRefetch(video);
+            }
 
-        if (durationMs > 0 && player.getBufferedPositionMs() >= durationMs - VIDEO_END_ERROR_THRESHOLD_MS) {
             return;
         }
+
+        if (!PlayerFailure.PROTOCOL_DASH.equals(mVideoLoaderController.getFormatProtocol())) {
+            return;
+        }
+
+        // Asked last by the formats' fetch below, unless its poToken is made again (see VideoInfoService#switchNextFormat). FH9JT01X #5-#7:
+        // TV_SAMSUNG, the next one, was at the bot check, and the fetch came back with VISIONOS's formats, refused 3 s after the reload.
+        mVideoLoaderController.onClientRefused(mVideoLoaderController.getFormatClient());
 
         if (!applyClientPickDrop(failure) && !applyFallbackClientPick(failure)) {
             failure.action(switchNextClient());
         }
 
+        failure.action("prefetch_formats");
+        prefetchForRefusal(video);
+    }
+
+    /**
+     * SABR's server refused a segment with an error of its own, which the player fails with once its buffer is played out: the player
+     * response that fixes it (see applySabrProtocolErrorAction) is fetched meanwhile, as a DASH refusal's formats are (see
+     * onMediaRefused). VJ5ETJKP #1: a session the server had asked for was refused sabr.no_video_selected with 66 s buffered, and the
+     * fetch began as they ended, 1.04 s of black screen. Not when the client is the one that refuses the video: another is asked then.
+     */
+    @Override
+    public void onSabrRefused(SabrProtocolError error) {
+        Video video = getVideo();
+
+        if (!isRefusalFixToPrepare(video) || !PlayerFailure.PROTOCOL_SABR.equals(mVideoLoaderController.getFormatProtocol())
+                || isSabrClientRefusing(video, error)) {
+            return;
+        }
+
+        prepareSabrRefetch(video);
+    }
+
+    /**
+     * The video plays what it buffered, its source is refused, and nothing was made ready for the reload at its stop
+     */
+    private boolean isRefusalFixToPrepare(@Nullable Video video) {
+        PlaybackView player = getPlayer();
+
+        if (video == null || video.videoId == null || video.isLive || video.isLiveEnd || player == null || isEmbedPlayer()
+                || !mBufferingDetector.isPlayable() || mVideoLoaderController.isFixPending() || isRefusalFixPrepared(video)) {
+            return false;
+        }
+
+        long durationMs = player.getDurationMs();
+
+        return durationMs <= 0 || player.getBufferedPositionMs() < durationMs - VIDEO_END_ERROR_THRESHOLD_MS;
+    }
+
+    private void prepareSabrRefetch(Video video) {
+        YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null);
+        prefetchForRefusal(video);
+    }
+
+    private void prefetchForRefusal(Video video) {
         mRefusalFixVideoId = video.videoId;
         mRefusalFixSourceMs = mSourceChangedMs;
         mRefusalFixMs = SystemClock.elapsedRealtime();
-        failure.action("prefetch_formats");
+        mRefusalFixUntilMs = Long.MAX_VALUE;
         mVideoLoaderController.prefetchForReload();
+    }
+
+    /**
+     * Back in the app after a while, with a DASH video whose formats have no poToken (VISIONOS's) and little of it buffered: its server
+     * may refuse the first request, its URLs served for about a minute then. Its formats are fetched again beside that request, and a
+     * refusal is fixed with them at once, on the same client. Q7VV14QQ #1-#3: a live stream left 145 s was refused on the return, the
+     * run's client was switched, and it played again 6.3 s later. When the server still serves them, nothing changes.
+     */
+    private void prepareReturn(long awayMs) {
+        Video video = getVideo();
+        PlaybackView player = getPlayer();
+
+        if (awayMs < RETURN_REFETCH_MS || video == null || video.videoId == null || player == null || isEmbedPlayer()
+                || !mBufferingDetector.isPlayable() || mVideoLoaderController.isFixPending() || isRefusalFixPrepared(video)
+                || !PlayerFailure.PROTOCOL_DASH.equals(mVideoLoaderController.getFormatProtocol())
+                || !mVideoLoaderController.isWithoutPoToken()
+                || player.getBufferedPositionMs() - player.getPositionMs() >= RETURN_BUFFERED_MS) {
+            return;
+        }
+
+        Log.d(TAG, "Back after " + awayMs / 1_000 + " s: fetching the formats again beside the video's first request");
+        YouTubeServiceManager.instance().invalidateFormatCache();
+        prefetchForRefusal(video);
+        mRefusalFixUntilMs = mRefusalFixMs + RETURN_REFETCH_MS;
+    }
+
+    /**
+     * The player response was fetched while the buffer played out (see prepareSabrRefetch): the video is reloaded with it. Else it's
+     * fetched again by the reload, asked for here.
+     *
+     * @return whether it was made ready: the video is reloaded already
+     */
+    private boolean applyPreparedSabrRefetch(Video video, PlayerFailure failure) {
+        failure.action("refetch_player");
+
+        if (!isRefusalFixPrepared(video)) {
+            YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null);
+            return false;
+        }
+
+        reloadWithPreparedFix(failure);
+
+        return true;
     }
 
     /**
@@ -2868,7 +3125,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private boolean isRefusalFixPrepared(@Nullable Video video) {
         return video != null && video.videoId != null && video.videoId.equals(mRefusalFixVideoId)
-                && mRefusalFixSourceMs == mSourceChangedMs;
+                && mRefusalFixSourceMs == mSourceChangedMs && SystemClock.elapsedRealtime() < mRefusalFixUntilMs;
     }
 
     /**
@@ -2879,17 +3136,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * @return whether it was: the caller neither switches nor reloads
      */
     private boolean applyPreparedRefusalFix(Throwable error, PlayerFailure failure) {
-        if (!isRefused(error) || !isRefusalFixPrepared(getVideo())) {
+        if (!isRefused(error) || !isRefusalFixPrepared(getVideo())
+                || PlayerFailure.PROTOCOL_SABR.equals(mVideoLoaderController.getFormatProtocol())) {
+            // SABR's: see applySabrRefusedRefetch
             return false;
         }
 
+        reloadWithPreparedFix(failure);
+
+        return true;
+    }
+
+    private void reloadWithPreparedFix(PlayerFailure failure) {
         mRefusalFixVideoId = null;
         // How long the formats' fetch had before the stop
         failure.detail("fixPreparedMsAgo", SystemClock.elapsedRealtime() - mRefusalFixMs);
         failure.action("prepared_fix").action("reload_video");
         mVideoLoaderController.reloadWithPrefetch(failure.getKind());
-
-        return true;
     }
 
     /**
@@ -2920,7 +3183,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             tellSubtitlesOff(getVideo(), null, false);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isOfflineVideo() && (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS
-                || !mBufferingDetector.isPlayable() && isStartDecoderStuck(failure))) {
+                || isWaitingForFirstFrame() && isStartDecoderStuck(failure))) {
             // The player holds its loading back, its buffer full, and waits all the same: what's buffered is past what a renderer has
             // to play. Not the connection, a wait doesn't help (96YV3AK4: 30-35 s buffered and nothing loaded for 20 s, a network wait
             // and a reload played 2 s more each time, six times), likely a tunneled decoder given all of it. It's given no more than
@@ -3049,8 +3312,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 } else if (isTooSlowToKeepUp() && isBelowMinimumOffered()) {
                     // Its loads crawl, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): the line,
                     // not a client that hangs. Told why it doesn't play, and tried again later, as a format the user picked is.
-                    failure.action("too_slow_for_minimum");
-                    tellTooSlowForMinimum();
+                    if (onTooSlowForMinimum(failure) != null) {
+                        failure.action("restart_engine");
+                        mVideoLoaderController.restartEngine(failure.getKind());
+                        return false;
+                    }
+
                     delayMs = mStallRetries.next(getVideo().videoId);
                 } else if (lookup == Connections.Lookup.UNKNOWN && getNetworkErrorAgoMs() >= 0) {
                     // Nothing tells of its connections (the default and Cronet engines tell nothing, see Connections#getLookup), and
@@ -3074,6 +3341,18 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                     waitForNetwork();
                     tellServerUnreachable(failure, lookup);
                     delayMs = getNetworkWaitMs(mStallRetries, getVideo().videoId);
+                } else if (!isOneTrackLoaded && (LoadsInFlight.isReceiving(RECEIVING_BYTE_MS, RECEIVING_MIN_KBPS)
+                        || FormatAttempts.isCrawlCutWithin(RECEIVING_BYTE_MS, RECEIVING_MIN_KBPS))) {
+                    // Its loads receive, only slowly (or did till one was just ended for it, and the rest asked for again): the line's,
+                    // another client streams from the same one, and may not play the video at all. Left to them, then reloaded with the
+                    // same client. BXN084BZ #8: the one client whose file played had read 320 KB in 20 s, 1.4 s of the video, with
+                    // nothing lower to play; the stall left it for WEB (LOGIN_REQUIRED), and the fetch went through six clients back
+                    // to one that was refused (403): 44 s lost.
+                    if (waitForSlowLoad(failure)) {
+                        return false;
+                    }
+
+                    leaveCrawlingServer(failure);
                 } else {
                     // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
                     // refusal's (see applySabrProtocolErrorAction): N888ND4C #4 switched the whole run off TV's SABR for a start that
@@ -3116,8 +3395,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 reloadLater(failure, getNetworkWaitMs(mStallRetries, getVideo() != null ? getVideo().videoId : null));
             } else if (isFormatPickedForVideo()) {
                 // The user picked the format in the player for this video: not lowered, told why, as a start too slow for it is
-                failure.action("too_slow_for_pick").action("reload_video");
+                failure.action("too_slow_for_pick");
                 tellTooSlowForPick();
+
+                if (keepLoading(failure)) {
+                    return false;
+                }
+
+                failure.action("reload_video");
                 leaveCrawlingServer(failure);
                 mVideoLoaderController.reloadVideo(failure.getKind());
             } else if (lowerVideoQualityToThroughput()) {
@@ -3129,9 +3414,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 // attempts of one video on server 1 at 276-640 kbps, and the user's pick of another client at 39 Mbps on another).
                 // Only sizes below the user's minimum are lower: told why, as a format the user picked is above (TT9GX87Y #3: a
                 // 1080 minimum on a 2.3 Mbps line, reloaded at 1080p again without a word).
-                if (isBelowMinimumOffered()) {
-                    failure.action("too_slow_for_minimum");
-                    tellTooSlowForMinimum();
+                if (isBelowMinimumOffered() && onTooSlowForMinimum(failure) != null) {
+                    failure.action("restart_engine");
+                    mVideoLoaderController.restartEngine(failure.getKind());
+                    return false;
+                }
+
+                if (keepLoading(failure)) {
+                    return false;
                 }
 
                 failure.action("reload_video");
@@ -3149,8 +3439,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // The user picked the format in the player for this video: not lowered, told why, reloaded, as a start too slow for it is.
             // APEQH09X #15: the user put 1080p60 back after a lowering to 360p, and this stall lowered it again 15 s later; put back
             // again, it played 42 min at 14.1 Mbps.
-            failure.action("too_slow_for_pick").action("reload_video");
+            failure.action("too_slow_for_pick");
             tellTooSlowForPick();
+
+            if (keepLoading(failure)) {
+                return false;
+            }
+
+            failure.action("reload_video");
             leaveCrawlingServer(failure);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && lowerVideoQualityToThroughput()) {
@@ -3164,8 +3460,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // onto the server that crawled, and reloaded, as a format the user picked is above. TT9GX87Y #1: VP9 1080p60 at 3.96 Mbps
             // on a line giving 1.7 Mbps, with a 1080 minimum and 720p offered, fell to the plain reload below and was told nothing;
             // NSY5ACZ7 #20, #21: 4K at the user's 2160 minimum on a 12.5 Mbps line, the same.
-            failure.action("too_slow_for_minimum").action("reload_video");
-            tellTooSlowForMinimum();
+            if (onTooSlowForMinimum(failure) != null) {
+                failure.action("restart_engine");
+                mVideoLoaderController.restartEngine(failure.getKind());
+                return false;
+            }
+
+            if (keepLoading(failure)) {
+                return false;
+            }
+
+            failure.action("reload_video");
             leaveCrawlingServer(failure);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isLiveStream() && mBufferingDetector.isPlayable() && (isLiveBehindLiveBuffer() || isLiveLoadedBehindPlayhead(failure))
@@ -3480,7 +3785,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long positionMs = player.getPositionMs();
         long bufferedPositionMs = player.getBufferedPositionMs();
         FormatAttempts.addStallDetails(failure, positionMs);
-        failure.detail("bufferedMs", bufferedPositionMs >= 0 ? bufferedPositionMs - positionMs : null);
+        failure.buffered(bufferedPositionMs, positionMs);
         failure.detail("atStallStart", true);
 
         if (isLoweredForLineLately() && !isFormatPickedForVideo() && lowerVideoQualityToThroughput()) {
@@ -3552,7 +3857,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private void checkHeldLoad() {
         if (getPlayer() == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying() || mBufferingSinceMs < 0
-                || !isOfflineVideo() || mBufferingDetector.isPlayable() || mVideoLoaderController.isFixPending()) {
+                || !isOfflineVideo() || !isWaitingForFirstFrame() || mVideoLoaderController.isFixPending()) {
             return;
         }
 
@@ -3731,6 +4036,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mDnsFixFrom = -1;
         // It came: stuck again another time (e.g. opened again), it's reloaded again
         mStuckLoadVideoId = null;
+        mSilentServersVideoId = null;
         // Of the player that plays: another (e.g. a card's preview) may have played at its own speed since
         if (getPlayer() != null) {
             PlaybackSpeed.onChanged(getPlayer().getSpeed());
@@ -3915,11 +4221,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         endLiveHeadStand("background");
         flushDiagnostics();
         Plays.onViewPaused(getPositionMs());
+        mViewPausedMs = SystemClock.elapsedRealtime();
     }
 
     @Override
     public void onViewResumed() {
         Plays.onViewResumed();
+
+        if (mViewPausedMs >= 0) {
+            prepareReturn(SystemClock.elapsedRealtime() - mViewPausedMs);
+            mViewPausedMs = -1;
+        }
     }
 
     /**
@@ -4296,15 +4608,27 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         String client = mVideoLoaderController.getFormatClient();
+        boolean isWebViewMissing = isWebViewMissing();
+        // Without a WebView there's no token to make: asked again, TV stopped at the same place 7.5 s later (089YZ04F #1, #2)
         String refresh = isAfterLongPause ? "resume_refresh"
-                : isTokenMissing && isOrderFirstClient(client) && isPoTokenClient(client) ? "potoken_refresh" : null;
+                : isTokenMissing && !isWebViewMissing && isOrderFirstClient(client) && isPoTokenClient(client) ? "potoken_refresh" : null;
 
         if (refresh == null) {
             return false;
         }
 
         mResumeRefreshVideoId = video.videoId;
-        failure.action(refresh).action(switchNextClient()).action("reload_video");
+        failure.action(refresh);
+
+        if (isWebViewMissing) {
+            // Its session is what's old
+            failure.action("refetch_player");
+            YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null);
+        } else {
+            failure.action(switchNextClient());
+        }
+
+        failure.action("reload_video");
         mVideoLoaderController.reloadVideo(failure.getKind());
 
         return true;
@@ -4468,7 +4792,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         PlayerFailure failure = newFailure(PlayerFailure.KIND_STALL);
         FormatAttempts.addStallDetails(failure, positionMs);
         LoadHolds.addDetails(failure);
-        failure.detail("bufferedMs", aheadMs)
+        failure.buffered(bufferedPositionMs, positionMs)
                 .detail("pausedMs", mPauseLengthMs)
                 .detail("sincePlayMs", sincePlayMs);
         failure.action("loads_after_pause").action("restart_engine");
@@ -4560,6 +4884,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Asked after the others for a while, in the runs after this one too: the DuneHD's WEB never got its attestation, and each open
         // began at it again (0VE934JH #1, EZTWPPQ3 #1, 5VDGKNSN #1, see VideoInfoService#onAttestationWall)
         YouTubeServiceManager.instance().onAttestationWall(mVideoLoaderController.getFormatClient());
+
+        // No poToken is made on this device, for any client: the others that need one stop at the same place, each after a reload and
+        // the server's two waits of 4.8 s (089YZ04F #8-#13: 57 s and five reloads for 5 s of the same picture; 1JG8XFYF #3-#9, 62 s). One
+        // that needs none is asked, for this video, or it stops here, told why.
+        if (isWebViewMissing()) {
+            failure.detail("webView", false);
+            String picked = mVideoLoaderController.pickClientWithoutPoTokenForVideo();
+
+            if (picked == null) {
+                stopAtAttestationWall(failure);
+                return;
+            }
+
+            failure.action("client_for_video:" + picked).action("reload_video");
+            mVideoLoaderController.reloadVideo(failure.getKind());
+            return;
+        }
 
         // Moved by a fix, with no client left to move it to: every one had its try, before the lap comes round (see applyWallLapEnd)
         if (isMovedForVideo && applyWallLapEnd(failure)) {
@@ -4732,7 +5073,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        String message = context.getString(isSignInToTell ? R.string.msg_attestation_sign_in : R.string.msg_attestation_wall);
+        // Why it's this device's: signed out, a TV with no WebView stopped each video after a minute, and nothing said so (089YZ04F,
+        // 1JG8XFYF, FH9JT01X)
+        String message = context.getString(isWebViewMissing()
+                ? (isSignInToTell ? R.string.msg_no_webview_sign_in : R.string.msg_no_webview)
+                : isSignInToTell ? R.string.msg_attestation_sign_in : R.string.msg_attestation_wall);
         MessageHelpers.showLongMessage(context, message);
 
         if (getPlayer() != null) {
@@ -4804,6 +5149,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * No poToken is made on this device. Not the service's: a test's.
+     */
+    boolean isWebViewMissing() {
+        return !MediaServiceData.instance().isWebViewSupported();
+    }
+
+    /**
      * An account is signed in. Not the account manager's: a test's.
      */
     boolean isSignedIn() {
@@ -4840,19 +5192,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         failure.detail("sabrSessionAgeMs", sessionAgeMs >= 0 ? sessionAgeMs : null);
 
         long nowMs = SystemClock.elapsedRealtime();
-        boolean isRepeated = Helpers.equals(video.videoId, mSabrProtocolErrorVideoId) && nowMs - mSabrProtocolErrorTimeMs <= REPEATED_SABR_ERROR_MS;
-        // The server had asked for the player response again, the stream fetched it, and the fresh one was refused too: fetched once
-        // more, it's refused the same (89HAAW4J, XWR8QQN7, F0SVV9N8: refused, refetched, refused again, 1.8 s each time)
-        boolean isFreshSessionRefused = sessionAgeMs >= 0 && sessionAgeMs <= FRESH_SABR_SESSION_MS;
+        boolean isRepeated = isSabrErrorRepeated(video, nowMs);
+        boolean isFreshSessionRefused = isFreshSessionRefused(protocolError);
         String client = mVideoLoaderController.getFormatClient();
-        // Once per play: refused again before it plays a while, it's the client's. After a refetch, a play of what was buffered before
-        // it doesn't count: the fresh session has to have loaded media. KZT4NKF7 #11-#13: refused 35 ms into each refetched session,
-        // which loaded nothing, the video played its 5-6 s buffered each time, and it was refetched three times in 70 s before the
-        // client was left (1m46s in all).
-        boolean hasLoadedSinceRefetch = !video.videoId.equals(mProtocolRefetchVideoId)
-                || FormatAttempts.getMediaLoads() > mProtocolRefetchLoads;
-        boolean hasPlayedOnClient = client != null && mSabrPlayedVideoId != null && mSabrPlayedVideoId.equals(video.videoId)
-                && client.equals(mSabrPlayedClient) && nowMs - mSabrPlayedMs >= SABR_PLAYED_MS && hasLoadedSinceRefetch;
+        boolean hasPlayedOnClient = hasPlayedOnSabrClient(video, nowMs);
         mSabrPlayedVideoId = null;
         mSabrPlayedClient = null;
         mProtocolRefetchVideoId = null;
@@ -4910,10 +5253,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 }
             }
         } else {
-            failure.action("refetch_player");
-            YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null);
             mProtocolRefetchVideoId = video.videoId;
             mProtocolRefetchLoads = FormatAttempts.getMediaLoads();
+            mSabrProtocolErrorVideoId = video.videoId;
+            mSabrProtocolErrorTimeMs = nowMs;
+
+            if (applyPreparedSabrRefetch(video, failure)) {
+                return true;
+            }
         }
 
         mSabrProtocolErrorVideoId = video.videoId;
@@ -4922,6 +5269,42 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mVideoLoaderController.reloadVideo(failure.getKind());
 
         return true;
+    }
+
+    private boolean isSabrErrorRepeated(Video video, long nowMs) {
+        return Helpers.equals(video.videoId, mSabrProtocolErrorVideoId) && nowMs - mSabrProtocolErrorTimeMs <= REPEATED_SABR_ERROR_MS;
+    }
+
+    /**
+     * The server had asked for the player response again, the stream fetched it, and the fresh one was refused too: fetched once more,
+     * it's refused the same (89HAAW4J, XWR8QQN7, F0SVV9N8: refused, refetched, refused again, 1.8 s each time)
+     */
+    private static boolean isFreshSessionRefused(SabrProtocolError error) {
+        return error.getSessionAgeMs() >= 0 && error.getSessionAgeMs() <= FRESH_SABR_SESSION_MS;
+    }
+
+    /**
+     * Once per play: refused again before it plays a while, it's the client's. After a refetch, a play of what was buffered before it
+     * doesn't count: the fresh session has to have loaded media. KZT4NKF7 #11-#13: refused 35 ms into each refetched session, which
+     * loaded nothing, the video played its 5-6 s buffered each time, and it was refetched three times in 70 s before the client was left
+     * (1m46s in all).
+     */
+    private boolean hasPlayedOnSabrClient(Video video, long nowMs) {
+        String client = mVideoLoaderController.getFormatClient();
+        boolean hasLoadedSinceRefetch = !Helpers.equals(video.videoId, mProtocolRefetchVideoId)
+                || FormatAttempts.getMediaLoads() > mProtocolRefetchLoads;
+
+        return client != null && mSabrPlayedVideoId != null && mSabrPlayedVideoId.equals(video.videoId)
+                && client.equals(mSabrPlayedClient) && nowMs - mSabrPlayedMs >= SABR_PLAYED_MS && hasLoadedSinceRefetch;
+    }
+
+    /**
+     * The refusal is the client's: another one is asked (see applySabrProtocolErrorAction), not the player response again
+     */
+    private boolean isSabrClientRefusing(Video video, SabrProtocolError error) {
+        long nowMs = SystemClock.elapsedRealtime();
+
+        return (isSabrErrorRepeated(video, nowMs) || isFreshSessionRefused(error)) && !hasPlayedOnSabrClient(video, nowMs);
     }
 
     /**
@@ -5299,6 +5682,117 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         mTooSlowToldVideoId = video.videoId;
         MessageHelpers.showLongMessage(context, context.getString(R.string.msg_too_slow_for_format, getKeptUpSpeed()));
+    }
+
+    /**
+     * The video stalls on a line too slow for the user's minimum, and only sizes below it are lower: told why the first time, and from
+     * the MINIMUM_STALLS-th on it plays below the minimum, for this video only, and that's told. The minimum keeps a moment's crawl from
+     * lowering a video for good, it isn't worth a video that doesn't play: MVA33YD6, a 1080 minimum on a line of 0.3-1.6 Mbps, stood
+     * still for 3 of 10 minutes over nine reloads at 1080p, and played 13m46s with no stall once the user had picked 720p by hand.
+     *
+     * @return the format lowered to, for the caller to apply as any lowering's; null for none, told
+     */
+    @Nullable
+    private FormatItem onTooSlowForMinimum(PlayerFailure failure) {
+        failure.action("too_slow_for_minimum");
+        Video video = getVideo();
+
+        if (video == null) {
+            return null;
+        }
+
+        if (!Helpers.equals(video.videoId, mMinimumStallVideoId)) {
+            mMinimumStallVideoId = video.videoId;
+            mMinimumStalls = 0;
+        }
+
+        mMinimumStalls++;
+
+        if (mMinimumStalls >= MINIMUM_STALLS) {
+            // The least a lowering goes to from now on (see #getMinLoweredHeight)
+            mBelowMinimumVideoId = video.videoId;
+            String speed = getKeptUpSpeed();
+            FormatItem lower = lowerVideoFormatToThroughput();
+
+            if (lower != null) {
+                failure.action("lower_below_minimum");
+                Context context = getContext();
+
+                if (context != null && !isEmbedPlayer()) {
+                    MessageHelpers.showLongMessage(context, context.getString(R.string.msg_playing_below_minimum, speed,
+                            getPlayerData().getMinVideoHeight() + "p", getQualityHeight(lower) + "p"));
+                }
+
+                return lower;
+            }
+        }
+
+        tellTooSlowForMinimum();
+
+        return null;
+    }
+
+    /**
+     * A stall on a line too slow for the format, with nothing lower to play: left to its loads while they fill the buffer, a reload
+     * throws away what they brought. MVA33YD6: eight stalls' reloads dropped 2.5-4.8 s of the 5.0 s the player waits for, and took
+     * 4.8-19.5 s to a picture. Checked again a stall later (see BufferingDetector#HOPELESS_STALL_MS), and reloaded once less than
+     * KEPT_LOADING_MIN_MS came since. Not when the line proved faster than the load: its server's crawl, left by the reload.
+     *
+     * @return whether it's left to them: nothing more to do for the stall
+     */
+    private boolean keepLoading(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || getPlayer() == null || FormatAttempts.isLoadStopped() || FormatAttempts.isCrawlBeatenByLine()
+                || FormatAttempts.isCrawlBeatenByProvenLine()) {
+            return false;
+        }
+
+        long positionMs = getPlayer().getPositionMs();
+        long bufferedMs = Math.max(0, getPlayer().getBufferedPositionMs() - positionMs);
+        boolean isSameStall = Helpers.equals(video.videoId, mKeptLoadingVideoId)
+                && Math.abs(positionMs - mKeptLoadingPositionMs) < KEPT_LOADING_MIN_MS;
+
+        if (bufferedMs - (isSameStall ? mKeptLoadingBufferedMs : 0) < KEPT_LOADING_MIN_MS) {
+            return false;
+        }
+
+        mKeptLoadingVideoId = video.videoId;
+        mKeptLoadingPositionMs = positionMs;
+        mKeptLoadingBufferedMs = bufferedMs;
+        failure.action("keep_loading");
+        // Reset before this (see BufferingDetector#onLongBuffering)
+        mBufferingDetector.onStartBuffering();
+
+        return true;
+    }
+
+    /**
+     * A start whose loads receive, only slowly (see LoadsInFlight#isReceiving): left to them SLOW_LOAD_WAITS times in a row, then
+     * reloaded, with the client it has
+     *
+     * @return whether it's left to them: nothing more to do for the stall
+     */
+    private boolean waitForSlowLoad(PlayerFailure failure) {
+        String videoId = getVideo() != null ? getVideo().videoId : null;
+
+        if (!Helpers.equals(videoId, mSlowLoadVideoId)) {
+            mSlowLoadVideoId = videoId;
+            mSlowLoadWaits = 0;
+        }
+
+        if (mSlowLoadWaits >= SLOW_LOAD_WAITS) {
+            mSlowLoadWaits = 0;
+            failure.action("slow_load_reload");
+            return false;
+        }
+
+        mSlowLoadWaits++;
+        failure.action("slow_load_wait");
+        // Reset before this (see BufferingDetector#onLongBuffering)
+        mBufferingDetector.onStartBuffering();
+
+        return true;
     }
 
     /**
@@ -5800,6 +6294,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The clients whose stream refused a video before it played, with none played on them since: the formats they gave for the next one
+     * before it opens aren't used (see VideoLoaderController#loadFormatInfo)
+     */
+    Collection<String> getRefusingClients() {
+        return mRefusedNeverPlayed.keySet();
+    }
+
+    /**
      * The video was moved to MAX_FORBIDDEN_PICKS clients (see applyForbiddenClientPick), and the stream refused it on each: it's the
      * video's (its region, a block), not any client's. Nothing more is reloaded, the run's client stays, and the user is told why, as at
      * the attestation wall (see stopAtAttestationWall). VKTHSY1C #1-#32: 403 on 9 clients, SABR's and DASH's; after the per-video picks
@@ -5985,18 +6487,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        long nowMs = SystemClock.elapsedRealtime();
-
-        if (Helpers.equals(video.videoId, mSabrRefetchVideoId) && nowMs - mSabrRefetchMs <= REPEATED_SABR_ERROR_MS) {
+        if (isSabrRefetchedLately(video)) {
             return false;
         }
 
         mSabrRefetchVideoId = video.videoId;
-        mSabrRefetchMs = nowMs;
-        failure.action("refetch_player");
-        YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null);
+        mSabrRefetchMs = SystemClock.elapsedRealtime();
 
         return true;
+    }
+
+    private boolean isSabrRefetchedLately(Video video) {
+        return Helpers.equals(video.videoId, mSabrRefetchVideoId)
+                && SystemClock.elapsedRealtime() - mSabrRefetchMs <= REPEATED_SABR_ERROR_MS;
     }
 
     /**
@@ -6080,12 +6583,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // as before, with the user's engine.
             Log.d(TAG, "Unable to connect, not by its connection: restarted with the engine kept");
         } else if (error instanceof OutOfMemoryError || (error != null && error.getCause() instanceof OutOfMemoryError)) {
-            if (getPlayerTweaksData().getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP && !OkHttpManager.isIpv6Disabled()) {
-                // OkHttp has memory leak problems
-                if (enableFasterDataSource()) {
-                    failure.action("switch_engine:" + Utils.getNetworkEngineId(Utils.getFasterDataSource()));
-                }
-            } else if (getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGH || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGHEST) {
+            // The engine stays: OkHttp's is the default one. It was switched from in the settings, for good.
+            if (getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGH || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_HIGHEST) {
                 failure.action("lower_buffer");
                 getPlayerData().setVideoBufferType(PlayerData.BUFFER_MEDIUM);
             } else {
@@ -6163,6 +6662,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             } else if (applySabrRefusedRefetch(error, failure)) {
                 // Response code: 401, 403 of SABR
                 Log.d(TAG, "SABR refused a request of a video that played: its player response fetched again");
+
+                if (applyPreparedSabrRefetch(getVideo(), failure)) {
+                    return;
+                }
             } else {
                 // Refused after it played: not the client the video moves to next either, as one that refused it before it played isn't
                 // (see VideoLoaderController#isRefusedForVideo). G0FRXNDH #2: VISIONOS's 403 9 s into the video dropped its pick and
@@ -6467,7 +6970,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The fetch of the formats gave none: RxHelper's error for a null result, which tells nothing of why
+     * The fetch of the formats gave none: RxHelper's error for a null result, with or without why (see ErrorMessages#isNullResult)
      */
     private static boolean isEmptyResult(@Nullable Throwable error) {
         return error != null && Helpers.containsAny(error.getMessage(), "fromNullable result is null");
@@ -6752,7 +7255,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         String transport = DeviceCapabilities.getNetworkTransport(context);
         boolean isVpn = transport != null && transport.endsWith("+vpn");
-        player.setTitle(context.getString(isVpn ? R.string.msg_bot_check_vpn : R.string.msg_attestation_sign_in));
+        player.setTitle(context.getString(R.string.msg_attestation_sign_in));
+
+        if (isVpn) {
+            // Not in the title: that's one line, and the VPN was in the part cut off
+            MessageHelpers.showLongMessage(context, R.string.msg_bot_check_vpn);
+        }
     }
 
     /**
@@ -6792,7 +7300,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // answered: YouTube was reached, and what failed to connect was another host (e.g. www.google.com, a poToken's, N888ND4C #25-#36).
         boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts);
 
-        if (!Helpers.containsAny(message, "fromNullable result is null")) {
+        // Not one that gave nothing and doesn't say why. One whose requests failed does, e.g. "refused (www.youtube.com)": the player
+        // stayed black with every client refused, saying nothing.
+        if (!ErrorMessages.isEmptyResult(error)) {
             // Why, and the host of the server it failed with (see ErrorMessages#describe), e.g. "loadFormatInfo error: timed out
             // (www.youtube.com)": the stack trace shown named a host only when its message had a URL. The log has the trace.
             String shownMsg = "loadFormatInfo error: " + ErrorMessages.describe(error);
@@ -6892,29 +7402,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         getPlayerTweaksData().setPreferredDnsType(mDnsFixFrom);
         mDnsFixFrom = -1;
         mIsDnsFixRefuted = true;
-    }
-
-    /**
-     * Bad idea. Faster source is different among devices
-     *
-     * @return it wasn't on
-     */
-    private boolean enableFasterDataSource() {
-        if (isFasterDataSourceEnabled()) {
-            return false;
-        }
-
-        getPlayerTweaksData().setPlayerDataSource(Utils.getFasterDataSource());
-
-        return true;
-    }
-
-    /**
-     * Bad idea. Faster source is different among devices
-     */
-    private boolean isFasterDataSourceEnabled() {
-        int fasterDataSource = Utils.getFasterDataSource();
-        return getPlayerTweaksData().getPlayerDataSource() == fasterDataSource;
     }
 
     private boolean isSubtitlesEnabled() {
@@ -7385,6 +7872,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
     }
 
+    private static boolean isDropsLongAfterReport(PlayerFailure failure) {
+        Object againAfterMs = failure.getDetail("dropsAgainAfterMs");
+
+        return againAfterMs instanceof Number && ((Number) againAfterMs).longValue() > PlaybackHealth.DROPS_AGAIN_MS;
+    }
+
     /**
      * A live stream whose video is loaded no further than the playhead (the stall's videoLoadedAheadMs, see
      * FormatAttempts#addStallDetails: where its last segment loaded ends), its server not telling of a wait for the head lately (see
@@ -7785,9 +8278,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // And a reload of the video (see onNewVideo). Till another video.
         mVideoFallback = limit;
 
-        if (isByThroughput) {
+        if (isByThroughput && !(isBelowMinimumAllowed() && getQualityHeight(lower) < getPlayerData().getMinVideoHeight())) {
             // The line's: the next videos start no higher for a while (see applyLineCap), longer on a line far below the format, and in
-            // the runs after this one too (see LineCaps)
+            // the runs after this one too (see LineCaps). Not below the user's minimum, which holds for them.
             mLineCap = limit;
             mLineCapMs = SystemClock.elapsedRealtime();
             int bitrate = getBitrate(videoFormat);
@@ -8013,9 +8506,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private int getMinLoweredHeight(FormatItem from) {
         int minHeight = getPlayerData().getMinVideoHeight();
+
+        // The line is too slow for the minimum again and again (see #onTooSlowForMinimum): for this video, it doesn't hold
+        if (isBelowMinimumAllowed()) {
+            return Math.min(minHeight, BELOW_MINIMUM_LOWERED_HEIGHT);
+        }
+
         int height = getQualityHeight(from);
 
         return height > 0 && height < minHeight ? Math.min(minHeight, BELOW_MINIMUM_LOWERED_HEIGHT) : minHeight;
+    }
+
+    /**
+     * The video plays below the user's minimum, its line too slow for it (see #onTooSlowForMinimum)
+     */
+    private boolean isBelowMinimumAllowed() {
+        return mBelowMinimumVideoId != null && getVideo() != null && mBelowMinimumVideoId.equals(getVideo().videoId);
     }
 
     /**
@@ -8038,8 +8544,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         int minHeight = getPlayerData().getMinVideoHeight();
         int height = getQualityHeight(videoFormat);
 
-        // Played below the minimum already: the minimum isn't what holds it (see #getMinLoweredHeight)
-        if (height > 0 && height < minHeight) {
+        // Played below the minimum already, or let below it: the minimum isn't what holds it (see #getMinLoweredHeight)
+        if (height > 0 && height < minHeight || isBelowMinimumAllowed()) {
             return false;
         }
 

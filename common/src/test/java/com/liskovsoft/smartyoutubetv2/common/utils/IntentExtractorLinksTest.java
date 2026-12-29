@@ -3,6 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 import android.content.Intent;
 import android.net.Uri;
 
+import com.liskovsoft.leanbackassistant.media.CardProgress;
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
+import com.liskovsoft.leanbackassistant.utils.AppUtil;
+import com.liskovsoft.sharedutils.helpers.GlobalConstants;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -90,6 +95,27 @@ public class IntentExtractorLinksTest {
 
         assertNull(IntentExtractor.extractChannelId(intent));
         assertEquals("lBeMDqcWTG8", IntentExtractor.extractVideoId(intent));
+    }
+
+    /**
+     * A home screen card tells whose it is and how far its video was watched (electriceel #260). Another app's link can't.
+     */
+    @Test
+    public void aHomeScreenCardsExtras() {
+        Intent card = view("https://www.youtube.com/watch?v=9bZkp7q19f0")
+                .putExtra(GlobalConstants.ATV_INTENT, true)
+                .putExtra(AppUtil.ATV_ACCOUNT_ID, "First");
+        CardProgress.update(null, ClipProgress.from(30_000, 60_000, 5_000)).withPlayer(ClipProgress.from(45_000, 60_000, 6_000)).putTo(card);
+
+        assertEquals("First", IntentExtractor.extractATVAccountId(card));
+        assertEquals("YouTube's: the player's is in the app", 30, IntentExtractor.extractATVProgress(card).startTimeSeconds);
+
+        card.removeExtra(GlobalConstants.ATV_INTENT);
+
+        assertNull(IntentExtractor.extractATVAccountId(card));
+        assertNull(IntentExtractor.extractATVProgress(card));
+        assertNull(IntentExtractor.extractATVAccountId(null));
+        assertNull(IntentExtractor.extractATVProgress(null));
     }
 
     private static Intent view(String url) {

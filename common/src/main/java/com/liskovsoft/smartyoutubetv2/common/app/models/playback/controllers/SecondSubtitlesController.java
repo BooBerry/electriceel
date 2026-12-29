@@ -230,7 +230,18 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         String language = mData != null ? mData.getLanguage() : null;
         Source source = mIsLive ? null : findSource(mSubtitles, mFirstLanguage, language);
 
-        if (source == null) {
+        // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
+        String key = mFirstLanguage + "|" + language;
+        // YouTube refuses the network's translations for now: not asked for till the user picks them again. The ones shown stay.
+        boolean isRefused = source != null && !retry && !key.equals(mKey) && SubtitleLoads.isTranslated(source.url)
+                && SubtitleLoads.isTranslationsRefused();
+
+        if (isRefused) {
+            Log.d(TAG, "%s: YouTube refuses the translations for now, the second subtitles aren't asked for", mVideoId);
+        }
+
+        // Refused, the ones of other first subtitles don't stay under these, nor come in later
+        if (source == null || isRefused) {
             if (mKey != null) {
                 RxHelper.disposeActions(mLoadAction);
                 mKey = null;
@@ -240,9 +251,6 @@ public class SecondSubtitlesController extends BasePlayerController implements O
 
             return;
         }
-
-        // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
-        String key = mFirstLanguage + "|" + language;
 
         if (key.equals(mKey) && (mLoaded != null || RxHelper.isAnyActionRunning(mLoadAction) || !retry)) {
             return;

@@ -108,6 +108,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     // A field: the data classes hold their listeners weakly
     private final OnDataChange mOnQuickToggleChange = this::updateQuickToggle;
     private SinglePresenterSelector mCardPresenter;
+    private final CardHold mCardHold = new CardHold();
     private CrashRestorer mCrashRestorer;
     private int mSectionId = -1;
     private boolean mFocusOnContent;
@@ -127,7 +128,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         mPresenter.setView(this);
         ModernCardPresenter cardPresenter = new ModernCardPresenter();
         // As the classic screens: the cards bound together show together, with their images (see CardHold)
-        cardPresenter.enableImageHold(new CardHold());
+        cardPresenter.enableImageHold(mCardHold);
         cardPresenter.setOnItemViewLongPressedListener((viewHolder, item) -> {
             if (item instanceof Video) {
                 mPresenter.onVideoItemLongClicked((Video) item);
@@ -400,6 +401,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             if (wasEmpty && !mSection.isEmpty() && !(mSection instanceof ModernSideListView)) {
                 fadeIn(mSection.getView());
             }
+        }
+    }
+
+    @Override
+    public void runWhenCardsShown(BrowseSection section, Runnable action) {
+        if (mSection instanceof ModernRowsView && isShown(section)) {
+            mCardHold.runWhenLaidOutShown(mSection.getView(), action);
         }
     }
 

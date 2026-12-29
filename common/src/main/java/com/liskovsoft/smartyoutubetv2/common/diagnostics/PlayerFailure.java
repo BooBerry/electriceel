@@ -68,6 +68,10 @@ public final class PlayerFailure {
     private static final int CRASH_BOTTOM_FRAMES = 8;
     private static final int CRASH_OUTER_FRAMES = 12;
     private static final int MAX_CAUSES = 8;
+    /**
+     * The player's buffer ends this far before its position at most, by the clock's granularity: farther, it has no media (see #buffered)
+     */
+    private static final long MAX_BUFFERED_BEHIND_MS = 1_000;
     private final Context mContext;
     private final String mKind;
     private final List<String> mActions = new ArrayList<>();
@@ -178,6 +182,10 @@ public final class PlayerFailure {
     public PlayerFailure videoId(@Nullable String videoId) {
         mVideoId = videoId;
 
+        if (videoId != null) {
+            updatePlaybackMode(Video.from(videoId));
+        }
+
         return this;
     }
 
@@ -198,9 +206,25 @@ public final class PlayerFailure {
         if (video != null) {
             mVideoId = video.videoId;
             mIsLive = video.isLive;
+            updatePlaybackMode(video);
         }
 
         return this;
+    }
+
+    /**
+     * The settings are taken before the video is known (see #createOfApp), and a music video may have a playback mode of its own
+     */
+    private void updatePlaybackMode(Video video) {
+        if (mSettings == null) {
+            return;
+        }
+
+        try {
+            mSettings.put("playbackMode", DiagnosticsReport.getPlaybackModeOf(mContext, video));
+        } catch (JSONException | RuntimeException e) {
+            // Recorded with the other videos' one
+        }
     }
 
     /**
@@ -403,6 +427,16 @@ public final class PlayerFailure {
     }
 
     /**
+     * bufferedMs: what the player has past the position, the least of its tracks. Null when it isn't known: with no media (idle, or
+     * its source just changed) the player's buffer ends at 0, wherever the video is (Q7VV14QQ #4: -86538164).
+     */
+    public PlayerFailure buffered(long bufferedPositionMs, long positionMs) {
+        long aheadMs = bufferedPositionMs - positionMs;
+
+        return detail("bufferedMs", bufferedPositionMs >= 0 && aheadMs > -MAX_BUFFERED_BEHIND_MS ? aheadMs : null);
+    }
+
+    /**
      * What else tells about it, e.g. the frames dropped
      */
     public PlayerFailure detail(String name, @Nullable Object value) {
@@ -523,17 +557,41 @@ public final class PlayerFailure {
      * The same failure again: its repeats within a minute are counted, not written (see PlayerFailureLog). On another client it's
      * another: the line of the repeats has the last one's client only, and a round of the clients at the attestation wall read as
      * WEB repeated 8 times, the WEB_SAFARI and MWEB failures between them unseen (EENAQFZF #3). Of subtitles, another file's is another
-     * too: the second subtitles' 429 within a minute of the player's would read as its repeat, which subtitles it was lost.
+     * too, unless YouTube limits them all.
      */
     String getSignature() {
         // YouTube's rate limit of the network's subtitles, whatever the video: AE7JK8ER #6-#14, #17 wrote 10 lines of HTTP 429 in 27 min
-        // over five videos, the user turning them on again five times on one. Each subtitles file's kind stays apart, as above.
+        // over five videos, the user turning them on again five times on one. And whatever the file, the second subtitles' too: 7R315NP4
+        // wrote 28 lines for 12 videos, each video's first and second subtitles apart. The repeats' line tells each (see #getRepeatedOf).
         if (isSubtitleRateLimit()) {
-            return mKind + "|subtitles 429|" + mHttpSubtitles;
+            return mKind + "|subtitles 429";
+        }
+
+        // By what the user was told, e.g. "timed out (www.youtube.com)": in one outage R2CZKTF9's Home timed out connecting, then reading,
+        // each with its own message, and each was another failure. The repeats' line tells the sections.
+        Object told = BrowseErrors.KIND_BROWSE_ERROR.equals(mKind) ? getDetail(BrowseErrors.DETAIL_TOLD) : null;
+
+        if (told instanceof String) {
+            return mKind + "|" + told;
         }
 
         return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + toSignatureText(mErrorMessage) + "|" + mHttpCode + "|"
                 + mHttpSubtitles;
+    }
+
+    /**
+     * As a repeat (see #getSignature), what tells it from the others counted with it: of subtitles, the video and the file's languages,
+     * e.g. "pfNF2Vqr3l0 hi asr to en"; of a home screen section's error, the section. Null for a failure whose repeats are all alike.
+     */
+    @Nullable
+    String getRepeatedOf() {
+        if (isSubtitleRateLimit()) {
+            return mHttpSubtitles == null ? mVideoId : mVideoId == null ? mHttpSubtitles : mVideoId + " " + mHttpSubtitles;
+        }
+
+        Object section = BrowseErrors.KIND_BROWSE_ERROR.equals(mKind) ? getDetail(BrowseErrors.DETAIL_SECTION) : null;
+
+        return section instanceof String ? (String) section : null;
     }
 
     /**

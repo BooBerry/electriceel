@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HomeLoads;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,6 +63,10 @@ final class AiSListLookups implements Disposable {
     private final CompositeDisposable mActions = new CompositeDisposable();
     private volatile boolean mAreListsKnown;
     private volatile boolean mIsPageOut;
+    @Nullable
+    private HomeLoads.Recorder mHomeLoad;
+    @Nullable
+    private Object mHomePage;
     // Of the lookups that go on after the wait: the lists, the names, the labels
     private int mPartsLeft;
     private boolean mIsFinished;
@@ -82,6 +87,18 @@ final class AiSListLookups implements Disposable {
     }
 
     /**
+     * Times the wait for each of the lookups (see {@link #hold}), not the ones that go on after it
+     * @param homeLoad the load of Home the page is of, null when it's of another section
+     * @param page as HomeLoads.Recorder#onPage got it
+     */
+    void timeFor(@Nullable HomeLoads.Recorder homeLoad, Object page) {
+        if (homeLoad != null) {
+            mHomeLoad = homeLoad;
+            mHomePage = page;
+        }
+    }
+
+    /**
      * Starts the lookups. Emits once they're done, the failed ones too, or after {@link #MAX_HOLD_MS}.
      * @param before looked up before the names: the ones the page is held for whatever it takes
      */
@@ -98,7 +115,11 @@ final class AiSListLookups implements Disposable {
             Observable<Boolean> lists = mUsesLists ? mManager.awaitLists().doOnNext(ended -> mAreListsKnown = true) : Observable.just(true);
             Observable<Boolean> names = mNames.isEmpty() ? Observable.just(true) : before.concatMap(known -> mManager.resolveHandles(mNames));
 
-            return Observable.zip(lists, names, mLabels, (listed, named, labelled) -> true)
+            return Observable.zip(
+                    HomeLoads.track(mHomeLoad, mHomePage, HomeLoads.WAIT_AI_LISTS, lists),
+                    HomeLoads.track(mHomeLoad, mHomePage, HomeLoads.WAIT_AI_NAMES, names),
+                    HomeLoads.track(mHomeLoad, mHomePage, HomeLoads.WAIT_AI_LABELS, mLabels),
+                    (listed, named, labelled) -> true)
                     // Ends the names' lookups not started too: they start again from where they were (see goOn)
                     .timeout(MAX_HOLD_MS, TimeUnit.MILLISECONDS, getScheduler(), Observable.defer(() -> {
                         goOn();

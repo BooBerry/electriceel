@@ -56,6 +56,7 @@ import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CancelableCalls;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.LiveStartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrLiveHeadFetcher;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrDirectUrlFetcher;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrSessionRefresher;
 
 import java.io.IOException;
@@ -75,6 +76,8 @@ public class ExoMediaSourceFactory {
     //private static ExoMediaSourceFactory sInstance;
     private static final int MAX_SEGMENTS_PER_LOAD = 1; // default - 1 (1-5)
     private static final int SABR_READ_TIMEOUT_MS = 4_000;
+    private static final int SABR_WARMING_TIMEOUT_MS = 20_000;
+    private static final int SABR_PIECE_TIMEOUT_MS = 1_500;
     /**
      * Of the segments of a video's formats: as SABR's. The default's 20 s is the long buffering's (see BufferingDetector), so a
      * request that hangs at the start was never retried before the error fixer changed the client or the DNS.
@@ -106,6 +109,9 @@ public class ExoMediaSourceFactory {
     private SabrSessionRefresher.Listener mStreamsRefreshListener;
     private DataSource.Factory mMediaDataSourceFactory;
     private DataSource.Factory mSabrMediaDataSourceFactory;
+    private DataSource.Factory mSabrPrefetchDataSourceFactory;
+    private DataSource.Factory mSabrPieceDataSourceFactory;
+    private DataSource.Factory mSabrWarmingDataSourceFactory;
     private DataSource.Factory mDashMediaDataSourceFactory;
     /**
      * The engine the factories above were built for (see #getDataSource), -1 before the first: they're built again for another (e.g. the
@@ -130,7 +136,7 @@ public class ExoMediaSourceFactory {
     static {
         // The SABR init answer kept whole while new connections are slow: its connection is the first media chunk's then (see
         // AdaptiveReadTimeout#isConnectSlow)
-        SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isConnectSlow);
+        SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isInitReadToEnd);
         // Why a session a crawl cut asked for wasn't swapped in, told with that cut (see FormatAttempts#onSessionRenewalFailed): from
         // the thread its answer came on to the player's
         SabrManifest.setSessionRenewalListener(reason -> Utils.post(() -> FormatAttempts.onSessionRenewalFailed(reason)));
@@ -203,13 +209,12 @@ public class ExoMediaSourceFactory {
     }
 
     /**
-     * The engine of the player's connections: the one chosen in the settings, unless it can't be, or a video's SABR response asked for
-     * OkHttp (see NetworkEngineFallback). IPv6 doesn't connect: only OkHttp can leave it out, the saved engine is used again after a
-     * restart.
+     * The engine of the player's connections: the one of the settings (see Utils#getPlayerDataSource), unless a video's SABR response
+     * asked for OkHttp (see NetworkEngineFallback). IPv6 that doesn't connect doesn't change it: that's for the app's own requests, and
+     * for the player's while OkHttp is its engine (see OkHttpManager#isIpv6Disabled).
      */
     private int getDataSource() {
-        return OkHttpManager.isIpv6Disabled() || NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
-                : PlayerTweaksData.instance(mContext).getPlayerDataSource();
+        return NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : Utils.getPlayerDataSource(mContext);
     }
 
     /**
@@ -292,7 +297,11 @@ public class ExoMediaSourceFactory {
                 }
                 return dashSource;
             case C.TYPE_HLS:
-                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(uri);
+                // A refused segment or playlist (HTTP 401 or 403) isn't asked for again, as DASH's isn't: the default's three more tries
+                // held the start 3-6 s before the next client was asked
+                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory())
+                        .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
+                        .createMediaSource(uri);
                 if (mTrackErrorFixer != null) {
                     hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -300,6 +309,7 @@ public class ExoMediaSourceFactory {
             case C.TYPE_OTHER:
                 ExtractorMediaSource extractorSource = new ExtractorMediaSource.Factory(getMediaDataSourceFactory())
                         .setExtractorsFactory(new DefaultExtractorsFactory())
+                        .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy()) // as HLS's
                         .createMediaSource(uri);
                 if (mTrackErrorFixer != null) {
                     extractorSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
@@ -321,6 +331,7 @@ public class ExoMediaSourceFactory {
         // while the video plays
         if (formatInfo.getVideoId() != null) {
             manifest.setSessionRefresher(new SabrSessionRefresher(formatInfo.getVideoId(), mStreamsRefreshListener));
+            manifest.setDirectUrls(new SabrDirectUrlFetcher(formatInfo.getVideoId()));
         }
 
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
@@ -572,6 +583,9 @@ public class ExoMediaSourceFactory {
     public void release() {
         mMediaDataSourceFactory = null;
         mSabrMediaDataSourceFactory = null;
+        mSabrPrefetchDataSourceFactory = null;
+        mSabrPieceDataSourceFactory = null;
+        mSabrWarmingDataSourceFactory = null;
         mDashMediaDataSourceFactory = null;
         mBuiltDataSource = -1;
         mBuiltEngine = null;
@@ -584,7 +598,8 @@ public class ExoMediaSourceFactory {
 
     @NonNull
     private SabrChunkSource.Factory getSabrChunkSourceFactory() {
-        return new DefaultSabrChunkSource.Factory(getSabrMediaDataSourceFactory(), MAX_SEGMENTS_PER_LOAD);
+        return new DefaultSabrChunkSource.Factory(getSabrMediaDataSourceFactory(), getSabrPrefetchDataSourceFactory(),
+                getSabrPieceDataSourceFactory(), getSabrWarmingDataSourceFactory(), LoadsInFlight::track, MAX_SEGMENTS_PER_LOAD);
     }
 
     @NonNull
@@ -615,6 +630,59 @@ public class ExoMediaSourceFactory {
         }
 
         return mSabrMediaDataSourceFactory;
+    }
+
+    /**
+     * Of what's asked for ahead of a video over SABR (see SabrVodPrefetcher). Always OkHttp: it opens a connection for each response
+     * (HTTP/1.1, see OkHttpCommons#fixStreamResetError). Cronet has them all share one (HTTP/3), and on a TV what was asked for ahead took
+     * from the player's own there (yuliskov/SmartTube #6700, 2026-12-20). None of the player's own listeners: no load waits for its
+     * connections, and a Cronet player's lookups and connects aren't OkHttp's.
+     */
+    private DataSource.Factory getSabrPrefetchDataSourceFactory() {
+        if (mSabrPrefetchDataSourceFactory == null) {
+            mSabrPrefetchDataSourceFactory = buildSabrPrefetchDataSourceFactory(SABR_READ_TIMEOUT_MS);
+        }
+
+        return mSabrPrefetchDataSourceFactory;
+    }
+
+    /**
+     * Of what a video's edge has cached already, read by its direct URL (see SabrDirectSegment): its bytes come within 100 ms. One that
+     * brings none for so long stands still, for up to 9 s (2026-12-24), and the other edge may have them. As long as the player's own on a
+     * path whose answers take longer (2-3 s on the China paths, see AdaptiveReadTimeout): each piece would time out there.
+     */
+    private DataSource.Factory getSabrPieceDataSourceFactory() {
+        if (mSabrPieceDataSourceFactory == null) {
+            DataSource.Factory shortFactory = buildSabrPrefetchDataSourceFactory(SABR_PIECE_TIMEOUT_MS);
+            DataSource.Factory longFactory = getSabrPrefetchDataSourceFactory();
+            mSabrPieceDataSourceFactory = () -> (AdaptiveReadTimeout.getInitRetryMs(SABR_PIECE_TIMEOUT_MS) > SABR_PIECE_TIMEOUT_MS
+                    ? longFactory : shortFactory).createDataSource();
+        }
+
+        return mSabrPieceDataSourceFactory;
+    }
+
+    /**
+     * Of what a video's edge is made to cache (see SabrCacheWarmer): a block took up to 31 s to come (2026-12-23), asked for again it
+     * comes no sooner, and nothing waits for the answer itself
+     */
+    private DataSource.Factory getSabrWarmingDataSourceFactory() {
+        if (mSabrWarmingDataSourceFactory == null) {
+            mSabrWarmingDataSourceFactory = buildSabrPrefetchDataSourceFactory(SABR_WARMING_TIMEOUT_MS);
+        }
+
+        return mSabrWarmingDataSourceFactory;
+    }
+
+    private static DataSource.Factory buildSabrPrefetchDataSourceFactory(int readTimeoutMs) {
+        OkHttpClient client = keepAddressOrder(OkHttpManager.instance().getClient().newBuilder())
+                .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
+                .build();
+        // A segment read by its direct URL is, on its load's thread (see SabrDirectSegment): a seek ends it
+        OkHttpDataSourceFactory dataSourceFactory = new OkHttpDataSourceFactory(new CancelableCalls(client), USER_AGENT);
+        addCommonHeaders(dataSourceFactory);
+
+        return dataSourceFactory;
     }
 
     /**

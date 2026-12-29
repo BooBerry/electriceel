@@ -80,6 +80,11 @@ public class AppPreferenceManager {
         bindRequiredSwitch(category, pref);
         bindDisabledSwitch(category, pref);
 
+        // Nothing to pick in it, as the modern page greys it out (see ModernDialogPageView#createRows)
+        if (pref != null && category.isLocked()) {
+            pref.setEnabled(false);
+        }
+
         if (pref != null) {
             mBuilt.put(category, pref);
         }

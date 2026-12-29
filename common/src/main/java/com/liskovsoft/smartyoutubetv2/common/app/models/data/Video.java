@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.Collaborator;
@@ -53,11 +54,24 @@ public final class Video {
     public String title;
     public String deArrowTitle;
     /**
-     * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
+     * The title as its channel wrote it, untranslated (see UnlocalizedTitleManager). DeArrow's title goes before it.
      */
     public String unlocalizedTitle;
+    /**
+     * As unlocalizedTitle, of the video the card of a mix or a playlist plays: the player shows it, the card keeps its own title
+     */
+    public String unlocalizedVideoTitle;
     public CharSequence secondTitle;
+    /**
+     * The channel the second title starts with, null when it doesn't or it isn't known, e.g. a card kept from an earlier run (see
+     * MediaItem.getSecondTitleChannel)
+     */
+    public String secondTitleChannel;
     private String metadataTitle;
+    /**
+     * The metadataTitle says why the video doesn't play, or when it will (see sync(MediaItemFormatInfo)): no title goes before it
+     */
+    private boolean isMetadataTitleReason;
     private CharSequence metadataSecondTitle;
     public String description;
     public String howThisWasMade; // YouTube's section of the description, e.g. "Made with AI" (see MediaItemMetadata)
@@ -149,16 +163,16 @@ public final class Video {
     public String subscriberCount;
     public float volume = 1.0f;
     public boolean deArrowProcessed;
-    /**
-     * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
-     */
-    public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
     public String searchQuery;
     private int startSegmentNum;
     private long liveDurationMs = -1;
     private long durationMs = -1;
+    /**
+     * When its position was told (see getPositionMs): with the video, but for a home screen card's (see setProgress)
+     */
+    private long positionTimeMs = timestamp;
     private WeakReference<VideoGroup> group; // Memory leak fix. Used to get next page when scrolling.
     public List<NotificationState> notificationStates;
     /**
@@ -200,6 +214,7 @@ public final class Video {
         video.id = item.getId();
         video.title = item.getTitle();
         video.secondTitle = item.getSecondTitle();
+        video.secondTitleChannel = item.getSecondTitleChannel();
         video.category = item.getContentType();
         video.itemType = item.getType();
         video.videoId = item.getVideoId();
@@ -242,6 +257,7 @@ public final class Video {
         video.category = item.category;
         video.itemType = item.itemType;
         video.secondTitle = item.secondTitle;
+        video.secondTitleChannel = item.secondTitleChannel;
         video.videoId = item.videoId;
         video.channelId = item.channelId;
         video.channelHandle = item.channelHandle;
@@ -439,7 +455,12 @@ public final class Video {
     }
 
     public String getTitleFull() {
-        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : metadataTitle != null ? metadataTitle : title;
+        if (isMetadataTitleReason && metadataTitle != null) {
+            return metadataTitle;
+        }
+
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle :
+                unlocalizedVideoTitle != null ? unlocalizedVideoTitle : metadataTitle != null ? metadataTitle : title;
     }
 
     public CharSequence getSecondTitle() {
@@ -964,6 +985,7 @@ public final class Video {
         boolean keepExistingTitle = metadataTitle != null && (isUnplayable || isUpcoming);
         if (!keepExistingTitle) {
             metadataTitle = metadata.getTitle();
+            isMetadataTitleReason = false;
         }
         metadataSecondTitle = metadata.getSecondTitle();
         // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
@@ -1029,6 +1051,7 @@ public final class Video {
     public void syncUnplayable(@Nullable String reason) {
         if (reason != null) {
             metadataTitle = reason;
+            isMetadataTitleReason = true;
         }
 
         isUnplayable = true;
@@ -1042,6 +1065,7 @@ public final class Video {
         // The reason is the title only of what won't play: one that plays may still carry a reason, e.g. "OK" (SmartTube #6675)
         boolean playable = formatInfo.containsMedia() && !formatInfo.isUnplayable();
         metadataTitle = playable ? null : formatInfo.getPlayabilityReason();
+        isMetadataTitleReason = metadataTitle != null;
 
         isLive = formatInfo.isLive();
         if (isLive) {
@@ -1087,8 +1111,12 @@ public final class Video {
         video.playlistIndex = playlistIndex;
         video.channelId = channelId;
         video.title = title;
+        video.unlocalizedTitle = unlocalizedTitle;
+        video.unlocalizedVideoTitle = unlocalizedVideoTitle;
         video.metadataTitle = metadataTitle;
+        video.isMetadataTitleReason = isMetadataTitleReason;
         video.secondTitle = secondTitle;
+        video.secondTitleChannel = secondTitleChannel;
         video.metadataSecondTitle = metadataSecondTitle;
         video.percentWatched = percentWatched;
         video.cardImageUrl = cardImageUrl;
@@ -1216,6 +1244,20 @@ public final class Video {
         }
 
         return getPositionFromPercentWatched();
+    }
+
+    public long getPositionTimeMs() {
+        return positionTimeMs;
+    }
+
+    /**
+     * Of a home screen card the video is opened from: as old as the card
+     */
+    public void setProgress(ClipProgress progress) {
+        percentWatched = progress.percentWatched;
+        startTimeSeconds = progress.startTimeSeconds;
+        durationMs = progress.durationMs;
+        positionTimeMs = progress.timeMs;
     }
 
     private long getPositionFromPercentWatched() {
