@@ -778,6 +778,11 @@ public class SearchSupportFragment extends Fragment {
             return;
         }
 
+        // MOD: opened again while the results loaded, the keyboard doesn't close by itself when the focus leaves the field
+        if (mSearchTextEditor.hasFocus()) {
+            Helpers.hideKeyboard(getContext(), mSearchTextEditor);
+        }
+
         // MOD: hide kbd on back properly
         if (mRowsSupportFragment.getVerticalGridView().requestFocus()) {
             mStatus &= ~RESULTS_CHANGED;

@@ -83,6 +83,10 @@ public final class HomeLoads {
      */
     public static final String WAIT_NEXT_PAGES = "next_pages";
     /**
+     * The titles of the cards as their channels wrote them, once the short rows have their next pages (see TitleHold)
+     */
+    public static final String WAIT_UNLOCALIZED_TITLES = "unlocalized_titles";
+    /**
      * YouTube's own first page, when Home has rows of the user's or another order (see HomeRowOrderer): a row waits for the ones before it
      */
     public static final String WAIT_YOUTUBE_PAGE = "youtube_page";

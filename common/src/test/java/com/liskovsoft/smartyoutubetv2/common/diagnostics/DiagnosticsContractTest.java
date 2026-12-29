@@ -38,6 +38,7 @@ import org.robolectric.annotation.Config;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -524,6 +525,27 @@ public class DiagnosticsContractTest {
                 toSet(wait.getJSONObject("by").getJSONArray("enum")));
         assertEquals(new HashSet<>(Arrays.asList(Plays.NEXT_WAIT_OPENED, Plays.NEXT_WAIT_GAVE_UP, Plays.NEXT_WAIT_NONE, Plays.NEXT_WAIT_ROW)),
                 toSet(wait.getJSONObject("outcome").getJSONArray("enum")));
+    }
+
+    /**
+     * Each wait of a load of Home the schema has is one the app times, and the other way round. All of them, so one added to the app
+     * alone fails.
+     */
+    @Test
+    public void theSchemasHomeWaitsAreTheApps() throws Exception {
+        JSONArray names = readSchema().getJSONObject("properties").getJSONObject("homeLoads").getJSONObject("items")
+                .getJSONObject("properties").getJSONObject("waits").getJSONObject("items").getJSONObject("properties")
+                .getJSONObject("name").getJSONArray("enum");
+        Set<String> appNames = new HashSet<>();
+
+        for (Field field : HomeLoads.class.getFields()) {
+            if (field.getName().startsWith("WAIT_")) {
+                appNames.add((String) field.get(null));
+            }
+        }
+
+        assertTrue(appNames.contains(HomeLoads.WAIT_UNLOCALIZED_TITLES));
+        assertEquals(appNames, toSet(names));
     }
 
     private static Set<String> toSet(JSONArray values) throws Exception {

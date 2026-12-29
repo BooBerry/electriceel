@@ -1,0 +1,82 @@
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: 'com.android.application'
+
+/**
+ * Electric Eel Bridge: a small app that takes the package name of the YouTube app and hands everything sent to it to Electric Eel
+ * (see BridgeActivity). One flavor per YouTube package it replaces. The app downloads the release APKs from the "latest" release
+ * (ATVBridgePresenter, AmazonBridgePresenter), where scripts/release-bridge.sh puts them.
+ */
+
+// Signed with the app's key, so the app can tell its own bridge from another one (BridgePresenter#isOldApkInstalled)
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace 'org.cygnusx1.electriceel.bridge'
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_24
+        targetCompatibility JavaVersion.VERSION_24
+    }
+
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion project.properties.minSdkVersion // nothing to forward to below the app's own
+        targetSdkVersion project.properties.targetSdkVersion
+        // Its own sequence, not the app's. Only goes up: a lower one won't install over the last.
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                // Relative to this module, which is as deep as smarttubetv, so it's the same file the app is signed with
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        // Under another package, so it installs next to the real YouTube and can be tried with "am start -n" on any device.
+        // Only the release build takes YouTube's place.
+        debug {
+            applicationIdSuffix ".test"
+
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    lintOptions {
+        abortOnError true
+    }
+
+    flavorDimensions "target"
+
+    productFlavors {
+        // Android TV and Google TV
+        androidtv {
+            dimension "target"
+            applicationId "com.google.android.youtube.tv"
+        }
+        // Fire TV
+        firetv {
+            dimension "target"
+            applicationId "com.amazon.firetv.youtube"
+        }
+    }
+}

@@ -279,7 +279,11 @@ public class MediaServiceManager implements OnAccountChange {
         }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
-        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null, lateLookups)
+        Observable<List<MediaGroup>> resolved = isShown ?
+                HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null, lateLookups) :
+                HiddenVideoResolver.resolveGroupsWithoutTitles(GlobalPreferences.context(), observable, null, lateLookups, null);
+
+        mRowsAction = resolved
                 .subscribe(
                         onMediaGroupList::onMediaGroupList,
                         error -> {

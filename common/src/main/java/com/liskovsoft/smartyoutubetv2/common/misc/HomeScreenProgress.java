@@ -17,7 +17,7 @@ import java.util.Map.Entry;
 
 /**
  * Where the videos were left, for their cards on the launcher's home screen: shown as the player is left (see show), not once the
- * channels are updated, up to 15 minutes later. On the main thread.
+ * channels are updated, when YouTube may still tell the older place. On the main thread.
  */
 public final class HomeScreenProgress {
     /**

@@ -107,7 +107,13 @@ public final class ErrorMessages {
      * @param httpCode the server's answer, -1 or 0 when none came
      */
     public static String describe(@Nullable Throwable error, @Nullable String url, int httpCode) {
-        String host = hostOf(url);
+        return describeOfHost(error, hostOf(url), httpCode);
+    }
+
+    /**
+     * As #describe(Throwable, String, int), where the server is known to be another than the URL's: a redirect led to it
+     */
+    public static String describeOfHost(@Nullable Throwable error, @Nullable String host, int httpCode) {
         // Whose certificate answered, when it isn't the server's (see ConnectionErrors#describeForPerson)
         String connection = ConnectionErrors.describeForPerson(error);
 
@@ -119,9 +125,13 @@ public final class ErrorMessages {
             return RetrofitHelper.withHost("HTTP " + httpCode, host);
         }
 
-        String described = error != null ? textOf(error) : (httpCode > 0 ? "HTTP " + httpCode : "no answer");
+        // The network's, not one ConnectionErrors names (e.g. a proxy that closed the connection): the exception that carries it has the
+        // URL the request began at, another server's after a redirect
+        Throwable cause = error != null && error.getCause() instanceof IOException ? error.getCause() : error;
+        String described = cause != null ? textOf(cause) : (httpCode > 0 ? "HTTP " + httpCode : "no answer");
 
-        return RetrofitHelper.withHost(described, host);
+        // Some name it already, e.g. an apk's range refused: "HTTP 429 (release-assets.githubusercontent.com)"
+        return host != null && described.endsWith("(" + host + ")") ? described : RetrofitHelper.withHost(described, host);
     }
 
     /**

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Electric Eel Bridge</string>
+    <string name="app_missing">Electric Eel is not installed</string>
+    <string name="app_cannot_open">Electric Eel could not be opened</string>
+</resources>

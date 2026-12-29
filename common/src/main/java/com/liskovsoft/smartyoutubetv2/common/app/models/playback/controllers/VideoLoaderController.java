@@ -48,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.UnlocalizedTitleManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -193,6 +194,10 @@ public class VideoLoaderController extends BasePlayerController {
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
      */
     private Disposable mRefreshStreamsAction;
+    /**
+     * The title of the video playing, looked up (see showUnlocalizedTitle)
+     */
+    private Disposable mTitleAction;
     /**
      * Fetched while the engine starts (see prefetchFormatInfo), for the video in mPrefetchVideoId
      */
@@ -532,6 +537,7 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         disposeActions();
+        RxHelper.disposeActions(mTitleAction);
         mUpcomingCountdown.stop();
         // The player closed (or restarts): the cards' fetches ahead go on
         sNextPrefetchVideoId = null;
@@ -931,10 +937,34 @@ public class VideoLoaderController extends BasePlayerController {
                 mPlaylist.setCurrent(item);
             }
 
+            // Before the player shows it: e.g. YouTube's next video, a link or a cast has no card that had it looked up
+            UnlocalizedTitleManager.addKnownTitle(item);
             getPlayer().setVideo(item);
+            showUnlocalizedTitle(item);
             getPlayer().resetPlayerState();
             loadFormatInfo(item);
         }
+    }
+
+    /**
+     * The title as its channel wrote it when it isn't known yet, with the Unlocalized video titles option (see UnlocalizedTitleManager).
+     * It's asked before the formats, so it's usually there before the metadata, which has the translated one.
+     */
+    private void showUnlocalizedTitle(Video item) {
+        RxHelper.disposeActions(mTitleAction);
+
+        // A card's preview has no title
+        if (isEmbedPlayer() || getContext() == null) {
+            return;
+        }
+
+        mTitleAction = UnlocalizedTitleManager.instance(getContext()).followFirst(item).subscribe(
+                video -> {
+                    if (getPlayer() != null && getVideo() == video) {
+                        getPlayer().setVideo(video);
+                    }
+                },
+                error -> Log.e(TAG, "Can't show the unlocalized title: %s", error.getMessage()));
     }
 
     /**
@@ -3597,7 +3627,7 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        getPlayer().setNextTitle(mSuggestionsController.getNext());
+        mSuggestionsController.showNextTitle(mSuggestionsController.getNext());
         prefetchNextIfNeeded();
     }
 

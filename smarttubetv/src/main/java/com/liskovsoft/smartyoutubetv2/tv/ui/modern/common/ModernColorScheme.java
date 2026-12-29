@@ -294,6 +294,8 @@ public final class ModernColorScheme {
                 return R.style.ThemeOverlay_Modern_Scheme_Oled_Blue;
             case 8:
                 return R.style.ThemeOverlay_Modern_Scheme_ElectricBlue;
+            case 47:
+                return R.style.ThemeOverlay_Modern_Scheme_Oled_Black;
             // The gradients (GradientThemes, modern_schemes_gradient.xml)
             case 20:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_Sunset;
@@ -605,7 +607,7 @@ public final class ModernColorScheme {
     /**
      * The flat schemes (MainUIData.ColorScheme ids, their order in the settings)
      */
-    private static final int[] FLAT_SCHEMES = {8, 0, 4, 2, 1, 3, 5, 6, 7};
+    private static final int[] FLAT_SCHEMES = {8, 0, 4, 2, 1, 3, 5, 6, 7, 47};
     /**
      * The hue where red begins, the rainbow's start (see rainbowOrder): between the pink of the 340° hue step and the red of
      * the 350° one

@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.CardSelection;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeFreshness;
 import com.liskovsoft.smartyoutubetv2.common.misc.HomeRowOrderer;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
@@ -65,6 +66,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.TitleHold;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DuplicatesData;
@@ -168,6 +170,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     // (see onBlockedChannelsFound)
     private List<Video> mBlockedChannels;
     private long mLastUpdateTimeMs = -1;
+    // How long YouTube says Home keeps, of its last load (see refreshIfNeeded), 0 when it doesn't say
+    private volatile long mHomeMaxAgeMs;
+    // When the account last changed something (see ContentService#getLastChangeTimeMs) as the screen was left, and whether a dialog was
+    // opened over it then (see refreshIfNeeded)
+    private long mChangeTimeAtPauseMs;
+    private boolean mIsPausedForDialog;
+    // The account changed something while Home was away since it was loaded: it's loaded again the next time it's shown after the
+    // player or another screen (see refreshIfNeeded)
+    private boolean mIsChangeKept;
     // The cards of the grid of the section shown, all its pages (see updateVideoGrid), not the results of a search of it
     private WeakReference<VideoGroup> mGridGroup = new WeakReference<>(null);
     // The search of the section shown, History, Subscriptions, Watch later or My videos (see searchSection): the query whose results are
@@ -275,6 +286,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewPaused();
 
         mIsViewPaused = true;
+        mChangeTimeAtPauseMs = getContentService().getLastChangeTimeMs();
+        mIsPausedForDialog = AppDialogPresenter.instance(getContext()).isDialogShown();
 
         if (mHomeLoad != null) {
             mHomeLoad.onPaused();
@@ -308,8 +321,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         MediaServiceManager.instance().warmUpPlaybackIfExpired();
     }
 
+    /**
+     * Home is loaded again as it's shown once it's outdated (see HomeFreshness): older than YouTube says it keeps, or the account has
+     * changed something while it was away (a watch, a like, a subscription, a "Not interested"). A change made from a dialog over it
+     * waits for the next time it's shown after the player or another screen: loaded again as the dialog closes, it would leave the
+     * card the dialog was opened from for the top of Home (a "Not interested" after another while going down a row).<br/>
+     * Only what changed while it was away: the player's last report of the watch may come after Home is back, and would load it
+     * again the next time it's shown. A change is kept until Home is loaded: not loaded again as it's shown (youtube.com didn't
+     * answer), it is the next time.
+     */
     private void refreshIfNeeded() {
-        if (getView() == null || !isHomeSection() || mLastUpdateTimeMs == -1 || System.currentTimeMillis() - mLastUpdateTimeMs < 3 * 60 * 60 * 1_000) {
+        if (getView() == null || !isHomeSection()) {
+            return;
+        }
+
+        if (getContentService().getLastChangeTimeMs() > mChangeTimeAtPauseMs) {
+            mIsChangeKept = true;
+        }
+
+        if (!HomeFreshness.isOutdated(mLastUpdateTimeMs, mHomeMaxAgeMs, mIsChangeKept && !mIsPausedForDialog, System.currentTimeMillis())) {
             return;
         }
 
@@ -431,7 +461,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      * As YouTube sends them while that's YouTube's order and nothing is added.
      */
     private Observable<List<MediaGroup>> createHomeObserve() {
-        Observable<List<MediaGroup>> youTubeRows = getContentService().getHomeObserve();
+        // How long YouTube says they keep, of each load (see refreshIfNeeded)
+        Observable<List<MediaGroup>> youTubeRows = getContentService().getHomeObserve()
+                .doOnSubscribe(disposable -> mHomeMaxAgeMs = 0)
+                .doOnNext(groups -> {
+                    if (mHomeMaxAgeMs == 0) {
+                        mHomeMaxAgeMs = HomeFreshness.getMaxAgeMs(groups);
+                    }
+                });
         HomeRowsData homeRowsData = HomeRowsData.instance(getContext());
 
         return Observable.defer(() -> {
@@ -1529,9 +1566,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Observable<MediaGroup> page = lastPage != null ? getContentService().continueGroupObserve(lastPage) :
                 getGridObservable(results.section.getId());
 
-        // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
-        mSearchAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(page),
-                        results.section, mSearchLateLookups)
+        // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched. Only the
+        // ones found are shown, and get their titles then (see showSectionResults).
+        mSearchAction = HiddenVideoResolver.resolveGroupWithoutTitles(getContext(),
+                        VideoCategoryManager.instance(getContext()).resolveGroup(page), results.section, mSearchLateLookups)
                 .subscribe(
                         mediaGroup -> {
                             int from = sectionSearch.size();
@@ -1706,6 +1744,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void updateRefreshTime() {
         mLastUpdateTimeMs = System.currentTimeMillis();
+        mIsChangeKept = false;
     }
 
     private void updateCurrentSection() {
@@ -1893,16 +1932,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         DuplicateFilter duplicateFilter = DuplicatesData.instance(getContext()).isSectionEnabled(section.getId()) ? new DuplicateFilter() : null;
 
         mStartingHomeLoad = homeLoad;
-        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(),
+        Disposable updateAction = HiddenVideoResolver.resolveGroupsWithoutTitles(getContext(),
                         VideoCategoryManager.instance(getContext()).resolveGroups(pages, homeLoad), section, mLateLookups, homeLoad)
+                .map(mediaGroups -> {
+                    // Before their titles are looked up
+                    filterHomeIfNeeded(mediaGroups);
+
+                    // From now on, not once the rows before are filled
+                    return TitleHold.begin(getContext(), mediaGroups, section, mLateLookups, homeLoad);
+                })
                 // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
                 // kept as they are (see isHiddenRow).
-                .concatMap(mediaGroups -> {
+                .concatMap(titles -> {
+                    List<MediaGroup> mediaGroups = titles.getPage();
                     List<VideoGroup> rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter);
 
                     return HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_NEXT_PAGES,
-                            MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows), this::continueGroupObserve))
-                            .map(filled -> rows);
+                            MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows),
+                                    row -> fillRowObserve(row, titles)))
+                            .concatMap(filled -> titles.hold(rows));
                 })
                 .subscribe(
                         videoGroups -> {
@@ -1966,8 +2014,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private List<VideoGroup> createRowGroups(BrowseSection section, List<MediaGroup> mediaGroups, AtomicInteger groupIndex,
                                              AtomicBoolean isTopRowPending, DuplicateFilter duplicateFilter) {
         List<VideoGroup> result = new ArrayList<>();
-
-        filterHomeIfNeeded(mediaGroups);
 
         for (MediaGroup mediaGroup : mediaGroups) {
             // Its items all left out by Hide content are kept, to show when it changes (see MediaGroup.getAllMediaItems)
@@ -2258,6 +2304,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return HiddenVideoResolver.resolveGroup(getContext(),
                 VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(mediaGroup)), group.getSection(),
                 mLateLookups);
+    }
+
+    /**
+     * As {@link #continueGroupObserve}, of a row that isn't shown yet: held for the titles with its other pages
+     */
+    private Observable<MediaGroup> fillRowObserve(VideoGroup row, TitleHold titles) {
+        return HiddenVideoResolver.resolveGroupWithoutTitles(getContext(),
+                VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(row.getMediaGroup())),
+                row.getSection(), mLateLookups)
+                .doOnNext(titles::addNextPage);
     }
 
     private void authCheck(boolean check, Runnable callback) {

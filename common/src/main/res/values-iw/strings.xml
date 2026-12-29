@@ -1286,7 +1286,13 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_time_stretching_desc">אפשרות זו שומרת על קול טבעי כאשר משנים מהירות. תיתכן ירידה משמעותית בביצועים במכשירים מסוימים.</string>
     <string name="queue_respects_playback_mode">תור המכבד את מצב ההפעלה</string>
     <string name="ignore_short_segments">התעלמות ממקטעים קצרים</string>
+    <string name="settings_bridge">מגשר</string>
     <string name="install_bridge">התקנת מגשר טלוויזיית אנדרואיד/אמזון</string>
+    <string name="bridge_built_in_title">YouTube מובנה במכשיר הזה</string>
+    <string name="bridge_built_in_desc">Android לא מאפשרת לאפליקציה אחרת לתפוס את מקומה של YouTube במכשיר הזה, ולכן אי אפשר להתקין את המגשר. כדי לשלוח סרטונים מטלפון, יש לצמד אותו תחת \"שליטה מרחוק\". כדי שכפתור YouTube בשלט יפתח את האפליקציה הזו, יש להשתמש באפליקציה למיפוי מחדש של כפתורים כמו tvQuickActions או Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">לא ניתן היה להסיר את החבילה %s</string>
+    <string name="bridge_download_failed">לא ניתן היה להוריד את המגשר</string>
+    <string name="bridge_no_launcher">אי אפשר להתקין את המגשר: לא נמצא במכשיר הזה משגר Android TV נתמך</string>
     <string name="fix_empty_subs_and_channels">תיקון מינויים וערוצים ריקים</string>
     <string name="local_backup_not_supported">גיבוי אוטומטי בטלוויזיית אנדרואיד 11+ אינו נתמך בשל הגבלות מערכת. יש להשתמש ב-GDrive במקום.</string>
     <string name="rounded_card_corners">פינות כרטיס מעוגלות</string>
@@ -1297,6 +1303,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="unhide">ביטול הסתרה</string>
     <string name="unhide_channel_pages">דפי ערוצים</string>
     <string name="color_scheme_dark_blue_oled">כחול כהה (OLED)</string>
+    <string name="color_scheme_black">שחור</string>
     <string name="color_scheme_electric_blue">כחול חשמלי</string>
     <string name="color_scheme_sunset">שקיעה</string>
     <string name="color_scheme_chroma_glow">זוהר כרומטי</string>

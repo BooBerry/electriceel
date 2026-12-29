@@ -59,6 +59,11 @@
     <color name="scheme_electric_blue_shelf_background_dark">#060F30</color>
     <color name="scheme_electric_blue_card_background_dark">#000000</color>
 
+    <!-- Black color scheme -->
+    <color name="scheme_black">#000000</color>
+    <!-- What's buffered on the seek bar: between its track (Color.GRAY) and the light grey of what's played -->
+    <color name="scheme_black_progress_secondary">#B6B6B6</color>
+
     <!-- Vineyard -->
     <color name="black_87pc">#77000000</color>
     <color name="primary_dark">#00796B</color>

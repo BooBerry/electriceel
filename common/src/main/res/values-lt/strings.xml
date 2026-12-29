@@ -1213,6 +1213,7 @@
     <string name="color_scheme_blue">Mėlyna</string>
     <string name="color_scheme_dark_blue">Tamsiai mėlyna</string>
     <string name="color_scheme_dark_blue_oled">Tamsiai mėlyna (OLED)</string>
+    <string name="color_scheme_black">Juoda</string>
     <string name="color_scheme_electric_blue">Elektrinė mėlyna</string>
     <string name="color_scheme_sunset">Saulėlydis</string>
     <string name="color_scheme_chroma_glow">Chromatinis švytėjimas</string>
@@ -1392,7 +1393,13 @@
     <string name="player_time_stretching_desc">Išlaiko natūralų balsą keičiant greitį. Kai kuriuose įrenginiuose gali ženkliai sumažinti našumą.</string>
     <string name="queue_respects_playback_mode">Eilė atsižvelgia į atkūrimo režimą</string>
     <string name="ignore_short_segments">Ignoruoti trumpus segmentus</string>
+    <string name="settings_bridge">Tiltas</string>
     <string name="install_bridge">Įdiegti ATV/Amazon tiltą</string>
+    <string name="bridge_built_in_title">YouTube yra įdiegta šiame įrenginyje</string>
+    <string name="bridge_built_in_desc">Android neleidžia kitai programai šiame įrenginyje užimti YouTube vietos, todėl tilto įdiegti negalima. Norėdami siųsti vaizdo įrašus iš telefono, susiekite jį skiltyje Nuotolinis valdymas. Kad nuotolinio valdymo pulto YouTube mygtukas atidarytų šią programą, naudokite mygtukų perskyrimo programą, pvz., tvQuickActions arba Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Nepavyko pašalinti paketo %s</string>
+    <string name="bridge_download_failed">Nepavyko atsisiųsti tilto</string>
+    <string name="bridge_no_launcher">Tilto įdiegti negalima: šiame įrenginyje nerasta palaikomos „Android TV“ paleidimo priemonės</string>
     <string name="fix_empty_subs_and_channels">Ištaisyti tuščias Prenumeratas ir Kanalus</string>
     <string name="local_backup_not_supported">Automatinė atsarginė kopija „Android TV 11+“ nepalaikoma dėl sistemos apribojimų. Vietoj to naudokite GDrive.</string>
     <string name="rounded_card_corners">Suapvalinti kortelių kampai</string>

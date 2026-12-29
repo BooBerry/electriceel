@@ -1277,7 +1277,13 @@
   </plurals>
   <string name="rounded_card_corners">Cantos arredondados do cartão</string>
   <string name="fix_empty_subs_and_channels">Corrigir inscrições e canais vazios </string>
+  <string name="settings_bridge">Bridge</string>
   <string name="install_bridge">Instale Bridge ATV/Amazon</string>
+  <string name="bridge_built_in_title">O YouTube vem integrado neste dispositivo</string>
+  <string name="bridge_built_in_desc">O Android não permite que outro app ocupe o lugar do YouTube neste dispositivo, então o Bridge não pode ser instalado. Para enviar vídeos de um celular, pareie-o em Transmissão. Para que o botão do YouTube do controle remoto abra este app, use um app de remapeamento de botões como o tvQuickActions ou o Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Não foi possível desinstalar o pacote %s</string>
+  <string name="bridge_download_failed">Não foi possível baixar o Bridge</string>
+  <string name="bridge_no_launcher">O Bridge não pode ser instalado: nenhuma tela de início do Android TV compatível foi encontrada neste dispositivo</string>
   <string name="queue_respects_playback_mode">A fila respeitará o modo de reprodução </string>
   <string name="ignore_short_segments">Ignorar segmentos curtos</string>
   <string name="player_time_stretching">Alongamento do tempo do áudio</string>
@@ -1304,6 +1310,7 @@
   <string name="unhide_channel_pages">Páginas de canal</string>
   <string name="sidebar_notification">Mostrar notificação na barra lateral</string>
   <string name="color_scheme_dark_blue_oled">Azul Escuro (OLED)</string>
+  <string name="color_scheme_black">Preto</string>
   <string name="color_scheme_electric_blue">Azul elétrico</string>
   <string name="color_scheme_sunset">Pôr do sol</string>
   <string name="color_scheme_chroma_glow">Brilho cromático</string>

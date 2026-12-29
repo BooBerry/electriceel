@@ -1337,6 +1337,7 @@
   <string name="play_as_regular_video">Reproducir como vídeo normal</string>
   <string name="sidebar_notification">Mostrar notificación en la barra lateral</string>
   <string name="color_scheme_dark_blue_oled">Azul oscuro (OLED)</string>
+  <string name="color_scheme_black">Negro</string>
   <string name="color_scheme_electric_blue">Azul eléctrico</string>
   <string name="color_scheme_sunset">Atardecer</string>
   <string name="color_scheme_chroma_glow">Brillo cromático</string>
@@ -1380,7 +1381,13 @@
   <string name="player_time_stretching_desc">Mantiene la voz natural al cambiar la velocidad. Puede reducir notablemente el rendimiento en algunos dispositivos.</string>
   <string name="queue_respects_playback_mode">La cola respeta el modo de reproducción</string>
   <string name="ignore_short_segments">Ignorar segmentos cortos</string>
+  <string name="settings_bridge">Puente</string>
   <string name="install_bridge">Instalar puente ATV/Amazon</string>
+  <string name="bridge_built_in_title">YouTube viene integrado en este dispositivo</string>
+  <string name="bridge_built_in_desc">Android no permite que otra aplicación ocupe el lugar de YouTube en este dispositivo, así que el puente no se puede instalar. Para enviar vídeos desde un teléfono, vincúlalo en Control remoto. Para que el botón de YouTube del mando abra esta aplicación, usa una aplicación para reasignar botones como tvQuickActions o Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">No se pudo desinstalar el paquete %s</string>
+  <string name="bridge_download_failed">No se pudo descargar el puente</string>
+  <string name="bridge_no_launcher">El puente no se puede instalar: no se encontró ningún launcher de Android TV compatible en este dispositivo</string>
   <string name="fix_empty_subs_and_channels">Reparar Suscripciones y Canales vacíos</string>
   <string name="local_backup_not_supported">La copia de seguridad automática no es compatible con Android TV 11 o superior debido a restricciones del sistema. Usa Google Drive en su lugar.</string>
   <string name="rounded_card_corners">Esquinas redondeadas de las tarjetas</string>

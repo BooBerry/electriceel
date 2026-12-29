@@ -1263,6 +1263,7 @@
     <string name="color_scheme_blue">Blue</string>
     <string name="color_scheme_dark_blue">Dark Blue</string>
     <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
+    <string name="color_scheme_black">Black</string>
     <string name="color_scheme_electric_blue">Electric Blue</string>
     <string name="color_scheme_sunset">Sunset</string>
     <string name="color_scheme_chroma_glow">Chroma Glow</string>
@@ -1442,7 +1443,13 @@
     <string name="player_time_stretching_desc">Keeps voice natural when changing speed. May significantly reduce performance on some devices.</string>
     <string name="queue_respects_playback_mode">Queue respects playback mode</string>
     <string name="ignore_short_segments">Ignore short segments</string>
+    <string name="settings_bridge">Bridge</string>
     <string name="install_bridge">Install ATV/Amazon bridge</string>
+    <string name="bridge_built_in_title">YouTube is built into this device</string>
+    <string name="bridge_built_in_desc">Android doesn\'t let another app take the place of YouTube on this device, so the bridge can\'t be installed. To send videos from a phone, pair it under Remote control. To make the remote\'s YouTube button open this app, use a button remapper such as tvQuickActions or Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">The package %s couldn\'t be uninstalled</string>
+    <string name="bridge_download_failed">Couldn\'t download the bridge</string>
+    <string name="bridge_no_launcher">The bridge can\'t be installed: no supported Android TV launcher was found on this device</string>
     <string name="fix_empty_subs_and_channels">Fix empty Subscriptions and Channels</string>
     <string name="local_backup_not_supported">Auto backup on Android TV 11+ is not supported due to system restrictions. Use GDrive instead.</string>
     <string name="rounded_card_corners">Rounded card corners</string>

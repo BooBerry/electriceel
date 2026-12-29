@@ -1147,6 +1147,7 @@
     <string name="color_scheme_blue">Modré</string>
     <string name="color_scheme_dark_blue">Tmavě modré</string>
     <string name="color_scheme_dark_blue_oled">Tmavě modré (OLED)</string>
+    <string name="color_scheme_black">Černé</string>
     <string name="color_scheme_electric_blue">Elektrická modrá</string>
     <string name="color_scheme_sunset">Západ slunce</string>
     <string name="color_scheme_chroma_glow">Chromatická zář</string>
@@ -1326,7 +1327,13 @@
     <string name="player_time_stretching_desc">Zachovává přirozený hlas i při změně rychlosti. Na některých zařízeních může výrazně snížit výkon.</string>
     <string name="queue_respects_playback_mode">Fronta respektuje režim přehrávání</string>
     <string name="ignore_short_segments">Ignorovat krátké segmenty</string>
+    <string name="settings_bridge">Most</string>
     <string name="install_bridge">Nainstalovat ATV/Amazon most</string>
+    <string name="bridge_built_in_title">YouTube je součástí tohoto zařízení</string>
+    <string name="bridge_built_in_desc">Android na tomto zařízení nedovolí jiné aplikaci zaujmout místo YouTube, takže most nelze nainstalovat. Chcete-li posílat videa z telefonu, spárujte ho v části Dálkové ovládání. Aby tlačítko YouTube na ovladači otevíralo tuto aplikaci, použijte aplikaci pro přemapování tlačítek, například tvQuickActions nebo Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Balíček %s se nepodařilo odinstalovat</string>
+    <string name="bridge_download_failed">Most se nepodařilo stáhnout</string>
+    <string name="bridge_no_launcher">Most nelze nainstalovat: na tomto zařízení nebyl nalezen podporovaný launcher Android TV</string>
     <string name="fix_empty_subs_and_channels">Oprava prázdných Odběrů a Kanálů</string>
     <string name="local_backup_not_supported">Automatické zálohování na Android TV 11+ není podporováno z důvodu systémových omezení. Použijte místo toho GDrive.</string>
     <string name="rounded_card_corners">Zaoblené rohy karet</string>

@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShortsDateManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.UnlocalizedTitleManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ViewsFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
@@ -666,8 +667,8 @@ public class VideoGroup {
      * read (e.g. a video watched, a channel blocked, a setting changed): the cards shown are the ones no filter hides, in their order,
      * and their marks follow the filters too. A duplicate stays hidden (see isDuplicate).
      * @param kept a video left as it is (e.g. the one the player still plays, see PlaybackPresenter): it neither shows nor goes
-     * @return the cards shown before and now whose marks changed, or that got their date (see addShortsDate), or null when no filter
-     * looks at the group (made of a list of cards)
+     * @return the cards shown before and now whose marks or titles changed (see UnlocalizedTitleManager), or that got their date (see
+     * addShortsDate), or null when no filter looks at the group (made of a list of cards)
      */
     public synchronized Set<Video> refilter(@Nullable Video kept) {
         if (mAllVideos == null || mVideos == null) {
@@ -693,10 +694,14 @@ public class VideoGroup {
                 boolean isDateAdded = video.isDateAdded;
                 // Looked up since the card was added (e.g. Shorts date turned on, see HiddenVideoResolver.resolveShown)
                 addShortsDate(video);
+                String title = video.getTitle();
+                // Found since, or the option changed: without it the titles are YouTube's again
+                UnlocalizedTitleManager.addKnownTitle(video);
                 clearMarks(video);
                 isShown = !isFiltered(video);
 
-                if (isShown && shown.contains(video) && (getMarks(video) != marks || video.isDateAdded != isDateAdded)) {
+                if (isShown && shown.contains(video) && (getMarks(video) != marks || video.isDateAdded != isDateAdded
+                        || !Helpers.equals(title, video.getTitle()))) {
                     marksChanged.add(video);
                 }
             }
@@ -907,6 +912,8 @@ public class VideoGroup {
         }
 
         addShortsDate(video);
+        // Before the filters too: the hidden words are looked for in the title shown (see hasHiddenKeyword)
+        UnlocalizedTitleManager.addKnownTitle(video);
 
         // Group position in multi-grid fragments
         video.groupPosition = mPosition;

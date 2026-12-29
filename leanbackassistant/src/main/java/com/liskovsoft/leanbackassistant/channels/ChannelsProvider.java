@@ -17,7 +17,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 import androidx.tvprovider.media.tv.Channel;
-import androidx.tvprovider.media.tv.Channel.Builder;
 import androidx.tvprovider.media.tv.ChannelLogoUtils;
 import androidx.tvprovider.media.tv.PreviewProgram;
 import androidx.tvprovider.media.tv.TvContractCompat;
@@ -42,9 +41,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -85,6 +88,24 @@ public class ChannelsProvider {
     private static final int PROGRAM_PICTURE_INDEX = 2;
     private static final int PROGRAM_POSITION_INDEX = 3;
     /**
+     * What a card shows and opens (see isShown). Not its COLUMN_INTERNAL_PROVIDER_ID: YouTube may tell another one for the same video.
+     */
+    private static final String[] CARD_COLUMNS = {
+            TvContractCompat.PreviewPrograms.COLUMN_INTENT_URI,
+            TvContractCompat.PreviewPrograms.COLUMN_TITLE,
+            TvContractCompat.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
+            TvContractCompat.PreviewPrograms.COLUMN_DURATION_MILLIS,
+            TvContractCompat.PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS,
+            TvContractCompat.PreviewPrograms.COLUMN_LIVE,
+            TvContractCompat.PreviewPrograms.COLUMN_POSTER_ART_URI,
+            TvContractCompat.PreviewPrograms.COLUMN_POSTER_ART_ASPECT_RATIO,
+            TvContractCompat.PreviewPrograms.COLUMN_PREVIEW_VIDEO_URI,
+            TvContractCompat.PreviewPrograms.COLUMN_WEIGHT};
+    /**
+     * Of CARD_COLUMNS: the card's place in its row, the highest first
+     */
+    private static final int CARD_WEIGHT_INDEX = CARD_COLUMNS.length - 1;
+    /**
      * The rows' cards, and the ones the user added to Play Next: the launcher copied each there once
      */
     private static final Uri[] CARDS_CONTENT_URIS = {PREVIEW_PROGRAMS_CONTENT_URI, TvContractCompat.WatchNextPrograms.CONTENT_URI};
@@ -92,6 +113,10 @@ public class ChannelsProvider {
      * A row's cards are read, deleted and published again at once, not while the ones of a video left are updated (see updateProgress)
      */
     private static final Object PROGRAMS_LOCK = new Object();
+    /**
+     * The channels as this process wrote them last, by their ids: written again, with their logos, only when they change
+     */
+    private static final Map<Long, ContentValues> sChannelValues = new ConcurrentHashMap<>();
 
     private ChannelsProvider() {
     }
@@ -108,13 +133,16 @@ public class ChannelsProvider {
      * @param channelId  identifies the channel to write the logo.
      * @param drawableId resource to write as the channel logo. This must be a bitmap and not, say
      *                   a vector drawable.
+     * @return false when it couldn't be
      */
     @WorkerThread
-    static private void writeChannelLogo(Context context, long channelId, @DrawableRes int drawableId) {
+    static private boolean writeChannelLogo(Context context, long channelId, @DrawableRes int drawableId) {
         if (channelId != -1 && drawableId != -1) {
             Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), drawableId);
-            ChannelLogoUtils.storeChannelLogo(context, channelId, bitmap);
+            return bitmap != null && ChannelLogoUtils.storeChannelLogo(context, channelId, bitmap);
         }
+
+        return true;
     }
 
     @WorkerThread
@@ -259,7 +287,7 @@ public class ChannelsProvider {
             Log.d(TAG, "Oops: channel already published. Doing update instead... publishedId: " + publishedId);
             updateChannel(context, playlist);
             //addClipsToChannel(context, publishedId, Helpers.isGoogleTVLauncher(context) || channel.isBrowsable() ? playlist.getClips() : Collections.emptyList());
-            addClipsToChannel(context, publishedId, playlist.getClips(), playlist.getAccountId());
+            updateClips(context, publishedId, playlist);
             return;
         }
 
@@ -270,7 +298,7 @@ public class ChannelsProvider {
             playlist.setPublishedId(channel.getId());
             updateChannel(context, playlist);
             //addClipsToChannel(context, channel.getId(), Helpers.isGoogleTVLauncher(context) || channel.isBrowsable() ? playlist.getClips() : Collections.emptyList());
-            addClipsToChannel(context, channel.getId(), playlist.getClips(), playlist.getAccountId());
+            updateClips(context, channel.getId(), playlist);
             return;
         }
 
@@ -280,18 +308,33 @@ public class ChannelsProvider {
 
         // The channels are disabled by default (don't populate to save resources)
         //addClipsToChannel(context, channelId, Collections.emptyList());
-        addClipsToChannel(context, channelId, playlist.getClips(), playlist.getAccountId());
+        updateClips(context, channelId, playlist);
+    }
+
+    private static void updateClips(Context context, long channelId, Playlist playlist) {
+        List<Clip> clips = playlist.getClips();
+
+        // Null: they aren't known (e.g. offline)
+        if (clips != null && clips.isEmpty() && playlist.isShownEmpty() && channelId != -1) {
+            Log.d(TAG, "The channel has no videos anymore: " + playlist.getName());
+
+            synchronized (PROGRAMS_LOCK) {
+                cleanupChannel(context, channelId);
+            }
+
+            return;
+        }
+
+        addClipsToChannel(context, channelId, clips, playlist.getAccountId());
     }
 
     private static long createChannel(Context context, Playlist playlist) {
-        Channel.Builder builder = createChannelBuilder(context, playlist);
+        ContentValues values = createChannelBuilder(context, playlist).build().toContentValues();
 
         Uri channelUri = null;
 
         try {
-            channelUri = context.getContentResolver().insert(
-                    Channels.CONTENT_URI,
-                    builder.build().toContentValues());
+            channelUri = context.getContentResolver().insert(Channels.CONTENT_URI, values);
         } catch (Exception e) { // channels not supported
             Log.e(TAG, e.getMessage());
             e.printStackTrace();
@@ -306,7 +349,10 @@ public class ChannelsProvider {
 
         playlist.setPublishedId(channelId);
 
-        writeChannelLogo(context, channelId, playlist.getLogoResId());
+        // Else the next update writes them again
+        if (writeChannelLogo(context, channelId, playlist.getLogoResId())) {
+            sChannelValues.put(channelId, values);
+        }
 
         // Google TV fix (no dialog to enable the channels)
         if (playlist.isDefault()) {
@@ -317,6 +363,9 @@ public class ChannelsProvider {
     }
 
     /**
+     * In place of the ones it has. Left as it is when it shows them already: the launcher loads a row published again anew, and it's mostly
+     * the same as a few minutes before.
+     *
      * @param accountId whose channel it is (see Playlist.getAccountId)
      */
     @WorkerThread
@@ -348,15 +397,94 @@ public class ChannelsProvider {
         synchronized (PROGRAMS_LOCK) {
             List<CardProgress> progresses = getProgresses(context, channelId, clips);
             List<ClipProgress> bars = getBars(progresses);
-
-            cleanupChannel(context, channelId);
+            Map<Clip, ContentValues> programs = new LinkedHashMap<>();
 
             int weight = clips.size();
             for (int i = 0; i < clips.size(); ++i, --weight) {
-                Uri picture = CardPictures.get(context, cardUrls.get(i), bars.get(i));
-                publishProgram(context, clips.get(i), picture, channelId, weight, accountId, progresses.get(i));
+                Clip clip = clips.get(i);
+
+                if (canPublish(clip)) {
+                    Uri picture = CardPictures.get(context, cardUrls.get(i), bars.get(i));
+                    programs.put(clip, createProgramBuilder(context, clip, picture, accountId, progresses.get(i))
+                            .setWeight(weight)
+                            .setChannelId(channelId)
+                            .build().toContentValues());
+                }
+            }
+
+            if (isShown(context, channelId, programs.values())) {
+                Log.d(TAG, "The channel shows its videos already: " + channelId);
+                return;
+            }
+
+            cleanupChannel(context, channelId);
+
+            for (Entry<Clip, ContentValues> program : programs.entrySet()) {
+                publishProgram(context, program.getKey(), program.getValue());
             }
         }
+    }
+
+    /**
+     * @param programs the cards the channel is to have, in their order
+     * @return it has them, in the same order. False when that can't be read.
+     */
+    private static boolean isShown(Context context, long channelId, Collection<ContentValues> programs) {
+        List<String[]> cards = new ArrayList<>();
+
+        try (Cursor cursor = context.getContentResolver().query(
+                TvContractCompat.buildPreviewProgramsUriForChannel(channelId), CARD_COLUMNS, null, null, null)) {
+            if (cursor == null || cursor.getCount() != programs.size()) {
+                return false;
+            }
+
+            while (cursor.moveToNext()) {
+                String[] card = new String[CARD_COLUMNS.length];
+
+                for (int i = 0; i < card.length; i++) {
+                    card[i] = cursor.getString(i);
+                }
+
+                cards.add(card);
+            }
+        } catch (RuntimeException e) { // channels not supported
+            Log.e(TAG, "Can't read the programs: %s", e.getMessage());
+            return false;
+        }
+
+        // The provider tells no order
+        Collections.sort(cards, (card1, card2) ->
+                Integer.compare(Helpers.parseInt(card2[CARD_WEIGHT_INDEX]), Helpers.parseInt(card1[CARD_WEIGHT_INDEX])));
+        Iterator<String[]> card = cards.iterator();
+
+        for (ContentValues program : programs) {
+            if (!isSameCard(card.next(), program)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param card its CARD_COLUMNS
+     */
+    private static boolean isSameCard(String[] card, ContentValues program) {
+        for (int i = 0; i < CARD_COLUMNS.length; i++) {
+            if (i != CARD_WEIGHT_INDEX && !TextUtils.equals(getShownValue(card[i]), getShownValue(program.getAsString(CARD_COLUMNS[i])))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Not told and told as none are the same (e.g. no place, and the place 0 of a card whose bar is in its picture)
+     */
+    @Nullable
+    private static String getShownValue(@Nullable String value) {
+        return value == null || value.isEmpty() || value.equals("0") ? null : value;
     }
 
     /**
@@ -673,17 +801,24 @@ public class ChannelsProvider {
             return;
         }
 
-        writeChannelLogo(context, channelId, playlist.getLogoResId());
+        ContentValues values = createChannelBuilder(context, playlist).build().toContentValues();
 
-        Builder builder = createChannelBuilder(context, playlist);
+        if (values.equals(sChannelValues.get(channelId))) {
+            return;
+        }
 
-        int rowsUpdated = context.getContentResolver().update(
-                TvContractCompat.buildChannelUri(channelId), builder.build().toContentValues(), null, null);
+        boolean isLogoWritten = writeChannelLogo(context, channelId, playlist.getLogoResId());
+
+        int rowsUpdated = context.getContentResolver().update(TvContractCompat.buildChannelUri(channelId), values, null, null);
 
         if (rowsUpdated < 1) {
             Log.e(TAG, "Update channel failed");
         } else {
             Log.d(TAG, "Channel updated " + playlist.getName());
+
+            if (isLogoWritten) {
+                sChannelValues.put(channelId, values);
+            }
         }
     }
 
@@ -740,32 +875,26 @@ public class ChannelsProvider {
         }
     }
 
-    /**
-     * @param picture the clip's, or a sharper one (see WidescreenThumbnail#ofHighRes), with its bar where it needs one (see CardPictures)
-     * @param accountId whose channel it is (see Playlist.getAccountId)
-     */
-    private static void publishProgram(Context context, Clip clip, @Nullable Uri picture, long channelId, int weight,
-                                       @Nullable String accountId, @Nullable CardProgress progress) {
+    private static boolean canPublish(Clip clip) {
         if (clip.getProgramId() != -1) {
             Log.e(TAG, "Clip already published. Skipping...");
-            return;
+            return false;
         }
 
         if (clip.getVideoUrl() == null) {
             // Seems like this is an ads
             Log.e(TAG, "Clip doesn't contain url. Skipping...");
-            return;
+            return false;
         }
 
-        PreviewProgram.Builder builder =
-                createProgramBuilder(context, clip, picture, accountId, progress)
-                        .setWeight(weight)
-                        .setChannelId(channelId);
+        return true;
+    }
 
+    private static void publishProgram(Context context, Clip clip, ContentValues values) {
         Uri programUri = null;
 
         try {
-            programUri = context.getContentResolver().insert(PREVIEW_PROGRAMS_CONTENT_URI, builder.build().toContentValues());
+            programUri = context.getContentResolver().insert(PREVIEW_PROGRAMS_CONTENT_URI, values);
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
             e.printStackTrace();
@@ -810,6 +939,10 @@ public class ChannelsProvider {
         }
     }
 
+    /**
+     * @param picture the clip's, or a sharper one (see WidescreenThumbnail#ofHighRes), with its bar where it needs one (see CardPictures)
+     * @param accountId whose channel it is (see Playlist.getAccountId)
+     */
     private static PreviewProgram.Builder createProgramBuilder(Context context, Clip clip, @Nullable Uri picture,
                                                                @Nullable String accountId, @Nullable CardProgress progress) {
         return createProgramBuilder(new PreviewProgram.Builder(), context, clip, picture, accountId, progress);

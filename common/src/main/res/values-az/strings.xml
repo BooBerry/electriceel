@@ -1129,6 +1129,7 @@
     <string name="color_scheme_blue">Mavi</string>
     <string name="color_scheme_dark_blue">Tünd mavi</string>
     <string name="color_scheme_dark_blue_oled">Tünd mavi (OLED)</string>
+    <string name="color_scheme_black">Qara</string>
     <string name="color_scheme_electric_blue">Elektrik mavisi</string>
     <string name="color_scheme_sunset">Gün batımı</string>
     <string name="color_scheme_chroma_glow">Xromatik parıltı</string>
@@ -1380,7 +1381,13 @@
     <string name="removed_from_home_rows">Ev bölməsindən silindi</string>
     <string name="queue_respects_playback_mode">Növbə oynatma rejiminə riayət edir</string>
     <string name="ignore_short_segments">Qısa segmentlərə məhəl qoyma</string>
+    <string name="settings_bridge">Körpü</string>
     <string name="install_bridge">ATV / Amazon körpüsünü quraşdır</string>
+    <string name="bridge_built_in_title">YouTube bu cihazda daxilidir</string>
+    <string name="bridge_built_in_desc">Android bu cihazda başqa tətbiqin YouTube-un yerini tutmasına icazə vermir, ona görə də körpü quraşdırıla bilməz. Telefondan video göndərmək üçün onu «Uzaqdan idarəetmə» bölməsində qoşun. Pultun YouTube düyməsinin bu tətbiqi açması üçün tvQuickActions və ya Button Mapper kimi düymə təyinetmə tətbiqindən istifadə edin.</string>
+    <string name="bridge_cannot_uninstall">%s paketi silinə bilmədi</string>
+    <string name="bridge_download_failed">Körpünü endirmək mümkün olmadı</string>
+    <string name="bridge_no_launcher">Körpü quraşdırıla bilməz: bu cihazda dəstəklənən Android TV başlanğıc ekranı tapılmadı</string>
     <string name="fix_empty_subs_and_channels">Boş abunəlikləri və kanalları düzəlt</string>
     <string name="local_backup_not_supported">Android TV 11+ üzərində avtomatik ehtiyat nüsxə sistem məhdudiyyətlərinə görə dəstəklənmir. Əvəzində GDrive istifadə edin.</string>
     <string name="rounded_card_corners">Dəyirmi kart küncləri</string>

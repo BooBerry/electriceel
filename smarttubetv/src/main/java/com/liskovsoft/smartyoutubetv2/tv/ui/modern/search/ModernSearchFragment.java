@@ -168,6 +168,9 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         // Voice asked for meanwhile: the mic keeps the focus, the keyboard doesn't open over it (see startVoiceRecognition)
         if (mVoicePending) {
             mMic.requestFocus();
+        } else if (!TextUtils.isEmpty(mQuery)) {
+            // Opened with a search (e.g. a link): nothing to type, and the keyboard would stay open over the results
+            mField.requestFocus();
         } else {
             focusField();
         }
@@ -221,6 +224,45 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         mPresenter.onFinish();
     }
 
+    /**
+     * Up from the first shelf goes back to the search field (the shelves don't let the focus out by themselves), as on the main screen
+     * @return true if consumed
+     */
+    public boolean onUpKey() {
+        if (mResults == null || !mResults.hasFocus() || mResults.getPosition() > 0) {
+            return false;
+        }
+
+        return mField.requestFocus();
+    }
+
+    /**
+     * Back from the results or the suggestions goes to the search field first, to change the query, as Back on the main screen goes to
+     * the sections. The results keep their shelf: down goes back to it. From the field, the mic or the filters, Back leaves the page.
+     * @return true if consumed
+     */
+    public boolean onBackPressed() {
+        View root = getView();
+
+        if (root == null || !isBackToField(root.findFocus(), mResults, mSuggestions)) {
+            return false;
+        }
+
+        // Results still loading don't take the focus from the field afterwards (search setting "Focus on results")
+        mFocusResultsPending = false;
+        // The page scrolls back and the query shows again (see onFocusMoved). The keyboard opens too with the search setting "Show
+        // keyboard automatically".
+        focusField();
+        return true;
+    }
+
+    /**
+     * Back takes the focus to the search field from the results and from the suggestions
+     */
+    static boolean isBackToField(@Nullable View focused, View results, View suggestions) {
+        return focused != null && (isInside(focused, results) || isInside(focused, suggestions));
+    }
+
     // SearchView
 
     @Override
@@ -233,8 +275,19 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         if (mFocusResultsPending && !mResults.isEmpty()) {
             mFocusResultsPending = false;
             if (SearchData.instance(getContext()).isFocusOnResultsEnabled()) {
-                mResults.post(mResults::focusContent);
+                mResults.post(this::focusResults);
             }
+        }
+    }
+
+    /**
+     * The keyboard, opened again while they loaded, doesn't close by itself when the focus leaves the field. It closes with the focus
+     * move, not before: an OK on the field may still open it in between.
+     */
+    private void focusResults() {
+        if (isAdded()) {
+            hideSystemKeyboard();
+            mResults.focusContent();
         }
     }
 
@@ -351,6 +404,7 @@ public class ModernSearchFragment extends Fragment implements SearchView {
     }
 
     private void submit() {
+        mShowKeyboardPending = false;
         hideSystemKeyboard();
 
         if (!TextUtils.isEmpty(mQuery) && !mQuery.equals(mSearchedQuery)) {
@@ -454,6 +508,8 @@ public class ModernSearchFragment extends Fragment implements SearchView {
             @Override
             public void afterTextChanged(Editable s) {
                 if (!TextUtils.equals(s, mQuery)) {
+                    // Another search is being typed: the results of the last one don't take the focus from it
+                    mFocusResultsPending = false;
                     setQuery(s.toString());
                 }
             }

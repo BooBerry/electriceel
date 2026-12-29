@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -45,6 +46,7 @@ public class KeywordFilterTest {
 
     @After
     public void tearDown() {
+        MainUIData.instance(RuntimeEnvironment.getApplication()).setUnlocalizedTitlesEnabled(false);
         clearKeywords();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -220,10 +222,11 @@ public class KeywordFilterTest {
     }
 
     /**
-     * The title the card shows with Unlocalized titles on, as its channel wrote it (see UnlocalizedTitleProcessor)
+     * The title the card shows with Unlocalized titles on, as its channel wrote it (see UnlocalizedTitleManager)
      */
     @Test
     public void unlocalizedTitleIsCheckedToo() {
+        MainUIData.instance(RuntimeEnvironment.getApplication()).setUnlocalizedTitlesEnabled(true);
         mData.addKeyword("reaction");
 
         Video video = createVideo("hidden", "Ce téléphone change tout");

@@ -86,8 +86,9 @@ android {
             enable true
             reset()
             // Note, Android could soon start warning users when they run 32-bit apps
-            //include 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a' //select ABIs to build APKs for
-            include 'armeabi-v7a', 'arm64-v8a', 'x86' // v7a main build, x86 for WSL, v8a for Pixel Tablet (no 32 bit support)
+            // The ABIs to build APKs for: v7a main build, v8a for Pixel Tablet (no 32 bit support), x86 for WSL and emulators,
+            // x86_64 for the emulators without 32 bit support. All four go on the release (scripts/release-github.sh)
+            include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
             universalApk true //generate an additional APK that contains all the ABIs
         }
     }

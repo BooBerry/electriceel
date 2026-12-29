@@ -4,7 +4,6 @@ import android.content.Context;
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -56,9 +55,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         appendUpdateSource(settingsPresenter);
 
-        if (ATVBridgePresenter.IS_GLOBAL_SEARCH_ENABLED) {
-            appendInstallBridge(settingsPresenter);
-        }
+        appendInstallBridge(settingsPresenter);
 
         if (!Helpers.equalsAny(country, "RU", "UA")) {
             appendDonation(settingsPresenter);
@@ -193,8 +190,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void startBridgePresenter() {
-        MessageHelpers.showLongMessage(getContext(), R.string.enable_voice_search_desc);
-
+        // Each presenter says what it's doing (BridgePresenter#runBridgeInstaller): installing, or why it can't
         ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
         atvPresenter.runBridgeInstaller(true);
         atvPresenter.unhold();
