@@ -31,6 +31,8 @@ public class BlockedChannelDataTest {
     private static final String NEWS_ID = "UCaaaaaaaaaaaaaaaaaaaaaa";
     private static final String OTHER_NEWS_ID = "UCbbbbbbbbbbbbbbbbbbbbbb";
     private static final String NEWS_PLAYLIST_ID = "VLPLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    // Between the parts of a card's line: a blank item (" \u00A0 "), joined to them with spaces
+    private static final String SEPARATOR = "  \u00A0  ";
 
     @Before
     public void setUp() {
@@ -214,6 +216,74 @@ public class BlockedChannelDataTest {
     }
 
     /**
+     * SmartTube before 33.05 took the whole line of a card of Home for the channel's name, and its backups bring it (SmartTube #6612)
+     */
+    @Test
+    public void viewsAndAgeAreCutFromTheNameOfARestoredChannel() {
+        restore(Helpers.mergeObj(null, "Dave's Garage" + SEPARATOR + "840K" + SEPARATOR + "2mo ago"));
+
+        assertEquals(Collections.singletonList(new Pair<>(null, "Dave's Garage")), getData().getChannelIdsWithNames());
+        assertTrue(getData().containsChannel(null, "Dave's Garage"));
+
+        restore(Helpers.mergeObj(null, "Lofi Girl" + SEPARATOR + "7.2K watching"));
+
+        assertEquals(Collections.singletonList("Lofi Girl"), names(getData()));
+
+        restore(Helpers.mergeObj(NEWS_PLAYLIST_ID, "FORMULA 1" + SEPARATOR + "18万" + SEPARATOR + "2 个月前"));
+
+        assertEquals(Collections.singletonList("FORMULA 1"), names(getData()));
+    }
+
+    /**
+     * Blocked again each time its views had changed
+     */
+    @Test
+    public void restoredChannelWithDifferentViewsIsOneChannel() {
+        restore(Helpers.mergeObj(null, "Dave's Garage" + SEPARATOR + "840K" + SEPARATOR + "2mo ago"),
+                Helpers.mergeObj(null, "Dave's Garage" + SEPARATOR + "841K" + SEPARATOR + "3mo ago"));
+
+        assertEquals(Collections.singletonList("Dave's Garage"), names(getData()));
+    }
+
+    /**
+     * In a right-to-left language the parts are among marks of their direction (see ServiceHelper#createInfo)
+     */
+    @Test
+    public void directionMarksGoWithTheViewsAndAge() {
+        restore(Helpers.mergeObj(null,
+                "\u200F\u202A\u202ADave's Garage\u202C\u200F \u202A \u00A0 \u202C\u200F \u202A840K\u202C\u200F\u202C"));
+
+        assertEquals(Collections.singletonList("Dave's Garage"), names(getData()));
+    }
+
+    @Test
+    public void otherNamesOfRestoredChannelsAreKept() {
+        List<String> names = Arrays.asList("731 Woodworks", "Channel  9", "Drum \u2022 Bass 24",
+                "Le\u00A0Monde 24", "News" + SEPARATOR + "Daily");
+        List<String> channels = new ArrayList<>();
+
+        for (String name : names) {
+            channels.add(Helpers.mergeObj(null, name));
+        }
+
+        restore(channels.toArray(new String[0]));
+
+        assertEquals(names, names(getData()));
+    }
+
+    /**
+     * It's matched by the id
+     */
+    @Test
+    public void nameOfRestoredChannelWithIdIsKept() {
+        String name = "News" + SEPARATOR + "840K" + SEPARATOR + "2mo ago";
+
+        restore(Helpers.mergeObj(NEWS_ID, name));
+
+        assertEquals(Collections.singletonList(new Pair<>(NEWS_ID, name)), getData().getChannelIdsWithNames());
+    }
+
+    /**
      * Blocked from a card of Home, then its video's channel is found
      */
     @Test
@@ -278,6 +348,14 @@ public class BlockedChannelDataTest {
         data.addChannel(NEWS_ID, "News");
 
         assertTrue(data.hasChannelIds());
+    }
+
+    /**
+     * The list saved, as the start after a restore reads it
+     */
+    private static void restore(String... channels) {
+        getPrefs().setProfileData(BlockedChannelData.BLOCKED_CHANNEL_DATA, Helpers.mergeData(Arrays.asList(channels), null));
+        BlockedChannelData.resetInstanceForTesting();
     }
 
     private static List<String> names(BlockedChannelData data) {

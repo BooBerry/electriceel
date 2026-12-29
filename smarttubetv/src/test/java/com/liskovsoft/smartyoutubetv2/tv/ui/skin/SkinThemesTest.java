@@ -58,6 +58,8 @@ import static org.junit.Assert.assertTrue;
 // The checkboxes are drawn to read their colors
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SkinThemesTest {
+    private static final int BLACK_SCHEME_ID = 47;
+
     /**
      * A new color scheme can't ship without its look in the modern skin
      */
@@ -140,7 +142,8 @@ public class SkinThemesTest {
     }
 
     /**
-     * The dialog layouts read these attributes: in the classic themes they're the values the layouts had before
+     * The dialog layouts read these attributes: in the classic themes they're the values the layouts had before. But Black's panel,
+     * which is black (see blackIsBlackOnEveryClassicSurface).
      */
     @Test
     public void classicDialogsKeepTheirLook() {
@@ -148,7 +151,8 @@ public class SkinThemesTest {
             Resources.Theme theme = newTheme(themeResId);
             String name = getContext().getResources().getResourceEntryName(themeResId);
 
-            assertEquals(name, R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground));
+            assertEquals(name, themeResId == R.style.App_Theme_Black_Preferences ? R.color.scheme_black
+                    : R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground));
             assertEquals(name, R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.modernPrefItemTextColor));
             assertEquals(name, R.color.comments_bg, resolveResId(theme, R.attr.modernPrefChatBubble));
             assertEquals(name, R.color.comments_bg_pressed, resolveResId(theme, R.attr.modernPrefChatBubbleFocused));
@@ -163,6 +167,40 @@ public class SkinThemesTest {
             assertEquals(name, TypedValue.TYPE_INT_BOOLEAN, duplicateState.type);
             assertEquals(name, 0, duplicateState.data);
         }
+    }
+
+    /**
+     * Black is black all over in the classic skin: behind the cards, the sidebar, the cards, the side panels and their title, and
+     * the two sides of Sign in and Add device, whose theme the scheme's goes over (see MotherActivity.initTheme)
+     */
+    @Test
+    public void blackIsBlackOnEveryClassicSurface() {
+        ColorScheme black = getScheme(BLACK_SCHEME_ID);
+        Resources.Theme guidedStep = newTheme(R.style.App_Theme_Leanback_GuidedStep);
+        guidedStep.applyStyle(black.browseThemeResId, true);
+
+        assertBlack(newTheme(black.browseThemeResId), android.R.attr.windowBackground, R.attr.shelfBackground, R.attr.brandColor,
+                R.attr.cardDefaultBackground);
+        assertBlack(newTheme(black.playerThemeResId), android.R.attr.windowBackground, R.attr.shelfBackground,
+                R.attr.cardDefaultBackground);
+        assertBlack(newTheme(black.settingsThemeResId), R.attr.modernPrefPanelBackground, R.attr.modernPrefTitleBackground);
+        assertBlack(guidedStep, android.R.attr.windowBackground, R.attr.guidedStepBackground, R.attr.guidedActionsBackground);
+    }
+
+    /**
+     * What's colored in Black's classic screens is light grey, and still told apart: the played part of the seek bar from the
+     * buffered one and the track (SeekBar's grey), and a player button that's on from one that's off (white icons)
+     */
+    @Test
+    public void blackKeepsThePlayersStatesApart() {
+        Resources.Theme player = newTheme(getScheme(BLACK_SCHEME_ID).playerThemeResId);
+        int played = resolve(player, R.attr.playbackProgressPrimaryColor).data;
+        int buffered = resolve(player, R.attr.playbackProgressSecondaryColor).data;
+
+        assertEquals(getContext().getColor(R.color.light_grey), played);
+        assertTrue(ColorUtils.calculateLuminance(played) > ColorUtils.calculateLuminance(buffered));
+        assertTrue(ColorUtils.calculateLuminance(buffered) > ColorUtils.calculateLuminance(Color.GRAY));
+        assertTrue(ColorUtils.calculateContrast(resolve(player, R.attr.playbackControlsIconHighlightColor).data, Color.WHITE) >= 3);
     }
 
     /**
@@ -183,8 +221,8 @@ public class SkinThemesTest {
 
     /**
      * The checkboxes of the side panels (context menus) in the hybrid skin: checked in the accent of every scheme, focused or
-     * not (but Monochrome's on the focused row), unchecked as in the modern skin, and the size of the modern ones in every
-     * state so the titles don't move. The modern skin keeps its white ones.
+     * not (but the light grey of Monochrome and Black on the focused row), unchecked as in the modern skin, and the size of the
+     * modern ones in every state so the titles don't move. The modern skin keeps its white ones.
      */
     @Test
     public void hybridPanelCheckBoxesAreCheckedInTheAccent() {
@@ -199,7 +237,7 @@ public class SkinThemesTest {
             Context modern = newPanelContext(scheme, false);
             Context hybrid = newPanelContext(scheme, true);
             int accent = ModernColorScheme.accent(hybrid);
-            boolean monochrome = ModernColorScheme.getOverlayResId(scheme.id) == R.style.ThemeOverlay_Modern_Scheme_Monochrome;
+            boolean lightGrey = accent == getContext().getColor(R.color.light_grey);
 
             for (int[] state : states) {
                 String name = "Scheme " + scheme.id + ", state " + Arrays.toString(state);
@@ -217,8 +255,8 @@ public class SkinThemesTest {
                             ? getContext().getColor(focused ? R.color.modern_text_primary : R.color.modern_on_light)
                             : focused ? getContext().getColor(R.color.modern_on_light) : Color.WHITE;
                     assertEquals(name, modernColor, getBoxEdgeColor(modernBox));
-                    // Monochrome's light grey vanishes on the pill: the focused row has the dark box there
-                    int hybridColor = focused && monochrome ? getContext().getColor(R.color.modern_on_light) : accent;
+                    // Light grey (Monochrome, Black) vanishes on the pill: the focused row has the dark box there
+                    int hybridColor = focused && lightGrey ? getContext().getColor(R.color.modern_on_light) : accent;
                     assertEquals(name, hybridColor, getBoxEdgeColor(hybridBox));
                 } else {
                     assertEquals(name, getBoxEdgeColor(modernBox), getBoxEdgeColor(hybridBox));
@@ -360,7 +398,7 @@ public class SkinThemesTest {
             }
         }
 
-        assertEquals(9, flatSchemes);
+        assertEquals(10, flatSchemes);
     }
 
     /**
@@ -590,6 +628,22 @@ public class SkinThemesTest {
         }
 
         return result;
+    }
+
+    private static ColorScheme getScheme(int id) {
+        for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            if (scheme.id == id) {
+                return scheme;
+            }
+        }
+
+        throw new AssertionError("No scheme " + id);
+    }
+
+    private static void assertBlack(Resources.Theme theme, int... attrs) {
+        for (int attr : attrs) {
+            assertEquals(getContext().getResources().getResourceEntryName(attr), Color.BLACK, resolve(theme, attr).data);
+        }
     }
 
     private static void assertSameValue(String name, Resources.Theme theme, int expectedAttr, int attr) {

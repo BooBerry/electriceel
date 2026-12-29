@@ -10,8 +10,6 @@ import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
-import static androidx.core.content.IntentCompat.EXTRA_START_PLAYBACK;
-
 public class SearchableActivity extends Activity {
     private static final String TAG = "SearchableActivity";
     private static final int VIDEO_ID_LENGTH = 11;
@@ -25,15 +23,19 @@ public class SearchableActivity extends Activity {
             Uri uri = getIntent().getData();
 
             if (uri.getLastPathSegment() != null) {
-                boolean startPlayback = getIntent().getBooleanExtra(EXTRA_START_PLAYBACK, false);
-                Log.d(TAG, "Should start playback? " + (startPlayback ? "yes" : "no"));
-
                 String url = obtainVideoOrChannelUrl(uri.getLastPathSegment());
 
                 Intent intent = AppUtil.getInstance(this).createAppIntent(url);
                 Log.d(TAG, "Starting search intent: " + intent);
 
-                startActivity(intent);
+                // Not needed. Android 11 and 12 read them as this activity starts another one: an extra of a class only the sender knows
+                // ended the app (BadParcelableException).
+                getIntent().replaceExtras((Bundle) null);
+
+                // None when the app has no enabled launcher entry (see AppUtil#createAppIntent)
+                if (intent != null) {
+                    startActivity(intent);
+                }
             }
         }
 

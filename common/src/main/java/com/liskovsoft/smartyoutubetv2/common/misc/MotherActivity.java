@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.screenshots.ScreenshotWindowCallback;
 import com.liskovsoft.smartyoutubetv2.common.screenshots.Screenshots;
+import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.r0adkll.slidr.Slidr;
@@ -114,6 +115,9 @@ public class MotherActivity extends FragmentActivity {
         //    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         //}
         super.onCreate(savedInstanceState);
+
+        // Some of the screens are opened by other apps too
+        IntentExtractor.dropUnreadableExtras(getIntent());
 
         Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
 

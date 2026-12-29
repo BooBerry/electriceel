@@ -20,9 +20,10 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 /**
- * SmartTube's bridge, which "Enable global search" installed in the place of the YouTube app (off now, see BridgePresenter), offered to be
- * uninstalled after the app starts: it opens SmartTube only, so a voice search for YouTube ends on its error (#268). Not with a SmartTube
- * installed: the bridge is that one's then, and works.
+ * SmartTube's bridge older than 3.5, which "Enable global search" installed in the place of the YouTube app before Electric Eel had a bridge
+ * of its own (see BridgePresenter), offered to be uninstalled after the app starts: it opens SmartTube only, so a voice search for YouTube
+ * ends on its error (#268). Not with a SmartTube installed: the bridge is that one's then, and works. The bridge 3.5 opens Electric Eel
+ * too (#86).
  */
 public class BridgeRemovalPresenter extends BasePresenter<Void> {
     private static final String[] BRIDGE_PACKAGES = {"com.google.android.youtube.tv", "com.amazon.firetv.youtube"};
@@ -31,6 +32,10 @@ public class BridgeRemovalPresenter extends BasePresenter<Void> {
      */
     @VisibleForTesting
     static final String BRIDGE_ACTIVITY = "com.liskovsoft.amazonsmartyoutubetv.LauncherBridgeActivity";
+    /**
+     * The first version that opens Electric Eel. By name: the code went down, from 10434 (2.4) to 45 (3.5).
+     */
+    private static final int[] SUPPORTED_VERSION = {3, 5};
     /**
      * What the bridge 3.4 opens, then what the ones before it did
      */
@@ -67,14 +72,35 @@ public class BridgeRemovalPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * @return the bridge's package, null when there's none, or a SmartTube it opens
+     * @return the bridge's package, null when there's none, or it opens this app, or a SmartTube
      */
     @VisibleForTesting
     @Nullable
     static String findUselessBridge(Context context) {
         String bridge = findPackage(context, BRIDGE_PACKAGES, BRIDGE_ACTIVITY);
 
-        return bridge != null && findPackage(context, SMARTTUBE_PACKAGES, SMARTTUBE_ACTIVITY) == null ? bridge : null;
+        return bridge != null && !isAppSupported(context, bridge)
+                && findPackage(context, SMARTTUBE_PACKAGES, SMARTTUBE_ACTIVITY) == null ? bridge : null;
+    }
+
+    private static boolean isAppSupported(Context context, String bridge) {
+        String version;
+
+        try {
+            version = context.getPackageManager().getPackageInfo(bridge, 0).versionName;
+        } catch (NameNotFoundException e) { // Uninstalled just now: nothing to offer
+            return true;
+        }
+
+        if (version == null) {
+            return false;
+        }
+
+        String[] parts = version.split("\\.");
+        int major = Helpers.parseInt(parts, 0, 0);
+        int minor = Helpers.parseInt(parts, 1, 0);
+
+        return major > SUPPORTED_VERSION[0] || (major == SUPPORTED_VERSION[0] && minor >= SUPPORTED_VERSION[1]);
     }
 
     /**

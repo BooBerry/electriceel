@@ -18,6 +18,8 @@ import java.util.Map.Entry;
 import java.util.TreeSet;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The channels are matched by the channel id, by the name only when there's no channel id to compare (see Channel#matches).<br/>
@@ -26,6 +28,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class BlockedChannelData implements ProfileChangeListener {
     static final String BLOCKED_CHANNEL_DATA = "blocked_channel_data";
     private static final String CHANNEL_ID_PREFIX = "UC";
+    // A space (not \s: on Android it's a no-break space too), or a mark that keeps a text's direction (see ServiceHelper#createInfo),
+    // which a list saved in a right-to-left language has
+    private static final String BLANK = "[ \\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]";
+    // "Dave's Garage", then the views and the age, a no-break space among spaces before each (see cleanName)
+    private static final Pattern NAME_WITH_INFO =
+            Pattern.compile(BLANK + "*(\\S.*?)" + BLANK + "+\\u00A0" + BLANK + "+.*\\p{Nd}.*");
     @SuppressLint("StaticFieldLeak")
     private static BlockedChannelData sInstance;
     private final AppPrefs mPrefs;
@@ -51,7 +59,10 @@ public class BlockedChannelData implements ProfileChangeListener {
                 return null;
             }
 
-            return new Channel(Helpers.parseStr(split[0]), Helpers.parseStr(split[1]));
+            String channelId = Helpers.parseStr(split[0]);
+            String channelName = Helpers.parseStr(split[1]);
+
+            return new Channel(channelId, isChannelId(channelId) ? channelName : cleanName(channelName));
         }
 
         /**
@@ -243,6 +254,22 @@ public class BlockedChannelData implements ProfileChangeListener {
      */
     public static boolean isChannelId(String id) {
         return id != null && id.startsWith(CHANNEL_ID_PREFIX);
+    }
+
+    /**
+     * The name of a channel blocked by the name alone, without the views and the age of the card it was blocked from. SmartTube before
+     * 33.05 took the whole line of a card of Home for the name ("Dave's Garage   840K   2mo ago", SmartTube #6612), and its lists come
+     * with its backups: no card has that name once the views or the age change, and no search finds the channel for its id (see
+     * BlockedChannelResolver). Any other name is left as it is, e.g. one with a bullet, a number or two spaces.
+     */
+    private static String cleanName(String channelName) {
+        if (channelName == null) {
+            return null;
+        }
+
+        Matcher matcher = NAME_WITH_INFO.matcher(channelName);
+
+        return matcher.matches() ? matcher.group(1) : channelName;
     }
 
     private void removeMatching(String channelId, String channelName) {

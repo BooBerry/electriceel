@@ -43,6 +43,16 @@ public class ModernSearchActivity extends LeanbackActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        // From the results or the suggestions, back to the search field first (see ModernSearchFragment.onBackPressed)
+        if (mFragment != null && mFragment.onBackPressed()) {
+            return;
+        }
+
+        super.onBackPressed();
+    }
+
+    @Override
     protected void initTheme() {
         setTheme(R.style.Theme_Modern);
         ModernColorScheme.apply(this);

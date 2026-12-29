@@ -439,7 +439,7 @@ public final class SyncedSettings {
         choices("player.seekUiHideTimeoutMs", seekUiHideTimeoutChoices());
         // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others
         choices("ui.colorScheme", 8, "Electric Blue", 0, "Teal", 4, "Teal (OLED)", 2, "Red", 1, "Dark Grey", 3, "Dark Grey (OLED)",
-                5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)",
+                5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)", 47, "Black",
                 20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
                 26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
                 32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 46, "Electric Blue Gradient", 36, "Mint Apple",
