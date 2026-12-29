@@ -339,7 +339,17 @@ public class VideoStateService implements ProfileChangeListener {
 
             // FIX (fork): the little ignored is of a card that tells no time, as the player's (see Video.getPositionMs): a time past the
             // reset's is from being watched since
-            return item.startTimeSeconds <= 0 && percent <= Video.MIN_WATCHED_PERCENT || Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
+            if (item.startTimeSeconds <= 0 && percent <= Video.MIN_WATCHED_PERCENT) {
+                return true;
+            }
+
+            // Reset at YouTube's least with no place known (see Video#getProgressPercent), as any was before that: any other place told as
+            // the least may be the one before
+            if (resetPercent == Video.MIN_WATCHED_PERCENT && item.percentWatched == Video.MIN_WATCHED_PERCENT) {
+                return true;
+            }
+
+            return Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
         }
 
         /**

@@ -1070,7 +1070,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         VideoStateService stateService = VideoStateService.instance(context);
         State state = stateService.getByVideoId(video.videoId);
         long durationMs = state != null && state.durationMs > 0 ? state.durationMs : video.getDurationMs();
-        float percent = Math.max(video.percentWatched, 0);
+        float percent = Math.max(video.getProgressPercent(), 0);
 
         video.markNotViewed();
         stateService.save(new State(video, 0, durationMs > 0 ? durationMs : -1, state != null ? state.speed : 1.0f, percent));

@@ -1,14 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
+
 import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -72,6 +78,53 @@ public class ResetProgressPositionTest {
             assertTrue(reset.isProgressReset(item));
             assertFalse(VideoStateController.isStateOutdated(reset, item));
         }
+    }
+
+    /**
+     * As YouTube tells them (MediaServiceCore's channel_payment_sorting_options and empty_subs pages): 10% on the card, the least it
+     * draws, the place before that. The same card later, after a restart too, doesn't resume there. One watched since does, though it's
+     * told as 10% too.
+     */
+    @Test
+    public void thePlaceUnderYouTubesLeastIsNotResumed() {
+        Context context = RuntimeEnvironment.getApplication();
+
+        for (int[] place : new int[][] {{165, 3_275, 300}, {2_229, 34_402, 3_400}}) {
+            Video video = createCard(10, place[0], place[1]);
+            video.videoId = "underTheLeast";
+            VideoMenuPresenter.resetProgress(context, video);
+            State saved = VideoStateService.instance(context).getByVideoId(video.videoId);
+            VideoStateService.instance(context).removeByVideoId(video.videoId);
+
+            // The 3rd: of a version that saved the 10%
+            for (State reset : new State[] {saved, State.from(saved.toString()), new State(video, 0, place[1] * 1_000L, 1, 10)}) {
+                for (Video item : new Video[] {createCard(10, place[0], place[1]), createCard(10, 0, place[1])}) {
+                    assertTrue(reset.isProgressReset(item));
+                    assertFalse(VideoStateController.isStateOutdated(reset, item));
+                }
+            }
+
+            for (State reset : new State[] {saved, State.from(saved.toString())}) {
+                Video later = createCard(10, place[2], place[1]);
+                assertFalse(reset.isProgressReset(later));
+                assertTrue(VideoStateController.isStateOutdated(reset, later));
+            }
+        }
+    }
+
+    /**
+     * Played here since the list came: its card's progress is the player's, not the place told with the list
+     */
+    @Test
+    public void theProgressPlayedSinceIsTheOneReset() {
+        assertEquals(50, createCard(50, 165, 3_275).getProgressPercent(), 0);
+        assertEquals(-1, new Video().getProgressPercent(), 0);
+    }
+
+    private static Video createCard(int percent, int startTimeSeconds, int durationSec) {
+        Video item = createItem(startTimeSeconds, durationSec);
+        item.percentWatched = percent;
+        return item;
     }
 
     private static Video createPercentItem(int percent) {

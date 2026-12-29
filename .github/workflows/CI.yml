@@ -44,6 +44,15 @@ jobs:
           repository: ${{ env.SIBLINGS_OWNER }}/SharedModules
           path: SharedModules
 
+      # FIX (fork): what the APKs are built of, in the run's summary: the branches of the other two move on
+      - name: Tell the revisions
+        working-directory: .
+        run: |
+          echo "### Revisions" >> $GITHUB_STEP_SUMMARY
+          for repo in electriceel MediaServiceCore SharedModules; do
+            echo "- $repo: $(git -C $repo rev-parse HEAD)" >> $GITHUB_STEP_SUMMARY
+          done
+
       # Java 24 sources (e.g. commons-io), and Gradle 9.6 doesn't run on a newer one than 25
       - name: Set up JDK 25
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0

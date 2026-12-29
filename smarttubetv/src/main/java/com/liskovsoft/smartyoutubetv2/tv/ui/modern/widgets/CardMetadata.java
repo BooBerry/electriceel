@@ -58,7 +58,10 @@ public final class CardMetadata {
             }
         }
 
-        if (!parts.isEmpty() && labels.contains(parts.get(0))) {
+        if (startsWithChannel(parts, channel, labels)) {
+            // FIX (fork): a channel named as a badge ("New", "4K") was taken for it, and one before three parts for a chip
+            return new CardMetadata(labels, parts.get(0), parts.size() > 1 ? join(parts, 1) : null);
+        } else if (!parts.isEmpty() && labels.contains(parts.get(0))) {
             parts.remove(0);
         } else if (parts.size() >= 4) {
             labels.add(0, parts.remove(0));
@@ -73,6 +76,17 @@ public final class CardMetadata {
         }
 
         return new CardMetadata(labels, parts.get(0), parts.size() > 1 ? join(parts, 1) : null);
+    }
+
+    /**
+     * Not a badge named as the channel, the channel after it
+     */
+    private static boolean startsWithChannel(List<String> parts, @Nullable String channel, List<String> labels) {
+        if (channel == null || parts.isEmpty() || !parts.get(0).equals(channel.trim())) {
+            return false;
+        }
+
+        return !(labels.contains(parts.get(0)) && parts.size() > 1 && parts.get(1).equals(parts.get(0)));
     }
 
     /**

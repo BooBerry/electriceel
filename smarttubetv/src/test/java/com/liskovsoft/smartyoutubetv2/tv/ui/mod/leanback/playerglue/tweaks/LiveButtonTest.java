@@ -49,6 +49,9 @@ public class LiveButtonTest {
     private View mProgress;
     private int mTopEdgeFocused;
     private int mLiveClicks;
+    // Held here: the row holds them weakly, and one collected meanwhile isn't told
+    private final PlaybackTransportRowPresenter.TopEdgeFocusListener mTopEdgeListener = () -> mTopEdgeFocused++;
+    private final PlaybackTransportRowPresenter.LiveClickListener mLiveClickListener = () -> mLiveClicks++;
     private final List<Integer> mUnhandledKeys = new ArrayList<>();
 
     // Modern skin: LIVE above the end of the progress bar
@@ -334,8 +337,8 @@ public class LiveButtonTest {
 
         mHolder = (PlaybackTransportRowPresenter.ViewHolder) presenter.createRowViewHolder(parent);
         parent.addView(mHolder.view);
-        mHolder.setTopEdgeFocusListener(() -> mTopEdgeFocused++);
-        mHolder.setLiveClickListener(() -> mLiveClicks++);
+        mHolder.setTopEdgeFocusListener(mTopEdgeListener);
+        mHolder.setLiveClickListener(mLiveClickListener);
         mHolder.setOnKeyListener((v, keyCode, event) -> {
             mUnhandledKeys.add(keyCode);
             return false;

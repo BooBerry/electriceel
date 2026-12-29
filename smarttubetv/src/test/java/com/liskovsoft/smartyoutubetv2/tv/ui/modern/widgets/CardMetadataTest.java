@@ -141,4 +141,29 @@ public class CardMetadataTest {
         assertEquals("8K Gamer", meta.line1);
         assertEquals("3 days ago", meta.line2);
     }
+
+    /**
+     * A channel named as one of the badges, with the badge before it or not, and one before three parts
+     */
+    @Test
+    public void channelNamedAsABadge_isAuthor() {
+        for (String name : new String[] {"New", "4K"}) {
+            for (String before : new String[] {"", name + " • "}) {
+                CardMetadata meta = CardMetadata.parse(before + name + " • 15K views • 2 days ago", name, Arrays.asList("New", "4K"));
+
+                assertEquals(Arrays.asList("New", "4K"), meta.labels);
+                assertEquals(name, meta.line1);
+                assertEquals("15K views • 2 days ago", meta.line2);
+            }
+        }
+
+        CardMetadata meta = CardMetadata.parse("BERRY • 15K views • 2 days ago • Premiere", "BERRY", null);
+        assertEquals(Collections.emptyList(), meta.labels);
+        assertEquals("BERRY", meta.line1);
+        assertEquals("15K views • 2 days ago • Premiere", meta.line2);
+
+        meta = CardMetadata.parse("4K • Epico! • 76K views • 1 day ago", "Epico!", null);
+        assertEquals(Collections.singletonList("4K"), meta.labels);
+        assertEquals("Epico!", meta.line1);
+    }
 }

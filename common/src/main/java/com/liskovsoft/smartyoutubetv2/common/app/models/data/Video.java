@@ -1220,6 +1220,17 @@ public final class Video {
         startTimeSeconds = (int)(getDurationMs() / 1_000);
     }
 
+    /**
+     * FIX (fork): the progress on its card, but the place told with it when that's within the first 10%: YouTube draws no less than 10%
+     * (e.g. 10% for 7 s of 958). Reset at the 10%, a video left at 5% was taken as watched since, and resumed there (see
+     * VideoStateService.State#isProgressReset).
+     */
+    public float getProgressPercent() {
+        float exactPercent = startTimeSeconds > 0 && durationMs > 0 ? startTimeSeconds * 100_000f / durationMs : -1;
+
+        return percentWatched == MIN_WATCHED_PERCENT && exactPercent > 0 && exactPercent < MIN_WATCHED_PERCENT ? exactPercent : percentWatched;
+    }
+
     public void markNotViewed() {
         percentWatched = 0;
         startTimeSeconds = 0;
