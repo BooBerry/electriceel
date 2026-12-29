@@ -1293,11 +1293,13 @@
   <string name="fix_empty_subs_and_channels">Napraw puste Subskrypcje i Kanały</string>
   <string name="local_backup_not_supported">Automatyczne tworzenie kopii zapasowych na telewizorach z systemem Android TV 11 i nowszym nie jest obsługiwane ze względu na ograniczenia systemowe. Zamiast tego użyj GDrive. </string>
   <string name="rounded_card_corners">Zaokrąglone rogi kart</string>
+  <string name="settings_bridge">Most</string>
   <string name="install_bridge">Zainstaluj most ATV/Amazon</string>
   <string name="bridge_built_in_title">YouTube jest wbudowany w to urządzenie</string>
   <string name="bridge_built_in_desc">Android nie pozwala, aby inna aplikacja zajęła miejsce YouTube na tym urządzeniu, więc nie można zainstalować mostu. Aby wysyłać filmy z telefonu, sparuj go w sekcji Zdalne sterowanie. Aby przycisk YouTube na pilocie otwierał tę aplikację, użyj aplikacji do zmiany przypisania przycisków, takiej jak tvQuickActions lub Button Mapper.</string>
   <string name="bridge_cannot_uninstall">Nie udało się odinstalować pakietu %s</string>
   <string name="bridge_download_failed">Nie udało się pobrać mostu</string>
+  <string name="bridge_no_launcher">Nie można zainstalować mostu: na tym urządzeniu nie znaleziono obsługiwanego programu uruchamiającego Android TV</string>
   <string name="sidebar_notification">Pokaż powiadomienie na pasku bocznym</string>
   <string name="player_unexpected_error">Nieoczekiwany błąd odtwarzania</string>
   <string name="color_scheme_dark_blue_oled">Ciemnoniebieski (OLED)</string>

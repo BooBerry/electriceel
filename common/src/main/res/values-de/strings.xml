@@ -1272,11 +1272,13 @@
     <string name="player_time_stretching_desc">Die Stimme klingt auch bei Geschwindigkeitsänderungen natürlich. Auf einigen Geräten kann dies zu einer erheblichen Leistungseinbuße führen.</string>
     <string name="queue_respects_playback_mode">Warteschlange berücksichtigt Wiedergabemodus</string>
     <string name="ignore_short_segments">Kurze Segmente ignorieren</string>
+    <string name="settings_bridge">Bridge</string>
     <string name="install_bridge">ATV/Amazon Bridge installieren</string>
     <string name="bridge_built_in_title">YouTube ist auf diesem Gerät fest eingebaut</string>
     <string name="bridge_built_in_desc">Android lässt auf diesem Gerät keine andere App an die Stelle von YouTube treten, daher kann die Bridge nicht installiert werden. Um Videos von einem Smartphone zu senden, koppeln Sie es unter Fernsteuerung. Damit die YouTube-Taste der Fernbedienung diese App öffnet, verwenden Sie eine App zur Tastenbelegung wie tvQuickActions oder Button Mapper.</string>
     <string name="bridge_cannot_uninstall">Das Paket %s konnte nicht deinstalliert werden</string>
     <string name="bridge_download_failed">Die Bridge konnte nicht heruntergeladen werden</string>
+    <string name="bridge_no_launcher">Die Bridge kann nicht installiert werden: Auf diesem Gerät wurde kein unterstützter Android TV-Launcher gefunden</string>
     <string name="fix_empty_subs_and_channels">Leere Abos und Kanäle reparieren</string>
     <string name="local_backup_not_supported">Die automatische Sicherung auf Android TV 11+ wird aufgrund von Systembeschränkungen nicht unterstützt. Verwenden Sie stattdessen GDrive.</string>
     <string name="rounded_card_corners">Abgerundete Kartenecken</string>

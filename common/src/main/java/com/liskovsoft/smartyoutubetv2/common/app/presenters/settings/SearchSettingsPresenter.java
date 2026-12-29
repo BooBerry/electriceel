@@ -8,8 +8,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.ATVBridgePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AmazonBridgePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -83,22 +81,12 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
                 mSearchData.isSearchHistoryDisabled()));
 
         // Was in About
-        OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search), option -> startBridgePresenter());
+        OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search),
+                option -> BridgeSettingsPresenter.instance(getContext()).installBridge());
         globalSearch.setMenu(true);
         options.add(globalSearch);
 
         rows.appendToggleCategory(getContext().getString(R.string.settings_general), options);
-    }
-
-    private void startBridgePresenter() {
-        // Each presenter says what it's doing (BridgePresenter#runBridgeInstaller): installing, or why it can't
-        ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
-        atvPresenter.runBridgeInstaller(true);
-        atvPresenter.unhold();
-
-        AmazonBridgePresenter amazonPresenter = AmazonBridgePresenter.instance(getContext());
-        amazonPresenter.runBridgeInstaller(true);
-        amazonPresenter.unhold();
     }
 
     /**

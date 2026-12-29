@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.content.Context;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.R;
 
 public class ATVBridgePresenter extends BridgePresenter {
     private static final String ATV_YOUTUBE_PKG_NAME = "com.google.android.youtube.tv";
@@ -44,5 +46,15 @@ public class ATVBridgePresenter extends BridgePresenter {
     @Override
     protected boolean checkLauncher() {
         return Helpers.isAndroidTVLauncher(getContext()) && !Helpers.isAmazonFireTVDevice();
+    }
+
+    /**
+     * Neither bridge is for this device, unless it's a Fire TV: AmazonBridgePresenter's is then
+     */
+    @Override
+    protected void onLauncherNotSupported() {
+        if (!Helpers.isAmazonFireTVDevice()) {
+            MessageHelpers.showLongMessage(getContext(), R.string.bridge_no_launcher);
+        }
     }
 }

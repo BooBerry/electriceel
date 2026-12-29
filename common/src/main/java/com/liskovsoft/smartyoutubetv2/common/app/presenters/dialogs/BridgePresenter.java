@@ -21,7 +21,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 
 abstract class BridgePresenter extends BasePresenter<Void> implements MotherActivity.OnResult {
@@ -30,6 +29,7 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
     private boolean mRemoveOldApkFirst;
     private String mBridgePath;
     private boolean mForceInstall;
+    private DownloadManagerTask mDownloadTask;
     private final DownloadListener mListener = new DownloadListener() {
         @Override
         public void onDownloadCompleted(Uri uri) {
@@ -94,6 +94,10 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
         mForceInstall = force;
 
         if (!checkLauncher()) {
+            if (mForceInstall) {
+                onLauncherNotSupported();
+            }
+
             onFinish();
             return;
         }
@@ -175,16 +179,17 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
         LoadingManager.showLoading(getContext(), false);
 
         if (mForceInstall) {
+            // The host of the server that failed, not always the URL's: GitHub redirects to another one
             MessageHelpers.showLongMessage(getContext(),
-                    RetrofitHelper.withHost(getContext().getString(R.string.bridge_download_failed), ErrorMessages.hostOf(getPackageUrl())));
+                    RetrofitHelper.withHost(getContext().getString(R.string.bridge_download_failed), mDownloadTask.getHost()));
         }
     }
 
     private void downloadPackageFromUrl(Context context, String pkgUrl) {
         Log.d(TAG, "Installing bridge apk");
 
-        DownloadManagerTask task = new DownloadManagerTask(mListener, context, pkgUrl);
-        task.execute();
+        mDownloadTask = new DownloadManagerTask(mListener, context, pkgUrl);
+        mDownloadTask.execute();
     }
 
     private void installBridgeFromPath(Context context) {
@@ -222,4 +227,11 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
     protected abstract String getPackageName();
     protected abstract String getPackageUrl();
     protected abstract boolean checkLauncher();
+
+    /**
+     * The user asked for the bridge, and this one isn't for the device (see #checkLauncher). Each bridge is tried in turn, so the one
+     * that says something does it only when no other is for the device either.
+     */
+    protected void onLauncherNotSupported() {
+    }
 }

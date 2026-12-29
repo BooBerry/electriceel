@@ -1272,11 +1272,13 @@
   <string name="player_time_stretching_desc">Διατηρεί τη φυσικότητα της φωνής όταν αλλάζετε την ταχύτητα. Ενδέχεται να μειώσει σημαντικά την απόδοση σε ορισμένες συσκευές.</string>
   <string name="queue_respects_playback_mode">Η ουρά ακολουθεί τη λειτουργία αναπαραγωγής</string>
   <string name="ignore_short_segments">Παράβλεψη σύντομων τμημάτων</string>
+  <string name="settings_bridge">Γέφυρα</string>
   <string name="install_bridge">Εγκατάσταση γέφυρας ATV/Amazon</string>
   <string name="bridge_built_in_title">Το YouTube είναι ενσωματωμένο σε αυτή τη συσκευή</string>
   <string name="bridge_built_in_desc">Το Android δεν επιτρέπει σε άλλη εφαρμογή να πάρει τη θέση του YouTube σε αυτή τη συσκευή, οπότε η γέφυρα δεν μπορεί να εγκατασταθεί. Για να στέλνετε βίντεο από ένα τηλέφωνο, συνδέστε το στον Απομακρυσμένο έλεγχο. Για να ανοίγει αυτή η εφαρμογή με το κουμπί YouTube του τηλεχειριστηρίου, χρησιμοποιήστε μια εφαρμογή αντιστοίχισης κουμπιών όπως το tvQuickActions ή το Button Mapper.</string>
   <string name="bridge_cannot_uninstall">Δεν ήταν δυνατή η απεγκατάσταση του πακέτου %s</string>
   <string name="bridge_download_failed">Δεν ήταν δυνατή η λήψη της γέφυρας</string>
+  <string name="bridge_no_launcher">Η γέφυρα δεν μπορεί να εγκατασταθεί: δεν βρέθηκε υποστηριζόμενος εκκινητής Android TV σε αυτή τη συσκευή</string>
   <string name="fix_empty_subs_and_channels">Διόρθωση κενών Συνδρομών και Καναλιών</string>
   <string name="local_backup_not_supported">Η αυτόματη δημιουργία αντιγράφων ασφαλείας σε Android TV 11+ δεν υποστηρίζεται λόγω περιορισμών του συστήματος. Χρησιμοποιήστε το GDrive.</string>
   <string name="rounded_card_corners">Στρογγυλεμένες γωνίες καρτών</string>

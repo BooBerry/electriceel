@@ -1308,11 +1308,13 @@
   <string name="player_time_stretching_desc">Mantén a voz natural ao trocar a velocidade. Pode reducir significativamente o rendemento nalgúns dispositivos.</string>
   <string name="queue_respects_playback_mode">A cola respecta o modo de reprodución</string>
   <string name="ignore_short_segments">Ignorar segmentos curtos</string>
+  <string name="settings_bridge">Ponte</string>
   <string name="install_bridge">Instalar ponte ATV/Amazon</string>
   <string name="bridge_built_in_title">YouTube vén integrado neste dispositivo</string>
   <string name="bridge_built_in_desc">Android non permite que outra aplicación ocupe o lugar de YouTube neste dispositivo, así que a ponte non se pode instalar. Para enviar vídeos desde un teléfono, vincúlao en Control remoto. Para que o botón de YouTube do mando abra esta aplicación, usa unha aplicación para reasignar botóns como tvQuickActions ou Button Mapper.</string>
   <string name="bridge_cannot_uninstall">Non se puido desinstalar o paquete %s</string>
   <string name="bridge_download_failed">Non se puido descargar a ponte</string>
+  <string name="bridge_no_launcher">A ponte non se pode instalar: non se atopou ningún lanzador de Android TV compatible neste dispositivo</string>
   <string name="fix_empty_subs_and_channels">Corrixir Subscricións e Canles baleiras</string>
   <string name="local_backup_not_supported">A copia de seguranza automática en Android TV 11+ non é compatible debido ás restricións do sistema. Usa GDrive no seu lugar.</string>
   <string name="rounded_card_corners">Cantos redondeados nas miniaturas</string>

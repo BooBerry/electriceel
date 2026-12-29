@@ -1383,11 +1383,13 @@
     <string name="player_time_stretching_desc">Saglabā dabisku balsi, mainot ātrumu. Dažās ierīcēs var ievērojami samazināt veiktspēju.</string>
     <string name="queue_respects_playback_mode">Rinda ņem vērā atskaņošanas režīmu</string>
     <string name="ignore_short_segments">Ignorēt īsus segmentus</string>
+    <string name="settings_bridge">Tilts</string>
     <string name="install_bridge">Instalēt ATV/Amazon tiltu</string>
     <string name="bridge_built_in_title">YouTube ir iebūvēts šajā ierīcē</string>
     <string name="bridge_built_in_desc">Android neļauj citai lietotnei šajā ierīcē ieņemt YouTube vietu, tāpēc tiltu nevar instalēt. Lai sūtītu videoklipus no tālruņa, savienojiet to pārī sadaļā Tālvadība. Lai tālvadības pults YouTube poga atvērtu šo lietotni, izmantojiet pogu pārkartēšanas lietotni, piemēram, tvQuickActions vai Button Mapper.</string>
     <string name="bridge_cannot_uninstall">Pakotni %s neizdevās atinstalēt</string>
     <string name="bridge_download_failed">Tiltu neizdevās lejupielādēt</string>
+    <string name="bridge_no_launcher">Tiltu nevar instalēt: šajā ierīcē nav atrasts atbalstīts Android TV palaidējs</string>
     <string name="fix_empty_subs_and_channels">Labot tukšos Abonementus un Kanālus</string>
     <string name="local_backup_not_supported">Automātiskais dublējums Android TV 11+ netiek atbalstīts sistēmas ierobežojumu dēļ. Tā vietā izmantojiet GDrive.</string>
     <string name="rounded_card_corners">Noapaļoti kartīšu stūri</string>
