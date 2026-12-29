@@ -186,6 +186,14 @@ public final class Connections {
     @VisibleForTesting
     static final long UNKNOWN_USUAL_LATE_MS = 1_000;
     /**
+     * A TCP connect unanswered this long lost its first packet, whatever the usual connect is (see #getLateConnectMs): the system sends
+     * it again only 1, 3 and 7 s in. PYPESHJF: all four connects of two starts took 1,108-1,133 ms, so the usual one read 1,108 ms and
+     * a connect was late after 3.3 s; R2CZKTF9: the ones that got through came at 1.1, 3.2 and 7.4 s. A round trip is under it on every
+     * path seen (4PPT8PRE's VPN: 165-586 ms for the connect and its TLS handshake together).
+     */
+    @VisibleForTesting
+    static final long LOST_SYN_MS = 500;
+    /**
      * A slow connect is taken by a request made on it this long after it at most (see #takeSlowConnectMs): later, it's of a
      * connection whose requests are over
      */
@@ -968,7 +976,8 @@ public final class Connections {
      * Of the player's new connections since it was prepared made for the load (see #describeLoad), how long the oldest one still
      * connecting past its lookup (its TLS handshake too) has been at it, when that's SLOW_CONNECT_RATIO times the device's usual connect
      * or more, minMs at least: e.g. a first packet lost, its resend a second away (14KKKM13: 41 of 181 connects took 1.1 s or 3.1 s where
-     * the usual was 60-90 ms). With the usual connect not known yet (see getUsualConnectMs), UNKNOWN_USUAL_LATE_MS. -1 for none.
+     * the usual was 60-90 ms). With the usual connect not known yet (see getUsualConnectMs), UNKNOWN_USUAL_LATE_MS. LOST_SYN_MS at most
+     * while its one address hasn't answered at all. -1 for none.
      */
     public static long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs) {
         return getLateConnectMs(loadable, minMs, Long.MIN_VALUE);
@@ -1000,7 +1009,10 @@ public final class Connections {
             // slow one made a connect just begun late
             long connectingMs = now - connection.attempts.get(0).startMs;
 
-            if (connectingMs >= lateMs) {
+            // With another address beside it (see OkHttp's fast fallback), which of them got to its TLS handshake isn't told
+            boolean isUnanswered = connection.attempts.size() == 1 && connection.attempts.get(0).tlsStartMs < 0;
+
+            if (connectingMs >= (isUnanswered ? Math.min(lateMs, Math.max(minMs, LOST_SYN_MS)) : lateMs)) {
                 result = Math.max(result, connectingMs);
             }
         }
@@ -1023,6 +1035,30 @@ public final class Connections {
      */
     public static synchronized long getUsualMediaConnectMs() {
         return getUsualConnectMs();
+    }
+
+    /**
+     * Of the load's requests made at sinceMs or after (in the clock's time): one has its connection, made for it, reused, or the
+     * engine's own (Cronet tells none), as far as is known. False while all of its new ones still connect: the network's, not a
+     * server that doesn't answer.
+     */
+    public static synchronized boolean isOwnConnectionMade(@Nullable Loader.Loadable loadable, long sinceMs) {
+        String load = describeLoad(loadable);
+        boolean hasOwn = false;
+
+        for (Connection connection : sConnections) {
+            if (load == null || connection.startMs < sinceMs || connection.startMs < sPreparedMs || !load.equals(connection.load)) {
+                continue;
+            }
+
+            if (isConnected(connection)) {
+                return true;
+            }
+
+            hasOwn = true;
+        }
+
+        return !hasOwn;
     }
 
     /**

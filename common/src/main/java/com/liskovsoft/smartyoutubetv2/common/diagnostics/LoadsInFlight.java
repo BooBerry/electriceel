@@ -135,6 +135,36 @@ public final class LoadsInFlight {
     }
 
     /**
+     * Every video and audio request being loaded now receives, one or more: its answer came, a byte of it within the last ms given, at
+     * the kbps given or more from its headers to now. One made within those ms has had no time to: it's counted only when it brought
+     * what that rate brings in all of them. A start whose loads do waits for a slow line, not for a client that hangs (see
+     * ErrorFixerController#waitForSlowLoad).
+     */
+    public static synchronized boolean isReceiving(long withinMs, long minKbps) {
+        long now = sClock.now();
+        boolean isReceiving = false;
+
+        for (Load item : sLoads) {
+            if (item.load != null && item.load.startsWith(Connections.TRACK_SUBTITLE)) {
+                continue;
+            }
+
+            long openedMs = item.openedMs;
+            long lastByteMs = item.lastByteMs;
+            boolean isNew = now - item.startMs <= withinMs;
+
+            if (openedMs >= 0 && lastByteMs >= 0 && now - lastByteMs <= withinMs
+                    && item.bytes * 8 / Math.max(isNew ? withinMs : 1, now - openedMs) >= minKbps) {
+                isReceiving = true;
+            } else if (!isNew) {
+                return false;
+            }
+        }
+
+        return isReceiving;
+    }
+
+    /**
      * How fast the requests of the load (e.g. "video chunk") being loaded now read, from their answer's headers to now: the fastest's
      * kbps (a load sent again beside its first try is read from the one that answers, see HedgedDataSource), of the ones answered
      * READ_RATE_MIN_MS ago or more (one just answered reads slowly at first); -1 for none (see VideoStarts#getStuckLoadReadKbps)

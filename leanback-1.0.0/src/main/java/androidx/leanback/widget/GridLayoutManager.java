@@ -17,6 +17,7 @@ import static androidx.recyclerview.widget.RecyclerView.HORIZONTAL;
 import static androidx.recyclerview.widget.RecyclerView.NO_ID;
 import static androidx.recyclerview.widget.RecyclerView.NO_POSITION;
 import static androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE;
+import static androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_SETTLING;
 import static androidx.recyclerview.widget.RecyclerView.VERTICAL;
 
 import android.content.Context;
@@ -3074,6 +3075,12 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
         if (getScrollPosition(view, childView, sTwoInts)
                 || extraDelta != 0 || extraDeltaSecondary != 0) {
             scrollGrid(sTwoInts[0] + extraDelta, sTwoInts[1] + extraDeltaSecondary, smooth);
+        } else if ((mFlag & PF_STAGE_MASK) != PF_STAGE_LAYOUT && !isSmoothScrolling()
+                && mFocusScrollStrategy == BaseGridView.FOCUS_SCROLL_ALIGNED
+                && mBaseGridView.getScrollState() == SCROLL_STATE_SETTLING) {
+            // MOD: the view is in its place, but a scroll to the view before it has only begun (e.g. down and up pressed within one
+            // frame): it went on, and left the view away from its place till the next focus change
+            mBaseGridView.stopScroll();
         }
     }
 

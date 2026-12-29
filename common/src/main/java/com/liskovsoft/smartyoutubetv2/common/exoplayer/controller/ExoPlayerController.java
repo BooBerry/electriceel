@@ -26,27 +26,34 @@ import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadDa
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.source.dash.DashMediaSource;
 import com.google.android.exoplayer2.text.Subtitle;
+import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DecoderTypes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
@@ -118,6 +125,20 @@ public class ExoPlayerController implements Player.EventListener {
      * renderers feed the decoder on it, so a hold there makes the frames late directly.
      */
     private static final long DROPS_PLAYBACK_HOLD_MS = 400;
+    /**
+     * A shorter hold than those counts when the frames dropped are no more than were due while it lasted, and this much more (see
+     * #isDropsAtHold)
+     */
+    private static final long DROPS_WEIGHED_HOLD_MS = 200;
+    private static final float DROPS_WEIGHED_HOLD_RATIO = 1.25f;
+    /**
+     * As the video plays (a start, a seek, a stall's end), what an edge is made to cache far ahead of it waits this long, for the
+     * decoder and the playback thread to have the CPU (see DefaultSabrChunkSource#holdCacheWarming): 10J0G11F #1 dropped 31 of its first
+     * 81 frames and none after. While it drops CATCH_UP_DROPS_PER_S or more too.
+     */
+    private static final long PLAY_WARMING_HOLD_MS = 3_000;
+    private static final long CATCH_UP_WARMING_HOLD_MS = 2_000;
+    private static final int CATCH_UP_DROPS_PER_S = 3;
     /**
      * Of a start's first 10 s faster than 1x, the frames dropped that count it against its kind (see #maybeAddSpeedDrops): under a
      * frame_drops report's quarter of the frames, over what a kind that keeps up drops (VP9 1080p75 on the Sansui: 9 of 808)
@@ -260,6 +281,16 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private long mStartSeekMs = -1;
     /**
+     * Where the source being opened begins (see #setStartPositionMs), -1 for not told. Main thread only.
+     */
+    private long mStartPositionMs = -1;
+    private boolean mIsStartResume;
+    /**
+     * Where the source opened began (see #placeStart), -1 for 0:00, or once it was sent elsewhere. Main thread only.
+     */
+    private long mPlacedStartMs = -1;
+    private boolean mIsPlacedStartPending;
+    /**
      * An audio segment finished loading since the resume's seek, or a start's (see #maybeResumeFromKeyframe). Main thread only.
      */
     private boolean mIsAudioLoadedSinceResume;
@@ -385,6 +416,10 @@ public class ExoPlayerController implements Player.EventListener {
         public void onDroppedVideoFrames(EventTime eventTime, int droppedFrames, long elapsedMs) {
             mToldDrops += droppedFrames;
             FormatAttempts.onDroppedFrames(droppedFrames);
+
+            if (droppedFrames * 1_000L >= elapsedMs * CATCH_UP_DROPS_PER_S) {
+                DefaultSabrChunkSource.holdCacheWarming(CATCH_UP_WARMING_HOLD_MS);
+            }
         }
 
         /**
@@ -491,7 +526,12 @@ public class ExoPlayerController implements Player.EventListener {
         public void onLoadError(EventTime eventTime, LoadEventInfo loadEventInfo, MediaLoadData mediaLoadData, IOException error,
                                 boolean wasCanceled) {
             LoadErrors.onLoadError(loadEventInfo.elapsedRealtimeMs - loadEventInfo.loadDurationMs, loadEventInfo.elapsedRealtimeMs,
-                    mediaLoadData.dataType, mediaLoadData.trackType, error);
+                    mediaLoadData.dataType, mediaLoadData.trackType, error, loadEventInfo.uri);
+
+            // Its fix is made ready now, not once the buffer has played out (see ErrorFixerController#onSabrRefused)
+            if (error != null && error.getCause() instanceof SabrProtocolError && ((SabrProtocolError) error.getCause()).isFinal()) {
+                mEventListener.onSabrRefused((SabrProtocolError) error.getCause());
+            }
         }
 
         /**
@@ -634,7 +674,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         // Each request refused, the retries too (see SubtitleLoads): before the failure tells the counts
         if (isText) {
-            SubtitleLoads.onRefused(SubtitleLoads.isTranslated(uri));
+            SubtitleLoads.onRefused(SubtitleLoads.isTranslated(uri), responseCode);
         }
 
         // Where the formats came from, as for the other failures: a SABR stream's HTTP 401s told neither (CX17FXZW #1-#4). Of subtitles,
@@ -975,7 +1015,7 @@ public class ExoPlayerController implements Player.EventListener {
                 .detail("droppedFrames", sample.droppedFrames)
                 .detail("droppedToKeyframes", sample.droppedToKeyframes)
                 .detail("inputBuffers", sample.inputBuffers)
-                .detail("bufferedMs", mPlayer.getBufferedPosition() - sample.positionMs)
+                .buffered(mPlayer.getBufferedPosition(), sample.positionMs)
                 .detail("silentMs", sample.silentMs)
                 .detail("stalls", sample.stalls)
                 .detail("stallMs", sample.stallMs)
@@ -1105,6 +1145,8 @@ public class ExoPlayerController implements Player.EventListener {
 
             // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
             failure.detail("dropsAgain", mHealth.isDropsReportedAgain() ? true : null);
+            long dropsAgainMs = mHealth.getDropsAgainMs(sample.nowMs);
+            failure.detail("dropsAgainAfterMs", dropsAgainMs >= 0 ? dropsAgainMs : null);
         }
 
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
@@ -1140,7 +1182,7 @@ public class ExoPlayerController implements Player.EventListener {
             // a keyframe too: a jump in the picture is let go, but drops that go on after it are reported again (0PH4WF62 #1: read as
             // one skip, AV1 1440p60 at 2x went on to drop 28,007 frames in 6 min with nothing more said or done).
             if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()) {
-                mHealth.onDropsUnfixed();
+                mHealth.onDropsUnfixed(sample.nowMs, Boolean.TRUE.equals(failure.getDetail("oneSkip")));
             }
 
             // Fewer of its frames decoded in the same play (see ErrorFixerController#applyFrameThinning): counted again from there
@@ -1188,10 +1230,15 @@ public class ExoPlayerController implements Player.EventListener {
      * The frame drops reported came with the device held in their window (see PlaybackHealth#getDropsWindow): a main-thread hold of
      * DROPS_HOLD_MS or more (see MainThreadHolds#addDetails, added to the failure before), a playback-thread hold of
      * DROPS_PLAYBACK_HOLD_MS or more (see PlaybackThreadHolds#addDetails, added before too), a surface lost or back in the window, a
-     * sample late by a second or more, or the picture standing still (see PlaybackHealth#isDropsAtStillOrLate).
+     * sample late by a second or more, or the picture standing still (see PlaybackHealth#isDropsAtStillOrLate). Weighed against how
+     * long it held: more drops than it can have made late are the decoder's own (see PlaybackHealth#isMoreThanHold), and as few as a
+     * shorter hold made late are its (see DROPS_WEIGHED_HOLD_MS).
      */
     private boolean isDropsAtHold(PlayerFailure failure, long nowMs) {
-        if (mHealth.isDropsAtStillOrLate(nowMs)) {
+        float framesPerSecond = getPlayedFramesPerSecond();
+        long dropped = mHealth.getDroppedInWindow();
+
+        if (mHealth.isDropsAtStillOrLate(nowMs, framesPerSecond)) {
             return true;
         }
 
@@ -1200,7 +1247,9 @@ public class ExoPlayerController implements Player.EventListener {
         // for the codec's, AVC 720p60 went to VP9 (54 plays of it on that TV, none failed).
         Object playbackHoldMs = failure.getDetail("playbackThreadHoldMs");
 
-        if (playbackHoldMs instanceof Number && ((Number) playbackHoldMs).longValue() >= DROPS_PLAYBACK_HOLD_MS) {
+        long playbackMs = playbackHoldMs instanceof Number ? ((Number) playbackHoldMs).longValue() : -1;
+
+        if (playbackMs >= DROPS_PLAYBACK_HOLD_MS && !PlaybackHealth.isMoreThanHold(dropped, playbackMs, framesPerSecond)) {
             return true;
         }
 
@@ -1221,7 +1270,19 @@ public class ExoPlayerController implements Player.EventListener {
 
         // Any hold that ended in the window (or goes on): the longest since the prepare, below, misses a shorter one in the window when
         // a longer one came before it
-        if (MainThreadHolds.getLongestHoldSince(nowMs - lookBackMs) >= DROPS_HOLD_MS) {
+        long mainMs = MainThreadHolds.getLongestHoldSince(nowMs - lookBackMs);
+
+        if (mainMs >= DROPS_HOLD_MS && !PlaybackHealth.isMoreThanHold(dropped, mainMs, framesPerSecond)) {
+            return true;
+        }
+
+        // A shorter one, of either thread or that a sample was late by, with no more frames dropped than were due while it lasted.
+        // 84D5PDKT #1: 33 frames of 60 a second at a start, the main thread held 430 ms and a sample 516 ms late, and the video played
+        // its 29.5 minutes at 30 fps.
+        long heldMs = Math.max(Math.max(mainMs, playbackMs), mHealth.getLongestLateMs(nowMs));
+
+        if (heldMs >= DROPS_WEIGHED_HOLD_MS && framesPerSecond > 0
+                && dropped <= heldMs * framesPerSecond / 1_000 * DROPS_WEIGHED_HOLD_RATIO) {
             return true;
         }
 
@@ -1230,7 +1291,8 @@ public class ExoPlayerController implements Player.EventListener {
         Object holdAgoMs = failure.getDetail("mainThreadHoldAgoMs");
 
         if (!(holdMs instanceof Number) || ((Number) holdMs).longValue() < DROPS_HOLD_MS || !(holdAgoMs instanceof Number)
-                || ((Number) holdAgoMs).longValue() > lookBackMs) {
+                || ((Number) holdAgoMs).longValue() > lookBackMs
+                || PlaybackHealth.isMoreThanHold(dropped, ((Number) holdMs).longValue(), framesPerSecond)) {
             return false;
         }
 
@@ -1274,6 +1336,25 @@ public class ExoPlayerController implements Player.EventListener {
         if (frames != null) {
             VideoStarts.onFrames(frames);
             maybeAddSpeedDrops(frames);
+            maybeWarnOfSound(frames);
+        }
+    }
+
+    /**
+     * The device is about to refuse to play sound till it's restarted (see AudioTracksSinceBoot#onStartTimestamps): told while there's
+     * time, once. The user of 5VFH2DDV's Shield was told only as the sound was gone, in the middle of a video, 1.7 to 11 h later.
+     */
+    private void maybeWarnOfSound(PlaybackHealth.StartFrames frames) {
+        Format audio = mPlayer != null ? mPlayer.getAudioFormat() : null;
+
+        // Surround sound passed through to the receiver has timestamps of its own, or none
+        if (audio != null && (MimeTypes.AUDIO_AC3.equals(audio.sampleMimeType) || MimeTypes.AUDIO_E_AC3.equals(audio.sampleMimeType)
+                || MimeTypes.AUDIO_E_AC3_JOC.equals(audio.sampleMimeType))) {
+            return;
+        }
+
+        if (frames.audioClock != null && AudioTracksSinceBoot.onStartTimestamps(frames.playedMs, frames.audioClock.timestampState)) {
+            MessageHelpers.showLongMessage(mContext, R.string.msg_device_sound_failing);
         }
     }
 
@@ -1372,11 +1453,23 @@ public class ExoPlayerController implements Player.EventListener {
     /**
      * The surface was lost in the last ms given, or came back in them, however long before it was lost: the decoder begins at the keyframe
      * before the position then, and drops its way up to it. JHX5G8QQ #1: 199 of 247 frames dropped in the 2 s after the picture came
-     * back from 12.2 s behind another screen.
+     * back from 12.2 s behind another screen. So does one made as the video was turned on again (769BGYCD #1-#3, see Plays#onVideoOff).
      */
     private boolean isSurfaceChangedWithin(long nowMs, long withinMs) {
+        long videoOnAgoMs = mIsEmbed ? -1 : Plays.getVideoOnAgoMs();
+
         return mLastSurfaceLossMs >= 0 && nowMs - mLastSurfaceLossMs <= withinMs
-                || mLastSurfaceBackMs >= 0 && nowMs - mLastSurfaceBackMs <= withinMs;
+                || mLastSurfaceBackMs >= 0 && nowMs - mLastSurfaceBackMs <= withinMs
+                || videoOnAgoMs >= 0 && videoOnAgoMs <= withinMs;
+    }
+
+    /**
+     * Of the video played, at its speed: 0 when not known
+     */
+    private float getPlayedFramesPerSecond() {
+        Format format = mPlayer != null ? mPlayer.getVideoFormat() : null;
+
+        return format != null && format.frameRate > 0 ? format.frameRate * mPlayer.getPlaybackParameters().speed : 0;
     }
 
     private static JSONArray toJson(List<long[]> rows) {
@@ -1468,6 +1561,9 @@ public class ExoPlayerController implements Player.EventListener {
         mLoadedSubtitles = null;
         mLoadedSubtitlesFormat = null;
         mStartSeekMs = -1;
+        mStartPositionMs = -1;
+        mPlacedStartMs = -1;
+        mIsPlacedStartPending = false;
         mPendingKeyframeMs = -1;
         cancelKeyframeRecheck();
         mFrameStepper.reset();
@@ -1492,6 +1588,7 @@ public class ExoPlayerController implements Player.EventListener {
         RendererWaits.onPrepare();
         VideoDecoderState.onPrepare();
         Connections.onPrepare();
+        InitResends.onPrepare();
         mHealth.onPrepare();
         // What holds the main thread while it starts (see MainThreadHolds#addDetails)
         MainThreadHolds.onPrepare();
@@ -1503,14 +1600,69 @@ public class ExoPlayerController implements Player.EventListener {
         mSoundVideoId = null;
         mHasPlayedSource = false;
         mSabrManifest = mediaSource instanceof SabrMediaSource ? ((SabrMediaSource) mediaSource).getManifest() : null;
+        placeStart(mediaSource);
         // The source before's loads go with it
         VideoStarts.onLoadCanceller(VideoStarts.CANCELLED_BY_SOURCE);
-        mPlayer.prepare(mediaSource);
+        // Its position kept when it was placed, 0:00 else
+        mPlayer.prepare(mediaSource, mPlacedStartMs < 0, true);
         // Where its seeks are from till one is told (see AnalyticsListener#onSeekStarted): one of the source before may not be done
         mSeekFromMs = mPlayer.getCurrentPosition();
         // Its first seconds are looked at closely: the check may be 2 s away, past its first frame
         Utils.removeCallbacks(mHealthCheck);
         postHealthCheck(PlaybackHealth.START_TICK_MS);
+    }
+
+    /**
+     * The source being opened begins there (see PlayerEngine#setStartPositionMs)
+     */
+    public void setStartPositionMs(long positionMs, boolean isResume) {
+        mStartPositionMs = positionMs;
+        mIsStartResume = isResume;
+    }
+
+    /**
+     * The source is sent to where it begins before it's prepared: its first requests are for the media there. Sent there once its tracks
+     * were known, it had asked for the media at 0:00 meanwhile, cut off 2-509 ms later (129 starts on 24 devices; ZD2DGF9V, 12 of 34
+     * starts on a line that took 2-14 s for its first segments). Only SABR's and the formats' DASH: their manifest says at once how long
+     * the video is and where its media is.
+     */
+    private void placeStart(MediaSource mediaSource) {
+        long positionMs = mStartPositionMs;
+        mStartPositionMs = -1;
+
+        if (positionMs <= 0 || !(mediaSource instanceof SabrMediaSource || mediaSource instanceof DashMediaSource)) {
+            return;
+        }
+
+        if (!mPlayer.getCurrentTimeline().isEmpty()) {
+            // A source that failed keeps its timeline (only one that didn't is stopped, see #resetPlayerState): the position would be
+            // taken as one in it
+            mPlayer.stop(true);
+        }
+
+        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs);
+        VideoStarts.onSeek(positionMs);
+        mPlacedStartMs = positionMs;
+        mIsPlacedStartPending = true;
+        mIsAudioLoadedSinceResume = false;
+
+        // As #setResumePositionMs and #setPositionMs have it for the keyframe
+        if (mIsStartResume) {
+            mResumePositionMs = positionMs;
+            startKeyframeDecision();
+        } else {
+            mStartSeekMs = positionMs;
+        }
+
+        mPlayer.seekTo(positionMs);
+    }
+
+    /**
+     * The source began there (see #placeStart) and is there still, nothing played yet: sending it there again changes nothing
+     */
+    private boolean isPlacedAt(long positionMs) {
+        return mPlayer != null && mPlacedStartMs >= 0 && !mHasPlayedSource && positionMs == mPlacedStartMs
+                && Math.abs(mPlayer.getCurrentPosition() - positionMs) <= 1;
     }
 
     public long getPositionMs() {
@@ -1528,6 +1680,10 @@ public class ExoPlayerController implements Player.EventListener {
      * (e.g. 302200 when duration is 302000).
      */
     public void setPositionMs(long positionMs) {
+        if (isPlacedAt(positionMs)) {
+            return;
+        }
+
         // Not made: the resume going on and its keyframe stay as they are
         if (isRewindRefused(positionMs)) {
             PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs);
@@ -1536,6 +1692,8 @@ public class ExoPlayerController implements Player.EventListener {
 
         mResumePositionMs = -1; // another seek: the resume's is done with
         mStartSeekMs = -1;
+        mPlacedStartMs = -1;
+        mIsPlacedStartPending = false;
         mPendingKeyframeMs = -1;
         cancelKeyframeRecheck();
 
@@ -1614,6 +1772,10 @@ public class ExoPlayerController implements Player.EventListener {
      * KeyframeResume#TUNNELED_MIN_GAP_MS or more before it, as a tunneled start sent to a position is (see #mStartSeekMs).
      */
     public void setResumePositionMs(long positionMs) {
+        if (isPlacedAt(positionMs)) {
+            return;
+        }
+
         // Not made (see #setPositionMs, which says so): no resume begins
         if (isRewindRefused(positionMs)) {
             setPositionMs(positionMs);
@@ -2409,6 +2571,10 @@ public class ExoPlayerController implements Player.EventListener {
         // Before the start may finish below (see VideoStarts#onPlaying)
         VideoStarts.onPlayerState(Player.STATE_READY == playbackState, playWhenReady);
 
+        if (!mIsEmbed && (Player.STATE_ENDED == playbackState || Player.STATE_IDLE == playbackState)) {
+            VideoStarts.onPlayerStopped(Player.STATE_ENDED == playbackState, getPositionMs(), getDurationMs());
+        }
+
         boolean isPlayPressed = Player.STATE_READY == playbackState && playWhenReady;
         boolean isPausePressed = Player.STATE_READY == playbackState && !playWhenReady;
         boolean isPlaybackEnded = Player.STATE_ENDED == playbackState && playWhenReady;
@@ -2424,6 +2590,7 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         if (isPlayPressed) {
+            DefaultSabrChunkSource.holdCacheWarming(PLAY_WARMING_HOLD_MS);
             // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
             // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
             boolean isAudioOnly = !mIsEmbed && PlayerData.instance(mContext).isVideoOff();
@@ -2437,7 +2604,7 @@ public class ExoPlayerController implements Player.EventListener {
             mEventListener.onPlayEnd();
             mIsEnded = true;
         } else if (isBuffering) {
-            mHealth.onInterrupted(PlaybackHealth.RESUMED_BY_BUFFERING);
+            mHealth.onBuffering(SystemClock.elapsedRealtime());
             mEventListener.onBuffering();
         } else if (Player.STATE_BUFFERING == playbackState) {
             // Paused while it buffers: no pause is told the controllers (see ErrorFixerController#onLongBuffering), the stall going on
@@ -2479,6 +2646,12 @@ public class ExoPlayerController implements Player.EventListener {
 
     @Override
     public void onSeekProcessed() {
+        if (mIsPlacedStartPending) {
+            // Where the source begins (see #placeStart): no seek of the video, its buffering began with the source
+            mIsPlacedStartPending = false;
+            return;
+        }
+
         mEventListener.onSeekEnd();
     }
 

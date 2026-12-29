@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.extractor.ExtractorInput;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
 import com.google.android.exoplayer2.source.sabr.parser.models.ConsumedRange;
@@ -307,7 +308,7 @@ public class SabrProcessor {
         Segment segment = partialSegments.get(headerId);
         if (segment == null) {
             Log.e(TAG, "Header ID %s not found", headerId);
-            throw new SabrStreamError(String.format("Header ID %s not found in partial segments", headerId));
+            throw newHeaderNotFoundError(headerId);
         }
 
         int segmentStartBytes = segment.receivedDataLength;
@@ -342,11 +343,20 @@ public class SabrProcessor {
         return result;
     }
 
+    /**
+     * Media of a segment the response didn't announce: the response is out of step, not a server that said no. As a SabrStreamError, its
+     * chunk was never loaded again, and the app took it for a refusal and made a new poToken, with 26 s still buffered (APVV5MR8 #1:
+     * the two tries before ended early).
+     */
+    private static BrokenResponseError newHeaderNotFoundError(long headerId) {
+        return new BrokenResponseError(String.format("Header ID %s not found in partial segments", headerId));
+    }
+
     public ProcessMediaEndResult processMediaEnd(long headerId) {
         Segment segment = partialSegments.remove(headerId);
         if (segment == null) {
             Log.e(TAG, "Header ID %s not found", headerId);
-            throw new SabrStreamError(String.format("Header ID %s not found in partial segments", headerId));
+            throw newHeaderNotFoundError(headerId);
         }
 
         if (!segment.mediaHeader.getIsInitSeg()) {
@@ -725,6 +735,11 @@ public class SabrProcessor {
     public long getLiveHeadSequenceNumber() {
         LiveMetadata metadata = liveMetadata;
         return metadata != null && metadata.hasHeadSequenceNumber() ? metadata.getHeadSequenceNumber() : -1;
+    }
+
+    public long getLiveHeadTimeMs() {
+        LiveMetadata metadata = liveMetadata;
+        return metadata != null && metadata.hasHeadSequenceTimeMs() ? metadata.getHeadSequenceTimeMs() : -1;
     }
 
     public void setLive(boolean isLive) {

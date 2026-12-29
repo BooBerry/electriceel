@@ -58,6 +58,7 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.SparseArrayObjectAdapter;
 import androidx.leanback.widget.VerticalGridView;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
 
 /**
@@ -757,7 +758,44 @@ public class PlaybackSupportFragment extends Fragment {
     }
 
     private void setupChildFragmentLayout() {
-        setVerticalGridViewLayout(mRowsSupportFragment.getVerticalGridView());
+        VerticalGridView listview = mRowsSupportFragment.getVerticalGridView();
+        setVerticalGridViewLayout(listview);
+        setRowsAnimator(listview);
+    }
+
+    private static void setRowsAnimator(VerticalGridView listview) {
+        if (listview == null) {
+            return;
+        }
+
+        // Its animator can be changed only while it's in use (see BaseGridView.setAnimateChildLayout)
+        boolean isAnimated = listview.isChildLayoutAnimated();
+        listview.setAnimateChildLayout(true);
+        listview.setItemAnimator(new RowsAnimator());
+        listview.setAnimateChildLayout(isAnimated);
+    }
+
+    /**
+     * MOD: the playback row is never moved by an animation: each layout puts it in its place at once. When it got smaller in the same
+     * layout as its data or the other rows changed (e.g. a seek, which leaves only the seek bar, as the title and the suggestions of a
+     * video come), the default animator put it back to where the bigger row began: the seek bar was 246 px too high till the animation
+     * ended, and that took long while the main thread was busy with the rows that came.
+     */
+    private static final class RowsAnimator extends DefaultItemAnimator {
+        RowsAnimator() {
+            // As the grid's own one (see BaseGridView)
+            setSupportsChangeAnimations(false);
+        }
+
+        @Override
+        public boolean animateMove(RecyclerView.ViewHolder holder, int fromX, int fromY, int toX, int toY) {
+            if (((ItemBridgeAdapter.ViewHolder) holder).getPresenter() instanceof PlaybackRowPresenter) {
+                dispatchMoveFinished(holder);
+                return false;
+            }
+
+            return super.animateMove(holder, fromX, fromY, toX, toY);
+        }
     }
 
     protected void setVerticalGridViewLayout(VerticalGridView listview) {

@@ -56,7 +56,9 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
         appendUpdateSource(settingsPresenter);
 
-        appendInstallBridge(settingsPresenter);
+        if (ATVBridgePresenter.IS_GLOBAL_SEARCH_ENABLED) {
+            appendInstallBridge(settingsPresenter);
+        }
 
         if (!Helpers.equalsAny(country, "RU", "UA")) {
             appendDonation(settingsPresenter);

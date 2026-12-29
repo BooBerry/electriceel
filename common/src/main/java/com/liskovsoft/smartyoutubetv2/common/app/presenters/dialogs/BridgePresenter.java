@@ -22,6 +22,12 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 
 abstract class BridgePresenter extends BasePresenter<Void> implements MotherActivity.OnResult {
+    /**
+     * Off till Electric Eel has a bridge of its own (#86): neither offered in the settings nor installed. The one downloaded is
+     * SmartTube's, which opens SmartTube's packages only: it took the place of the official YouTube app, and a voice search for
+     * YouTube then ended on the bridge's error (#268). One installed before is offered to be uninstalled (see BridgeRemovalPresenter).
+     */
+    public static final boolean IS_GLOBAL_SEARCH_ENABLED = false;
     private static final String TAG = BridgePresenter.class.getSimpleName();
     private final GeneralData mGeneralData;
     private boolean mRemoveOldApkFirst;

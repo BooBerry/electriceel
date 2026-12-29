@@ -37,6 +37,7 @@ import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VoiceErrors;
 import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -322,6 +323,9 @@ public class SearchSupportFragment extends Fragment {
         });
         mSearchBar.setSpeechRecognitionCallback(mSpeechRecognitionCallback);
         mSearchBar.setPermissionListener(mPermissionListener);
+        // MOD: why it failed, not only the bar's sound
+        mSearchBar.setRecognitionErrorListener(error -> VoiceErrors.report(getActivity(), error));
+        mSearchBar.setRecognizerCheck(() -> VoiceErrors.isRecognizerMissing(getActivity()));
         applyExternalQuery();
 
         // MOD: inner search bar views for improved focus handling

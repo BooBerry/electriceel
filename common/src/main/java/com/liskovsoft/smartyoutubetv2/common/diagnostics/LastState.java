@@ -8,8 +8,12 @@ import android.app.ApplicationStartInfo;
 import android.content.ComponentCallbacks2;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.DisplayManager.DisplayListener;
 import android.os.Build.VERSION;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -27,6 +31,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -61,6 +66,10 @@ public final class LastState {
     @VisibleForTesting
     static final long MIN_INTERVAL_MS = 30_000;
     private static final long MEMORY_CRITICAL_MS = 5 * 60 * 1_000;
+    /**
+     * A display that changed again sooner isn't saved for it alone (see #onDisplay)
+     */
+    private static final long DISPLAY_SAVE_INTERVAL_MS = 5_000;
     private static final Set<String> sServices = new LinkedHashSet<>();
     private static boolean sHasPlayer;
     private static boolean sIsPlaying;
@@ -83,6 +92,13 @@ public final class LastState {
      */
     private static volatile int sTrimLevel;
     private static volatile long sTrimMs;
+    /**
+     * The display as last seen (see DeviceCapabilities#describeDisplay), and when it last changed (elapsed realtime), -1 for not since
+     * the process started
+     */
+    @Nullable
+    private static String sDisplay;
+    private static volatile long sDisplayChangedMs = -1;
     /**
      * The state saved last, without what's read anew each time (see #putDynamic): of the main thread's, for the black box's thread and
      * the end's (see #buildNow). Null before the first save.
@@ -141,6 +157,7 @@ public final class LastState {
     public static void onProcessStart(Application app) {
         app.registerActivityLifecycleCallbacks(new ActivityCallbacks(app));
         BackgroundWork.install(app);
+        watchDisplay(app);
         save(app);
         // The process before's last record is read before this one writes its own
         BlackBox.init(app);
@@ -159,6 +176,61 @@ public final class LastState {
                     });
                 }
             });
+        }
+    }
+
+    /**
+     * Each change of the display is saved: a TV put to sleep or woken, a mode set. 36TPTSHD #1: the app was called not responding while
+     * its render thread waited for the system to take a frame, and nothing told whether the display was off or changing its mode then.
+     */
+    private static void watchDisplay(Application app) {
+        try {
+            DisplayManager manager = (DisplayManager) app.getSystemService(Context.DISPLAY_SERVICE);
+
+            if (manager == null) {
+                return;
+            }
+
+            sDisplay = DeviceCapabilities.describeDisplay(app);
+            manager.registerDisplayListener(new DisplayListener() {
+                @Override
+                public void onDisplayAdded(int displayId) {
+                    onDisplay(app);
+                }
+
+                @Override
+                public void onDisplayRemoved(int displayId) {
+                    onDisplay(app);
+                }
+
+                @Override
+                public void onDisplayChanged(int displayId) {
+                    onDisplay(app);
+                }
+            }, new Handler(Looper.getMainLooper()));
+        } catch (RuntimeException e) {
+            android.util.Log.e("LastState", "Can't watch the display: " + e);
+        }
+    }
+
+    /**
+     * Told for more than what's saved of it too (e.g. a phone's brightness, each refresh rate vote): only a change of that is one
+     */
+    private static void onDisplay(Context context) {
+        String display = DeviceCapabilities.describeDisplay(context);
+
+        if (Objects.equals(display, sDisplay)) {
+            return;
+        }
+
+        long nowMs = sClock.now();
+        // A phone's screen goes between its refresh rates all the time
+        boolean isSaved = sDisplayChangedMs < 0 || nowMs - sDisplayChangedMs >= DISPLAY_SAVE_INTERVAL_MS;
+        sDisplay = display;
+        sDisplayChangedMs = nowMs;
+
+        if (isSaved) {
+            save(context);
         }
     }
 
@@ -339,7 +411,8 @@ public final class LastState {
     }
 
     /**
-     * What changes without a save: the time, the process's age, its Java heap, the device's memory, its importance, the last trim level
+     * What changes without a save: the time, the process's age, its Java heap, the device's memory, its importance, the last trim level,
+     * the display
      */
     private static void putDynamic(Context context, JSONObject state) throws JSONException {
         state.put("ts", sWallClock.now());
@@ -369,6 +442,19 @@ public final class LastState {
             // E.g. 10 RUNNING_LOW, 15 RUNNING_CRITICAL, 20 UI_HIDDEN, 80 COMPLETE (see ComponentCallbacks2)
             state.put("trimLevel", trimLevel);
             state.put("trimAgoMs", Math.max(0, sClock.now() - sTrimMs));
+        }
+
+        // E.g. "on 3840x2160@23.98", and how long it had been so: a render thread that waits for the system to take a frame
+        String display = DeviceCapabilities.describeDisplay(context);
+
+        if (display != null) {
+            state.put("display", display);
+        }
+
+        long displayChangedMs = sDisplayChangedMs;
+
+        if (displayChangedMs >= 0) {
+            state.put("displayChangedAgoMs", Math.max(0, sClock.now() - displayChangedMs));
         }
     }
 
@@ -685,6 +771,8 @@ public final class LastState {
         sSavedMs = -1;
         sTrimLevel = 0;
         sTrimMs = 0;
+        sDisplay = null;
+        sDisplayChangedMs = -1;
         sBase = null;
         sEnd = null;
         sClock = SystemClock::elapsedRealtime;

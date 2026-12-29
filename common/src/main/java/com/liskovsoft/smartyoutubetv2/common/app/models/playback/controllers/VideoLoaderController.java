@@ -38,6 +38,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.ProtectionStatuses;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
@@ -51,6 +52,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.MainFrontHandlerScheduler;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
@@ -119,6 +121,19 @@ public class VideoLoaderController extends BasePlayerController {
     private static final String FETCH_LOAD = "load";
     private static final String FETCH_STREAMS_REFRESH = "streams refresh";
     private static final String FETCH_RELOAD_PREFETCH = "reload prefetch";
+    /**
+     * A SABR video's formats that came without the poToken (still being made as the video started) are looked at this often, this many
+     * times, for the server's asking for it (see refreshMissingToken): it sends about a minute of media without one, then stops. That
+     * minute is loaded within seconds, and a seek past it fails at once: one 8.6 s after the formats did, with the token made 11 s
+     * before.
+     */
+    private static final long TOKEN_CHECK_MS = 2_000;
+    private static final int MAX_TOKEN_CHECKS = 60;
+    /**
+     * A video that starts further in waits for its poToken (see tellStartWithoutToken): without one the server gives its first 50 s or
+     * so. This leaves 30 s of them for the token to be made in.
+     */
+    private static final long MAX_START_WITHOUT_TOKEN_MS = 20_000;
     /**
      * With less left, the streams fetched again might come after the ones in use expired: the video is reloaded instead (see onPlay)
      */
@@ -230,6 +245,7 @@ public class VideoLoaderController extends BasePlayerController {
     private String mFormatVideoId;
     private String mFormatClient;
     private String mFormatProtocol;
+    private boolean mIsFormatWithoutPoToken;
     /**
      * When the streams of the formats in use expire (see MediaItemFormatInfo#getStreamsExpireTimeMs), of the video in mFormatVideoId:
      * 0 when unknown, or once they're being fetched again for it
@@ -423,6 +439,14 @@ public class VideoLoaderController extends BasePlayerController {
     };
     private final Runnable mPrefetchNext = this::prefetchNextIfNeeded;
     private final Runnable mRefreshStreams = this::refreshStreamsWhilePlaying;
+    private final Runnable mRefreshMissingToken = this::refreshMissingToken;
+    /**
+     * Of the formats in use (see refreshMissingToken): when they came, in the time of SystemClock#elapsedRealtime, the checks made since,
+     * and that they were fetched again for the poToken, once
+     */
+    private long mFormatsCameMs;
+    private int mTokenChecks;
+    private boolean mIsTokenRefreshed;
 
     public VideoLoaderController() {
         mPlaylist = Playlist.instance();
@@ -586,6 +610,8 @@ public class VideoLoaderController extends BasePlayerController {
     public void onPlay() {
         Video video = getVideo();
         confirmClientPick(video);
+        // Back after hours, the streams go on without a poToken when they began without one
+        watchMissingToken();
 
         // Streams given for no longer than that: the ones fetched again would be as close to expiring, fetched again at their start, and
         // so on. Only their last minutes then, as before.
@@ -694,6 +720,8 @@ public class VideoLoaderController extends BasePlayerController {
         String videoId = video.videoId;
         String client = mFormatClient;
         YouTubeServiceManager.instance().reloadPlayerResponse(videoId, null);
+        // Only the same client's can be played on with (see onStreamsRefreshed)
+        YouTubeServiceManager.instance().refreshWithClient(videoId, client);
         // The cache is cleared: the next video's formats fetched ahead too
         setNextPrefetchVideoId(null);
 
@@ -750,6 +778,69 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (reloadOnFailure) {
             reloadVideo(0, VideoStart.REASON_STREAMS_REFRESH_FAILED);
+        }
+    }
+
+    /**
+     * The formats in use are looked at for a poToken the server asks for (see refreshMissingToken), from now on
+     */
+    private void watchMissingToken() {
+        Utils.removeCallbacks(mRefreshMissingToken);
+        mTokenChecks = 0;
+
+        if (isMissingTokenToRefresh()) {
+            Utils.postDelayed(mRefreshMissingToken, TOKEN_CHECK_MS);
+        }
+    }
+
+    /**
+     * Of a SABR video whose client sends a TV poToken, once for the formats in use. A live stream's session isn't swapped (see
+     * SabrManifestParser#refresh).
+     */
+    private boolean isMissingTokenToRefresh() {
+        Video video = getVideo();
+
+        return getPlayer() != null && video != null && !video.isLive && !mIsTokenRefreshed && isFormatOfVideo()
+                && PlayerFailure.PROTOCOL_SABR.equals(mFormatProtocol) && isTvPoTokenClient(mFormatClient);
+    }
+
+    /**
+     * The SABR server asks for a poToken and the streams have none (PENDING_MISSING), and one is made by now: they're fetched again with
+     * it and played on with, before the server stops sending media. A start doesn't wait for the token of a run past a second (see
+     * PoTokenGate#awaitTvPoToken), and a video resumed after hours began without one (S1TJNCED #1: 48 s played, then a PoTokenError and
+     * a reload).
+     */
+    private void refreshMissingToken() {
+        if (!isMissingTokenToRefresh() || ++mTokenChecks > MAX_TOKEN_CHECKS) {
+            return;
+        }
+
+        Video video = getVideo();
+        boolean isAsked = getPlayer().isPlaying() && !VideoStarts.isStartInProgress()
+                && ProtectionStatuses.isTokenMissing(video.videoId, mFormatsCameMs);
+
+        if (!isAsked || !YouTubeServiceManager.instance().isPoTokenReady()) {
+            Utils.postDelayed(mRefreshMissingToken, TOKEN_CHECK_MS);
+            return;
+        }
+
+        Log.d(TAG, "The server asks for the poToken, made by now: fetching the streams again while it plays");
+        mIsTokenRefreshed = true;
+        StreamRefreshes.onStart(video.videoId, mFormatClient, StreamRefreshes.TRIGGER_POTOKEN);
+        refreshStreams(video, false);
+        // Fetched again long before they expire: when the new ones aren't put in use, the ones playing still do
+        scheduleStreamsRefresh();
+    }
+
+    private static boolean isTvPoTokenClient(@Nullable String client) {
+        if (client == null) {
+            return false;
+        }
+
+        try {
+            return AppClient.valueOf(client).isTvPotRequired();
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 
@@ -1011,6 +1102,18 @@ public class VideoLoaderController extends BasePlayerController {
         mReloadPrefetch = null;
         mReloadPrefetchVideoId = null;
 
+        // Whose plain files are refused is asked last, when it's those that play (see acceptAdaptiveFormats)
+        YouTubeServiceManager.instance().setPlainFilePlayed(getPlayerData().isLegacyCodecsForced());
+
+        // Not with formats fetched ahead from a client that refused the videos before
+        if (mErrorFixerController != null) {
+            for (String client : mErrorFixerController.getRefusingClients()) {
+                YouTubeServiceManager.instance().dropOldFormats(client);
+            }
+        }
+
+        tellStartWithoutToken(video);
+
         mFormatInfoAction = takeFormatInfoObserve(video)
                 .subscribe(this::processFormatInfo,
                            error -> {
@@ -1035,6 +1138,8 @@ public class VideoLoaderController extends BasePlayerController {
         resetLiveClientSwitch(video);
         applyKnownClientPick(video);
 
+        tellStartWithoutToken(video);
+
         // Its WebView runs on the main thread mostly: the player screen comes up first, the load of the video fetches them
         if (YouTubeServiceManager.instance().isPoTokenToMake()) {
             return;
@@ -1047,6 +1152,16 @@ public class VideoLoaderController extends BasePlayerController {
         mPrefetchedFormatInfo = fetchFormatInfo(video.videoId).cache();
         mPrefetchVideoId = video.videoId;
         RxHelper.execute(mPrefetchedFormatInfo, error -> {}); // the load handles the error
+    }
+
+    /**
+     * Whether its formats may come without a poToken that takes a while to make (see ServiceManager#setStartWithoutPoToken)
+     */
+    private void tellStartWithoutToken(Video video) {
+        boolean isNearBeginning = !video.isLive && mVideoStateController != null
+                && mVideoStateController.getExpectedStartMs(video) <= MAX_START_WITHOUT_TOKEN_MS;
+
+        YouTubeServiceManager.instance().setStartWithoutPoToken(isNearBeginning ? video.videoId : null);
     }
 
     /**
@@ -1068,6 +1183,28 @@ public class VideoLoaderController extends BasePlayerController {
         mReloadPrefetch = getFormatInfoObserve(video.videoId, FETCH_RELOAD_PREFETCH).cache();
         mReloadPrefetchVideoId = video.videoId;
         RxHelper.execute(mReloadPrefetch, error -> {}); // the load handles the error
+    }
+
+    /**
+     * The video's formats are fetched anew beside its loads, which go on, for a reload with them (see #reloadWithPrefetch)
+     *
+     * @param onFetched on the main thread once they came, unless another reload, or another video, took their place. Not when they
+     *                  didn't: the loads go on.
+     */
+    void refetchForReload(Runnable onFetched) {
+        YouTubeServiceManager.instance().invalidateFormatCache();
+        prefetchForReload();
+        Observable<MediaItemFormatInfo> formats = mReloadPrefetch;
+
+        if (formats == null) {
+            return;
+        }
+
+        RxHelper.execute(formats, formatInfo -> {
+            if (mReloadPrefetch == formats && getPlayer() != null) {
+                onFetched.run();
+            }
+        }, error -> Log.e(TAG, "The formats weren't fetched again beside the loads: %s", error.getMessage()));
     }
 
     /**
@@ -1172,6 +1309,8 @@ public class VideoLoaderController extends BasePlayerController {
         forgetFailedClientPick(getVideo(), previousClient, mFormatClient);
         noteUnplayableClients(getVideo().videoId);
         mFormatProtocol = null;
+        mFormatsCameMs = SystemClock.elapsedRealtime();
+        mIsTokenRefreshed = false;
         setStreamsExpireTime(formatInfo);
         showPickedClientFallback(formatInfo);
         showPoTokenNetworkFailure();
@@ -1211,6 +1350,12 @@ public class VideoLoaderController extends BasePlayerController {
             }
 
             return;
+        }
+
+        // Before it's opened: the player begins where the video goes on (see VideoStateController#placeStart)
+        if (mVideoStateController != null) {
+            mVideoStateController.setMediaDurationMs(video.videoId, formatInfo.getMediaDurationMs());
+            mVideoStateController.setSubtitles(video.videoId, formatInfo.getSubtitles());
         }
 
         if (formatInfo.isUnplayable()) {
@@ -1328,6 +1473,12 @@ public class VideoLoaderController extends BasePlayerController {
 
         scheduleStreamsRefresh();
 
+        mIsFormatWithoutPoToken = formatInfo.getPoToken() == null;
+
+        if (mIsFormatWithoutPoToken) {
+            watchMissingToken();
+        }
+
         if (mFormatProtocol != null) {
             mMembersSkips = 0; // one plays: the next run of members' videos is skipped again
         }
@@ -1382,6 +1533,13 @@ public class VideoLoaderController extends BasePlayerController {
         for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
             if (!client.equals(attempt.client) && !ClientAttempts.RESULT_OK.equals(attempt.result) && failed.size() < 4) {
                 failed.add(attempt.client + " " + attempt.result);
+            }
+        }
+
+        // Not asked at all: their servers refused its media (see onClientRefused)
+        for (String refused : order.subList(0, Math.max(0, order.indexOf(client)))) {
+            if (failed.isEmpty() && isRefusedForVideo(videoId, refused)) {
+                return "after " + refused + " refused its media";
             }
         }
 
@@ -1459,6 +1617,13 @@ public class VideoLoaderController extends BasePlayerController {
      */
     public String getFormatProtocol() {
         return isFormatOfVideo() ? mFormatProtocol : null;
+    }
+
+    /**
+     * The formats of the video playing came without a poToken (e.g. VISIONOS's)
+     */
+    boolean isWithoutPoToken() {
+        return isFormatOfVideo() && mIsFormatWithoutPoToken;
     }
 
     /**
@@ -1813,6 +1978,36 @@ public class VideoLoaderController extends BasePlayerController {
      */
     @Nullable
     public String pickNextClientForVideo() {
+        return pickNextClientForVideo(client -> false, false);
+    }
+
+    /**
+     * As pickNextClientForVideo, past the clients that need a poToken for their media, and past IOS, whose sessions without one are
+     * refused: none is made on a device with no WebView (see ErrorFixerController#applyAttestationWallSwitch)
+     *
+     * @return null when every other one needs it, refused the video or couldn't play it
+     */
+    @Nullable
+    String pickClientWithoutPoTokenForVideo() {
+        return pickNextClientForVideo(VideoLoaderController::isPoTokenNeeded, true);
+    }
+
+    private static boolean isPoTokenNeeded(String client) {
+        try {
+            AppClient appClient = AppClient.valueOf(client);
+
+            return appClient.isWebPotRequired() || appClient.isTvPotRequired() || appClient == AppClient.IOS;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /**
+     * @param leftOut passed over, as those of isPassedOver
+     * @param isStrict none is picked when every other one is passed over, else the next one
+     */
+    @Nullable
+    private String pickNextClientForVideo(BotCheck leftOut, boolean isStrict) {
         Video video = getVideo();
 
         if (video == null || video.videoId == null) {
@@ -1826,7 +2021,13 @@ public class VideoLoaderController extends BasePlayerController {
             return null;
         }
 
-        String next = getNextClient(order, index, client -> isPassedOver(video.videoId, client));
+        BotCheck passedOver = client -> leftOut.isAt(client) || isPassedOver(video.videoId, client);
+
+        if (isStrict && !hasClientLeft(order, index, passedOver)) {
+            return null;
+        }
+
+        String next = getNextClient(order, index, passedOver);
         mPendingPick = next;
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
@@ -1935,6 +2136,10 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         markRefused(video.videoId, client);
+        // Nor the one its fetch comes back to, walking the order past a client that can't play it (FH9JT01X #7-#12: VISIONOS again, three
+        // times)
+        YouTubeServiceManager.instance().onMediaRefused(video.videoId, client,
+                isFormatOfVideo() && PlayerFailure.PROTOCOL_URL_LIST.equals(mFormatProtocol));
     }
 
     private void markRefused(String videoId, String client) {
@@ -2621,7 +2826,8 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction);
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive);
+        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams,
+                mRefreshMissingToken, mStopEndedLive);
         mReloadDueMs = -1;
         mIsReloadWait = false;
         mRestartDueMs = -1;

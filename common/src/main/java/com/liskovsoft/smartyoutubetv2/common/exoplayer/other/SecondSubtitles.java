@@ -71,7 +71,7 @@ public final class SecondSubtitles {
 
         if (answer.code < 200 || answer.code >= 300) {
             // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
-            SubtitleLoads.onRefused(isTranslated);
+            SubtitleLoads.onRefused(isTranslated, answer.code);
             throw new HttpError(answer.code, httpUrl.host());
         }
 

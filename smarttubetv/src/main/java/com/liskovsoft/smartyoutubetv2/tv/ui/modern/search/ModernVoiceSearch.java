@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VoiceErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 
@@ -58,11 +59,12 @@ public final class ModernVoiceSearch {
     }
 
     public void start() {
+        boolean isRestart = mRecognizer != null;
         stop();
 
         switch (SearchData.instance(mContext).getSpeechRecognizerType()) {
             case SearchData.SPEECH_RECOGNIZER_SYSTEM:
-                startSystem();
+                startSystem(isRestart);
                 break;
             case SearchData.SPEECH_RECOGNIZER_GOTEV:
                 startGotev();
@@ -75,8 +77,13 @@ public final class ModernVoiceSearch {
 
     public void stop() {
         if (mRecognizer != null) {
-            mRecognizer.destroy();
+            SpeechRecognizer recognizer = mRecognizer;
             mRecognizer = null;
+            try {
+                recognizer.destroy();
+            } catch (IllegalArgumentException e) { // Service not registered, as in the classic search (see SearchSupportFragment)
+                Log.e(TAG, "Recognizer destroy error: %s", e.getMessage());
+            }
         }
 
         if (mIsGotevActive) {
@@ -91,21 +98,32 @@ public final class ModernVoiceSearch {
         mCallback.onListening(false);
     }
 
-    private void startSystem() {
+    /**
+     * @param isRestart pressed again as it listens: Android 12+ now and then disconnects the new recognizer along with the one destroyed
+     *                  for it, and it's started once more then
+     */
+    private void startSystem(boolean isRestart) {
         // Same requirement as the classic search bar
         if (!SpeechRecognizer.isRecognitionAvailable(mContext)) {
             mCallback.onUnavailable();
             return;
         }
 
-        if (!PermissionHelpers.hasMicPermissions(mContext)) {
-            // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given
-            MicPermission.run(mContext, this::startSystem);
+        // The device has some, but not the one it gives to the apps
+        if (VoiceErrors.isRecognizerMissing(mContext)) {
+            onSystemError(SpeechRecognizer.ERROR_CLIENT, true);
             return;
         }
 
-        mRecognizer = SpeechRecognizer.createSpeechRecognizer(mContext);
-        mRecognizer.setRecognitionListener(new RecognitionListener() {
+        if (!PermissionHelpers.hasMicPermissions(mContext)) {
+            // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given
+            MicPermission.run(mContext, () -> startSystem(false));
+            return;
+        }
+
+        SpeechRecognizer recognizer = SpeechRecognizer.createSpeechRecognizer(mContext);
+        mRecognizer = recognizer;
+        recognizer.setRecognitionListener(new RecognitionListener() {
             @Override
             public void onReadyForSpeech(Bundle params) {
                 mCallback.onListening(true);
@@ -129,12 +147,18 @@ public final class ModernVoiceSearch {
 
             @Override
             public void onError(int error) {
-                Log.e(TAG, "Recognizer error: %s", error);
-                stop();
-
-                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
-                    mCallback.onUnavailable();
+                // Stopped already (Back, another screen): Android 12+ still delivers an error that was on its way
+                if (mRecognizer != recognizer) {
+                    return;
                 }
+
+                if (isRestart && error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED) {
+                    stop();
+                    startSystem(false);
+                    return;
+                }
+
+                onSystemError(error, error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS);
             }
 
             @Override
@@ -163,7 +187,29 @@ public final class ModernVoiceSearch {
 
         Intent intent = createIntent();
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        mRecognizer.startListening(intent);
+
+        try {
+            recognizer.startListening(intent);
+        } catch (SecurityException e) {
+            // Not allowed to bind to service Intent { act=android.speech.RecognitionService … }, e.g. a vendor's own. The code is the
+            // one Android itself gives for a recognizer it can't bind to.
+            Log.e(TAG, "Recognizer refused: %s", e.getMessage());
+            onSystemError(SpeechRecognizer.ERROR_CLIENT, true);
+        }
+    }
+
+    /**
+     * The user is told why: the mic only stopped before, as if nothing was said (#268)
+     *
+     * @param isUnavailable nothing can listen in the app: the keyboard takes over
+     */
+    private void onSystemError(int error, boolean isUnavailable) {
+        stop();
+        VoiceErrors.report(mContext, error);
+
+        if (isUnavailable) {
+            mCallback.onUnavailable();
+        }
     }
 
     @SuppressWarnings("deprecation")

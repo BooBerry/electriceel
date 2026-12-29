@@ -7,6 +7,7 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
@@ -402,6 +403,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onMediaRefused(PlayerFailure failure) {
         process(listener -> listener.onMediaRefused(failure));
+    }
+
+    @Override
+    public void onSabrRefused(SabrProtocolError error) {
+        process(listener -> listener.onSabrRefused(error));
     }
 
     @Override

@@ -19,6 +19,13 @@ public class BufferingDetector {
     static final long HUNG_START_MS = 10_000;
     private static final long HUNG_START_CHECK_MS = 2_000;
     /**
+     * A start whose servers don't answer (see OnLongBuffering#onStartUnanswered) is looked at from this far into its loading, every
+     * SILENT_START_CHECK_MS, till it's looked at as a hung one: the first tries are waited for 2.5 s, the ones sent again 1.5 s
+     */
+    @VisibleForTesting
+    static final long SILENT_START_MS = 4_000;
+    private static final long SILENT_START_CHECK_MS = 500;
+    /**
      * A stall of a video that played whose loads can't keep up (see OnLongBuffering#isStallHopeless) is acted on from this far into it,
      * checked every HUNG_START_CHECK_MS till the long buffering's time. 0A4V80D1 #1: a 4K60 at 35.6 Mbps of a 50 Mbps need stalled 21.7 s
      * on a load that came at a quarter of real time, then the long buffering's lowering played 1440p with no stall.
@@ -40,6 +47,7 @@ public class BufferingDetector {
     private long mHopelessStallMs = -1;
     private final Runnable mOnLongBuffering = this::onLongBuffering;
     private final Runnable mCheckHungStart = this::checkHungStart;
+    private final Runnable mCheckSilentStart = this::checkSilentStart;
     private final Runnable mCheckHopelessStall = this::checkHopelessStall;
     private final OnLongBuffering mCallback;
     private boolean mIsPlayable;
@@ -51,6 +59,15 @@ public class BufferingDetector {
          * The start hangs where waiting longer doesn't help (e.g. a request stuck in its connect): its long buffering comes now
          */
         default boolean isStartHung() {
+            return false;
+        }
+
+        /**
+         * The start may be one whose servers don't answer: something is done for it beside its loads, which go on
+         *
+         * @return whether it's seen to: not asked again
+         */
+        default boolean onStartUnanswered() {
             return false;
         }
 
@@ -85,6 +102,7 @@ public class BufferingDetector {
         Utils.postDelayed(mOnLongBuffering, Math.max(0, BUFFERING_DURATION_MS - mTotalDurationMs));
 
         if (!mIsPlayable) {
+            Utils.postDelayed(mCheckSilentStart, SILENT_START_MS);
             Utils.postDelayed(mCheckHungStart, HUNG_START_MS);
         } else {
             Utils.postDelayed(mCheckHopelessStall, HOPELESS_STALL_MS);
@@ -92,7 +110,7 @@ public class BufferingDetector {
     }
 
     public void onStopBuffering() {
-        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall);
+        Utils.removeCallbacks(mOnLongBuffering, mCheckSilentStart, mCheckHungStart, mCheckHopelessStall);
         if (!mIsPlayable) {
             // The start's own loading: it had its own timer, and the stalls after it are added up from here. XH499Y5E #2: a 29.8 s
             // start's 18 s of loading counted, and a format switch's 1.2 s rebuffer 15 s later was called a stall and reloaded.
@@ -115,7 +133,7 @@ public class BufferingDetector {
      */
     public void reset() {
         mBeginTimeMs = mStartTimeMs = mTotalDurationMs = 0;
-        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall);
+        Utils.removeCallbacks(mOnLongBuffering, mCheckSilentStart, mCheckHungStart, mCheckHopelessStall);
     }
 
     public boolean isPlayable() {
@@ -158,9 +176,10 @@ public class BufferingDetector {
             return;
         }
 
-        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart);
+        Utils.removeCallbacks(mOnLongBuffering, mCheckSilentStart, mCheckHungStart);
         mStartTimeMs = SystemClock.elapsedRealtime();
         Utils.postDelayed(mOnLongBuffering, BUFFERING_DURATION_MS);
+        Utils.postDelayed(mCheckSilentStart, SILENT_START_MS);
         Utils.postDelayed(mCheckHungStart, HUNG_START_MS);
     }
 
@@ -199,6 +218,16 @@ public class BufferingDetector {
             mHopelessStallMs = -1;
         } else if (mTotalDurationMs + stallMs + HUNG_START_CHECK_MS < BUFFERING_DURATION_MS) {
             Utils.postDelayed(mCheckHopelessStall, HUNG_START_CHECK_MS);
+        }
+    }
+
+    private void checkSilentStart() {
+        if (!isStartBuffering() || mCallback.onStartUnanswered()) {
+            return;
+        }
+
+        if (SystemClock.elapsedRealtime() - mStartTimeMs + SILENT_START_CHECK_MS < HUNG_START_MS) {
+            Utils.postDelayed(mCheckSilentStart, SILENT_START_CHECK_MS);
         }
     }
 

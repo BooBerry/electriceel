@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -23,10 +22,13 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeywordWordsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VoiceErrors;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
+import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -56,6 +58,10 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
     private static SpeechRecognizer sRecognizer;
     private static Disposable sFeedAction;
     private final KeywordFilterData mData;
+    /**
+     * The menu was a page (see AppDialogPresenter#isPage) as it was left for another screen: opened again as one, not as the side panel
+     */
+    private boolean mIsPage;
 
     /**
      * The titles of a feed, page by page
@@ -121,7 +127,8 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * Over the Keyword filtering menu, so Back goes there. The menu opens again when the settings were closed (e.g. for the mic prompt).
+     * Over the Keyword filtering menu, so Back goes there. The menu opens again when the settings were closed (e.g. for the words of a
+     * feed).
      */
     private void showOverMenu(Runnable showList) {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
@@ -134,7 +141,7 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
         // Before the menu is shown: a dialog that's still there shows it right away.
         // Posted: the menu is added to the stack first.
         presenter.setOnStart(() -> Utils.post(showList));
-        show();
+        reopen();
     }
 
     private OptionItem createMenuItem(int titleResId, Runnable onSelect) {
@@ -301,57 +308,77 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
+        mIsPage = AppDialogPresenter.instance(getContext()).isPage();
         // The whole screen: a feed has too many words for the settings panel
         KeywordWordsPresenter.instance(getContext()).show(getContext().getString(R.string.keyword_filter_feed_words_title, feed.getTitle()), words,
                 () -> showOverMenu(this::showFeeds)); // Back to the feeds
     }
 
     /**
-     * The mic is asked for the first time. The settings close for the prompt and open again on the Keyword filtering menu.
+     * The mic is asked for when it's missing. The settings close for the prompt and open again on the Keyword filtering menu.
      */
     private void startVoiceInput() {
         Context context = getContext();
 
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
-            MessageHelpers.showLongMessage(context, R.string.keyword_filter_voice_unavailable);
+        // Android itself says nothing of it (#268)
+        if (VoiceErrors.isRecognizerMissing(context)) {
+            VoiceErrors.report(context, SpeechRecognizer.ERROR_CLIENT);
             return;
         }
+
+        AppDialogPresenter presenter = AppDialogPresenter.instance(context);
+        mIsPage = presenter.isPage();
 
         if (PermissionHelpers.hasMicPermissions(context)) {
             startListening();
             return;
         }
 
-        if (!(context instanceof MotherActivity)) {
-            return;
+        // The prompt opens behind the settings otherwise
+        if (context instanceof MotherActivity) {
+            presenter.closeDialog();
         }
 
-        MotherActivity activity = (MotherActivity) context;
+        MicPermission.run(context, this::startListening, this::reopen);
+    }
 
-        // The prompt opens behind the settings otherwise
-        AppDialogPresenter.instance(context).closeDialog();
+    /**
+     * The menu closed for another screen (the mic prompt, the words of a feed), opened again as it was under Hide content
+     */
+    private void reopen() {
+        AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
+        String parent = getContext().getString(R.string.hide_unwanted_content);
 
-        activity.addOnPermissions((requestCode, permissions, grantResults) -> {
-            if (requestCode != PermissionHelpers.REQUEST_MIC) {
-                return;
-            }
-
-            show();
-
-            if (grantResults.length >= 1 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startListening();
-            }
-        });
-        PermissionHelpers.verifyMicPermissions(activity);
+        // Titled as it was: the side panel by the first two, the page by its path
+        presenter.setTitlePrefix(parent);
+        presenter.enableNestedTitles(true);
+        presenter.setTitlePath(SettingsCardsPresenter.getPath(getContext(),
+                Collections.singletonList(ContentFilteringSettingsPresenter.instance(getContext())), parent));
+        presenter.enablePage(mIsPage);
+        show();
+        // Only this menu
+        presenter.setTitlePrefix(null);
+        presenter.enableNestedTitles(false);
+        presenter.setTitlePath(null);
+        presenter.enablePage(false);
     }
 
     private void startListening() {
+        startListening(sRecognizer != null);
+    }
+
+    /**
+     * @param isRestart pressed again as it listens: Android 12+ now and then disconnects the new recognizer along with the one destroyed
+     *                  for it, and it's started once more then
+     */
+    private void startListening(boolean isRestart) {
         Context context = getContext();
 
         destroyRecognizer();
 
-        sRecognizer = SpeechRecognizer.createSpeechRecognizer(context.getApplicationContext());
-        sRecognizer.setRecognitionListener(new RecognitionListener() {
+        SpeechRecognizer recognizer = SpeechRecognizer.createSpeechRecognizer(context.getApplicationContext());
+        sRecognizer = recognizer;
+        recognizer.setRecognitionListener(new RecognitionListener() {
             @Override
             public void onReadyForSpeech(Bundle params) {
                 MessageHelpers.showMessage(context, R.string.keyword_filter_voice_listening);
@@ -365,13 +392,23 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
 
             @Override
             public void onError(int error) {
-                destroyRecognizer();
-                Log.e(TAG, "Voice input error: %s", error);
+                // Of the one before: Android 12+ still delivers an error that was on its way
+                if (sRecognizer != recognizer) {
+                    return;
+                }
 
-                if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                if (isRestart && error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED) {
+                    startListening(false);
+                    return;
+                }
+
+                destroyRecognizer();
+
+                if (VoiceErrors.isNothingHeard(error)) {
                     MessageHelpers.showMessage(context, R.string.keyword_filter_voice_no_match);
+                    VoiceErrors.record(context, error);
                 } else {
-                    MessageHelpers.showLongMessage(context, context.getString(R.string.keyword_filter_voice_error, error));
+                    VoiceErrors.report(context, error);
                 }
             }
 
@@ -410,7 +447,15 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, VOICE_MAX_RESULTS);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.getPackageName());
-        sRecognizer.startListening(intent);
+
+        try {
+            recognizer.startListening(intent);
+        } catch (SecurityException e) {
+            // Not allowed to bind to the recognizer, e.g. a vendor's own (see ModernVoiceSearch)
+            Log.e(TAG, "Recognizer refused: %s", e.getMessage());
+            destroyRecognizer();
+            VoiceErrors.report(context, SpeechRecognizer.ERROR_CLIENT);
+        }
     }
 
     /**
@@ -442,8 +487,13 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
 
     private static void destroyRecognizer() {
         if (sRecognizer != null) {
-            sRecognizer.destroy();
+            SpeechRecognizer recognizer = sRecognizer;
             sRecognizer = null;
+            try {
+                recognizer.destroy();
+            } catch (IllegalArgumentException e) { // Service not registered, as in the searches (see ModernVoiceSearch)
+                Log.e(TAG, "Recognizer destroy error: %s", e.getMessage());
+            }
         }
     }
 }

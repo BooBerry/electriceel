@@ -706,6 +706,15 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         /**
+         * MOD: another video opens: a seek still going on (e.g. one that waits for OK) was the one before's, and so is the preview on
+         * the screen, which stayed there over the new video. The rest of the controls come back in its place.
+         */
+        void resetSeekUi() {
+            stopSeek(true);
+            setControlsMode(CONTROLS_MODE_FULL);
+        }
+
+        /**
          * MOD: the seek bar and its preview alone, the rest of the controls left while the arrows seek, till up or down brings
          * them back (see setControlsMode)
          */
@@ -744,9 +753,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mShownThumbHeroIndex = -1;
                     break;
                 case CONTROLS_MODE_COMPACT:
-                    mControlsVh.view.setVisibility(View.GONE);
                     // MOD: use GONE to move previews closer to seek bar
-                    mSecondaryControlsVh.view.setVisibility(View.GONE);
+                    mControlsVh.view.setVisibility(View.GONE);
+                    // Under the seek bar: keeps its height, more than the one of the times beside it, or the seek bar moves down
+                    mSecondaryControlsVh.view.setVisibility(View.INVISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
                     mAdditionalInfo.setVisibility(View.GONE);
                     //mTimeInfo.setVisibility(View.GONE);

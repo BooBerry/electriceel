@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -40,6 +41,10 @@ import java.util.concurrent.TimeUnit;
  * and the next connections in 0.25 s. Answered is its first bytes, not its headers: on Cronet's HTTP/3 the headers came in 13 ms and
  * the body was held 8 s (98JSRGK2 H99ONpx4W68, 63PNQNKW Mw8c9XSM7Iw: "response 13 ms, then 8.0 s for 0 KB"), so each try reads them
  * ahead (see Attempt#run).<br/>
+ * An init's answer is its whole init segment, read ahead the same way: its first bytes came and the rest trickled in 53 starts on 12
+ * devices, 1.5 s in the middle and up to 9.5 s for 2-60 KB (NP6NAV29 lNQLVykmR-Y: 15 KB in 7.0 s; ZD2DGF9V: 2-9 KB in 1.1-3.8 s in 8
+ * starts; YC5SSART: 28 KB in 3.2 s), where a try sent again when only the first bytes were late never was. The first of the tries
+ * whose segment is in whole is read.<br/>
  * SABR's requests carry the stream's state, so one answer is read, never two: both tries ask the same, and the one not read is dropped
  * whole. The second try is the one the loader makes after a timeout, made sooner, and not counted as a failure of the load. Only a
  * request's first try is cut short: the second has the engine's timeouts.<br/>
@@ -109,6 +114,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     @VisibleForTesting
     static final int MAX_TRIES = 4;
     /**
+     * Its tries are silent together this long after the second was made (see InitResends#isSilent): 4 s into the request with the usual
+     * wait for the first. K06D7ST9: nine loads were answered 9.3-9.8 s in by two unrelated hosts at the same millisecond, and new
+     * formats played in 1-2 s each time.
+     */
+    @VisibleForTesting
+    static final long SILENT_MS = 1_500;
+    /**
      * The other track's init answered no earlier than this before the first try was made: of the same start (an init asked for alone,
      * e.g. at a format switch, has no other one with it)
      */
@@ -117,6 +129,17 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * Read ahead of a first try's body, for its first bytes to have come: the init responses are 2-3 KB
      */
     private static final int PEEK_BYTES = 4_096;
+    /**
+     * Read ahead of an init's body at most, for its init segment to be in whole (see InitAnswer): a long video's index takes 60 KB. A live
+     * stream's answer may have none, and is media from its start.
+     */
+    @VisibleForTesting
+    static final int MAX_INIT_BYTES = 64 * 1_024;
+    /**
+     * An init's body that comes slower than this trickles (see #getEarlyResend): far slower than any format plays, it's the server's.
+     * Bytes a ms, 20 KB a second.
+     */
+    private static final int TRICKLE_BYTES_PER_MS = 20;
     private static final ExecutorService sExecutor = Executors.newCachedThreadPool(runnable -> {
         Thread thread = new Thread(runnable, "SabrInitOpen");
         thread.setDaemon(true);
@@ -236,7 +259,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
         // Its answer is its first bytes, not its headers (see the class's)
-        Attempt first = Attempt.start(mPrimary, dataSpec, finished);
+        Attempt first = Attempt.start(mPrimary, dataSpec, isInit, finished);
         Attempt done = null;
 
         // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
@@ -295,6 +318,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 throw done.error;
             }
 
+            InitResends.onAnswered(Loader.getCurrentLoadable());
             mPeeked = done;
             mPeekedOffset = 0;
 
@@ -308,7 +332,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         long waitedMs = early != null ? TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) : firstTryMs;
         Log.d(TAG, "%s not answered in %s ms (%s): sent again %s%s",
                 isInit ? "Init request" : isConnectOnly ? "Media request" : "Media request after a seek", waitedMs,
-                isOpened ? "headers came, no body" : "no headers",
+                isOpened ? first.peekedBytes > 0 ? "its body trickles" : "headers came, no body" : "no headers",
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection",
                 early != null ? ", " + early : "");
 
@@ -319,7 +343,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), waitedMs, isOpened, nextHost, early, waitReason);
 
         // Both go on from here, each on a source and a thread of its own, and the one that answers first is read (see the class's)
-        Attempt second = Attempt.start(newSource(), secondSpec, finished);
+        Attempt second = Attempt.start(newSource(), secondSpec, isInit, finished);
         List<Attempt> tries = new ArrayList<>();
         tries.add(first);
         tries.add(second);
@@ -334,7 +358,14 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 attempt.cancel();
             }
 
+            resend.onEnded();
+
             throw onCancelled();
+        }
+
+        // Unanswered to the end, it stays silent: the loader asks again
+        if (answered.isAnswered()) {
+            resend.onEnded();
         }
 
         // The others end on their own, closed unread
@@ -407,15 +438,29 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         Attempt first = tries.get(0);
         Attempt newest = tries.get(tries.size() - 1);
         int goingAfterFirst = tries.size() - 1;
+        long secondMs = newest.startMs;
+        boolean isSilentTold = false;
 
         while (true) {
-            Attempt ended = tries.size() < MAX_TRIES ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS) : finished.take();
+            Attempt ended = tries.size() < MAX_TRIES || !isSilentTold ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS)
+                    : finished.take();
 
             if (ended == null) {
+                // Every host asked is silent, not still connecting (see InitResends#isSilent). The tries go on: whichever comes first.
+                if (!isSilentTold && SystemClock.elapsedRealtime() - secondMs >= SILENT_MS && isSilent(tries)
+                        && Connections.isOwnConnectionMade(loadable, first.startMs)) {
+                    isSilentTold = true;
+                    resend.onSilent();
+                }
+
+                if (tries.size() >= MAX_TRIES) {
+                    continue;
+                }
+
                 if (!newest.isOpened() && Connections.getLateConnectMs(loadable, MIN_LATE_CONNECT_MS, newest.startMs) >= 0) {
                     DataSpec spec = tries.size() % 2 == 0 ? firstSpec : secondSpec;
                     Log.d(TAG, "The newest try's connect is late too: another on %s", spec.uri.getHost());
-                    newest = Attempt.start(newSource(), spec, finished);
+                    newest = Attempt.start(newSource(), spec, first.isInit, finished);
                     tries.add(newest);
                     goingAfterFirst++;
                     resend.onRaced(spec.uri.getHost());
@@ -437,6 +482,19 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     }
 
     /**
+     * None of them has a byte of its body
+     */
+    private static boolean isSilent(List<Attempt> tries) {
+        for (Attempt attempt : tries) {
+            if (attempt.peekedBytes > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Its server hadn't cached what it asks for: 12 of 12 videos never watched before had their headers at once and their first bytes
      * after 0.4 to 24 s (2026-12-23)
      *
@@ -447,7 +505,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         SabrNextHost nextHost = mNextHost;
 
         if (isHeld || nextHost == null || !first.isOpened()
-                || SystemClock.elapsedRealtime() - first.getOpenedMs() < HELD_MS) {
+                || SystemClock.elapsedRealtime() - first.getOpenedMs() < HELD_MS
+                || first.peekedBytes > 0 && !first.isTrickling(SystemClock.elapsedRealtime())) {
             return isHeld;
         }
 
@@ -498,6 +557,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      *     <li>Its headers came and its body is held (see HELD_BODY_MS): the first bytes are due with them. On Cronet's HTTP/3, 83 of 547
      *     init requests got their headers in 10-160 ms and their body 0.8-4 s later (TMGWMHG0: seven starts of 3.0-10.0 s; 4XSMHQTK,
      *     JHX5G8QQ), on OkHttp's HTTP/1.1 one of 765.</li>
+     *     <li>An init's first bytes came, and the rest trickles that long after its headers (see TRICKLE_BYTES_PER_MS).</li>
      * </ul>
      *
      * @param isVideo of an init's track, null for a request that isn't an init, or a track not known
@@ -526,7 +586,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             long heldMs = nowMs - openedMs;
 
             if (heldMs >= Math.max(HELD_BODY_MS, HELD_BODY_TIMES * (openedMs - first.startMs))) {
-                return "its body held " + heldMs + " ms after its headers";
+                int bytes = first.peekedBytes;
+
+                if (bytes <= 0) {
+                    return "its body held " + heldMs + " ms after its headers";
+                } else if (first.isTrickling(nowMs)) {
+                    return "its body trickles, " + bytes + " bytes " + heldMs + " ms after its headers";
+                }
             }
         }
 
@@ -747,7 +813,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
     /**
      * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the connections and openings of a start
-     * name their load by it): told to the queue when it ends. Its answer is its first bytes too, read ahead.
+     * name their load by it): told to the queue when it ends. Its answer is its first bytes too, read ahead, and an init's its whole init
+     * segment (see #peek).
      */
     private static final class Attempt {
         final DataSource source;
@@ -759,6 +826,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * When it was made (elapsed realtime)
          */
         final long startMs;
+        /**
+         * An init request's: read ahead till its init segment is in whole
+         */
+        final boolean isInit;
         @Nullable
         private final Loader.Loadable mLoadable;
         @Nullable
@@ -773,12 +844,16 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         RuntimeException runtimeError;
         /**
          * The first bytes of its body, read ahead once it opened (see #run): peekLength of them, RESULT_END_OF_INPUT for none, or the
-         * error the read failed with
+         * error the read failed with. Its thread's till it ends.
          */
-        final byte[] peekBuffer = new byte[PEEK_BYTES];
+        byte[] peekBuffer = new byte[PEEK_BYTES];
         int peekLength;
         @Nullable
         IOException peekError;
+        /**
+         * Of those, how many came so far, told while it goes on
+         */
+        volatile int peekedBytes;
         private volatile boolean mIsOpened;
         /**
          * When its headers came (elapsed realtime), told before mIsOpened
@@ -796,9 +871,11 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         private Thread mThread;
 
-        private Attempt(DataSource source, DataSpec dataSpec, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
+        private Attempt(DataSource source, DataSpec dataSpec, boolean isInit, @Nullable Loader.Loadable loadable,
+                        @Nullable Thread loadThread) {
             this.source = source;
             this.dataSpec = dataSpec;
+            this.isInit = isInit;
             startMs = SystemClock.elapsedRealtime();
             mLoadable = loadable;
             mLoadThread = loadThread;
@@ -808,8 +885,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * On the load's thread: its request is the load's, found by its thread when the load is canceled (e.g. OkHttp's call, see
          * CancelableCalls)
          */
-        static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished) {
-            Attempt attempt = new Attempt(source, dataSpec, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+        static Attempt start(DataSource source, DataSpec dataSpec, boolean isInit, BlockingQueue<Attempt> finished) {
+            Attempt attempt = new Attempt(source, dataSpec, isInit, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
@@ -835,7 +912,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
                 // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
                 try {
-                    peekLength = source.read(peekBuffer, 0, peekBuffer.length);
+                    peek();
                 } catch (IOException e) {
                     peekError = e;
                 }
@@ -873,6 +950,48 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         }
 
         /**
+         * Reads its body's first bytes ahead, an init's till its init segment is in whole (see InitAnswer), its body ends or
+         * MAX_INIT_BYTES came. Ended by its abandon too: nobody reads it then.
+         */
+        private void peek() throws IOException {
+            peekLength = source.read(peekBuffer, 0, peekBuffer.length);
+            peekedBytes = Math.max(0, peekLength);
+
+            if (!isInit || peekLength <= 0) {
+                return;
+            }
+
+            InitAnswer answer = new InitAnswer();
+
+            while (peekLength < MAX_INIT_BYTES && !answer.isSegmentIn(peekBuffer, peekLength) && !isAbandoned()) {
+                if (peekLength == peekBuffer.length) {
+                    peekBuffer = Arrays.copyOf(peekBuffer, Math.min(peekBuffer.length * 2, MAX_INIT_BYTES));
+                }
+
+                int read = source.read(peekBuffer, peekLength, peekBuffer.length - peekLength);
+
+                if (read == C.RESULT_END_OF_INPUT) {
+                    // The next read of the source says so again
+                    return;
+                }
+
+                peekLength += read;
+                peekedBytes = peekLength;
+            }
+        }
+
+        private synchronized boolean isAbandoned() {
+            return mIsAbandoned;
+        }
+
+        /**
+         * Of one whose first bytes came: its body comes slower than TRICKLE_BYTES_PER_MS, from its headers to now
+         */
+        boolean isTrickling(long nowMs) {
+            return peekedBytes < (nowMs - mOpenedMs) * TRICKLE_BYTES_PER_MS;
+        }
+
+        /**
          * Its headers came (its open returned), whatever its body did
          */
         boolean isOpened() {
@@ -887,7 +1006,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         }
 
         /**
-         * Of one that ended (taken from the queue): its headers and its first bytes came
+         * Of one that ended (taken from the queue): its headers and its first bytes came, an init's whole init segment
          */
         boolean isAnswered() {
             return error == null && runtimeError == null && peekError == null;

@@ -8,7 +8,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.Lifecycle;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -28,6 +30,14 @@ public final class MicPermission {
      * @param onGranted runs at once when the microphone is allowed, otherwise once the prompt allows it
      */
     public static void run(Context context, Runnable onGranted) {
+        run(context, onGranted, null);
+    }
+
+    /**
+     * @param onBack runs after a prompt, whatever its answer, before onGranted or the message: e.g. opens the settings closed for
+     *               the prompt again. When the app's page in the system settings opens instead, once the screen that asked is back.
+     */
+    public static void run(Context context, Runnable onGranted, @Nullable Runnable onBack) {
         if (PermissionHelpers.hasMicPermissions(context)) {
             onGranted.run();
             return;
@@ -46,25 +56,36 @@ public final class MicPermission {
         boolean wasAskable = ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO);
 
         activity.addOnPermissions((requestCode, permissions, grantResults) -> {
-            // Another request, or this one cancelled (e.g. a prompt was open already)
-            if (requestCode != PermissionHelpers.REQUEST_MIC || grantResults.length == 0) {
+            if (requestCode != PermissionHelpers.REQUEST_MIC) {
                 return;
             }
 
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            // Cancelled (e.g. a prompt was open already)
+            boolean isCancelled = grantResults.length == 0;
+            boolean isGranted = !isCancelled && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+
+            // Turned down without a prompt
+            if (!isCancelled && !isGranted && !wasAskable
+                    && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)) {
+                openAppSettings(activity, onBack);
+                return;
+            }
+
+            if (onBack != null) {
+                onBack.run();
+            }
+
+            if (isGranted) {
                 // Once the activity is back from the prompt
                 Utils.post(onGranted);
-            } else if (!wasAskable && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO)) {
-                // Turned down without a prompt
-                openAppSettings(activity);
-            } else {
+            } else if (!isCancelled) {
                 MessageHelpers.showMessage(activity, R.string.mic_permission_needed);
             }
         });
         PermissionHelpers.verifyMicPermissions(activity);
     }
 
-    private static void openAppSettings(Activity activity) {
+    private static void openAppSettings(MotherActivity activity, @Nullable Runnable onBack) {
         MessageHelpers.showLongMessage(activity, R.string.mic_permission_settings);
 
         try {
@@ -73,6 +94,21 @@ public final class MicPermission {
         } catch (ActivityNotFoundException e) {
             // The message says where it is
             e.printStackTrace();
+
+            if (onBack != null) {
+                onBack.run();
+            }
+            return;
+        }
+
+        if (onBack != null) {
+            // Posted: the activity still resumes for the answer first, before the page takes its place
+            Utils.post(() -> MotherActivity.runWhenScreenBack(() -> {
+                // Not over another screen: Home from the page, then e.g. a video opened from the launcher
+                if (activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+                    onBack.run();
+                }
+            }));
         }
     }
 }

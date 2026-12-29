@@ -10,6 +10,7 @@ import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -60,6 +61,10 @@ public final class AdaptiveReadTimeout {
      */
     @VisibleForTesting
     static final long SLOW_CONNECT_MS = 2_000;
+    /**
+     * The line's speed taken with no response of it yet (see #isInitReadToEnd)
+     */
+    private static final long UNKNOWN_LINE_KBPS = 5_000;
     /**
      * The elapsed realtime of the last slow answer or timeout, -1 for none
      */
@@ -204,6 +209,23 @@ public final class AdaptiveReadTimeout {
      */
     public static synchronized boolean isConnectSlow() {
         return sSlowConnectAtMs >= 0 && sClock.now() - sSlowConnectAtMs <= KEEP_MS;
+    }
+
+    /**
+     * An init answer's media segment is read, to be thrown away, for the connection to be kept (see SabrExtractorInput#setInitReadPolicy):
+     * new connections are slow, and it's read in less than one of them takes, at the speed of the line's last response
+     * (UNKNOWN_LINE_KBPS when not known). MVA33YD6: 0.3-2.0 MB were read in 2.7-16.6 s at eight starts.
+     *
+     * @param mediaBytes 0 or less for not known (yet)
+     */
+    public static boolean isInitReadToEnd(long mediaBytes) {
+        if (!isConnectSlow()) {
+            return false;
+        }
+
+        long lineKbps = FormatAttempts.getLastLineKbps();
+
+        return mediaBytes <= 0 || mediaBytes * 8 / (lineKbps > 0 ? lineKbps : UNKNOWN_LINE_KBPS) <= SLOW_CONNECT_MS;
     }
 
     /**

@@ -969,6 +969,16 @@ public final class Plays {
     }
 
     /**
+     * How long ago the video was turned on again last, in the play going on, -1 for not
+     */
+    public static long getVideoOnAgoMs() {
+        Play play = sPlay;
+        VideoOff last = play != null ? play.videoOffs.peekLast() : null;
+
+        return last != null && !last.isOff ? Math.max(0, sWallClock.now() - last.ts) : -1;
+    }
+
+    /**
      * The video was turned off (only its sound plays), or on again, kept with the play. 7S3DHT55: 12 of 26 starts had no picture, and that
      * a play in the background had turned it off, and the user back on each time, was worked out from the AFR's holds.
      *

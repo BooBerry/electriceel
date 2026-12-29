@@ -8,7 +8,20 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 public final class LiveEdge {
     private static final long OFFICIAL_LIVE_BUFFER_MS = 15_000; // Official app buffer
     private static final long LIVE_BUFFER_MS = OFFICIAL_LIVE_BUFFER_MS;
-    private static final long SHORT_LIVE_BUFFER_MS = 0; // Note, on buffer lower than the 60sec you'll notice segment skip
+    /**
+     * With "Disable buffer on streams", past the stream's newest segment: played nearer to the end of the window than a segment and
+     * this, a live stream has no whole segment to load. A4XC89JA OQgUvDIu1Q4: joined 95 ms before the end, it loaded nothing for 11.7 s,
+     * till the viewer pressed play and it began three minutes behind live.
+     */
+    private static final long SHORT_LIVE_BUFFER_MARGIN_MS = 1_000;
+    /**
+     * The longest of a live stream, for one whose segments aren't known
+     */
+    private static final long DEFAULT_SEGMENT_MS = 5_000;
+    /**
+     * How long the segments of the live stream opened last are, 0 before the first (see #setSegmentDurationMs)
+     */
+    private static volatile long sSegmentMs;
     /**
      * Past the buffer a stream still counts as live: the playback drifts a few seconds behind it (buffering, a short pause)
      */
@@ -18,11 +31,25 @@ public final class LiveEdge {
     }
 
     /**
-     * How far behind the end of the window a live stream is played
+     * Of the stream being opened, told with its formats (see VideoStateController#setLiveSegmentDurationUs): one rule for the jump and
+     * the indicator needs it here
+     *
+     * @param durationMs 0 or less when not known (e.g. an HLS URL's)
+     */
+    static void setSegmentDurationMs(long durationMs) {
+        sSegmentMs = durationMs > 0 ? durationMs : DEFAULT_SEGMENT_MS;
+    }
+
+    /**
+     * How far behind the end of the window a live stream is played: with the buffer disabled, as near as it has a whole segment to play
+     * (see SHORT_LIVE_BUFFER_MARGIN_MS)
      * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
      */
     public static long getBufferMs(boolean isBufferDisabled) {
-        return isBufferDisabled ? SHORT_LIVE_BUFFER_MS : LIVE_BUFFER_MS;
+        long segmentMs = sSegmentMs;
+
+        return !isBufferDisabled ? LIVE_BUFFER_MS
+                : segmentMs > 0 ? Math.min(segmentMs + SHORT_LIVE_BUFFER_MARGIN_MS, LIVE_BUFFER_MS) : 0;
     }
 
     /**
