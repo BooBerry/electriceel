@@ -982,8 +982,9 @@ public class VideoGroup {
         } else if (stateService != null && video.percentWatched > 0) {
             State state = stateService.getByVideoId(video.videoId);
 
-            if (state != null && state.isProgressReset(video)) {
+            if (state != null && state.isOldProgress(video)) {
                 video.markNotViewed();
+                video.sync(state); // played since, or 0
             }
         }
     }

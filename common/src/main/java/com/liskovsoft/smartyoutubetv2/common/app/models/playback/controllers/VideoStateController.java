@@ -544,7 +544,7 @@ public class VideoStateController extends BasePlayerController {
         State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
         if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
             lastSpeed = !Helpers.floatEquals(1.0f, state.speed) ? state.speed : lastSpeed;
-            getStateService().save(new State(state.video, state.positionMs, state.durationMs, enabled ? 1.0f : lastSpeed));
+            getStateService().save(state.withSpeed(enabled ? 1.0f : lastSpeed));
         }
 
         if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled()) {
@@ -566,7 +566,7 @@ public class VideoStateController extends BasePlayerController {
         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
             if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
-                getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId)));
+                getStateService().save(state.withSpeed(getPlayerData().getSpeed(getVideo().channelId)));
             }
         });
     }
@@ -813,19 +813,30 @@ public class VideoStateController extends BasePlayerController {
         boolean isPositionActual = remainsMs > 1_000;
         boolean isLiveBroken = video.isLive && durationMs <= 30_000; // live without a history
         if (isPositionActual && !isLiveBroken) { // partially viewed
-            State state = new State(video, positionMs, durationMs, getPlayer().getSpeed());
+            State state = createState(video, positionMs, durationMs);
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
             addToHomeScreen(video, positionMs, durationMs);
         } else { // fully viewed
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
-            getStateService().save(new State(video, durationMs, durationMs, getPlayer().getSpeed()));
+            getStateService().save(createState(video, durationMs, durationMs));
             video.markFullyViewed();
             addToHomeScreen(video, durationMs, durationMs);
         }
 
         Playlist.instance().sync(video);
+    }
+
+    /**
+     * FIX (fork): not told to YouTube (e.g. the history is paused), it keeps the place YouTube has: a list loaded later tells that one
+     * still, and it was taken as a newer one
+     */
+    private State createState(Video video, long positionMs, long durationMs) {
+        float speed = getPlayer().getSpeed();
+
+        return video.isLive || isHistoryUpdated(video) && !isBeginEmbed() ? new State(video, positionMs, durationMs, speed)
+                : State.notTold(video, positionMs, durationMs, speed, getStateService().getByVideoId(video.videoId));
     }
 
     /**
@@ -1049,13 +1060,15 @@ public class VideoStateController extends BasePlayerController {
     private void updateHistory() {
         Video video = getVideo();
 
-        if (video == null || mIncognito || getPlayer() == null || !getPlayer().containsMedia()
-                || (video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
-                || getGeneralData().isHistoryPaused()) {
+        if (video == null || getPlayer() == null || !getPlayer().containsMedia() || !isHistoryUpdated(video)) {
             return;
         }
 
         MediaServiceManager.instance().updateHistory(video, Math.max(getPlayer().getPositionMs(), 3_000)); // 0 == fully watched
+    }
+
+    private boolean isHistoryUpdated(Video video) {
+        return !mIncognito && !(video.isRemote && getRemoteControlData().isRemoteHistoryDisabled()) && !getGeneralData().isHistoryPaused();
     }
 
     /**
@@ -1268,8 +1281,8 @@ public class VideoStateController extends BasePlayerController {
             return true;
         }
 
-        // Reset progress (see VideoMenuPresenter): the position YouTube has is the one before it
-        if (state.isProgressReset(item)) {
+        // The position YouTube has is one before it (see Reset progress in VideoMenuPresenter, and createState)
+        if (state.isOldProgress(item)) {
             return false;
         }
 

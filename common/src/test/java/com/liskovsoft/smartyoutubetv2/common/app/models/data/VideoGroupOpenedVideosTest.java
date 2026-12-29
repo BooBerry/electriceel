@@ -113,6 +113,23 @@ public class VideoGroupOpenedVideosTest {
         }
     }
 
+    /**
+     * Played with the history paused: YouTube's place is the one before, the card shows the one it resumes from
+     */
+    @Test
+    public void thePlaceNotToldToYouTubeIsOnTheCard() {
+        float[] onCard = {20, 85};
+        float[] expected = {50, 85};
+
+        for (int i = 0; i < onCard.length; i++) {
+            Video video = createVideo(onCard[i]);
+            mStateService.save(State.from(new State(video, 300_000, 600_000, 1, -1, 20, false).toString()));
+            mPlayedIds.add(video.videoId);
+
+            assertEquals(expected[i], createSection(MediaGroup.TYPE_HOME, video).get(0).percentWatched, 0.01);
+        }
+    }
+
     @Test
     public void liveStreamIsLeftAlone() {
         mData.setHidden(true);

@@ -1234,7 +1234,7 @@ public final class Video {
     /**
      * FIX (fork): the progress on its card, by the place YouTube told with it unless it's played here since: YouTube draws no less than
      * 10% (e.g. 10% for 7 s of 958). Reset at the 10%, a video left at 5% was taken as watched since, and resumed there (see
-     * VideoStateService.State#isProgressReset).
+     * VideoStateService.State#isOldProgress).
      */
     public float getProgressPercent(long durationMs) {
         return percentWatched == mServicePercent ? getServicePercent(durationMs) : percentWatched;

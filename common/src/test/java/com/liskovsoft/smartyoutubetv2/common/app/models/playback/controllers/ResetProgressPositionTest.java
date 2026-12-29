@@ -53,18 +53,18 @@ public class ResetProgressPositionTest {
     public void theResetItselfIsKnownOfAShortVideoToo() {
         for (int durationSec : new int[] {20, 29, 30, 600}) {
             State reset = new State(new Video(), 0, durationSec * 1_000, 1, 60);
-            assertTrue(durationSec + " s", reset.isProgressReset(createItem(3, durationSec)));
+            assertTrue(durationSec + " s", reset.isOldProgress(createItem(3, durationSec)));
 
             for (double percent : new double[] {Math.floor(300.0 / durationSec), Math.ceil(300.0 / durationSec)}) {
                 Video item = new Video(); // no duration of its own
                 item.percentWatched = (float) percent;
-                assertTrue(durationSec + " s, " + percent, reset.isProgressReset(item));
+                assertTrue(durationSec + " s, " + percent, reset.isOldProgress(item));
             }
 
-            assertFalse(durationSec + " s", reset.isProgressReset(createItem(durationSec * 8 / 10, durationSec)));
+            assertFalse(durationSec + " s", reset.isOldProgress(createItem(durationSec * 8 / 10, durationSec)));
         }
 
-        assertFalse(new State(new Video(), 0, 20_000, 1, 60).isProgressReset(createItem(6, 20)));
+        assertFalse(new State(new Video(), 0, 20_000, 1, 60).isOldProgress(createItem(6, 20)));
     }
 
     /**
@@ -75,11 +75,11 @@ public class ResetProgressPositionTest {
     public void aLittleWatchedSinceIsResumed() {
         State reset = new State(new Video(), 0, 7_200_000, 1, 60);
 
-        assertFalse(reset.isProgressReset(createItem(360, 7_200)));
+        assertFalse(reset.isOldProgress(createItem(360, 7_200)));
         assertTrue(VideoStateController.isStateOutdated(reset, createItem(360, 7_200)));
 
         for (Video item : new Video[] {createItem(3, 7_200), createItem(4_320, 7_200), createPercentItem(5), createPercentItem(60)}) {
-            assertTrue(reset.isProgressReset(item));
+            assertTrue(reset.isOldProgress(item));
             assertFalse(VideoStateController.isStateOutdated(reset, item));
         }
     }
@@ -103,14 +103,14 @@ public class ResetProgressPositionTest {
             // The 3rd: of a version that saved the 10%
             for (State reset : new State[] {saved, State.from(saved.toString()), new State(video, 0, place[1] * 1_000L, 1, 10)}) {
                 for (Video item : new Video[] {createCard(10, place[0], place[1]), createCard(10, 0, place[1])}) {
-                    assertTrue(reset.isProgressReset(item));
+                    assertTrue(reset.isOldProgress(item));
                     assertFalse(VideoStateController.isStateOutdated(reset, item));
                 }
             }
 
             for (State reset : new State[] {saved, State.from(saved.toString())}) {
                 Video later = createCard(10, place[2], place[1]);
-                assertFalse(reset.isProgressReset(later));
+                assertFalse(reset.isOldProgress(later));
                 assertTrue(VideoStateController.isStateOutdated(reset, later));
             }
         }
@@ -169,12 +169,12 @@ public class ResetProgressPositionTest {
     }
 
     private static void assertReset(State reset, Video item) {
-        assertTrue(reset.isProgressReset(item));
+        assertTrue(reset.isOldProgress(item));
         assertFalse(VideoStateController.isStateOutdated(reset, item));
     }
 
     private static void assertWatchedSince(State reset, Video item) {
-        assertFalse(reset.isProgressReset(item));
+        assertFalse(reset.isOldProgress(item));
         assertTrue(VideoStateController.isStateOutdated(reset, item));
     }
 

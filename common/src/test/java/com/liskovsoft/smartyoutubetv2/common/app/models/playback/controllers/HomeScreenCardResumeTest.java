@@ -1,10 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.leanbackassistant.media.ClipProgress;
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -16,11 +18,17 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+
+import io.reactivex.Observable;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * electriceel #260: a video opened from a home screen card started from 0:00 when it was watched on another device
@@ -95,6 +103,107 @@ public class HomeScreenCardResumeTest {
         mController.open(card(0, System.currentTimeMillis() + 60_000));
 
         assertEquals(1_200_000, mController.mPositionMs);
+    }
+
+    /**
+     * The history paused: played here from 12% to 60%, the card loaded later tells YouTube's 12% still. After a restart, a new speed
+     * and a second time too. Not so one watched on another device since.
+     */
+    @Test
+    public void playedWithTheHistoryPausedItsNotSentBack() {
+        play(card(240_000, later()), 1_200_000);
+        mController.open(card(240_000, later()));
+        assertEquals(1_200_000, mController.mPositionMs);
+
+        restart();
+        mController.open(card(240_000, later()));
+        assertEquals(1_200_000, mController.mPositionMs);
+
+        play(card(240_000, later()), 1_400_000);
+        getStateService().save(getStateService().getByVideoId(VIDEO_ID).withSpeed(1.5f));
+        mController.open(card(240_000, later()));
+        assertEquals(1_400_000, mController.mPositionMs);
+
+        mController.open(card(1_700_000, later()));
+        assertEquals("watched since", 1_700_000, mController.mPositionMs);
+    }
+
+    /**
+     * Left here at 40% and told, then the history paused: YouTube's is that one, not the card's it was opened from
+     */
+    @Test
+    public void thePlaceToldBeforeThePauseIsOldToo() {
+        getStateService().save(new State(video(), 800_000, DURATION_MS, 1.0f));
+
+        play(card(240_000, 0), 1_200_000);
+
+        for (long positionMs : new long[] {240_000, 800_000}) {
+            mController.open(card(positionMs, later()));
+            assertEquals(1_200_000, mController.mPositionMs);
+        }
+    }
+
+    /**
+     * Reset, then played a little with the history paused: neither of the places before the reset is back
+     */
+    @Test
+    public void resetAndPlayedOnItsNotSentBack() {
+        getStateService().save(new State(video(), 0, DURATION_MS, 1.0f, 60, 12.2f, true));
+
+        play(card(240_000, later()), 100_000);
+        restart();
+
+        for (long positionMs : new long[] {240_000, 1_183_000, 3_000}) {
+            mController.open(card(positionMs, later()));
+            assertEquals(100_000, mController.mPositionMs);
+        }
+    }
+
+    /**
+     * YouTube is told of it: any other place it tells later is from being watched since
+     */
+    @Test
+    public void playedWithTheHistoryOnANewerCardWins() {
+        play(card(240_000, later()), 1_200_000);
+        MediaServiceManager manager = MediaServiceManager.instance();
+        Object itemService = ReflectionHelpers.getField(manager, "mItemService");
+        List<Object> told = new ArrayList<>();
+        ReflectionHelpers.setField(manager, "mHistoryAction", null); // another test's may be running still
+        ReflectionHelpers.setField(manager, "mItemService", Proxy.newProxyInstance(MediaItemService.class.getClassLoader(),
+                new Class<?>[] {MediaItemService.class}, (proxy, method, args) -> {
+                    told.add(args[1]);
+                    return Observable.empty();
+                }));
+
+        try {
+            getGeneralData().setHistoryState(GeneralData.HISTORY_ENABLED);
+            play(card(240_000, later()), 1_300_000);
+        } finally {
+            getGeneralData().setHistoryState(GeneralData.HISTORY_PAUSED);
+            ReflectionHelpers.setField(manager, "mItemService", itemService);
+        }
+
+        assertTrue(told.contains(1_300f));
+        mController.open(card(240_000, later()));
+        assertEquals(240_000, mController.mPositionMs);
+    }
+
+    private void play(Video video, long toMs) {
+        mController.open(video);
+        mController.mHasMedia = true;
+        mController.mPositionMs = toMs;
+        mController.onEngineReleased();
+        mController.mHasMedia = false;
+    }
+
+    private static void restart() {
+        State state = getStateService().getByVideoId(VIDEO_ID);
+        getStateService().clear();
+        getStateService().save(State.from(state.toString()));
+    }
+
+    private static long later() {
+        return System.currentTimeMillis() + 60_000;
     }
 
     /**

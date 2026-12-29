@@ -233,7 +233,8 @@ public class VideoStateService implements ProfileChangeListener {
         public final long durationMs;
         public final float speed;
         /**
-         * The progress it had when it was reset (see VideoMenuPresenter.resetProgress), -1 when it wasn't. Saved past the others only then.
+         * The progress it had when it was reset (see VideoMenuPresenter.resetProgress), or here before it was played without telling
+         * YouTube (see notTold), -1 for neither. Saved past the others only when one of the two is known.
          */
         public final float resetPercent;
         /**
@@ -272,6 +273,36 @@ public class VideoStateService implements ProfileChangeListener {
         public State(Video video, long positionMs, long durationMs, float speed, float resetPercent, float resetServicePercent,
                 boolean isResetPlaceKnown) {
             this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, resetPercent, resetServicePercent, isResetPlaceKnown);
+        }
+
+        /**
+         * Played without telling YouTube, e.g. with the history paused: with the places YouTube may still tell, its own and the one here
+         * told before
+         *
+         * @param before the video's state till now
+         */
+        public static State notTold(Video video, long positionMs, long durationMs, float speed, @Nullable State before) {
+            float percent = -1;
+            float servicePercent = video.getServicePercent(durationMs);
+            boolean isPlaceKnown = video.isServicePlaceKnown(durationMs);
+
+            if (before != null && before.hasOldProgress()) {
+                percent = before.resetPercent;
+
+                // Not told, or the same: both of them stay
+                if (servicePercent < 0 || before.isOldPercent(servicePercent)) {
+                    servicePercent = before.resetServicePercent;
+                    isPlaceKnown = before.isResetPlaceKnown;
+                }
+            } else if (before != null && durationMs > 0) {
+                percent = before.positionMs * 100f / durationMs;
+            }
+
+            return new State(video, positionMs, durationMs, speed, percent, servicePercent, isPlaceKnown);
+        }
+
+        public State withSpeed(float speed) {
+            return new State(video, positionMs, durationMs, speed, resetPercent, resetServicePercent, isResetPlaceKnown);
         }
 
         private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch, float resetPercent,
@@ -333,17 +364,17 @@ public class VideoStateService implements ProfileChangeListener {
         @NonNull
         @Override
         public String toString() {
-            return resetPercent < 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp)
+            return !hasOldProgress() ? Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp)
                     : Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp, resetPercent, resetServicePercent, isResetPlaceKnown);
         }
 
         /**
          * Its progress was reset, and the one YouTube gives it is what's left of that: the little it's told (see
          * MediaServiceManager.resetHistoryPosition), or still the one before (e.g. a list not updated yet, or history paused). Any other
-         * is from being watched since, on another device.
+         * is from being watched since, on another device. The same for one played without telling YouTube (see notTold).
          */
-        public boolean isProgressReset(Video item) {
-            if (resetPercent < 0) {
+        public boolean isOldProgress(Video item) {
+            if (!hasOldProgress()) {
                 return false;
             }
 
@@ -367,8 +398,16 @@ public class VideoStateService implements ProfileChangeListener {
             }
 
             // The place before it here, or YouTube's
-            return Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE
+            return isOldPercent(percent);
+        }
+
+        private boolean isOldPercent(float percent) {
+            return resetPercent >= 0 && Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE
                     || resetServicePercent >= 0 && Math.abs(percent - resetServicePercent) <= RESET_PERCENT_TOLERANCE;
+        }
+
+        private boolean hasOldProgress() {
+            return resetPercent >= 0 || resetServicePercent >= 0;
         }
 
         /**

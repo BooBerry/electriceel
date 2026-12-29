@@ -28,6 +28,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import io.reactivex.Observable;
 
@@ -108,6 +109,7 @@ public class VideoMenuPresenterTest {
         MediaServiceManager manager = MediaServiceManager.instance();
         List<Object> sent = new ArrayList<>();
         boolean[] isSigned = {true};
+        ReflectionHelpers.setField(manager, "mHistoryAction", null); // another test's may be running still
         Object itemService = setField(manager, "mItemService", MediaItemService.class, (proxy, method, args) -> {
             assertEquals("updateHistoryPositionObserve", method.getName());
             sent.add(args[0]);
