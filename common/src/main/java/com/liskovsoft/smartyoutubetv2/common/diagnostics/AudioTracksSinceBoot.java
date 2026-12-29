@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -19,6 +20,9 @@ import org.json.JSONObject;
  * counted. A Shield refused every track about 1.5 days after each restart till the next one (FARAJV5R #16, #101; RHV02ZE3): after
  * about as many tracks each time, the app's own churn fills the device (each seek builds a new one); after about as long, it's the
  * time. And when the last one opened, with how long the device slept since: the failures are seen, not when they began.
+ * <p>
+ * And the starts whose tracks gave no timestamps: a Shield's stopped giving them 1.7 to 11 h before it refused every track, on each of
+ * four boots, and never gave them again till the next one (5VFH2DDV, QK8RZ9BG). No other device of 48 had a start without them.
  */
 public final class AudioTracksSinceBoot {
     @VisibleForTesting
@@ -34,6 +38,29 @@ public final class AudioTracksSinceBoot {
     private static final String KEY_LAST_BUILT_SLEPT_MS = "lastBuiltSleptMs";
     private static final String KEY_FIRST_FAILED_MS = "firstFailedMs";
     private static final String KEY_BUILT_BEFORE_FIRST_FAILED = "builtBeforeFirstFailed";
+    private static final String KEY_HAD_TIMESTAMPS = "hadTimestamps";
+    private static final String KEY_NO_TIMESTAMP_STARTS = "noTimestampStarts";
+    private static final String KEY_TIMESTAMPS_GONE_MS = "timestampsGoneMs";
+    private static final String KEY_BUILT_BEFORE_TIMESTAMPS_GONE = "builtBeforeTimestampsGone";
+    private static final String KEY_WARNED = "warned";
+    /**
+     * Over the boots, unlike the others: the ones that ended with every track refused
+     */
+    private static final String KEY_REFUSING_BOOTS = "refusingBoots";
+    /**
+     * AudioTimestampPoller's states, as a start's first seconds end (see PlaybackHealth.StartAudioClock): the others tell nothing
+     * (still initializing, or a timestamp rejected)
+     */
+    private static final int TIMESTAMP_STATE_ADVANCING = 2;
+    private static final int TIMESTAMP_STATE_NONE = 3;
+    /**
+     * A start that played less has no timestamps yet, maybe
+     */
+    private static final long TIMESTAMP_START_MS = 4_000;
+    /**
+     * One alone was followed by 17 starts with timestamps (5VFH2DDV, 12-21)
+     */
+    private static final int NO_TIMESTAMP_STARTS_TO_WARN = 3;
     /**
      * Without a boot count (the setting unreadable): the same boot if it booted this close to the time saved, the clock's corrections
      * allowed
@@ -60,6 +87,21 @@ public final class AudioTracksSinceBoot {
      */
     private static long sFirstFailedMs = -1;
     private static long sBuiltBeforeFirstFailed = -1;
+    /**
+     * A start of this boot had timestamps, and how many in a row had none since, with when the first of those was told (elapsed
+     * realtime) and the tracks built by then, -1 for none
+     */
+    private static boolean sHadTimestamps;
+    private static int sNoTimestampStarts;
+    private static long sTimestampsGoneMs = -1;
+    private static long sBuiltBeforeTimestampsGone = -1;
+    /**
+     * The user was told this boot (see #onStartTimestamps)
+     */
+    private static boolean sIsWarned;
+    private static int sRefusingBoots;
+    @VisibleForTesting
+    static String sManufacturer = Build.MANUFACTURER;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     /**
@@ -116,7 +158,17 @@ public final class AudioTracksSinceBoot {
             sLastBuiltSleptMs = prefs.getLong(KEY_LAST_BUILT_SLEPT_MS, -1);
             sFirstFailedMs = prefs.getLong(KEY_FIRST_FAILED_MS, -1);
             sBuiltBeforeFirstFailed = prefs.getLong(KEY_BUILT_BEFORE_FIRST_FAILED, -1);
+            sHadTimestamps = prefs.getBoolean(KEY_HAD_TIMESTAMPS, false);
+            sNoTimestampStarts = prefs.getInt(KEY_NO_TIMESTAMP_STARTS, 0);
+            sTimestampsGoneMs = prefs.getLong(KEY_TIMESTAMPS_GONE_MS, -1);
+            sBuiltBeforeTimestampsGone = prefs.getLong(KEY_BUILT_BEFORE_TIMESTAMPS_GONE, -1);
+            sIsWarned = prefs.getBoolean(KEY_WARNED, false);
+            sRefusingBoots = prefs.getInt(KEY_REFUSING_BOOTS, 0);
         } else {
+            // The boot before, as it was left: refused more than once, and none built since the first
+            boolean isRefusedAtEnd = prefs.getLong(KEY_FAILED, 0) >= 2
+                    && prefs.getLong(KEY_BUILT, 0) == prefs.getLong(KEY_BUILT_BEFORE_FIRST_FAILED, -1);
+            sRefusingBoots = prefs.getInt(KEY_REFUSING_BOOTS, 0) + (isRefusedAtEnd ? 1 : 0);
             sBootCount = bootCount;
             sBootWallMs = bootWallMs;
             sSinceMs = nowMs;
@@ -127,6 +179,11 @@ public final class AudioTracksSinceBoot {
             sLastBuiltSleptMs = -1;
             sFirstFailedMs = -1;
             sBuiltBeforeFirstFailed = -1;
+            sHadTimestamps = false;
+            sNoTimestampStarts = 0;
+            sTimestampsGoneMs = -1;
+            sBuiltBeforeTimestampsGone = -1;
+            sIsWarned = false;
         }
 
         sPrefs = prefs;
@@ -137,7 +194,10 @@ public final class AudioTracksSinceBoot {
     /**
      * Since the counting began this boot: e.g. {"countedMs": 129600000, "built": 5210, "refused": 31, "failed": 3,
      * "firstFailureMsAgo": 4100, "builtBeforeFirstFailure": 5210, "lastBuiltMsAgo": 4300, "sleptMsSinceLastBuilt": 0}. A time is
-     * null with none. Null before init.
+     * null with none. Null before init.<br/>
+     * With starts without timestamps after ones that had them, those in a row up to now: "startsWithoutTimestamps": 22,
+     * "timestampsGoneMsAgo": 39600000, "builtBeforeTimestampsGone": 96, and "refusingBoots", the boots before this one that ended
+     * with every track refused, when there were any.
      */
     @Nullable
     public static synchronized JSONObject build() throws JSONException {
@@ -156,7 +216,67 @@ public final class AudioTracksSinceBoot {
         result.put("lastBuiltMsAgo", sLastBuiltMs >= 0 ? nowMs - sLastBuiltMs : JSONObject.NULL);
         result.put("sleptMsSinceLastBuilt", sLastBuiltMs >= 0 ? getSleptMs() - sLastBuiltSleptMs : JSONObject.NULL);
 
+        if (sTimestampsGoneMs >= 0) {
+            result.put("startsWithoutTimestamps", sNoTimestampStarts);
+            result.put("timestampsGoneMsAgo", nowMs - sTimestampsGoneMs);
+            result.put("builtBeforeTimestampsGone", sBuiltBeforeTimestampsGone);
+        }
+
+        if (sRefusingBoots > 0) {
+            result.put("refusingBoots", sRefusingBoots);
+        }
+
         return result;
+    }
+
+    /**
+     * How the timestamps of a video's track were at the end of its first seconds (see VideoStarts#onFrames).
+     *
+     * @return whether to tell the user, once a boot, that the device's sound is about to go: this boot had timestamps, and its last
+     * three starts have none. On a Shield, or a device that refused every track at the end of a boot before.
+     */
+    public static synchronized boolean onStartTimestamps(long playedMs, int timestampState) {
+        if (sPrefs == null || playedMs < TIMESTAMP_START_MS) {
+            return false;
+        }
+
+        if (timestampState == TIMESTAMP_STATE_ADVANCING) {
+            if (sHadTimestamps && sNoTimestampStarts == 0) {
+                return false;
+            }
+
+            sHadTimestamps = true;
+            sNoTimestampStarts = 0;
+            sTimestampsGoneMs = -1;
+            sBuiltBeforeTimestampsGone = -1;
+            save();
+
+            return false;
+        }
+
+        // None from the boot's first start on: how the device or its output is (e.g. passed through), nothing that stopped
+        if (timestampState != TIMESTAMP_STATE_NONE || !sHadTimestamps) {
+            return false;
+        }
+
+        sNoTimestampStarts++;
+
+        if (sTimestampsGoneMs < 0) {
+            sTimestampsGoneMs = sClock.now();
+            sBuiltBeforeTimestampsGone = sBuilt;
+        }
+
+        // Refused already: the user is told that (see ErrorFixerController#applyDeviceAudioRefusal)
+        boolean isWarning = !sIsWarned && sFirstFailedMs < 0 && sNoTimestampStarts >= NO_TIMESTAMP_STARTS_TO_WARN
+                && (sRefusingBoots > 0 || "NVIDIA".equalsIgnoreCase(sManufacturer));
+
+        if (isWarning) {
+            sIsWarned = true;
+        }
+
+        save();
+
+        return isWarning;
     }
 
     @VisibleForTesting
@@ -238,6 +358,12 @@ public final class AudioTracksSinceBoot {
                 .putLong(KEY_LAST_BUILT_SLEPT_MS, sLastBuiltSleptMs)
                 .putLong(KEY_FIRST_FAILED_MS, sFirstFailedMs)
                 .putLong(KEY_BUILT_BEFORE_FIRST_FAILED, sBuiltBeforeFirstFailed)
+                .putBoolean(KEY_HAD_TIMESTAMPS, sHadTimestamps)
+                .putInt(KEY_NO_TIMESTAMP_STARTS, sNoTimestampStarts)
+                .putLong(KEY_TIMESTAMPS_GONE_MS, sTimestampsGoneMs)
+                .putLong(KEY_BUILT_BEFORE_TIMESTAMPS_GONE, sBuiltBeforeTimestampsGone)
+                .putBoolean(KEY_WARNED, sIsWarned)
+                .putInt(KEY_REFUSING_BOOTS, sRefusingBoots)
                 .apply();
     }
 
@@ -251,5 +377,6 @@ public final class AudioTracksSinceBoot {
         sClock = SystemClock::elapsedRealtime;
         sUptime = SystemClock::uptimeMillis;
         sWallClock = System::currentTimeMillis;
+        sManufacturer = Build.MANUFACTURER;
     }
 }

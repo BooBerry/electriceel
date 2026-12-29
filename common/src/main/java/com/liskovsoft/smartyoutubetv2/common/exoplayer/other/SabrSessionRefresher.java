@@ -8,6 +8,7 @@ import com.google.android.exoplayer2.source.sabr.manifest.SabrSession;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -49,6 +50,12 @@ public final class SabrSessionRefresher implements SabrManifest.SessionRefresher
         // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
         // without it, the server keeps asking for it
         YouTubeServiceManager.instance().reloadPlayerResponse(mVideoId, reloadPlaybackToken);
+
+        // Another client's session doesn't fit the tracks in use
+        if (mVideoId != null && mVideoId.equals(FormatAttempts.getVideoId())) {
+            YouTubeServiceManager.instance().refreshWithClient(mVideoId, FormatAttempts.getClient());
+        }
+
         // Told to a fetch that waits for its lock (see MediaServiceManager#setFormatFetchTrigger)
         MediaServiceManager.setFormatFetchTrigger(mVideoId, "session refresh");
         RxHelper.execute(MediaServiceManager.getFormatInfoObserve(mVideoId),

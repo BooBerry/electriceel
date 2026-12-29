@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Playb
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -148,8 +149,27 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
     @Override
     public void setVideo(Video video) {
+        // Set again for the same one too (its metadata, a reload): its preview stays
+        if (mVideo != null && video != null && !Helpers.equals(mVideo.videoId, video.videoId)) {
+            resetSeekPreview();
+        }
+
         mVideo = video;
         updateLiveState();
+    }
+
+    /**
+     * Nothing of the video before in the seek preview: neither the one on the screen nor its frames, which a seek showed till the new
+     * video's came with its metadata (see PlaybackFragment#loadStoryboard)
+     */
+    private void resetSeekPreview() {
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().resetSeekUi();
+        }
+
+        if (getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) getSeekProvider()).init(null, 0);
+        }
     }
 
     @Override

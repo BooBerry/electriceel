@@ -7,7 +7,9 @@ import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Selects the host of a signed SABR URL: the one given, then the fallback host the YouTube app switches to
@@ -24,7 +26,18 @@ final class SabrCdnSelector {
     @VisibleForTesting
     static final int MAX_START_OVERS = 3;
     private static final long START_OVER_WINDOW_MS = 60_000;
+    /**
+     * A host that couldn't be connected to at all (see HostFailure#UNREACHABLE) isn't gone back to for this long, while the other one
+     * may still answer. PCX8CN3J #4: behind a VPN, one server timed out after 8 s and the other was unreachable within 9-16 ms; the
+     * stream went to the second after each timeout of the first, 8 times in 40 s, till the buffer ran out.
+     */
+    @VisibleForTesting
+    static final long UNREACHABLE_KEEP_MS = 5 * 60_000;
     private final List<String> candidateUrls = new ArrayList<>();
+    /**
+     * The hosts that couldn't be connected to at all, and when that was last (see UNREACHABLE_KEEP_MS)
+     */
+    private final Map<Integer, Long> unreachableTimes = new HashMap<>();
     private int selectedIndex;
     /**
      * When the last ones were, the oldest first
@@ -118,8 +131,21 @@ final class SabrCdnSelector {
             return isStale;
         }
 
+        boolean isUnreachable = failure == HostFailure.UNREACHABLE;
+
+        if (isUnreachable) {
+            unreachableTimes.put(failedIndex, nowMs());
+        }
+
         boolean isLast = selectedIndex + 1 >= candidateUrls.size();
-        int nextIndex = !isLast ? selectedIndex + 1 : canStartOver(failure) ? 0 : -1;
+        // Back from a host that can't be connected to with no wait nor count: the one before it may answer, and this one won't
+        int nextIndex = !isLast ? selectedIndex + 1
+                : canStartOver(failure) || isUnreachable && candidateUrls.size() > 1 && !isKnownUnreachable(0) ? 0 : -1;
+
+        // Not onto one that can't be connected to from one that may still answer: this one is asked again (see UNREACHABLE_KEEP_MS)
+        if (!isUnreachable && nextIndex >= 0 && isKnownUnreachable(nextIndex)) {
+            return false;
+        }
 
         // Only waited for longer than usual: not onto a network left for its crawl or its failures minutes ago, where this one may still
         // answer. 3VXG8AVE #2: 0.42 s into a late handshake, the stream moved to the host a stall's reload had just left, which dropped
@@ -148,6 +174,12 @@ final class SabrCdnSelector {
 
         selectedIndex = nextIndex;
         return true;
+    }
+
+    private boolean isKnownUnreachable(int index) {
+        Long atMs = unreachableTimes.get(index);
+
+        return atMs != null && nowMs() - atMs < UNREACHABLE_KEEP_MS;
     }
 
     private boolean canStartOver(HostFailure failure) {
@@ -179,6 +211,7 @@ final class SabrCdnSelector {
         }
 
         GoogleVideoHosts.clearNetworkFailed(answeredUrl);
+        unreachableTimes.remove(answeredIndex);
         leftIndex = selectedIndex;
         selectedIndex = answeredIndex;
 

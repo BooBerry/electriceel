@@ -37,6 +37,10 @@ public final class VideoDecoderState {
      * What came out of it: frames shown, dropped, or decoded only to reach a position. -1 when unknown.
      */
     private static long sOutputBuffers = -1;
+    /**
+     * The frames shown as it was last flushed (see #onFlushed), -1 for not since its source was prepared
+     */
+    private static long sFlushedAtFrames = -1;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -77,6 +81,11 @@ public final class VideoDecoderState {
             sNoOutputSinceMs = nowMs;
         }
 
+        // Its renderer was enabled again (e.g. the video turned off and on): its frames count from 0, and the flush was of the one before
+        if (renderedFrames < sRenderedFrames) {
+            sFlushedAtFrames = -1;
+        }
+
         sIsSampled = true;
         sSampledAtMs = nowMs;
         sInputBuffers = inputBuffers;
@@ -94,6 +103,24 @@ public final class VideoDecoderState {
         sInputChangedAtMs = sClock.now();
         sNoOutputSinceMs = -1;
         sOutputBuffers = -1;
+        sFlushedAtFrames = -1;
+    }
+
+    /**
+     * It was flushed for a picture that stood still (see ErrorFixerController#applyDecoderFlush): its frames count from here (see
+     * #isFlushedInVain)
+     */
+    public static void onFlushed() {
+        sFlushedAtFrames = Math.max(0, sRenderedFrames);
+        sNoOutputSinceMs = -1;
+    }
+
+    /**
+     * As last sampled, it has shown no frame since it was flushed. 2VZF9GV7 #5: 100 frames shown before the flush and none after, 8
+     * buffers taken in 16 s with 117 s loaded; the count of all its frames took it for a decoder that works, till the stall's 20 s.
+     */
+    public static boolean isFlushedInVain() {
+        return sIsSampled && !sIsTunneling && sFlushedAtFrames >= 0 && sRenderedFrames >= 0 && sRenderedFrames <= sFlushedAtFrames;
     }
 
     /**
@@ -107,6 +134,7 @@ public final class VideoDecoderState {
         sSampledAtMs = -1;
         sInputChangedAtMs = -1;
         sNoOutputSinceMs = -1;
+        sFlushedAtFrames = -1;
         sIsTunneling = false;
         sTunneledFrames = null;
     }
@@ -155,8 +183,8 @@ public final class VideoDecoderState {
 
     /**
      * As a failure's details: videoInputBuffers and videoRenderedFrames (null when unknown), videoInputStillMs and videoNoOutputMs (see
-     * #getInputStillMs, #getNoOutputMs; null when not known, or it doesn't stand), and a tunneled decoder's (see #addTunnelingDetails).
-     * None when nothing was sampled.
+     * #getInputStillMs, #getNoOutputMs; null when not known, or it doesn't stand), videoFlushedInVain (see #isFlushedInVain), and a
+     * tunneled decoder's (see #addTunnelingDetails). None when nothing was sampled.
      */
     public static void addDetails(PlayerFailure failure) {
         if (!sIsSampled) {
@@ -168,7 +196,8 @@ public final class VideoDecoderState {
         failure.detail("videoInputBuffers", sInputBuffers >= 0 ? sInputBuffers : null)
                 .detail("videoRenderedFrames", sRenderedFrames >= 0 ? sRenderedFrames : null)
                 .detail("videoInputStillMs", inputStillMs >= 0 ? inputStillMs : null)
-                .detail("videoNoOutputMs", noOutputMs >= 0 ? noOutputMs : null);
+                .detail("videoNoOutputMs", noOutputMs >= 0 ? noOutputMs : null)
+                .detail("videoFlushedInVain", isFlushedInVain() ? true : null);
         addTunnelingDetails(failure);
     }
 

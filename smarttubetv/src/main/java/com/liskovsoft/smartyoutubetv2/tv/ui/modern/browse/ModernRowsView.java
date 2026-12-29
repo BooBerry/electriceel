@@ -292,6 +292,9 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         private boolean mIsFocused;
         private boolean mIsShorts;
         private int mShelfPosition;
+        private VideoGroupObjectAdapter mCards;
+        // The kind the row has the height of (see shelfKind)
+        private int mKind;
 
         ShelfViewHolder(View view) {
             super(view);
@@ -334,6 +337,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
         void bind(ShelfListModel.Shelf shelf, int position) {
             mShelfPosition = position;
+            mCards = shelf.getAdapter();
             mIsShorts = shelf.isShorts();
             // The hybrid skin as the classic rows: the title as it comes (e.g. "AI", never "Ai")
             mTitle.setText(mHybrid ? shelf.getTitle() : ModernText.sentenceCase(shelf.getTitle()));
@@ -348,7 +352,28 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
                 }
             });
             mItems.setAdapter(bridge);
+            bridge.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+                @Override
+                public void onItemRangeInserted(int positionStart, int itemCount) {
+                    onCardsChanged(bridge);
+                }
+
+                @Override
+                public void onItemRangeRemoved(int positionStart, int itemCount) {
+                    onCardsChanged(bridge);
+                }
+            });
             applyFocusedState(position == mFocusedShelf);
+        }
+
+        /**
+         * The row follows its cards: e.g. a short shelf of channels gets the videos of the next group (see
+         * GridFragmentHelper.findRelatedAdapter). Not of the shelf the row showed before, whose cards still tell its old bridge.
+         */
+        private void onCardsChanged(ItemBridgeAdapter bridge) {
+            if (mItems.getAdapter() == bridge && shelfKind() != mKind) {
+                applyFocusedState(mIsFocused);
+            }
         }
 
         void applyFocusedState(boolean focused) {
@@ -357,6 +382,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
             boolean big = focused && mEnlargeFocusedShelf;
             int kind = shelfKind();
+            mKind = kind;
             // The tabs of a channel's page: their tiles, nothing below
             int rowHeight = kind == ModernVideoCard.KIND_TAB ? mTabHeight :
                     (mIsShorts ? mShortsHeight : kind == ModernVideoCard.KIND_CHANNEL ? mChannelSize : big ? mFocusedThumbHeight : mThumbHeight) + mTextArea;
@@ -377,17 +403,24 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         }
 
         /**
-         * The kind of the tiles of the shelf, as its first one (e.g. a shelf of channels)
+         * The kind of the tallest tiles of the shelf: videos (a playlist's tile is as high), else channels, else tabs. Not of its first
+         * tile: a search for a channel gives the channel and then its videos in one shelf, whose titles were cut at the height of the
+         * channel's tile.
          */
         private int shelfKind() {
-            int position = getAdapterPosition();
+            int tallest = ModernVideoCard.KIND_TAB;
 
-            if (position == RecyclerView.NO_POSITION || position >= mModel.size()) {
-                return ModernVideoCard.KIND_VIDEO;
+            for (Video video : mCards.getAll()) {
+                int kind = ModernVideoCard.kindOf(video);
+
+                if (kind == ModernVideoCard.KIND_CHANNEL) {
+                    tallest = ModernVideoCard.KIND_CHANNEL;
+                } else if (kind != ModernVideoCard.KIND_TAB) {
+                    return ModernVideoCard.KIND_VIDEO;
+                }
             }
 
-            VideoGroupObjectAdapter adapter = mModel.get(position).getAdapter();
-            return adapter.size() > 0 ? ModernVideoCard.kindOf((Video) adapter.get(0)) : ModernVideoCard.KIND_VIDEO;
+            return mCards.isEmpty() ? ModernVideoCard.KIND_VIDEO : tallest;
         }
 
         private void onItemSelected(int position) {

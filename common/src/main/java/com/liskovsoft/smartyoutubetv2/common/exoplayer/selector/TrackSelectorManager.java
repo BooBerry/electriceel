@@ -57,6 +57,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     // Set by the main thread, read by the playback one (see #limitToDisplay)
     @Nullable
     private volatile DisplayLimit mDisplayLimit;
+    /**
+     * Of a 30 fps preset or format, with room for the ones told a bit off (see VideoTrack's fps threshold)
+     */
+    private static final float MAX_LOW_FRAME_RATE = 40;
+    /**
+     * Of a format at a higher frame rate than its preset's, against the preset's own (see #toHigherFrameRate): 1080p60 has 1.13 times
+     * the pixels a second of 1440p30
+     */
+    private static final float MAX_PIXEL_RATE_RATIO = 1.25f;
 
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
@@ -630,6 +639,66 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         mIsMergedSource = mergedSource;
     }
 
+    /**
+     * A 30 fps preset, of a video whose bigger sizes are all at 60 fps (YouTube makes a 60 fps video's 1080p and up at 60 fps alone):
+     * the size of about the preset's pixels a second at that rate, 1080p60 for 1440p30 and 1440p60 for 2160p30, when what's within the
+     * preset is half its height or less. The device decodes as many pixels for it as for what was asked. 4EC87ZND, QES7H56H, GJ720NVR:
+     * a 1440p30 preset played 60 fps videos at 720p30, 52 of 143 plays, and its user picked 1080p60 and 1440p60 by hand.
+     *
+     * @return the preset to match instead, the one given when it stays
+     */
+    private MediaTrack toHigherFrameRate(MediaTrack[][] mediaTracks, MediaTrack originTrack) {
+        Format origin = originTrack.format;
+
+        // Presets have no id (see VideoTrack#inBounds)
+        if (!(originTrack instanceof VideoTrack) || origin == null || origin.id != null || origin.frameRate <= 0
+                || origin.frameRate > MAX_LOW_FRAME_RATE) {
+            return originTrack;
+        }
+
+        int originHeight = TrackSelectorUtil.getRealHeight(origin);
+        int inBoundsHeight = 0;
+        Format higher = null;
+
+        for (MediaTrack[] trackGroup : mediaTracks) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (MediaTrack mediaTrack : trackGroup) {
+                if (mediaTrack == null || mediaTrack.format == null || hasPlaybackGlitch(mediaTrack)
+                        || TrackSelectorUtil.isSr(mediaTrack.format)) {
+                    continue;
+                }
+
+                Format format = mediaTrack.format;
+                int height = TrackSelectorUtil.getRealHeight(format);
+
+                if (originTrack.inBounds(mediaTrack) >= 0) {
+                    inBoundsHeight = Math.max(inBoundsHeight, height);
+                } else if (format.frameRate > MAX_LOW_FRAME_RATE && height < originHeight
+                        && (float) height * height * format.frameRate
+                                <= (float) originHeight * originHeight * origin.frameRate * MAX_PIXEL_RATE_RATIO
+                        && (TrackSelectorUtil.isHdrFormat(origin) || !TrackSelectorUtil.isHdrFormat(format))
+                        && (higher == null || height > TrackSelectorUtil.getRealHeight(higher))) {
+                    higher = format;
+                }
+            }
+        }
+
+        if (higher == null || inBoundsHeight <= 0 || inBoundsHeight * 2 > originHeight
+                || TrackSelectorUtil.getRealHeight(higher) <= inBoundsHeight) {
+            return originTrack;
+        }
+
+        Log.d(TAG, "toHigherFrameRate: %s has %sp at most: %sp%s instead", origin, inBoundsHeight, higher.height, higher.frameRate);
+        MediaTrack result = MediaTrack.forRendererIndex(originTrack.rendererIndex);
+        result.format = Format.createVideoSampleFormat(
+                null, null, origin.codecs, -1, -1, higher.width, higher.height, higher.frameRate, null, null);
+
+        return result;
+    }
+
     private MediaTrack findBestMatch(MediaTrack originTrack) {
         Log.d(TAG, "findBestMatch: Starting: " + originTrack.format);
 
@@ -649,6 +718,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             MediaTrack tmpResult = null;
 
             MediaTrack[][] mediaTracks = filterByLanguage(renderer.mediaTracks, originTrack);
+            originTrack = toHigherFrameRate(mediaTracks, originTrack);
             boolean isRealInBounds = hasRealInBounds(mediaTracks, originTrack);
 
             outerloop:
