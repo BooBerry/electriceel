@@ -1554,19 +1554,25 @@ public class PlayerUIController extends BasePlayerController {
         return false;
     }
 
+    /**
+     * A digit that seeks is the player's, also when the seek is refused: a TV takes the ones the app leaves for the number of a channel,
+     * and switched to it after the seek (Sony Bravia, SmartTube #6751)
+     */
     private boolean handleNumKeys(int keyCode) {
         if (getPlayerData().isNumberKeySeekEnabled() && keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
             if (getPlayer() != null && getPlayer().getDurationMs() > 0) {
                 float seekPercent = (keyCode - KeyEvent.KEYCODE_0) / 10f;
                 long positionMs = (long) (getPlayer().getDurationMs() * seekPercent);
+                enableUiAutoHideTimeout(); // stopped by the key (see onKeyDown): the controls shown would stay
 
                 if (refuseRewind(positionMs)) {
-                    return false;
+                    return true;
                 }
 
                 getPlayer().setPositionMs(positionMs);
                 getController(VideoStateController.class).onSeekPositionChanged(positionMs); // disable live window
                 MessageHelpers.showMessage(getContext(), ServiceHelper.millisToTimeText(positionMs));
+                return true;
             }
         }
 
