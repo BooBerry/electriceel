@@ -1,10 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
+import android.app.Application;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.leanbackassistant.channels.UpdateChannelsTrigger;
 import com.liskovsoft.leanbackassistant.media.AccountChannels;
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -93,6 +95,14 @@ public class HomeScreenPlaylistsData {
     public static void registerChannelsSource(Context context) {
         Context appContext = context.getApplicationContext();
         ClipService.setChannelsSource(() -> instance(appContext).getAccountChannels());
+    }
+
+    /**
+     * Updates the channels each time the launcher is about to be seen, e.g. the app is left. Called when the app starts, before its first
+     * activity.
+     */
+    public static void updateChannelsOnLauncher(Application app) {
+        UpdateChannelsTrigger.install(app);
     }
 
     /**

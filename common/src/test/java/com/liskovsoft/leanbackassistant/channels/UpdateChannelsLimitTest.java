@@ -52,7 +52,7 @@ public class UpdateChannelsLimitTest {
     public void aRunWithinItsLimitComesToEveryRow() {
         UpdateRunLimit limit = new UpdateRunLimit(() -> mStopped[0], () -> mNow[0], 10 * 60_000);
 
-        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, limit);
+        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, new RowOrder(Collections.emptyList()), limit);
 
         assertTrue(result.isComplete);
         assertEquals(6, result.rows);
@@ -68,7 +68,7 @@ public class UpdateChannelsLimitTest {
     public void aRunEndsBeforeTheRowAfterItsTimeLimit() {
         UpdateRunLimit limit = new UpdateRunLimit(() -> mStopped[0], () -> mNow[0], 3 * 60_000 + 30_000);
 
-        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, limit);
+        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, new RowOrder(Collections.emptyList()), limit);
 
         assertFalse(result.isComplete);
         assertEquals(Arrays.asList("first-subscriptions", "first-recommended", "first-history", "second-subscriptions"), mUpdated);
@@ -81,7 +81,7 @@ public class UpdateChannelsLimitTest {
     public void aStoppedWorkersRunEndsBeforeItsNextRow() {
         UpdateRunLimit limit = new UpdateRunLimit(() -> mUpdated.size() >= 2, () -> mNow[0], 10 * 60_000);
 
-        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, limit);
+        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Arrays.asList(mFirst, mSecond), mRows, new RowOrder(Collections.emptyList()), limit);
 
         assertFalse(result.isComplete);
         assertEquals(2, result.rows);
@@ -106,7 +106,7 @@ public class UpdateChannelsLimitTest {
             }
         };
 
-        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Collections.singletonList(mFirst), failing, limit);
+        UpdateChannelsTask.RowsResult result = UpdateChannelsTask.updateRows(Collections.singletonList(mFirst), failing, new RowOrder(Collections.emptyList()), limit);
 
         assertTrue(result.isComplete);
         assertEquals(3, result.providerIds.size());
@@ -132,7 +132,7 @@ public class UpdateChannelsLimitTest {
     }
 
     /**
-     * Under the 10 minutes WorkManager gives a worker, and the 15 to the next run
+     * Under the 10 minutes WorkManager gives a worker
      */
     @Test
     public void theLimitOfARunIsFiveMinutes() {

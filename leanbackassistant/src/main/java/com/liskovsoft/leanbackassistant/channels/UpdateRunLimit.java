@@ -7,13 +7,13 @@ import androidx.annotation.VisibleForTesting;
 
 /**
  * How long a run of the home channels' update may go on (see UpdateChannelsTask#run): asked before each row, so a run ends between two
- * rows, not inside one. The work is every 15 minutes, and WorkManager stops a worker after 10: a worker that doesn't look goes on
+ * rows, not inside one. The work is every few minutes, and WorkManager stops a worker after 10: a worker that doesn't look goes on
  * all the same, the next ones waiting behind it. electriceel 3VJH4Y29 #1: a process with no screen ran 38 minutes till it died with
  * its heap full; this update is the one job that fetches rows with no screen, by inference. Hardening, not a cause found.
  */
 public final class UpdateRunLimit {
     /**
-     * Of a run: half of what WorkManager gives a worker, a third of the time to the next run
+     * Of a run: half of what WorkManager gives a worker. The next one begins with the rows it didn't come to (see RowOrder).
      */
     public static final long MAX_RUN_MS = 5 * 60 * 1_000;
     /**

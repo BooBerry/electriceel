@@ -132,7 +132,7 @@ public class ChannelsProviderProgressTest {
     }
 
     /**
-     * Every 15 minutes the row is deleted and published again: with YouTube's place of before, the video's place isn't lost
+     * A row that changed is deleted and published again: with YouTube's place of before, the video's place isn't lost
      */
     @Test
     public void aRowPublishedAgainKeepsThePlayersPlace() throws Exception {
@@ -499,9 +499,9 @@ public class ChannelsProviderProgressTest {
      * picture, and a place the launcher draws one from.
      */
     public static class FakeTvProvider extends ContentProvider {
-        private final Map<Long, ContentValues> mPrograms = new LinkedHashMap<>();
+        final Map<Long, ContentValues> mPrograms = new LinkedHashMap<>();
         private final List<ContentValues> mPlayNext = new ArrayList<>();
-        private boolean mIsFailing;
+        boolean mIsFailing;
         private int mUpdates;
         private long mLastId;
 

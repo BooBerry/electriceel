@@ -15,7 +15,9 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -47,6 +49,7 @@ public class UpdateChannelsTask {
     private final Context mContext;
     private final GlobalPreferences mPrefs;
     private final ClipService mService;
+    private int mRows;
 
     public UpdateChannelsTask(Context context) {
         mContext = context;
@@ -78,7 +81,7 @@ public class UpdateChannelsTask {
         RunListener listener = sRunListener;
         Object told = listener != null ? listener.onRunStarted(RUN_NAME) : null;
         String ended = ENDED_FAILED;
-        int rows = 0;
+        mRows = 0;
 
         try {
             if (!lock(limit)) {
@@ -87,7 +90,7 @@ public class UpdateChannelsTask {
             }
 
             try {
-                rows = updateChannels(limit);
+                mRows = updateChannels(limit);
 
                 if (!limit.isReached()) {
                     updateRecommendations();
@@ -99,15 +102,22 @@ public class UpdateChannelsTask {
             ended = limit.getReached() != null ? limit.getReached() : ENDED_DONE;
 
             if (limit.getReached() != null) {
-                Log.e(TAG, "The update ended at its limit (" + ended + ") after " + rows + " rows");
+                Log.e(TAG, "The update ended at its limit (" + ended + ") after " + mRows + " rows");
             }
 
             return ended;
         } finally {
             if (listener != null) {
-                listener.onRunEnded(told, ended, rows);
+                listener.onRunEnded(told, ended, mRows);
             }
         }
+    }
+
+    /**
+     * @return the ones the last run came to
+     */
+    int getRows() {
+        return mRows;
     }
 
     /**
@@ -145,6 +155,7 @@ public class UpdateChannelsTask {
             return 0;
         }
 
+        RowOrder order = RowOrder.read(mContext);
         RowsResult result = updateRows(accounts, new Rows() {
             @Override
             public List<Playlist> getChannels(AccountChannels account) {
@@ -158,7 +169,9 @@ public class UpdateChannelsTask {
                     return null;
                 });
             }
-        }, limit);
+        }, order, limit);
+
+        order.save(mContext);
 
         // Not of a run that ended at its limit: the channels it didn't come to would be deleted with the ones not chosen
         if (result.isComplete) {
@@ -196,36 +209,40 @@ public class UpdateChannelsTask {
     }
 
     /**
-     * Each account's rows in turn, the limit looked at before each: a run ends between two rows, not inside one
+     * The rows of all accounts, the ones that waited the longest first, each account's in turn otherwise. The limit is looked at before
+     * each: a run ends between two rows, not inside one.
      */
     @VisibleForTesting
-    static RowsResult updateRows(List<AccountChannels> accounts, Rows rows, UpdateRunLimit limit) {
+    static RowsResult updateRows(List<AccountChannels> accounts, Rows rows, RowOrder order, UpdateRunLimit limit) {
         RowsResult result = new RowsResult();
+        Map<Playlist, AccountChannels> accountOf = new LinkedHashMap<>();
 
         for (AccountChannels account : accounts) {
+            for (Playlist playlist : rows.getChannels(account)) {
+                accountOf.put(playlist, account);
+            }
+        }
+
+        for (Playlist playlist : order.sort(accountOf.keySet())) {
             if (limit.isReached()) {
                 return result;
             }
 
-            for (Playlist playlist : rows.getChannels(account)) {
-                if (limit.isReached()) {
-                    return result;
-                }
+            // Kept even when it can't be updated now (e.g. offline)
+            result.providerIds.add(playlist.getPlaylistId());
 
-                // Kept even when it can't be updated now (e.g. offline)
-                result.providerIds.add(playlist.getPlaylistId());
-
-                try {
-                    rows.update(account, playlist);
-                } catch (Exception e) { // the next channel is updated anyway
-                    Log.e(TAG, e.getMessage());
-                    e.printStackTrace();
-                }
-
-                result.rows++;
+            try {
+                rows.update(accountOf.get(playlist), playlist);
+            } catch (Exception e) { // the next channel is updated anyway
+                Log.e(TAG, e.getMessage());
+                e.printStackTrace();
             }
+
+            order.onUpdated(playlist.getPlaylistId());
+            result.rows++;
         }
 
+        order.keepOnly(result.providerIds);
         result.isComplete = true;
 
         return result;
