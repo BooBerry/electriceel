@@ -478,7 +478,10 @@ public class SuggestionsController extends BasePlayerController {
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
-        observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
+        // With the click tracking of the tile it was opened from, as YouTube's own app sends it: what YouTube learns which of the
+        // feed's videos are watched by. Not with a refresh, which no tap asked for.
+        observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams,
+                trigger != null ? video.clickTrackingParams : null);
 
         if (trigger != null) {
             onMetadataAsked(video, trigger);
