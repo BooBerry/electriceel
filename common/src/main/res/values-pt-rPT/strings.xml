@@ -1275,6 +1275,7 @@
     <string name="unhide_channel_pages">Páginas de canal</string>
     <string name="sidebar_notification">Mostrar notificação na barra lateral</string>
     <string name="color_scheme_dark_blue_oled">Azul escuro (OLED)</string>
+    <string name="color_scheme_black">Preto</string>
     <string name="color_scheme_electric_blue">Azul elétrico</string>
     <string name="color_scheme_sunset">Pôr do sol</string>
     <string name="color_scheme_chroma_glow">Brilho cromático</string>

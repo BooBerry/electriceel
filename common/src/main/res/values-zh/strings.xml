@@ -1269,6 +1269,7 @@
   <string name="sidebar_notification">在侧边栏显示通知</string>
   <string name="rounded_card_corners">圆角卡片</string>
   <string name="color_scheme_dark_blue_oled">深蓝（OLED）</string>
+  <string name="color_scheme_black">黑色</string>
   <string name="color_scheme_electric_blue">电光蓝</string>
   <string name="color_scheme_sunset">日落</string>
   <string name="color_scheme_chroma_glow">色彩辉光</string>

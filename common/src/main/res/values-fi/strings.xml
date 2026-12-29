@@ -1276,6 +1276,7 @@
   <string name="create_playlist_note">Huom: Tämä ei näy YouTube-sovelluksessa</string>
   <string name="player_unexpected_error">Odottamaton toistovirhe</string>
   <string name="color_scheme_dark_blue_oled">Tummansininen OLED</string>
+  <string name="color_scheme_black">Musta</string>
   <string name="color_scheme_electric_blue">Sähkönsininen</string>
   <string name="color_scheme_sunset">Auringonlasku</string>
   <string name="color_scheme_chroma_glow">Kromahehku</string>

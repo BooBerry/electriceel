@@ -1306,6 +1306,7 @@
   <string name="player_unexpected_error">Απροσδόκητο σφάλμα αναπαραγωγής</string>
   <string name="sidebar_notification">Εμφάνιση ειδοποίησης στην πλαϊνή στήλη</string>
   <string name="color_scheme_dark_blue_oled">Σκούρο Μπλε (OLED)</string>
+  <string name="color_scheme_black">Μαύρο</string>
   <string name="color_scheme_electric_blue">Ηλεκτρικό μπλε</string>
   <string name="color_scheme_sunset">Ηλιοβασίλεμα</string>
   <string name="color_scheme_chroma_glow">Χρωματική λάμψη</string>

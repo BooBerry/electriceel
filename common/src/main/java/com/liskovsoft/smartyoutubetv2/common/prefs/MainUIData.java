@@ -700,6 +700,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+        mColorSchemes.add(new ColorScheme(
+                47,
+                R.string.color_scheme_black,
+                "App.Theme.Black.Player",
+                "App.Theme.Black.Browse",
+                "App.Theme.Black.Preferences",
+                mContext));
 
         // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
         for (GradientThemes.GradientTheme theme : GradientThemes.getAll()) {

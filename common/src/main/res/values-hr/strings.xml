@@ -1210,6 +1210,7 @@
     <string name="color_scheme_blue">Plava</string>
     <string name="color_scheme_dark_blue">Tamnoplava</string>
     <string name="color_scheme_dark_blue_oled">Tamnoplava (OLED)</string>
+    <string name="color_scheme_black">Crna</string>
     <string name="color_scheme_electric_blue">Električno plava</string>
     <string name="color_scheme_sunset">Zalazak sunca</string>
     <string name="color_scheme_chroma_glow">Kromatski sjaj</string>

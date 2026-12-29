@@ -1400,6 +1400,7 @@
     <string name="player_unexpected_error">Unerwarteter Wiedergabefehler</string>
     <string name="sidebar_notification">Benachrichtigung in der Seitenleiste anzeigen</string>
     <string name="color_scheme_dark_blue_oled">Dunkelblau (OLED)</string>
+    <string name="color_scheme_black">Schwarz</string>
     <string name="color_scheme_electric_blue">Elektrisch Blau</string>
     <string name="color_scheme_sunset">Sonnenuntergang</string>
     <string name="color_scheme_chroma_glow">Chroma-Glühen</string>

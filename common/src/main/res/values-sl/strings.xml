@@ -1214,6 +1214,7 @@
     <string name="color_scheme_blue">Modra</string>
     <string name="color_scheme_dark_blue">Temno modra</string>
     <string name="color_scheme_dark_blue_oled">Temno modra (OLED)</string>
+    <string name="color_scheme_black">Črna</string>
     <string name="color_scheme_electric_blue">Električno modra</string>
     <string name="color_scheme_sunset">Sončni zahod</string>
     <string name="color_scheme_chroma_glow">Kromatični sij</string>

@@ -1278,6 +1278,7 @@
   <string name="sidebar_notification">Melding in zijbalk tonen</string>
   <string name="player_chapter_notification2">Naar het volgende hoofdstuk gaan door op de melding te klikken</string>
   <string name="color_scheme_dark_blue_oled">Donkerblauw (OLED)</string>
+  <string name="color_scheme_black">Zwart</string>
   <string name="color_scheme_electric_blue">Elektrisch blauw</string>
   <string name="color_scheme_sunset">Zonsondergang</string>
   <string name="color_scheme_chroma_glow">Chromagloed</string>

@@ -1297,6 +1297,7 @@
   <string name="sidebar_notification">Pokaż powiadomienie na pasku bocznym</string>
   <string name="player_unexpected_error">Nieoczekiwany błąd odtwarzania</string>
   <string name="color_scheme_dark_blue_oled">Ciemnoniebieski (OLED)</string>
+  <string name="color_scheme_black">Czarny</string>
   <string name="color_scheme_electric_blue">Elektryczny błękit</string>
   <string name="color_scheme_sunset">Zachód słońca</string>
   <string name="color_scheme_chroma_glow">Chromatyczny blask</string>

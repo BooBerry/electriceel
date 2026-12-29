@@ -1267,6 +1267,7 @@
     <string name="unhide_channel_pages">Странице канала</string>
     <string name="sidebar_notification">Прикажи обавештење у бочној траци</string>
     <string name="color_scheme_dark_blue_oled">Тамно плава (ОЛЕД)</string>
+    <string name="color_scheme_black">Црна</string>
     <string name="color_scheme_electric_blue">Електрично плава</string>
     <string name="color_scheme_sunset">Залазак сунца</string>
     <string name="color_scheme_chroma_glow">Хроматски сјај</string>

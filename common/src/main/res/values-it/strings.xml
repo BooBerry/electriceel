@@ -1129,6 +1129,7 @@
     <string name="color_scheme_blue">Blu</string>
     <string name="color_scheme_dark_blue">Blu scuro</string>
     <string name="color_scheme_dark_blue_oled">Blu scuro (OLED)</string>
+    <string name="color_scheme_black">Nero</string>
     <string name="color_scheme_electric_blue">Blu elettrico</string>
     <string name="color_scheme_sunset">Tramonto</string>
     <string name="color_scheme_chroma_glow">Bagliore cromatico</string>

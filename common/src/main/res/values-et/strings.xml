@@ -1147,6 +1147,7 @@
   <string name="unknown_source_error">Tundmatu allika viga</string>
   <string name="unknown_renderer_error">Tundmatu renderdaja viga</string>
   <string name="color_scheme_dark_blue_oled">Tumesinine (OLED)</string>
+  <string name="color_scheme_black">Must</string>
   <string name="color_scheme_electric_blue">Elektersinine</string>
   <string name="color_scheme_sunset">Päikeseloojang</string>
   <string name="color_scheme_chroma_glow">Kroomasära</string>

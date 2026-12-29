@@ -1275,6 +1275,7 @@
   <string name="shorts_no_more">Nincs több rövid klip</string>
   <string name="shorts_not_loaded">Nem sikerült további rövid klipeket betölteni</string>
   <string name="color_scheme_dark_blue_oled">Sötétkék (OLED)</string>
+  <string name="color_scheme_black">Fekete</string>
   <string name="color_scheme_electric_blue">Elektromos kék</string>
   <string name="color_scheme_sunset">Naplemente</string>
   <string name="color_scheme_chroma_glow">Kromafény</string>

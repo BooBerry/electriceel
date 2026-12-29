@@ -1257,6 +1257,7 @@
   <string name="play_as_regular_video">Afspil som almindelig video</string>
   <string name="sidebar_notification">Vis notifikation i sidepanelet</string>
   <string name="color_scheme_dark_blue_oled">Mørkeblå (OLED)</string>
+  <string name="color_scheme_black">Sort</string>
   <string name="color_scheme_electric_blue">Elektrisk blå</string>
   <string name="color_scheme_sunset">Solnedgang</string>
   <string name="color_scheme_chroma_glow">Kromaglød</string>

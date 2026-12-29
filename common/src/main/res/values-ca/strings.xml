@@ -1127,6 +1127,7 @@
   <string name="color_scheme_blue">Blau</string>
   <string name="color_scheme_dark_blue">Blau fosc</string>
   <string name="color_scheme_dark_blue_oled">Blau fosc (OLED)</string>
+  <string name="color_scheme_black">Negre</string>
   <string name="color_scheme_electric_blue">Blau elèctric</string>
   <string name="color_scheme_sunset">Posta de sol</string>
   <string name="color_scheme_chroma_glow">Resplendor cromàtica</string>

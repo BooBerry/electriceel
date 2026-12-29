@@ -1297,6 +1297,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="unhide">ביטול הסתרה</string>
     <string name="unhide_channel_pages">דפי ערוצים</string>
     <string name="color_scheme_dark_blue_oled">כחול כהה (OLED)</string>
+    <string name="color_scheme_black">שחור</string>
     <string name="color_scheme_electric_blue">כחול חשמלי</string>
     <string name="color_scheme_sunset">שקיעה</string>
     <string name="color_scheme_chroma_glow">זוהר כרומטי</string>

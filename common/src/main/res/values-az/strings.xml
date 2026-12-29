@@ -1129,6 +1129,7 @@
     <string name="color_scheme_blue">Mavi</string>
     <string name="color_scheme_dark_blue">Tünd mavi</string>
     <string name="color_scheme_dark_blue_oled">Tünd mavi (OLED)</string>
+    <string name="color_scheme_black">Qara</string>
     <string name="color_scheme_electric_blue">Elektrik mavisi</string>
     <string name="color_scheme_sunset">Gün batımı</string>
     <string name="color_scheme_chroma_glow">Xromatik parıltı</string>

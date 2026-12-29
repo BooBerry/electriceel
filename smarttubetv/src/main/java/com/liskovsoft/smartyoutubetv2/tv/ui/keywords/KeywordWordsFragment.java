@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.keywords;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
@@ -35,6 +37,7 @@ import java.util.Map;
  */
 public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
     private static final int WORD_COLUMNS = 4;
+    private static final int MIN_UNDERLINE_CONTRAST = 3;
     private KeywordWordsPresenter mPresenter;
     private TextView mTitleView;
     private TextView mDescriptionView;
@@ -46,6 +49,7 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
     private final WordAdapter mWordAdapter = new WordAdapter();
     private int mCurrentLetter;
     private int mAccentColor;
+    private int mUnderlineColor;
     private int mFocusedBackgroundColor;
     private int mFocusedTextColor;
     private int mTextColor;
@@ -174,6 +178,8 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
         mFocusedBackgroundColor = getThemeColor(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white);
         mFocusedTextColor = ContextCompat.getColor(context, R.color.card_selected_text_grey);
         mTextColor = ContextCompat.getColor(context, R.color.white);
+        // As dark as the screen in some schemes (Black, Dark Grey (OLED)...), whose buttons it colors: the letter's color there
+        mUnderlineColor = ColorUtils.calculateContrast(mAccentColor, Color.BLACK) >= MIN_UNDERLINE_CONTRAST ? mAccentColor : mTextColor;
         mDimTextColor = ContextCompat.getColor(context, R.color.keyword_words_dim_text);
         mWordBackgroundColor = ContextCompat.getColor(context, R.color.keyword_word_background);
         mCornerRadius = context.getResources().getDimension(R.dimen.keyword_tab_corner_radius);
@@ -208,7 +214,6 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
             super(itemView);
             mLetterView = itemView.findViewById(R.id.keyword_letter);
             mUnderlineView = itemView.findViewById(R.id.keyword_letter_underline);
-            mUnderlineView.setBackgroundColor(mAccentColor);
             mBackground = createBackground();
             itemView.setBackground(mBackground);
             itemView.setOnFocusChangeListener((v, hasFocus) -> updateState());
@@ -225,6 +230,7 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
 
             mBackground.setColor(isFocused ? mFocusedBackgroundColor : 0);
             mLetterView.setTextColor(isFocused ? mFocusedTextColor : isCurrent ? mTextColor : mDimTextColor);
+            mUnderlineView.setBackgroundColor(isFocused ? mAccentColor : mUnderlineColor); // the focused tab is light
             mUnderlineView.setVisibility(isCurrent ? View.VISIBLE : View.INVISIBLE);
         }
     }

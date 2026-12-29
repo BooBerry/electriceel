@@ -1245,6 +1245,7 @@
   <string name="sidebar_notification">Tampilkan notifikasi di bilah sisi</string>
   <string name="player_chapter_notification2">Pindah ke chapter selanjutnya dengan menekan notifikasi</string>
   <string name="color_scheme_dark_blue_oled">Biru Tua (OLED)</string>
+  <string name="color_scheme_black">Hitam</string>
   <string name="color_scheme_electric_blue">Biru Listrik</string>
   <string name="color_scheme_sunset">Matahari terbenam</string>
   <string name="color_scheme_chroma_glow">Kilau kroma</string>

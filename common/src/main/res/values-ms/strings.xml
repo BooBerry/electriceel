@@ -1127,6 +1127,7 @@
     <string name="color_scheme_blue">Biru</string>
     <string name="color_scheme_dark_blue">Biru Gelap</string>
     <string name="color_scheme_dark_blue_oled">Biru Gelap (OLED)</string>
+    <string name="color_scheme_black">Hitam</string>
     <string name="color_scheme_electric_blue">Biru Elektrik</string>
     <string name="color_scheme_sunset">Matahari terbenam</string>
     <string name="color_scheme_chroma_glow">Sinar kroma</string>

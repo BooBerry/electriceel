@@ -1187,6 +1187,7 @@
     <string name="color_scheme_blue">น้ำเงิน</string>
     <string name="color_scheme_dark_blue">น้ำเงินเข้ม</string>
     <string name="color_scheme_dark_blue_oled">น้ำเงินเข้ม (OLED)</string>
+    <string name="color_scheme_black">ดำ</string>
     <string name="color_scheme_electric_blue">ฟ้าไฟฟ้า</string>
     <string name="color_scheme_sunset">พระอาทิตย์ตก</string>
     <string name="color_scheme_chroma_glow">แสงโครมา</string>

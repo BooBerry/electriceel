@@ -1294,6 +1294,7 @@
     <string name="unhide_channel_pages">Stránky kanálov</string>
     <string name="sidebar_notification">Zobraziť upozornenie v postrannom paneli</string>
     <string name="color_scheme_dark_blue_oled">Tmavo-modrá (OLED)</string>
+    <string name="color_scheme_black">Čierna</string>
     <string name="color_scheme_electric_blue">Elektrická modrá</string>
     <string name="color_scheme_sunset">Západ slnka</string>
     <string name="color_scheme_chroma_glow">Chromatická žiara</string>

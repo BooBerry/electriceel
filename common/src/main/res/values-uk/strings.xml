@@ -1142,6 +1142,7 @@
     <string name="color_scheme_blue">Блакитна</string>
     <string name="color_scheme_dark_blue">Темно-блакитна</string>
     <string name="color_scheme_dark_blue_oled">Темно-блакитна (OLED)</string>
+    <string name="color_scheme_black">Чорна</string>
     <string name="color_scheme_electric_blue">Електрик</string>
     <string name="color_scheme_sunset">Захід сонця</string>
     <string name="color_scheme_chroma_glow">Хроматичне сяйво</string>

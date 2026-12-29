@@ -1128,6 +1128,7 @@
   <string name="color_scheme_blue">ლურჯი</string>
   <string name="color_scheme_dark_blue">მუქი ლურჯი</string>
   <string name="color_scheme_dark_blue_oled">მუქი ლურჯი (OLED)</string>
+  <string name="color_scheme_black">შავი</string>
   <string name="color_scheme_electric_blue">ელექტრიკ ლურჯი</string>
   <string name="color_scheme_sunset">მზის ჩასვლა</string>
   <string name="color_scheme_chroma_glow">ქრომატული ნათება</string>

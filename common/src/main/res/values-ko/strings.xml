@@ -1254,6 +1254,7 @@
   <string name="sidebar_notification">사이드바에 알림 표시</string>
   <string name="player_chapter_notification2">알림을 클릭하여 다음 챕터로 이동</string>
   <string name="color_scheme_dark_blue_oled">진한 파란색 (OLED)</string>
+  <string name="color_scheme_black">검정색</string>
   <string name="color_scheme_electric_blue">일렉트릭 블루</string>
   <string name="color_scheme_sunset">석양</string>
   <string name="color_scheme_chroma_glow">크로마 글로우</string>

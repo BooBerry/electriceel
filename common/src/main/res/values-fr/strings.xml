@@ -1295,6 +1295,7 @@
   <string name="unhide">Afficher à nouveau</string>
   <string name="unhide_channel_pages">Pages des chaînes</string>
   <string name="color_scheme_dark_blue_oled">Bleu foncé (OLED)</string>
+  <string name="color_scheme_black">Noir</string>
   <string name="color_scheme_electric_blue">Bleu électrique</string>
   <string name="color_scheme_sunset">Coucher de soleil</string>
   <string name="color_scheme_chroma_glow">Éclat chromatique</string>

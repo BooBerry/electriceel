@@ -1204,6 +1204,7 @@
     <string name="color_scheme_blue">Zila</string>
     <string name="color_scheme_dark_blue">Tumši zila</string>
     <string name="color_scheme_dark_blue_oled">Tumši zila (OLED)</string>
+    <string name="color_scheme_black">Melna</string>
     <string name="color_scheme_electric_blue">Elektriski zila</string>
     <string name="color_scheme_sunset">Saulriets</string>
     <string name="color_scheme_chroma_glow">Hromatiskais mirdzums</string>

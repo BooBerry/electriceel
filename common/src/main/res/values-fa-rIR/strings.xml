@@ -1247,6 +1247,7 @@
   <string name="sidebar_notification">نمایش اعلان در نوار کناری</string>
   <string name="player_chapter_notification2">با کلیک روی اعلان به فصل بعدی بروید</string>
   <string name="color_scheme_dark_blue_oled">آبی تیره (OLED)</string>
+  <string name="color_scheme_black">سیاه</string>
   <string name="color_scheme_electric_blue">آبی الکتریکی</string>
   <string name="color_scheme_sunset">غروب</string>
   <string name="color_scheme_chroma_glow">درخشش رنگی</string>

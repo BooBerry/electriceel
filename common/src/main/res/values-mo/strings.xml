@@ -1142,6 +1142,7 @@
     <string name="color_scheme_blue">Albastru</string>
     <string name="color_scheme_dark_blue">Albastru închis</string>
     <string name="color_scheme_dark_blue_oled">Albastru închis (OLED)</string>
+    <string name="color_scheme_black">Negru</string>
     <string name="color_scheme_electric_blue">Albastru electric</string>
     <string name="color_scheme_sunset">Apus de soare</string>
     <string name="color_scheme_chroma_glow">Strălucire cromatică</string>

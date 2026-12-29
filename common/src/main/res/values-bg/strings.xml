@@ -1130,6 +1130,7 @@
   <string name="unknown_source_error">Неизвестна грешка в източника</string>
   <string name="unknown_renderer_error">Неизвестна грешка в рендерера</string>
   <string name="color_scheme_dark_blue_oled">Тъмносин (OLED)</string>
+  <string name="color_scheme_black">Черно</string>
   <string name="color_scheme_electric_blue">Електриково синьо</string>
   <string name="color_scheme_sunset">Залез</string>
   <string name="color_scheme_chroma_glow">Хроматично сияние</string>

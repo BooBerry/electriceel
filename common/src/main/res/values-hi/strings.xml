@@ -1129,6 +1129,7 @@
   <string name="unknown_renderer_error">अज्ञात रेंडरर त्रुटि</string>
   <string name="color_scheme_dark_blue">गहरा नीला</string>
   <string name="color_scheme_dark_blue_oled">गहरा नीला (OLED)</string>
+  <string name="color_scheme_black">काला</string>
   <string name="color_scheme_electric_blue">इलेक्ट्रिक ब्लू</string>
   <string name="color_scheme_sunset">सूर्यास्त</string>
   <string name="color_scheme_chroma_glow">क्रोमा चमक</string>

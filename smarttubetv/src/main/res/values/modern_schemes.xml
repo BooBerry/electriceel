@@ -139,6 +139,16 @@
         <item name="modernAccent">@color/scheme_blue_background</item>
     </style>
 
+    <!-- Black: with Dark Grey (monochrome)'s accent, red would make it Dark Grey (OLED) here -->
+    <style name="ThemeOverlay.Modern.Scheme.Oled.Black">
+        <item name="cardDefaultBackground">@color/scheme_black</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+        <item name="modernShelfBackground">@color/scheme_black</item>
+        <item name="modernAccent">@color/light_grey</item>
+        <!-- The light grey vanishes on the white pill of a focused row -->
+        <item name="modernAccentOnPill">@color/modern_on_light</item>
+    </style>
+
     <!-- A flat custom theme's accent (ModernColorScheme.accents) of the flat schemes without their own (Dark Grey, its OLED one):
          the modern theme's. Its other accents are the schemes' and the hue steps' overlays. -->
     <style name="ThemeOverlay.Modern.Scheme.Custom.Flat.Accent.Default" parent="">
