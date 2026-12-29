@@ -236,6 +236,33 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         return mField.requestFocus();
     }
 
+    /**
+     * Back from the results or the suggestions goes to the search field first, to change the query, as Back on the main screen goes to
+     * the sections. The results keep their shelf: down goes back to it. From the field, the mic or the filters, Back leaves the page.
+     * @return true if consumed
+     */
+    public boolean onBackPressed() {
+        View root = getView();
+
+        if (root == null || !isBackToField(root.findFocus(), mResults, mSuggestions)) {
+            return false;
+        }
+
+        // Results still loading don't take the focus from the field afterwards (search setting "Focus on results")
+        mFocusResultsPending = false;
+        // The page scrolls back and the query shows again (see onFocusMoved). The keyboard opens too with the search setting "Show
+        // keyboard automatically".
+        focusField();
+        return true;
+    }
+
+    /**
+     * Back takes the focus to the search field from the results and from the suggestions
+     */
+    static boolean isBackToField(@Nullable View focused, View results, View suggestions) {
+        return focused != null && (isInside(focused, results) || isInside(focused, suggestions));
+    }
+
     // SearchView
 
     @Override
