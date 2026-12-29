@@ -163,6 +163,8 @@ public final class PlaylistSearch {
                         continue;
                     }
 
+                    // Before the text: the words are looked for in the title shown
+                    UnlocalizedTitleManager.addKnownTitle(video);
                     mVideos.add(video);
                     mSearchTexts.add(getSearchText(video));
                 }

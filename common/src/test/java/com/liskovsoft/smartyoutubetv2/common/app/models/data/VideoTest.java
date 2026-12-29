@@ -148,7 +148,7 @@ public class VideoTest {
     }
 
     /**
-     * Unlocalized titles (see UnlocalizedTitleProcessor): the title as its channel wrote it, also in the player over the translated one
+     * Unlocalized titles (see UnlocalizedTitleManager): the title as its channel wrote it, also in the player over the translated one
      * of the metadata
      */
     @Test
@@ -162,6 +162,45 @@ public class VideoTest {
 
         assertEquals("Original title", video.getTitle());
         assertEquals("Original title", video.getTitleFull());
+    }
+
+    /**
+     * Why it doesn't play is what the player says, not a title it can't show the video of
+     */
+    @Test
+    public void theReasonOfAnUnplayableVideoGoesBeforeItsOriginalTitle() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Titre traduit";
+        video.unlocalizedTitle = "Original title";
+
+        video.sync(formatInfo(true, "Video unavailable"));
+        video.sync(metadata("Titre traduit du lecteur"));
+
+        assertEquals("Video unavailable", video.getTitleFull());
+        assertEquals("Original title", video.getTitle());
+
+        // It plays after all, e.g. with another client
+        video.sync(formatInfo(false, null));
+
+        assertEquals("Original title", video.getTitleFull());
+    }
+
+    /**
+     * The copy the player goes on with (e.g. in the background) shows the same titles (#270)
+     */
+    @Test
+    public void aCopyKeepsTheOriginalTitle() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Titre traduit";
+        video.unlocalizedTitle = "Original title";
+        video.sync(metadata("Titre traduit du lecteur"));
+
+        assertEquals("Original title", video.copy().getTitle());
+        assertEquals("Original title", video.copy().getTitleFull());
+
+        video.syncUnplayable("Video unavailable");
+
+        assertEquals("Video unavailable", video.copy().getTitleFull());
     }
 
     /**

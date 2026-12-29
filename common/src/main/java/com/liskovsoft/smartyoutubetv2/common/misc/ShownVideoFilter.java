@@ -20,12 +20,14 @@ import io.reactivex.disposables.Disposable;
  * from a card's menu, a setting changed (#194). The hidden cards show again in their place, and so do the rows that showed none.<br/>
  * The groups made before a filter that needs a lookup was turned on get their videos looked up, and the filters are applied again
  * once they're known (see HiddenVideoResolver.resolveShown). They're applied again too as AiSList's answers come for a page shown
- * before all of them were known (see AiSListLookups).
+ * before all of them were known (see AiSListLookups).<br/>
+ * The cards get their titles the same way once the Unlocalized video titles option is turned on (see UnlocalizedTitleManager).
  */
 public class ShownVideoFilter {
     private static final String TAG = ShownVideoFilter.class.getSimpleName();
     private static Applier sApplier;
     private static Disposable sLookupAction;
+    private static Disposable sTitleAction;
 
     public interface Applier {
         /**
@@ -107,6 +109,12 @@ public class ShownVideoFilter {
         sLookupAction = HiddenVideoResolver.resolveShown(context, needed).subscribe(
                 () -> apply(context),
                 error -> Log.e(TAG, "Can't look up the videos shown: %s", error.getMessage())
+        );
+
+        // As they're found, the filters don't wait for them: there may be hundreds
+        sTitleAction = UnlocalizedTitleManager.instance(context).findShown(needed).subscribe(
+                found -> apply(context),
+                error -> Log.e(TAG, "Can't look up the titles shown: %s", error.getMessage())
         );
     }
 }

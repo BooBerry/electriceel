@@ -44,6 +44,9 @@ import io.reactivex.schedulers.Schedulers;
  * So are the cards with a members' video while Member videos hides them, until the account's memberships are read (see MembershipManager).<br/>
  * So are the cards of a section that hides the subscribed channels or the channels of the subscription groups, until the subscriptions
  * are known (see SubscriptionsManager): a card with the name alone is told by them.<br/>
+ * Once what's hidden is known, the cards left are held for their titles with the Unlocalized video titles option, but
+ * {@value UnlocalizedTitleManager#MAX_HOLD_MS} ms at most: the titles left change after (see UnlocalizedTitleManager). Not for a page
+ * that's only read, e.g. by a search: most of its cards never show. Nor for rows that are filled first (see TitleHold).<br/>
  * A failed lookup doesn't hold the group back: its videos are shown.
  */
 public class HiddenVideoResolver {
@@ -62,6 +65,7 @@ public class HiddenVideoResolver {
     private static final int LOOKUP_SHORTS_DATES = 1 << 7;
     private static final int LOOKUP_CATEGORIES = 1 << 8;
     private static final int LOOKUP_AI_LABELS = 1 << 9;
+    private static final int LOOKUP_TITLES = 1 << 10;
 
     /**
      * What AiSList still looks up for an emission that came out goes on till it's known
@@ -78,23 +82,30 @@ public class HiddenVideoResolver {
      */
     public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
                                                              @Nullable CompositeDisposable lateLookups) {
-        return resolveGroups(context, groups, section, lateLookups, null);
+        return resolveGroups(context, groups, section, lateLookups, null, true);
     }
 
     /**
-     * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
-     * @param lateLookups as in {@link #resolveGroups(Context, Observable, BrowseSection, CompositeDisposable)}
+     * As {@link #resolveGroups(Context, Observable, BrowseSection, CompositeDisposable)}, but the groups aren't held for the titles of
+     * their cards: they're filled before they're shown (see TitleHold), or not shown (e.g. read for the first video of a playlist)
      * @param homeLoad the load of Home the emissions are of, to time how long they're held for each lookup, null when they're of another
      *                 section
      */
-    public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
-                                                             @Nullable CompositeDisposable lateLookups,
-                                                             @Nullable HomeLoads.Recorder homeLoad) {
+    public static Observable<List<MediaGroup>> resolveGroupsWithoutTitles(Context context, Observable<List<MediaGroup>> groups,
+                                                                          BrowseSection section, @Nullable CompositeDisposable lateLookups,
+                                                                          @Nullable HomeLoads.Recorder homeLoad) {
+        return resolveGroups(context, groups, section, lateLookups, homeLoad, false);
+    }
+
+    private static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
+                                                              @Nullable CompositeDisposable lateLookups,
+                                                              @Nullable HomeLoads.Recorder homeLoad, boolean isHeldForTitles) {
         if (groups == null) {
             return null;
         }
 
-        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section, lateLookups, homeLoad).map(unused -> mediaGroups),
+        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section, lateLookups, homeLoad, isHeldForTitles)
+                        .map(unused -> mediaGroups),
                 MAX_RESOLVING_EMISSIONS, 1);
     }
 
@@ -112,12 +123,26 @@ public class HiddenVideoResolver {
      */
     public static Observable<MediaGroup> resolveGroup(Context context, Observable<MediaGroup> group, BrowseSection section,
                                                       @Nullable CompositeDisposable lateLookups) {
+        return resolveGroup(context, group, section, lateLookups, true);
+    }
+
+    /**
+     * As {@link #resolveGroup(Context, Observable, BrowseSection, CompositeDisposable)}, but the group isn't held for the titles of its
+     * cards: it fills a row before it's shown (see TitleHold), or it's read for something else than its cards (e.g. by a search)
+     */
+    public static Observable<MediaGroup> resolveGroupWithoutTitles(Context context, Observable<MediaGroup> group, BrowseSection section,
+                                                                   @Nullable CompositeDisposable lateLookups) {
+        return resolveGroup(context, group, section, lateLookups, false);
+    }
+
+    private static Observable<MediaGroup> resolveGroup(Context context, Observable<MediaGroup> group, BrowseSection section,
+                                                       @Nullable CompositeDisposable lateLookups, boolean isHeldForTitles) {
         if (group == null) {
             return null;
         }
 
-        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section, lateLookups, null)
-                .map(unused -> mediaGroup));
+        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section, lateLookups, null,
+                isHeldForTitles).map(unused -> mediaGroup));
     }
 
     /**
@@ -128,12 +153,41 @@ public class HiddenVideoResolver {
     }
 
     private static Observable<Boolean> resolve(Context context, List<MediaGroup> mediaGroups, BrowseSection section,
-                                               @Nullable CompositeDisposable lateLookups, @Nullable HomeLoads.Recorder homeLoad) {
+                                               @Nullable CompositeDisposable lateLookups, @Nullable HomeLoads.Recorder homeLoad,
+                                               boolean isHeldForTitles) {
         // No context before the app is initialized (GlobalPreferences)
         if (context == null || mediaGroups == null) {
             return Observable.just(true);
         }
 
+        Observable<Boolean> hidden = resolveHidden(context, mediaGroups, section, lateLookups, homeLoad);
+        UnlocalizedTitleManager titleManager = UnlocalizedTitleManager.instance(context);
+
+        if (!isHeldForTitles || !titleManager.isEnabled()) {
+            return hidden;
+        }
+
+        // After what's hidden is known: each title takes a request, and a page may have no card to show at all (see HiddenPageSkipper)
+        return hidden.concatMap(known -> titleManager.resolve(createGroups(mediaGroups, section), lateLookups));
+    }
+
+    /**
+     * The groups as they'll be made, to tell the cards they'll show
+     */
+    static List<VideoGroup> createGroups(List<MediaGroup> mediaGroups, BrowseSection section) {
+        List<VideoGroup> result = new ArrayList<>();
+
+        for (MediaGroup mediaGroup : mediaGroups) {
+            if (mediaGroup != null) {
+                result.add(VideoGroup.from(mediaGroup, section));
+            }
+        }
+
+        return result;
+    }
+
+    private static Observable<Boolean> resolveHidden(Context context, List<MediaGroup> mediaGroups, BrowseSection section,
+                                                     @Nullable CompositeDisposable lateLookups, @Nullable HomeLoads.Recorder homeLoad) {
         AiSListManager aiSListManager = AiSListManager.instance(context);
         CollaborationManager collaborationManager = CollaborationManager.instance(context);
         WatchLaterManager watchLaterManager = WatchLaterManager.instance(context);
@@ -322,6 +376,11 @@ public class HiddenVideoResolver {
             lookups |= LOOKUP_CATEGORIES;
         }
 
+        // Of the cards themselves, not of a filter
+        if (UnlocalizedTitleManager.instance(context).isEnabled()) {
+            lookups |= LOOKUP_TITLES;
+        }
+
         return lookups;
     }
 
@@ -330,7 +389,7 @@ public class HiddenVideoResolver {
      * VideoCategoryManager.resolveGroups): e.g. after a filter that needs a lookup was turned on (see getLookups), or after hidden
      * cards showed again. A hidden card is looked up when it shows. The ones known already aren't asked again.
      * Completes on the main thread once they're known, also when a lookup fails. As for a page, what AiSList still looks up after its
-     * longest wait is applied to the cards as it's found (see AiSListLookups).
+     * longest wait is applied to the cards as it's found (see AiSListLookups). Not their titles (see UnlocalizedTitleManager.findShown).
      */
     public static Completable resolveShown(Context context, List<VideoGroup> groups) {
         // By the sidebar section of the groups (null: e.g. search, a channel), as they're resolved when they're made
@@ -350,8 +409,9 @@ public class HiddenVideoResolver {
         List<Completable> lookups = new ArrayList<>();
 
         for (Map.Entry<BrowseSection, List<MediaGroup>> entry : bySection.entrySet()) {
-            lookups.add(resolveGroups(context, VideoCategoryManager.instance(context).resolveGroups(Observable.just(entry.getValue())),
-                    entry.getKey()).ignoreElements());
+            lookups.add(resolveGroupsWithoutTitles(context,
+                    VideoCategoryManager.instance(context).resolveGroups(Observable.just(entry.getValue())), entry.getKey(), null, null)
+                    .ignoreElements());
         }
 
         return Completable.merge(lookups)

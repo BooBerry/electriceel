@@ -54,11 +54,19 @@ public final class Video {
     public String title;
     public String deArrowTitle;
     /**
-     * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
+     * The title as its channel wrote it, untranslated (see UnlocalizedTitleManager). DeArrow's title goes before it.
      */
     public String unlocalizedTitle;
+    /**
+     * As unlocalizedTitle, of the video the card of a mix or a playlist plays: the player shows it, the card keeps its own title
+     */
+    public String unlocalizedVideoTitle;
     public CharSequence secondTitle;
     private String metadataTitle;
+    /**
+     * The metadataTitle says why the video doesn't play, or when it will (see sync(MediaItemFormatInfo)): no title goes before it
+     */
+    private boolean isMetadataTitleReason;
     private CharSequence metadataSecondTitle;
     public String description;
     public String howThisWasMade; // YouTube's section of the description, e.g. "Made with AI" (see MediaItemMetadata)
@@ -150,10 +158,6 @@ public final class Video {
     public String subscriberCount;
     public float volume = 1.0f;
     public boolean deArrowProcessed;
-    /**
-     * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
-     */
-    public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
     public String searchQuery;
@@ -444,7 +448,12 @@ public final class Video {
     }
 
     public String getTitleFull() {
-        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : metadataTitle != null ? metadataTitle : title;
+        if (isMetadataTitleReason && metadataTitle != null) {
+            return metadataTitle;
+        }
+
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle :
+                unlocalizedVideoTitle != null ? unlocalizedVideoTitle : metadataTitle != null ? metadataTitle : title;
     }
 
     public CharSequence getSecondTitle() {
@@ -969,6 +978,7 @@ public final class Video {
         boolean keepExistingTitle = metadataTitle != null && (isUnplayable || isUpcoming);
         if (!keepExistingTitle) {
             metadataTitle = metadata.getTitle();
+            isMetadataTitleReason = false;
         }
         metadataSecondTitle = metadata.getSecondTitle();
         // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
@@ -1034,6 +1044,7 @@ public final class Video {
     public void syncUnplayable(@Nullable String reason) {
         if (reason != null) {
             metadataTitle = reason;
+            isMetadataTitleReason = true;
         }
 
         isUnplayable = true;
@@ -1047,6 +1058,7 @@ public final class Video {
         // The reason is the title only of what won't play: one that plays may still carry a reason, e.g. "OK" (SmartTube #6675)
         boolean playable = formatInfo.containsMedia() && !formatInfo.isUnplayable();
         metadataTitle = playable ? null : formatInfo.getPlayabilityReason();
+        isMetadataTitleReason = metadataTitle != null;
 
         isLive = formatInfo.isLive();
         if (isLive) {
@@ -1092,7 +1104,10 @@ public final class Video {
         video.playlistIndex = playlistIndex;
         video.channelId = channelId;
         video.title = title;
+        video.unlocalizedTitle = unlocalizedTitle;
+        video.unlocalizedVideoTitle = unlocalizedVideoTitle;
         video.metadataTitle = metadataTitle;
+        video.isMetadataTitleReason = isMetadataTitleReason;
         video.secondTitle = secondTitle;
         video.metadataSecondTitle = metadataSecondTitle;
         video.percentWatched = percentWatched;

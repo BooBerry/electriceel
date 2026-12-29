@@ -65,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.TitleHold;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DuplicatesData;
@@ -1529,9 +1530,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Observable<MediaGroup> page = lastPage != null ? getContentService().continueGroupObserve(lastPage) :
                 getGridObservable(results.section.getId());
 
-        // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
-        mSearchAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(page),
-                        results.section, mSearchLateLookups)
+        // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched. Only the
+        // ones found are shown, and get their titles then (see showSectionResults).
+        mSearchAction = HiddenVideoResolver.resolveGroupWithoutTitles(getContext(),
+                        VideoCategoryManager.instance(getContext()).resolveGroup(page), results.section, mSearchLateLookups)
                 .subscribe(
                         mediaGroup -> {
                             int from = sectionSearch.size();
@@ -1893,16 +1895,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         DuplicateFilter duplicateFilter = DuplicatesData.instance(getContext()).isSectionEnabled(section.getId()) ? new DuplicateFilter() : null;
 
         mStartingHomeLoad = homeLoad;
-        Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(),
+        Disposable updateAction = HiddenVideoResolver.resolveGroupsWithoutTitles(getContext(),
                         VideoCategoryManager.instance(getContext()).resolveGroups(pages, homeLoad), section, mLateLookups, homeLoad)
+                .map(mediaGroups -> {
+                    // Before their titles are looked up
+                    filterHomeIfNeeded(mediaGroups);
+
+                    // From now on, not once the rows before are filled
+                    return TitleHold.begin(getContext(), mediaGroups, section, mLateLookups, homeLoad);
+                })
                 // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
                 // kept as they are (see isHiddenRow).
-                .concatMap(mediaGroups -> {
+                .concatMap(titles -> {
+                    List<MediaGroup> mediaGroups = titles.getPage();
                     List<VideoGroup> rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter);
 
                     return HomeLoads.track(homeLoad, mediaGroups, HomeLoads.WAIT_NEXT_PAGES,
-                            MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows), this::continueGroupObserve))
-                            .map(filled -> rows);
+                            MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows),
+                                    row -> fillRowObserve(row, titles)))
+                            .concatMap(filled -> titles.hold(rows));
                 })
                 .subscribe(
                         videoGroups -> {
@@ -1966,8 +1977,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private List<VideoGroup> createRowGroups(BrowseSection section, List<MediaGroup> mediaGroups, AtomicInteger groupIndex,
                                              AtomicBoolean isTopRowPending, DuplicateFilter duplicateFilter) {
         List<VideoGroup> result = new ArrayList<>();
-
-        filterHomeIfNeeded(mediaGroups);
 
         for (MediaGroup mediaGroup : mediaGroups) {
             // Its items all left out by Hide content are kept, to show when it changes (see MediaGroup.getAllMediaItems)
@@ -2258,6 +2267,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return HiddenVideoResolver.resolveGroup(getContext(),
                 VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(mediaGroup)), group.getSection(),
                 mLateLookups);
+    }
+
+    /**
+     * As {@link #continueGroupObserve}, of a row that isn't shown yet: held for the titles with its other pages
+     */
+    private Observable<MediaGroup> fillRowObserve(VideoGroup row, TitleHold titles) {
+        return HiddenVideoResolver.resolveGroupWithoutTitles(getContext(),
+                VideoCategoryManager.instance(getContext()).resolveGroup(getContentService().continueGroupObserve(row.getMediaGroup())),
+                row.getSection(), mLateLookups)
+                .doOnNext(titles::addNextPage);
     }
 
     private void authCheck(boolean check, Runnable callback) {

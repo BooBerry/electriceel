@@ -956,7 +956,7 @@ public class PlayerUIController extends BasePlayerController {
                     getPlayer().removeSuggestions(group);
                 } else {
                     getPlayer().updateSuggestions(group);
-                    getPlayer().setNextTitle(mSuggestionsController.getNext());
+                    mSuggestionsController.showNextTitle(mSuggestionsController.getNext());
                 }
             }
         });
