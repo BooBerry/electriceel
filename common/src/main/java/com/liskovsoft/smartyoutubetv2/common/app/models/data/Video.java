@@ -104,6 +104,11 @@ public final class Video {
     public String previewUrl;
     public float percentWatched = -1;
     public int startTimeSeconds;
+    /**
+     * FIX (fork): as YouTube told them, -1 for not told. The two above change as it's played here, YouTube's don't with the history paused.
+     */
+    private float mServicePercent = -1;
+    private int mServiceStartSec = -1;
     public MediaItem mediaItem;
     public MediaItem nextMediaItem;
     public MediaItem shuffleMediaItem;
@@ -229,6 +234,8 @@ public final class Video {
         video.author = item.getAuthor();
         video.percentWatched = item.getPercentWatched();
         video.startTimeSeconds = item.getStartTimeSeconds();
+        video.mServicePercent = video.percentWatched;
+        video.mServiceStartSec = video.startTimeSeconds;
         video.badge = item.getBadgeText();
         video.hasNewContent = item.hasNewContent();
         video.previewUrl = item.getVideoPreviewUrl();
@@ -281,6 +288,8 @@ public final class Video {
         video.cardImageUrl = item.cardImageUrl;
         video.author = item.author;
         video.percentWatched = item.percentWatched;
+        video.mServicePercent = item.mServicePercent;
+        video.mServiceStartSec = item.mServiceStartSec;
         video.badge = item.badge;
         video.hasNewContent = item.hasNewContent;
         video.previewUrl = item.previewUrl;
@@ -1125,6 +1134,8 @@ public final class Video {
         video.secondTitleChannel = secondTitleChannel;
         video.metadataSecondTitle = metadataSecondTitle;
         video.percentWatched = percentWatched;
+        video.mServicePercent = mServicePercent;
+        video.mServiceStartSec = mServiceStartSec;
         video.cardImageUrl = cardImageUrl;
         video.fromQueue = fromQueue;
         video.isQueued = isQueued;
@@ -1221,14 +1232,26 @@ public final class Video {
     }
 
     /**
-     * FIX (fork): the progress on its card, but the place told with it when that's within the first 10%: YouTube draws no less than 10%
-     * (e.g. 10% for 7 s of 958). Reset at the 10%, a video left at 5% was taken as watched since, and resumed there (see
+     * FIX (fork): the progress on its card, by the place YouTube told with it unless it's played here since: YouTube draws no less than
+     * 10% (e.g. 10% for 7 s of 958). Reset at the 10%, a video left at 5% was taken as watched since, and resumed there (see
      * VideoStateService.State#isProgressReset).
      */
-    public float getProgressPercent() {
-        float exactPercent = startTimeSeconds > 0 && durationMs > 0 ? startTimeSeconds * 100_000f / durationMs : -1;
+    public float getProgressPercent(long durationMs) {
+        return percentWatched == mServicePercent ? getServicePercent(durationMs) : percentWatched;
+    }
 
-        return percentWatched == MIN_WATCHED_PERCENT && exactPercent > 0 && exactPercent < MIN_WATCHED_PERCENT ? exactPercent : percentWatched;
+    /**
+     * The progress YouTube told, whatever is played here since. -1 for not told.
+     */
+    public float getServicePercent(long durationMs) {
+        return isServicePlaceKnown(durationMs) ? mServiceStartSec * 100_000f / durationMs : mServicePercent;
+    }
+
+    /**
+     * YouTube told the time, not only the percents of the card
+     */
+    public boolean isServicePlaceKnown(long durationMs) {
+        return mServiceStartSec > 0 && durationMs > 0;
     }
 
     public void markNotViewed() {
@@ -1274,6 +1297,8 @@ public final class Video {
     public void setProgress(ClipProgress progress) {
         percentWatched = progress.percentWatched;
         startTimeSeconds = progress.startTimeSeconds;
+        mServicePercent = percentWatched;
+        mServiceStartSec = startTimeSeconds;
         durationMs = progress.durationMs;
         positionTimeMs = progress.timeMs;
     }

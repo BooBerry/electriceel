@@ -237,6 +237,14 @@ public class VideoStateService implements ProfileChangeListener {
          */
         public final float resetPercent;
         /**
+         * FIX (fork): the progress YouTube had then, -1 when not known: another one when it was played here with the history paused
+         */
+        public final float resetServicePercent;
+        /**
+         * That's by the time YouTube told, not by its card's percents, no less than 10%
+         */
+        public final boolean isResetPlaceKnown;
+        /**
          * When it was saved, 0 when not known: read from the data of a version that didn't keep it
          */
         public final long timestamp;
@@ -258,11 +266,19 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed, float resetPercent) {
-            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, resetPercent);
+            this(video, positionMs, durationMs, speed, resetPercent, -1, false);
         }
 
-        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch, float resetPercent) {
+        public State(Video video, long positionMs, long durationMs, float speed, float resetPercent, float resetServicePercent,
+                boolean isResetPlaceKnown) {
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, resetPercent, resetServicePercent, isResetPlaceKnown);
+        }
+
+        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch, float resetPercent,
+                float resetServicePercent, boolean isResetPlaceKnown) {
             this.resetPercent = resetPercent;
+            this.resetServicePercent = resetServicePercent;
+            this.isResetPlaceKnown = isResetPlaceKnown;
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
@@ -310,14 +326,15 @@ public class VideoStateService implements ProfileChangeListener {
                 timestamp = 0;
             }
 
-            return new State(video, positionMs, durationMs, speed, timestamp, false, resetPercent);
+            return new State(video, positionMs, durationMs, speed, timestamp, false, resetPercent,
+                    Helpers.parseFloat(split, 6, -1), Helpers.parseBoolean(split, 7, false));
         }
 
         @NonNull
         @Override
         public String toString() {
             return resetPercent < 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp)
-                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp, resetPercent);
+                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp, resetPercent, resetServicePercent, isResetPlaceKnown);
         }
 
         /**
@@ -334,8 +351,8 @@ public class VideoStateService implements ProfileChangeListener {
                 return true;
             }
 
-            float percent = item.startTimeSeconds > 0 && item.getDurationMs() > 0
-                    ? item.startTimeSeconds * 100_000f / item.getDurationMs() : item.percentWatched;
+            long itemMs = item.getDurationMs() > 0 ? item.getDurationMs() : durationMs;
+            float percent = item.startTimeSeconds > 0 && itemMs > 0 ? item.startTimeSeconds * 100_000f / itemMs : item.percentWatched;
 
             // FIX (fork): the little ignored is of a card that tells no time, as the player's (see Video.getPositionMs): a time past the
             // reset's is from being watched since
@@ -343,13 +360,15 @@ public class VideoStateService implements ProfileChangeListener {
                 return true;
             }
 
-            // Reset at YouTube's least with no place known (see Video#getProgressPercent), as any was before that: any other place told as
-            // the least may be the one before
-            if (resetPercent == Video.MIN_WATCHED_PERCENT && item.percentWatched == Video.MIN_WATCHED_PERCENT) {
+            // Reset at YouTube's least with no place known, as any was before that: any place told as the least may be the one before
+            if (!isResetPlaceKnown && item.percentWatched == Video.MIN_WATCHED_PERCENT
+                    && (resetPercent == Video.MIN_WATCHED_PERCENT || resetServicePercent == Video.MIN_WATCHED_PERCENT)) {
                 return true;
             }
 
-            return Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE;
+            // The place before it here, or YouTube's
+            return Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE
+                    || resetServicePercent >= 0 && Math.abs(percent - resetServicePercent) <= RESET_PERCENT_TOLERANCE;
         }
 
         /**

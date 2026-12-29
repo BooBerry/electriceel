@@ -287,7 +287,7 @@ public class VideoStateServiceTest {
         assertEquals(reset.timestamp, read.timestamp);
         assertEquals(1.5f, read.speed, 0);
 
-        State old = State.from(spec.replace("&sf;" + reset.timestamp, ""));
+        State old = State.from(spec.replace("&sf;" + reset.timestamp, "").replace("&sf;-1.0&sf;false", ""));
         assertEquals(60, old.resetPercent, 0);
         assertEquals(0, old.timestamp);
 

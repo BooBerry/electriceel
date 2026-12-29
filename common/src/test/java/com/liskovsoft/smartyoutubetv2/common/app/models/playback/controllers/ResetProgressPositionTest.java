@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.content.Context;
 
 import com.liskovsoft.leanbackassistant.media.ClipProgress;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
@@ -13,6 +14,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.lang.reflect.Proxy;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -113,18 +117,102 @@ public class ResetProgressPositionTest {
     }
 
     /**
-     * Played here since the list came: its card's progress is the player's, not the place told with the list
+     * Left at 12 minutes of an hour on YouTube, played here to the 30th with the history paused: neither is resumed, whichever a list
+     * tells later (the 30th: a history write that came late), after a restart too. The 42nd is from being watched since.
      */
     @Test
-    public void theProgressPlayedSinceIsTheOneReset() {
-        assertEquals(50, createCard(50, 165, 3_275).getProgressPercent(), 0);
-        assertEquals(-1, new Video().getProgressPercent(), 0);
+    public void neitherThePlaceHereNorYouTubesIsResumed() {
+        for (int[] place : new int[][] {{20, 720, 3_600, 1_800, 2_520}, {10, 165, 3_275, 1_600, 2_500}, {20, 0, 3_600, 1_800, 2_520}}) {
+            Video card = createCard(place[0], place[1], place[2]);
+            Video played = Video.from(card); // the player's own
+            played.sync(new State(played, place[3] * 1_000L, place[2] * 1_000L));
+            card.sync(played);
+
+            for (Video video : new Video[] {card, played, played.copy()}) {
+                assertTrue(video.percentWatched > 40);
+
+                for (State reset : reset(video, place[2])) {
+                    assertReset(reset, createCard(place[0], place[1], place[2]));
+                    assertReset(reset, createCard(50, place[3], place[2]));
+                    assertReset(reset, createCard(10, 3, place[2]));
+                    assertWatchedSince(reset, createCard(70, place[4], place[2]));
+                }
+            }
+        }
     }
 
+    /**
+     * Reset at 10% or next to it, the time known: 3 minutes watched since are told as 10% too
+     */
+    @Test
+    public void aTimeAtTheLeastIsKnownToo() {
+        for (int startSec : new int[] {359, 360, 361}) {
+            for (State reset : reset(createCard(10, startSec, 3_600), 3_600)) {
+                assertReset(reset, createCard(10, startSec, 3_600));
+                assertReset(reset, createCard(10, 3, 3_600));
+                assertWatchedSince(reset, createCard(10, 180, 3_600));
+            }
+        }
+
+        // No time told: either may be the one before
+        for (State reset : reset(createCard(10, 0, 3_600), 3_600)) {
+            assertReset(reset, createCard(10, 180, 3_600));
+            assertReset(reset, createCard(10, 360, 3_600));
+            assertWatchedSince(reset, createCard(30, 1_080, 3_600));
+        }
+
+        // As the version before saved it
+        State old = State.from(new State(new Video(), 0, 3_600_000, 1, 10).toString().replace("&sf;-1.0&sf;false", ""));
+        assertEquals(10, old.resetPercent, 0);
+        assertEquals(-1, old.resetServicePercent, 0);
+        assertReset(old, createCard(10, 180, 3_600));
+    }
+
+    private static void assertReset(State reset, Video item) {
+        assertTrue(reset.isProgressReset(item));
+        assertFalse(VideoStateController.isStateOutdated(reset, item));
+    }
+
+    private static void assertWatchedSince(State reset, Video item) {
+        assertFalse(reset.isProgressReset(item));
+        assertTrue(VideoStateController.isStateOutdated(reset, item));
+    }
+
+    /**
+     * As it's kept, and as read after a restart
+     */
+    private static State[] reset(Video video, int durationSec) {
+        Context context = RuntimeEnvironment.getApplication();
+        VideoStateService service = VideoStateService.instance(context);
+        service.save(new State(video, 0, durationSec * 1_000L)); // a copy has no duration of its own
+        VideoMenuPresenter.resetProgress(context, video);
+        State saved = service.getByVideoId(video.videoId);
+        service.removeByVideoId(video.videoId);
+        return new State[] {saved, State.from(saved.toString())};
+    }
+
+    /**
+     * As YouTube tells it, the percents and the time each on its own (0: no time), after the states
+     */
     private static Video createCard(int percent, int startTimeSeconds, int durationSec) {
-        Video item = createItem(startTimeSeconds, durationSec);
-        item.percentWatched = percent;
-        return item;
+        MediaItem item = (MediaItem) Proxy.newProxyInstance(MediaItem.class.getClassLoader(), new Class<?>[] {MediaItem.class}, (proxy, method, args) -> {
+            switch (method.getName()) {
+                case "getVideoId":
+                    return "resetCard";
+                case "getPercentWatched":
+                    return percent;
+                case "getStartTimeSeconds":
+                    return startTimeSeconds > 0 ? startTimeSeconds : -1;
+                case "getDurationMs":
+                    return durationSec * 1_000L;
+                default:
+                    Class<?> type = method.getReturnType();
+                    return type == boolean.class ? (Object) false : type == int.class ? (Object) 0 : type == long.class ? (Object) 0L : null;
+            }
+        });
+        Video video = Video.from(item);
+        ReflectionHelpers.setField(video, "positionTimeMs", System.currentTimeMillis() + 1_000);
+        return video;
     }
 
     private static Video createPercentItem(int percent) {
