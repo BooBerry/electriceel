@@ -51,6 +51,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
@@ -266,13 +267,44 @@ public class VideoGroup {
             return false;
         }
 
-        for (MediaItem item : items) {
-            Video video = Video.from(item);
+        List<Video> videos = new ArrayList<>(items.size());
 
-            add(video);
+        for (MediaItem item : items) {
+            videos.add(Video.from(item));
         }
 
+        addNew(videos);
+
         return true;
+    }
+
+    /**
+     * Adds the videos of a page the group doesn't have, as {@link #add(Video)} does each. The group is gone through once for the page,
+     * not once per video: a grid scrolled far has thousands, and the hidden ones are gone through too.
+     */
+    private synchronized void addNew(List<Video> videos) {
+        // Told apart as List.contains does (see Video.equals)
+        Set<Video> missing = new HashSet<>(videos);
+        removeAll(missing, mVideos);
+        removeAll(missing, mAllVideos);
+
+        for (Video video : videos) {
+            // Once: the page may have a video twice. One the group didn't take (see insert) doesn't stand for a later one.
+            if (missing.contains(video) && insert(isEmptyList() ? 0 : mVideos.size(), video)) {
+                missing.remove(video);
+            }
+        }
+    }
+
+    private static void removeAll(Set<Video> from, @Nullable List<Video> videos) {
+        if (videos == null) {
+            return;
+        }
+
+        // Not iterated over: a list given to the group (see from(List)) may be changed meanwhile by who gave it
+        for (Object video : videos.toArray()) {
+            from.remove(video);
+        }
     }
 
     private boolean isEmptyList() {
@@ -291,9 +323,7 @@ public class VideoGroup {
             return baseGroup;
         }
 
-        for (Video video : newGroup.getVideos()) {
-            baseGroup.add(video);
-        }
+        baseGroup.addNew(new ArrayList<>(newGroup.getVideos()));
 
         baseGroup.mAction = ACTION_APPEND;
 
@@ -865,8 +895,15 @@ public class VideoGroup {
     }
 
     public synchronized void add(int idx, Video video) {
+        insert(idx, video);
+    }
+
+    /**
+     * @return whether the group has it now, shown or hidden (see mAllVideos)
+     */
+    private boolean insert(int idx, Video video) {
         if (video == null || video.isEmpty()) {
-            return;
+            return false;
         }
 
         addShortsDate(video);
@@ -903,10 +940,12 @@ public class VideoGroup {
                 mDuplicates.add(video);
             }
 
-            return;
+            return mAllVideos != null;
         }
 
         mVideos.add(idx, video);
+
+        return true;
     }
 
     /**

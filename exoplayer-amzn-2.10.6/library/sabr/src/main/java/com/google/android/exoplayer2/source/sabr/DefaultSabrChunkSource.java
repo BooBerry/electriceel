@@ -859,6 +859,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
         brokenResponses = 0;
 
+        if (livePrefetcher != null) {
+            livePrefetcher.onChunkLoadCompleted();
+        }
+
         if (chunk instanceof InitializationChunk) {
             InitializationChunk initializationChunk = (InitializationChunk) chunk;
             int trackIndex = trackSelection.indexOf(initializationChunk.trackFormat);
@@ -1484,6 +1488,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
             if (head < 0 || sequenceNumber > head) {
                 break; // a later one would be held until it exists
+            }
+
+            if (!prefetcher.isWanted(iTag, sequenceNumber)) {
+                continue; // no request made for it
             }
 
             // As if the segment before it were the newest one received: its number, and its start about where it should be
