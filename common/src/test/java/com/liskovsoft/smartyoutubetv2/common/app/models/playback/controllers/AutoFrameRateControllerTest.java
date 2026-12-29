@@ -30,6 +30,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
 import static org.robolectric.Shadows.shadowOf;
 
@@ -1854,11 +1855,13 @@ public class AutoFrameRateControllerTest {
         enterPip(controller);
         mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
         controller.onTrackChanged(mVideoFormat);
-        assertEquals(0, countSent(".STOP_AFR"));
+        assertNull(ReflectionHelpers.getField(controller, "mRateSkipped"));
 
         leavePip(controller);
 
-        assertEquals(1, countSent(".STOP_AFR"));
+        assertNotNull(ReflectionHelpers.getField(controller, "mRateSkipped"));
+        assertEquals(1, countSent(".START_AFR"));
+        assertEquals("into PIP", 1, countSent(".STOP_AFR"));
     }
 
     /**
@@ -1931,7 +1934,7 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * The same, into PIP once the video is loaded, before the AFR is applied for it. Without a stop owed, none is sent.
+     * The same, into PIP once the video is loaded, before the AFR is applied for it
      */
     @Test
     public void pipRightAfterTheLoadDoesntKeepTheAfrDaemonOn() throws Exception {
@@ -1950,10 +1953,60 @@ public class AutoFrameRateControllerTest {
 
         leavePip(controller);
         assertEquals(2, countSent(".START_AFR"));
+    }
+
+    /**
+     * Into PIP while the video plays: the daemon is stopped, once, and started again once it's shown full screen
+     */
+    @Test
+    public void theAfrDaemonIsStoppedInPip() throws Exception {
+        TestController controller = appliedSetUp(60);
+
+        for (int i = 1; i <= 2; i++) {
+            enterPip(controller);
+            ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+            controller.applyAfr(); // e.g. from the AFR's settings
+            assertEquals(i, countSent(".START_AFR"));
+            assertEquals(i, countSent(".STOP_AFR"));
+
+            leavePip(controller);
+            controller.onPlayerShown(); // resumed too
+            assertEquals(i + 1, countSent(".START_AFR"));
+            assertEquals(i, countSent(".STOP_AFR"));
+        }
+    }
+
+    @Test
+    public void theAfrDaemonNotStartedIsntStoppedInPip() throws Exception {
+        TestController controller = new TestController(true);
+        mVideo = new Video();
+        getPlayerData().setAfrEnabled(false);
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
 
         enterPip(controller);
-        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
-        assertEquals(1, countSent(".STOP_AFR"));
+        leavePip(controller);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(0, countSent(".START_AFR"));
+        assertEquals(0, countSent(".STOP_AFR"));
+    }
+
+    /**
+     * Turned off, with no switch back to make: the window asks for no mode at once, not with the next video
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOffWithoutASwitchLetsTheModeGo() throws Exception {
+        TestController controller = windowSetUp(24f, 60f, 50f);
+        controller.applyAfr();
+        assertEquals(2, getWindowMode(controller));
+        setOriginalMode(new Mode(9, 1280, 720, 75f)); // not listed any more
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(0, getWindowMode(controller));
     }
 
     /**

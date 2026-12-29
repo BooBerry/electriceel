@@ -89,6 +89,7 @@ public class SettingsLogTest {
     @Test
     public void anotherSettingIsRecorded() throws Exception {
         boolean isShown = DebuggingData.instance(getContext()).isStartGraphShown();
+        DebuggingData.instance(getContext()).setStartGraphShown(isShown); // the first save tells each value
         ShadowLooper.idleMainLooper();
         SettingsLog.clear();
 

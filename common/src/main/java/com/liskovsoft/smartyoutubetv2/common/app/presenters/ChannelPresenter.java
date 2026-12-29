@@ -636,6 +636,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         // disposeActions): the next channel's rows are loading there.
         RxHelper.disposeActions(mUpdateAction, mSortAction, mSortMenuAction, mSearchAction);
         disposeRowActions();
+        mBrowseProcessor.dispose();
         mSortIdx = 0;
         forgetWaitingRows();
         if (getView() != null) {

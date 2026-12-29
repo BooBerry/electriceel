@@ -368,6 +368,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         releasePlayback("player hidden");
         updateFrameRateHint(null);
 
+        // FIX (fork): the daemon kept the display in the video's mode under the Home screen and the other apps. Started again once shown.
+        if (mIsAfrDaemonStarted) {
+            mIsApplyMissed |= mIsVideoLoaded;
+            Utils.removeCallbacks(mApplyAfrStop);
+            applyAfrStop();
+        }
+
         // The apply that would have sent it is called off: into PIP right after the load
         sendAfrStopOwed();
     }
@@ -1053,8 +1060,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * @return true if the display is switched back (see onModeStart)
      */
     private boolean endAfr(boolean wasEnabled) {
-        if (wasEnabled && (mRequestedMode != null || UhdHelper.isModeAsked(getWindow()))) {
-            return restoreAfr();
+        // FIX (fork): not switched back (e.g. in the original mode already), the window still asked for the mode till the next video
+        if (wasEnabled && (mRequestedMode != null || UhdHelper.isModeAsked(getWindow())) && restoreAfr()) {
+            return true;
         }
 
         mModeSyncManager.clearKeptMode();

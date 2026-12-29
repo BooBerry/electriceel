@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -80,6 +81,32 @@ public class DebuggingDataTest {
 
         assertTrue(getData().isSettingsLogEnabled());
         getData().setSettingsLogEnabled(false);
+    }
+
+    /**
+     * Saved among upstream's values before: taken from there once, and nothing of it left for upstream's next one
+     */
+    @Test
+    public void theSettingsLogHasAKeyOfItsOwn() {
+        String key = DebuggingData.class.getSimpleName();
+
+        for (boolean isEnabled : new boolean[] {true, false}) {
+            clearSaved();
+            getPrefs().setData(key, Helpers.mergeData(null, null, true, null, null, null, null, null, null, null, null, null, isEnabled));
+
+            assertEquals(isEnabled, getData().isSettingsLogEnabled());
+            ShadowLooper.shadowMainLooper().idle();
+            DebuggingData.resetInstanceForTesting();
+
+            assertEquals(isEnabled, getData().isSettingsLogEnabled());
+            assertTrue(getData().isAutoSubmitEnabled());
+            assertNull(Helpers.parseStr(Helpers.splitData(getPrefs().getData(key))[12]));
+        }
+
+        // Upstream's next value isn't it
+        getPrefs().setData(key, Helpers.mergeData(null, null, null, null, null, null, null, null, null, null, null, null, true));
+        DebuggingData.resetInstanceForTesting();
+        assertFalse(getData().isSettingsLogEnabled());
     }
 
     @Test
@@ -213,6 +240,7 @@ public class DebuggingDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), DebuggingData.class.getSimpleName());
+        TestAccounts.clearSaved(getPrefs(), DebuggingData.SETTINGS_LOG_DATA);
         DebuggingData.resetInstanceForTesting();
     }
 

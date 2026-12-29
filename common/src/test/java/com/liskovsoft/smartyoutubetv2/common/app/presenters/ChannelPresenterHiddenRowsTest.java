@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
+import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
@@ -25,6 +26,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -586,6 +588,24 @@ public class ChannelPresenterHiddenRowsTest {
         assertEquals(1, mView.mUpdates.size());
         assertEquals("UCb", mView.mUpdates.get(0).getTitle());
         assertFalse(mPresenter.isSubscribed());
+    }
+
+    /**
+     * What's looked up for the cards of the channel before (e.g. DeArrow's titles) ends with it
+     */
+    @Test
+    public void theCardsLookupsEndWithTheChannel() {
+        int[] disposed = {0};
+        ReflectionHelpers.setField(mPresenter, "mBrowseProcessor", new BrowseProcessorManager(RuntimeEnvironment.getApplication(), video -> {}) {
+            @Override
+            public void dispose() {
+                disposed[0]++;
+            }
+        });
+
+        mPresenter.clear();
+
+        assertEquals(1, disposed[0]);
     }
 
     private void openChannelLater(String channelId, boolean isSubscribed) {

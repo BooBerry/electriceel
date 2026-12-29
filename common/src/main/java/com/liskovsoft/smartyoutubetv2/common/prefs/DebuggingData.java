@@ -45,7 +45,11 @@ public class DebuggingData extends DataSaverBase {
      * The window being sent and its key, "<window>|<key>" (see #getSubmissionKey), empty when none is pending
      */
     private static final int PENDING_SUBMISSION = 11;
-    private static final int SETTINGS_LOG = 12;
+    /**
+     * FIX (fork): the settings log's before it had a key of its own: the next of upstream's values would be read from it
+     */
+    private static final int OLD_SETTINGS_LOG = 12;
+    static final String SETTINGS_LOG_DATA = "settings_log_data";
     /**
      * This install's history of submissions: never another install's (see #onBackupRestored)
      */
@@ -54,11 +58,13 @@ public class DebuggingData extends DataSaverBase {
     private static final String KEYS_DELIM = ",";
     private static DebuggingData sInstance;
     private final Context mContext;
+    private boolean mIsSettingsLogEnabled;
 
     private DebuggingData(Context context) {
         super(context, true);
-        SettingsLog.setEnabled(context, isSettingsLogEnabled());
         mContext = context.getApplicationContext();
+        restoreSettingsLog();
+        SettingsLog.setEnabled(context, mIsSettingsLogEnabled);
     }
 
     public static synchronized DebuggingData instance(Context context) {
@@ -122,12 +128,26 @@ public class DebuggingData extends DataSaverBase {
      * The settings changed, and what changed them, are recorded on the device (see SettingsLog)
      */
     public synchronized boolean isSettingsLogEnabled() {
-        return getBoolean(SETTINGS_LOG, false);
+        return mIsSettingsLogEnabled;
     }
 
     public synchronized void setSettingsLogEnabled(boolean enable) {
         SettingsLog.setEnabled(mContext, enable);
-        setBoolean(SETTINGS_LOG, enable);
+        mIsSettingsLogEnabled = enable;
+        AppPrefs.instance(mContext).setData(SETTINGS_LOG_DATA, String.valueOf(enable));
+    }
+
+    private void restoreSettingsLog() {
+        AppPrefs prefs = AppPrefs.instance(mContext);
+        String data = prefs.getData(SETTINGS_LOG_DATA);
+
+        if (data != null && !data.isEmpty()) {
+            mIsSettingsLogEnabled = Helpers.parseBoolean(data);
+        } else if (getString(OLD_SETTINGS_LOG, null) != null) {
+            mIsSettingsLogEnabled = Helpers.parseBoolean(getString(OLD_SETTINGS_LOG, null));
+            prefs.setData(SETTINGS_LOG_DATA, String.valueOf(mIsSettingsLogEnabled));
+            setString(OLD_SETTINGS_LOG, null);
+        }
     }
 
     /**
