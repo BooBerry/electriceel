@@ -96,7 +96,7 @@ public class HomeScreenPlaylistsData {
     }
 
     /**
-     * The launcher shows the channels of the app, and they're updated
+     * The system keeps the channels of the app for a launcher to show, and they're updated
      */
     public static boolean isSupported(Context context) {
         return Helpers.isATVChannelsSupported(context) && GlobalPreferences.instance(context).isChannelsServiceEnabled();
