@@ -289,8 +289,8 @@ public class VideoStateService implements ProfileChangeListener {
             if (before != null && before.hasOldProgress()) {
                 percent = before.resetPercent;
 
-                // Not told, or the same: both of them stay
-                if (servicePercent < 0 || before.isOldPercent(servicePercent)) {
+                // Not told, or one before it, the little a reset tells too: both of them stay
+                if (servicePercent < 0 || video.isServiceProgressOld(before)) {
                     servicePercent = before.resetServicePercent;
                     isPlaceKnown = before.isResetPlaceKnown;
                 }
@@ -299,6 +299,24 @@ public class VideoStateService implements ProfileChangeListener {
             }
 
             return new State(video, positionMs, durationMs, speed, percent, servicePercent, isPlaceKnown);
+        }
+
+        /**
+         * @param before the video's state till now
+         */
+        public static State reset(Video video, long durationMs, @Nullable State before) {
+            float speed = before != null ? before.speed : 1.0f;
+            float percent = Math.max(video.getProgressPercent(durationMs), 0);
+
+            // FIX (fork): reset again, or played without telling YouTube: it may still tell the places before that
+            if (before != null && before.hasOldProgress()) {
+                State state = notTold(video, 0, durationMs, speed, before);
+
+                return state.resetPercent >= 0 ? state
+                        : new State(video, 0, durationMs, speed, percent, state.resetServicePercent, state.isResetPlaceKnown);
+            }
+
+            return new State(video, 0, durationMs, speed, percent, video.getServicePercent(durationMs), video.isServicePlaceKnown(durationMs));
         }
 
         public State withSpeed(float speed) {
@@ -374,25 +392,33 @@ public class VideoStateService implements ProfileChangeListener {
          * is from being watched since, on another device. The same for one played without telling YouTube (see notTold).
          */
         public boolean isOldProgress(Video item) {
+            return isOldProgress(item.startTimeSeconds, item.percentWatched, item.getDurationMs());
+        }
+
+        /**
+         * @param startSec 0 or less for not told
+         */
+        public boolean isOldProgress(int startSec, float percentWatched, long videoMs) {
             if (!hasOldProgress()) {
                 return false;
             }
 
-            if (isResetPosition(item)) {
+            long itemMs = videoMs > 0 ? videoMs : durationMs;
+
+            if (isResetPosition(startSec, percentWatched, itemMs)) {
                 return true;
             }
 
-            long itemMs = item.getDurationMs() > 0 ? item.getDurationMs() : durationMs;
-            float percent = item.startTimeSeconds > 0 && itemMs > 0 ? item.startTimeSeconds * 100_000f / itemMs : item.percentWatched;
+            float percent = startSec > 0 && itemMs > 0 ? startSec * 100_000f / itemMs : percentWatched;
 
             // FIX (fork): the little ignored is of a card that tells no time, as the player's (see Video.getPositionMs): a time past the
             // reset's is from being watched since
-            if (item.startTimeSeconds <= 0 && percent <= Video.MIN_WATCHED_PERCENT) {
+            if (startSec <= 0 && percent <= Video.MIN_WATCHED_PERCENT) {
                 return true;
             }
 
             // Reset at YouTube's least with no place known, as any was before that: any place told as the least may be the one before
-            if (!isResetPlaceKnown && item.percentWatched == Video.MIN_WATCHED_PERCENT
+            if (!isResetPlaceKnown && percentWatched == Video.MIN_WATCHED_PERCENT
                     && (resetPercent == Video.MIN_WATCHED_PERCENT || resetServicePercent == Video.MIN_WATCHED_PERCENT)) {
                 return true;
             }
@@ -414,14 +440,12 @@ public class VideoStateService implements ProfileChangeListener {
          * FIX (fork): what a reset tells YouTube (see MediaServiceManager.resetHistoryPosition), rounded: of a clip shorter than 30 s
          * it's past the little ignored
          */
-        private boolean isResetPosition(Video item) {
-            if (item.startTimeSeconds > 0) {
-                return item.startTimeSeconds <= MediaServiceManager.RESET_POSITION_SEC;
+        private static boolean isResetPosition(int startSec, float percentWatched, long itemMs) {
+            if (startSec > 0) {
+                return startSec <= MediaServiceManager.RESET_POSITION_SEC;
             }
 
-            long itemMs = item.getDurationMs() > 0 ? item.getDurationMs() : durationMs;
-
-            return itemMs > 0 && Math.abs(item.percentWatched - MediaServiceManager.RESET_POSITION_SEC * 100_000f / itemMs) <= 1;
+            return itemMs > 0 && Math.abs(percentWatched - MediaServiceManager.RESET_POSITION_SEC * 100_000f / itemMs) <= 1;
         }
 
         @Override

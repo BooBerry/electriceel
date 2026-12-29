@@ -142,6 +142,35 @@ public class ResetProgressPositionTest {
     }
 
     /**
+     * YouTube's 5% told as 10%, played here to 10% or next to it: that's the player's, not YouTube's least
+     */
+    @Test
+    public void theLeastPlayedHereIsNotYouTubes() {
+        for (int leftSec : new int[] {359, 360, 361}) {
+            Video card = createCard(10, 180, 3_600);
+            Video played = Video.from(card);
+            played.sync(new State(played, leftSec * 1_000L, 3_600_000));
+            card.sync(played);
+
+            for (Video video : new Video[] {card, played, played.copy(), Video.from(played)}) {
+                for (State reset : reset(video, 3_600)) {
+                    assertEquals(leftSec / 36f, reset.resetPercent, 0.01);
+                    assertEquals(5, reset.resetServicePercent, 0.01);
+                    assertReset(reset, createCard(10, leftSec, 3_600));
+                    assertReset(reset, createCard(10, 180, 3_600));
+                    assertWatchedSince(reset, createCard(20, 720, 3_600));
+                }
+            }
+        }
+
+        // Not played here
+        for (State reset : reset(createCard(10, 180, 3_600), 3_600)) {
+            assertEquals(5, reset.resetPercent, 0.01);
+            assertWatchedSince(reset, createCard(10, 360, 3_600));
+        }
+    }
+
+    /**
      * Reset at 10% or next to it, the time known: 3 minutes watched since are told as 10% too
      */
     @Test

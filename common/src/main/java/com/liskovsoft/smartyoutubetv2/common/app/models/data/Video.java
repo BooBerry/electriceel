@@ -109,6 +109,10 @@ public final class Video {
      */
     private float mServicePercent = -1;
     private int mServiceStartSec = -1;
+    /**
+     * The percents are of playing here, though they may be the same as YouTube's
+     */
+    private boolean mIsPlayedHere;
     public MediaItem mediaItem;
     public MediaItem nextMediaItem;
     public MediaItem shuffleMediaItem;
@@ -290,6 +294,7 @@ public final class Video {
         video.percentWatched = item.percentWatched;
         video.mServicePercent = item.mServicePercent;
         video.mServiceStartSec = item.mServiceStartSec;
+        video.mIsPlayedHere = item.mIsPlayedHere;
         video.badge = item.badge;
         video.hasNewContent = item.hasNewContent;
         video.previewUrl = item.previewUrl;
@@ -983,6 +988,7 @@ public final class Video {
         }
 
         percentWatched = video.percentWatched;
+        mIsPlayedHere = video.mIsPlayedHere;
     }
 
     public void sync(MediaItemMetadata metadata) {
@@ -1136,6 +1142,7 @@ public final class Video {
         video.percentWatched = percentWatched;
         video.mServicePercent = mServicePercent;
         video.mServiceStartSec = mServiceStartSec;
+        video.mIsPlayedHere = mIsPlayedHere;
         video.cardImageUrl = cardImageUrl;
         video.fromQueue = fromQueue;
         video.isQueued = isQueued;
@@ -1228,6 +1235,7 @@ public final class Video {
 
     public void markFullyViewed() {
         percentWatched = 100;
+        mIsPlayedHere = true;
         startTimeSeconds = (int)(getDurationMs() / 1_000);
     }
 
@@ -1237,7 +1245,7 @@ public final class Video {
      * VideoStateService.State#isOldProgress).
      */
     public float getProgressPercent(long durationMs) {
-        return percentWatched == mServicePercent ? getServicePercent(durationMs) : percentWatched;
+        return !mIsPlayedHere && percentWatched == mServicePercent ? getServicePercent(durationMs) : percentWatched;
     }
 
     /**
@@ -1245,6 +1253,13 @@ public final class Video {
      */
     public float getServicePercent(long durationMs) {
         return isServicePlaceKnown(durationMs) ? mServiceStartSec * 100_000f / durationMs : mServicePercent;
+    }
+
+    /**
+     * The place YouTube told is one before the state's, whatever the card shows now
+     */
+    public boolean isServiceProgressOld(VideoStateService.State state) {
+        return state.isOldProgress(mServiceStartSec, mServicePercent, durationMs);
     }
 
     /**
@@ -1256,6 +1271,7 @@ public final class Video {
 
     public void markNotViewed() {
         percentWatched = 0;
+        mIsPlayedHere = true;
         startTimeSeconds = 0;
     }
 
@@ -1299,6 +1315,7 @@ public final class Video {
         startTimeSeconds = progress.startTimeSeconds;
         mServicePercent = percentWatched;
         mServiceStartSec = startTimeSeconds;
+        mIsPlayedHere = false;
         durationMs = progress.durationMs;
         positionTimeMs = progress.timeMs;
     }
@@ -1322,6 +1339,7 @@ public final class Video {
             long realDurationMs = state.durationMs != -1 ? state.durationMs : getDurationMs();
             if (realDurationMs > 0) {
                 percentWatched = state.positionMs / (realDurationMs / 100f);
+                mIsPlayedHere = true;
             }
         }
     }

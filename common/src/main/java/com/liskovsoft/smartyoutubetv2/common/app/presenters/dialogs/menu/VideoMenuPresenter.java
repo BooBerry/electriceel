@@ -1070,13 +1070,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         VideoStateService stateService = VideoStateService.instance(context);
         State state = stateService.getByVideoId(video.videoId);
         long durationMs = state != null && state.durationMs > 0 ? state.durationMs : video.getDurationMs();
-        float percent = Math.max(video.getProgressPercent(durationMs), 0);
-        float servicePercent = video.getServicePercent(durationMs);
-        boolean isServicePlaceKnown = video.isServicePlaceKnown(durationMs);
+        State reset = State.reset(video, durationMs > 0 ? durationMs : -1, state);
 
         video.markNotViewed();
-        stateService.save(new State(video, 0, durationMs > 0 ? durationMs : -1, state != null ? state.speed : 1.0f,
-                percent, servicePercent, isServicePlaceKnown));
+        stateService.save(reset);
         Playlist.instance().sync(video);
 
         // Its cards on the launcher's home screen: the start is the later place there, over the one YouTube may still tell

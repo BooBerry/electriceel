@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -156,6 +157,39 @@ public class HomeScreenCardResumeTest {
         for (long positionMs : new long[] {240_000, 1_183_000, 3_000}) {
             mController.open(card(positionMs, later()));
             assertEquals(100_000, mController.mPositionMs);
+        }
+    }
+
+    /**
+     * The card played from tells the 3 s of the reset: the place before it, told by another list still, isn't back. Nor once reset again.
+     */
+    @Test
+    public void playedFromTheResetsCardItsNotSentBack() {
+        getStateService().save(new State(video(), 0, DURATION_MS, 1.0f, 50, 20, true));
+
+        for (int i = 0; i < 2; i++) {
+            Video card = card(3_000, later());
+            card.markNotViewed(); // as its list does (see VideoGroup.syncWithApp)
+            play(card, 200_000);
+            restart();
+            assertStays(200_000);
+
+            VideoMenuPresenter.resetProgress(RuntimeEnvironment.getApplication(), card);
+            restart();
+            assertStays(0);
+        }
+
+        mController.open(card(1_400_000, later()));
+        assertEquals("watched since", 1_400_000, mController.mPositionMs);
+        play(card(1_400_000, later()), 1_500_000);
+        mController.open(card(1_400_000, later()));
+        assertEquals("YouTube's is that one now", 1_500_000, mController.mPositionMs);
+    }
+
+    private void assertStays(long atMs) {
+        for (long positionMs : new long[] {DURATION_MS / 5, DURATION_MS / 2, 3_000}) {
+            mController.open(card(positionMs, later()));
+            assertEquals(atMs, mController.mPositionMs);
         }
     }
 
