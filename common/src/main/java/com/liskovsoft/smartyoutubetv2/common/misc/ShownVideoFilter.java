@@ -19,8 +19,8 @@ import io.reactivex.disposables.Disposable;
  * of what they hide or mark shows at once, without a reload: a video watched in the player (#193), a channel blocked or a word hidden
  * from a card's menu, a setting changed (#194). The hidden cards show again in their place, and so do the rows that showed none.<br/>
  * The groups made before a filter that needs a lookup was turned on get their videos looked up, and the filters are applied again
- * once they're known (see HiddenVideoResolver.resolveShown). They're applied again too as AiSList's answers come for a page shown
- * before all of them were known (see AiSListLookups).<br/>
+ * once they're known (see HiddenVideoResolver.resolveShown). They're applied again too as the answers of AiSList and of the
+ * collaborations come for a page shown before all of them were known (see AiSListLookups).<br/>
  * The cards get their titles the same way once the Unlocalized video titles option is turned on (see UnlocalizedTitleManager).
  */
 public class ShownVideoFilter {
