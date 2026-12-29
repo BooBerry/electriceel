@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.VisibleForTesting;
+
 /**
  * The live position of a live stream: how far behind the end of its window it's played, and when it falls behind it.<br/>
  * One rule for the jump to it (Next and the live indicator itself, clicked: see {@link VideoStateController}) and the player's live
@@ -15,10 +17,24 @@ public final class LiveEdge {
      */
     public static final int OLD_DEFAULT_BUFFER_MS = 15_000;
     /**
-     * The choices of Live stream buffer, the default among them. At 0 (no buffer) the newest of the stream is played: nothing is loaded
-     * past it, and a late segment stalls it.
+     * The choices of Live stream buffer, the default among them. At 0 (no buffer) the newest whole segment of the stream is played:
+     * nothing is loaded past it, and a late one stalls it.
      */
     public static final int[] BUFFER_CHOICES_MS = {60_000, 30_000, 15_000, 10_000, DEFAULT_BUFFER_MS, 2_000, 1_000, 0};
+    /**
+     * The least of the buffer, past the stream's newest segment: played nearer to the end of the window than a segment and this, a live
+     * stream has no whole segment to load. A4XC89JA OQgUvDIu1Q4: joined 95 ms before the end, it loaded nothing for 11.7 s,
+     * till the viewer pressed play and it began three minutes behind live.
+     */
+    private static final long SEGMENT_MARGIN_MS = 1_000;
+    /**
+     * The longest of a live stream, for one whose segments aren't known
+     */
+    private static final long DEFAULT_SEGMENT_MS = 5_000;
+    /**
+     * How long the segments of the live stream opened last are, 0 before the first (see #setSegmentDurationMs)
+     */
+    private static volatile long sSegmentMs;
     /**
      * Past the buffer a stream still counts as live: the playback drifts a few seconds behind it (buffering, a short pause)
      */
@@ -28,14 +44,34 @@ public final class LiveEdge {
     }
 
     /**
+     * Of the stream being opened, told with its formats (see VideoStateController#setLiveSegmentDurationUs): one rule for the jump and
+     * the indicator needs it here
+     *
+     * @param durationMs 0 or less when not known (e.g. an HLS URL's)
+     */
+    static void setSegmentDurationMs(long durationMs) {
+        sSegmentMs = durationMs > 0 ? durationMs : DEFAULT_SEGMENT_MS;
+    }
+
+    @VisibleForTesting
+    static void resetSegmentForTesting() {
+        sSegmentMs = 0;
+    }
+
+    /**
      * How far behind the end of the window a live stream is played: the buffer chosen. One above 15 s is no more than half its
      * window (e.g. 30 s of a stream without a history): before the window's start, its position isn't sought (see
-     * ExoPlayerController#canSeekTo).
+     * ExoPlayerController#canSeekTo). One lower than a segment of the stream, no buffer too, is as near as it has a whole one to play
+     * (see SEGMENT_MARGIN_MS).
      * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
      * @param windowMs the stream's window, the end of it; 0 or less when not known
      */
     public static long getBufferMs(long bufferMs, long windowMs) {
-        return windowMs > 0 && bufferMs > OLD_DEFAULT_BUFFER_MS ? Math.min(bufferMs, Math.max(windowMs / 2, OLD_DEFAULT_BUFFER_MS)) : bufferMs;
+        long segmentMs = sSegmentMs;
+        long leastMs = segmentMs > 0 ? Math.min(segmentMs + SEGMENT_MARGIN_MS, OLD_DEFAULT_BUFFER_MS) : 0;
+
+        return windowMs > 0 && bufferMs > OLD_DEFAULT_BUFFER_MS ? Math.min(bufferMs, Math.max(windowMs / 2, OLD_DEFAULT_BUFFER_MS))
+                : Math.max(bufferMs, leastMs);
     }
 
     /**

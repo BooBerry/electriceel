@@ -616,6 +616,34 @@ public final class DeviceCapabilities {
     }
 
     /**
+     * Whether the display is on, and its mode, e.g. "on 3840x2160@59.94", "off 1920x1080@60.00", "doze ...": null when it can't be told
+     */
+    @Nullable
+    static String describeDisplay(Context context) {
+        try {
+            Display display = getDisplay(context);
+
+            return display != null ? describeDisplayState(display.getState()) + " " + describeMode(display.getMode()) : null;
+        } catch (RuntimeException e) { // a vendor's display service
+            return null;
+        }
+    }
+
+    private static String describeDisplayState(int state) {
+        switch (state) {
+            case Display.STATE_ON:
+                return "on";
+            case Display.STATE_OFF:
+                return "off";
+            case Display.STATE_DOZE:
+            case Display.STATE_DOZE_SUSPEND:
+                return "doze";
+            default:
+                return "state_" + state;
+        }
+    }
+
+    /**
      * The longest side of the biggest of the display's modes (see Display#getSupportedModes), e.g. 1280 for a 720p TV: -1 when it can't
      * be told. A 4K TV in a 1080p mode can switch to 4K (see AutoFrameRateController), so it's the biggest mode, not the one in use.
      */

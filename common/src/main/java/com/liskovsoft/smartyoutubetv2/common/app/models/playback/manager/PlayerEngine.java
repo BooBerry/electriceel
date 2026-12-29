@@ -37,6 +37,14 @@ public interface PlayerEngine extends PlayerConstants {
         setPositionMs(positionMs);
     }
     /**
+     * Where the source being opened begins, told as it's changed (see PlayerEventListener#onSourceChanged): its first request is for the
+     * media there (see ExoPlayerController#placeStart). Sent there again once its tracks are known, nothing moves.
+     *
+     * @param isResume as setResumePositionMs's, else as setPositionMs's
+     */
+    default void setStartPositionMs(long positionMs, boolean isResume) {
+    }
+    /**
      * A seek to the position would go back on a live stream that can't be rewound: setPositionMs doesn't make it (see
      * ExoPlayerController#isRewindRefused). For a seek the user asked for, to say why nothing moved.
      */

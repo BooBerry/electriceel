@@ -307,8 +307,8 @@ public final class Screenshots {
                 }),
                 saved -> {
                     String path = PicturesFolder.getPath(context);
-                    // One sentence after the other, where it is first: a toast shows two lines at most (Android 12+), and a third,
-                    // where it was saved, was cut off
+                    // One sentence after the other, where it is first: with the app in the background, Android 12+ cuts a toast to
+                    // two lines, and a third, where it was saved, was cut off
                     MessageHelpers.showLongMessage(context, uploadFailure != null
                             ? context.getString(R.string.screenshot_saved_upload_failed, path, uploadFailure)
                             : context.getString(R.string.screenshot_saved, path));

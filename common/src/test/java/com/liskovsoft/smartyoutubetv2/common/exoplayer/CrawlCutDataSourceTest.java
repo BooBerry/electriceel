@@ -87,7 +87,7 @@ public class CrawlCutDataSourceTest {
         CrawlCutDataSource.sBufferAhead = now -> mBufferAheadMs;
         mSlowConnects = CrawlCutDataSource.sSlowConnects;
         CrawlCutDataSource.sSlowConnects = new FakeSlowConnects();
-        CrawlCutDataSource.resetLine();
+        resetLine();
         mUpstream = new FakeUpstream();
         mSource = CrawlCutDataSource.create(mUpstream);
         Loader.setCurrentLoad(chunk(VIDEO), Thread.currentThread());
@@ -99,7 +99,7 @@ public class CrawlCutDataSourceTest {
         CrawlCutDataSource.sAverageBitrates = FormatAttempts::getFormatAverageKbps;
         CrawlCutDataSource.sBufferAhead = VideoBuffer::getAheadMs;
         CrawlCutDataSource.sSlowConnects = mSlowConnects;
-        CrawlCutDataSource.resetLine();
+        resetLine();
         GoogleVideoHosts.clearFailedNetworks();
         Loader.setCurrentLoad(null, null);
         PlaybackSpeed.onChanged(1f);
@@ -264,16 +264,23 @@ public class CrawlCutDataSourceTest {
     }
 
     /**
-     * The line's speed is of its last minutes: an older one says nothing of it now
+     * The line's speed is of its last minutes. With none of them, what it proved in its last hours (see
+     * FormatAttempts#getProvenLineKbps); without that too, the format's need alone, over a longer window.
      */
     @Test
-    public void theLinesSpeedIsRecent() throws Exception {
+    public void theLinesSpeedIsRecentElseOfTheLastHours() throws Exception {
         loadFast(3);
         mNow += CrawlCutDataSource.LINE_RECENT_MS + 1;
         assertEquals(-1, CrawlCutDataSource.getLineKbps(mNow));
         DataSource next = CrawlCutDataSource.create(mUpstream);
 
-        assertNull(read(next, MEDIA, new long[] {3_000, 100, 100}));
+        assertCrawlCut(read(next, MEDIA, new long[] {3_000, 100, 100}), CrawlCutDataSource.CRAWL_WINDOW_MS);
+        next.close();
+
+        FormatAttempts.resetForTesting();
+        next = CrawlCutDataSource.create(mUpstream);
+
+        assertCrawlCut(read(next, MEDIA, new long[] {3_000, 100, 100}), CrawlCutDataSource.UNPROVEN_WINDOW_MS);
         next.close();
     }
 
@@ -413,12 +420,22 @@ public class CrawlCutDataSourceTest {
     }
 
     /**
-     * Too few responses before it to tell the line's speed
+     * Too few responses before it to tell the line's speed: cut on the format's need alone, over a longer window, and once, as the
+     * line may be as slow as that
      */
     @Test
-    public void aCrawlWithTooFewResponsesBeforeIsntCut() throws Exception {
+    public void aCrawlWithTooFewResponsesBeforeIsCutOnce() throws Exception {
         loadFast(CrawlCutDataSource.MIN_PROVEN_RESPONSES - 1);
 
+        assertNull(read(MEDIA, 3_000, 100, 45)); // over before the window is
+        mSource.close();
+
+        resetLine();
+        mSource = CrawlCutDataSource.create(mUpstream);
+        assertCrawlCut(read(MEDIA, 3_000, 100, 100), CrawlCutDataSource.UNPROVEN_WINDOW_MS);
+        mSource.close();
+
+        mSource = CrawlCutDataSource.create(mUpstream);
         assertNull(read(MEDIA, 3_000, 100, 100));
         mSource.close();
     }
@@ -568,6 +585,21 @@ public class CrawlCutDataSourceTest {
         ((SabrSessionRenewal.Receiver) mSource).setSessionRenewal(renewal);
 
         return renewal;
+    }
+
+    private static void resetLine() {
+        CrawlCutDataSource.resetLine();
+        FormatAttempts.resetForTesting(); // what the line proved in its last hours
+    }
+
+    /**
+     * @param windowMs it was looked at for so long from its first byte
+     */
+    private void assertCrawlCut(IOException error, long windowMs) {
+        assertNotNull("not cut", error);
+        assertTrue(error.getCause() instanceof CrawlCutException);
+        assertTrue(String.valueOf(mUpstream.mElapsedMs), mUpstream.mElapsedMs >= windowMs);
+        assertTrue(String.valueOf(mUpstream.mElapsedMs), mUpstream.mElapsedMs < windowMs + 500);
     }
 
     /**

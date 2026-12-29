@@ -12,7 +12,7 @@ import static org.junit.Assert.assertTrue;
 public class CardMetadataTest {
     @Test
     public void authorViewsAge_splitsIntoTwoLines() {
-        CardMetadata meta = CardMetadata.parse("BERRY • 80K views • 2 years ago");
+        CardMetadata meta = CardMetadata.parse("BERRY • 80K views • 2 years ago", null);
 
         assertTrue(meta.labels.isEmpty());
         assertEquals("BERRY", meta.line1);
@@ -21,7 +21,7 @@ public class CardMetadataTest {
 
     @Test
     public void leadingLabel_isExtractedAsBadge() {
-        CardMetadata meta = CardMetadata.parse("4K • Epico! • 76K views • 1 day ago");
+        CardMetadata meta = CardMetadata.parse("4K • Epico! • 76K views • 1 day ago", null);
 
         assertEquals(Collections.singletonList("4K"), meta.labels);
         assertEquals("Epico!", meta.line1);
@@ -30,7 +30,7 @@ public class CardMetadataTest {
 
     @Test
     public void singlePart_isAuthorOnly() {
-        CardMetadata meta = CardMetadata.parse("Tintoria Podcast");
+        CardMetadata meta = CardMetadata.parse("Tintoria Podcast", null);
 
         assertEquals("Tintoria Podcast", meta.line1);
         assertNull(meta.line2);
@@ -38,7 +38,7 @@ public class CardMetadataTest {
 
     @Test
     public void viewsOnly_goesToSecondLine() {
-        CardMetadata meta = CardMetadata.parse("1.4M views • 5 days ago");
+        CardMetadata meta = CardMetadata.parse("1.4M views • 5 days ago", null);
 
         assertNull(meta.line1);
         assertEquals("1.4M views • 5 days ago", meta.line2);
@@ -46,7 +46,7 @@ public class CardMetadataTest {
 
     @Test
     public void liveMark_isRemoved() {
-        CardMetadata meta = CardMetadata.parse("Sky TG24 • 3K watching • LIVE");
+        CardMetadata meta = CardMetadata.parse("Sky TG24 • 3K watching • LIVE", null);
 
         assertEquals("Sky TG24", meta.line1);
         assertEquals("3K watching", meta.line2);
@@ -54,7 +54,7 @@ public class CardMetadataTest {
 
     @Test
     public void empty_returnsNoLines() {
-        CardMetadata meta = CardMetadata.parse(null);
+        CardMetadata meta = CardMetadata.parse(null, null);
 
         assertNull(meta.line1);
         assertNull(meta.line2);
@@ -66,7 +66,7 @@ public class CardMetadataTest {
      */
     @Test
     public void badgeOfAShortSubtitle_isAChip() {
-        CardMetadata meta = CardMetadata.parse("4K • DLC • 18 minutes ago", Collections.singletonList("4K"));
+        CardMetadata meta = CardMetadata.parse("4K • DLC • 18 minutes ago", null, Collections.singletonList("4K"));
 
         assertEquals(Collections.singletonList("4K"), meta.labels);
         assertEquals("DLC", meta.line1);
@@ -78,7 +78,7 @@ public class CardMetadataTest {
      */
     @Test
     public void badgeWithoutAnAuthor_isAChip() {
-        CardMetadata meta = CardMetadata.parse("4K • 1.2M views • 3 days ago", Collections.singletonList("4K"));
+        CardMetadata meta = CardMetadata.parse("4K • 1.2M views • 3 days ago", null, Collections.singletonList("4K"));
 
         assertEquals(Collections.singletonList("4K"), meta.labels);
         assertNull(meta.line1);
@@ -90,7 +90,7 @@ public class CardMetadataTest {
      */
     @Test
     public void badgesNotInTheSubtitle_areChipsInTheirOrder() {
-        CardMetadata meta = CardMetadata.parse("Yarnhub • 3M views • 3 years ago", Arrays.asList("New", "4K"));
+        CardMetadata meta = CardMetadata.parse("Yarnhub • 3M views • 3 years ago", null, Arrays.asList("New", "4K"));
 
         assertEquals(Arrays.asList("New", "4K"), meta.labels);
         assertEquals("Yarnhub", meta.line1);
@@ -102,7 +102,7 @@ public class CardMetadataTest {
      */
     @Test
     public void firstBadgeInTheSubtitle_isOnlyAChip() {
-        CardMetadata meta = CardMetadata.parse("New • Scrachit Gaming • 13K views", Arrays.asList("New", "4K"));
+        CardMetadata meta = CardMetadata.parse("New • Scrachit Gaming • 13K views", null, Arrays.asList("New", "4K"));
 
         assertEquals(Arrays.asList("New", "4K"), meta.labels);
         assertEquals("Scrachit Gaming", meta.line1);
@@ -114,7 +114,7 @@ public class CardMetadataTest {
      */
     @Test
     public void otherLeadingMark_isAChipToo() {
-        CardMetadata meta = CardMetadata.parse("Free with ads • Movies • 2019 • 1 hour", Collections.singletonList("TV-14"));
+        CardMetadata meta = CardMetadata.parse("Free with ads • Movies • 2019 • 1 hour", null, Collections.singletonList("TV-14"));
 
         assertEquals(Arrays.asList("Free with ads", "TV-14"), meta.labels);
         assertEquals("Movies", meta.line1);
@@ -123,10 +123,22 @@ public class CardMetadataTest {
 
     @Test
     public void badgesWithoutASubtitle_areOnlyChips() {
-        CardMetadata meta = CardMetadata.parse(null, Arrays.asList("4K", null, " "));
+        CardMetadata meta = CardMetadata.parse(null, null, Arrays.asList("4K", null, " "));
 
         assertEquals(Collections.singletonList("4K"), meta.labels);
         assertNull(meta.line1);
         assertNull(meta.line2);
+    }
+
+    /**
+     * A channel whose name starts with a number, after a badge of the video's own
+     */
+    @Test
+    public void channelStartingWithANumber_isAuthor() {
+        CardMetadata meta = CardMetadata.parse("4K • 8K Gamer • 3 days ago", "8K Gamer", Collections.singletonList("4K"));
+
+        assertEquals(Collections.singletonList("4K"), meta.labels);
+        assertEquals("8K Gamer", meta.line1);
+        assertEquals("3 days ago", meta.line2);
     }
 }

@@ -38,6 +38,7 @@ public class LiveEndSeekTest {
 
     @Before
     public void setUp() {
+        LiveEdge.resetSegmentForTesting();
         getStateService().clear();
     }
 
@@ -46,6 +47,22 @@ public class LiveEndSeekTest {
         getStateService().clear();
         getTweaksData().setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
         Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    /**
+     * Of 5 s segments, a buffer lower than one is as near as no buffer: from the start of the newest whole segment
+     */
+    @Test
+    public void aBufferLowerThanASegmentStartsAtTheNewestWholeOne() {
+        for (int bufferMs : new int[] {0, 1_000, 2_000}) {
+            getTweaksData().setLiveBufferMs(bufferMs);
+            TestStateController controller = new TestStateController();
+            controller.setLiveSegmentDurationUs(LIVE_ID, 5_000_000);
+
+            controller.open(live());
+
+            assertEquals(560_000, controller.player.positionMs, 100);
+        }
     }
 
     /**

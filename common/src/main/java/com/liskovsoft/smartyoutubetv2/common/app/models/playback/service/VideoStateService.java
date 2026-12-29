@@ -15,8 +15,10 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -36,6 +38,12 @@ public class VideoStateService implements ProfileChangeListener {
     // As one video might correspond to multiple Video objects.
     //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
     private final List<State> mStates;
+    /**
+     * Of mStates, by the video's id: null when they changed since it was made (see getByVideoId)
+     */
+    @Nullable
+    private Map<String, State> mStatesById;
+    private final Object mStatesByIdLock = new Object();
     private final int mMaxSize;
     private final AppPrefs mPrefs;
     private static final String DELIM = "&si;";
@@ -91,18 +99,39 @@ public class VideoStateService implements ProfileChangeListener {
         return mStates.get(mStates.size() - 1);
     }
 
+    /**
+     * FIX: by a map: each card of a row looks its video up (see VideoGroup.syncWithApp), and with up to 5,000 states each looked
+     * through them, on the main thread: 215 cards filtered again held it for 516 ms, 31 frames dropped (RWE20VR3 #1)
+     */
     public State getByVideoId(String videoId) {
-        for (State state : mStates) {
-            if (Helpers.equals(videoId, state.video.videoId)) {
-                return state;
-            }
-        }
+        synchronized (mStatesByIdLock) {
+            if (mStatesById == null) {
+                mStatesById = new HashMap<>(mStates.size() * 2);
 
-        return null;
+                for (State state : mStates) {
+                    // The first one of a video, as before (a mix and the video itself have one each, see Video.equals)
+                    if (!mStatesById.containsKey(state.video.videoId)) {
+                        mStatesById.put(state.video.videoId, state);
+                    }
+                }
+            }
+
+            return mStatesById.get(videoId);
+        }
+    }
+
+    /**
+     * After each change of mStates
+     */
+    private void onStatesChanged() {
+        synchronized (mStatesByIdLock) {
+            mStatesById = null;
+        }
     }
 
     public void removeByVideoId(String videoId) {
         Helpers.removeIf(mStates, state -> Helpers.equals(state.video.videoId, videoId));
+        onStatesChanged();
         persistState();
     }
 
@@ -112,11 +141,13 @@ public class VideoStateService implements ProfileChangeListener {
 
     public void save(State state) {
         mStates.add(state);
+        onStatesChanged();
         persistState();
     }
 
     public void clear() {
         mStates.clear();
+        onStatesChanged();
         persistState();
     }
 
@@ -141,6 +172,8 @@ public class VideoStateService implements ProfileChangeListener {
         if (data != null && !isBlank(data, 0, data.length)) {
             setStateData(data);
         }
+
+        onStatesChanged();
     }
 
     /**

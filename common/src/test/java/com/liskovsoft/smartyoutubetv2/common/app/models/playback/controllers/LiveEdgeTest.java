@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -9,11 +11,38 @@ import static org.junit.Assert.assertTrue;
 public class LiveEdgeTest {
     private static final long WINDOW_MS = 4 * 60 * 60 * 1_000;
 
+    @Before
+    @After
+    public void resetSegment() {
+        LiveEdge.resetSegmentForTesting();
+    }
+
     @Test
     public void playedFiveSecondsBehindByDefaultAndFromTheEndWithoutIt() {
         assertEquals(5_000, LiveEdge.DEFAULT_BUFFER_MS);
         assertEquals(5_000, LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, WINDOW_MS));
         assertEquals(0, LiveEdge.getBufferMs(0, WINDOW_MS));
+    }
+
+    /**
+     * Of 5 s segments, or not known (HLS): none is played nearer than a whole one, where there's nothing to load yet. Of 1 s ones as
+     * near as chosen, but for no buffer and 1 s.
+     */
+    @Test
+    public void noNearerThanAWholeSegment() {
+        for (long segmentMs : new long[] {5_000, 0}) {
+            LiveEdge.setSegmentDurationMs(segmentMs);
+
+            for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
+                assertEquals(Math.max(bufferMs, 6_000), LiveEdge.getBufferMs(bufferMs, WINDOW_MS));
+            }
+        }
+
+        LiveEdge.setSegmentDurationMs(1_000);
+
+        for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
+            assertEquals(Math.max(bufferMs, 2_000), LiveEdge.getBufferMs(bufferMs, WINDOW_MS));
+        }
     }
 
     /**

@@ -27,15 +27,16 @@ public final class CardMetadata {
         this.line2 = line2;
     }
 
-    public static CardMetadata parse(CharSequence secondTitle) {
-        return parse(secondTitle, null);
+    public static CardMetadata parse(CharSequence secondTitle, @Nullable String channel) {
+        return parse(secondTitle, channel, null);
     }
 
     /**
+     * @param channel the channel the subtitle starts with, null when it doesn't or it isn't known (see Video#secondTitleChannel)
      * @param badges the video's own (see Video.descBadges): chips wherever they are, whatever the parts. YouTube's first one may
      *               start the subtitle too, it isn't the author then. Else a leading part of a full subtitle is a chip too.
      */
-    public static CardMetadata parse(CharSequence secondTitle, @Nullable List<String> badges) {
+    public static CardMetadata parse(CharSequence secondTitle, @Nullable String channel, @Nullable List<String> badges) {
         List<String> labels = new ArrayList<>();
 
         if (badges != null) {
@@ -67,11 +68,21 @@ public final class CardMetadata {
             return new CardMetadata(labels, null, null);
         }
 
-        if (startsWithDigit(parts.get(0))) {
+        if (startsWithDigit(parts.get(0)) && !isChannel(parts, channel)) {
             return new CardMetadata(labels, null, join(parts, 0));
         }
 
         return new CardMetadata(labels, parts.get(0), parts.size() > 1 ? join(parts, 1) : null);
+    }
+
+    /**
+     * The first part is a channel whose name starts with a number ("8K Gamer", "731 Woodworks"), not the views or the age. When the
+     * channel isn't known, one of three parts is: without a channel the line has the views and the age alone, after a quality mark
+     * ("4K") at most.
+     */
+    private static boolean isChannel(List<String> parts, @Nullable String channel) {
+        String first = parts.get(0);
+        return (channel != null && first.equals(channel.trim())) || (parts.size() > 2 && first.length() > 2);
     }
 
     private static boolean startsWithDigit(String text) {

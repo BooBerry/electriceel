@@ -442,7 +442,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
      * As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
      */
     private void bindSecondTitle(Video video) {
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.secondTitleChannel, video.descBadges);
         mMeta = meta;
         bindBadges();
         // The line with the markers

@@ -35,6 +35,7 @@ public class LiveButtonTest {
 
     @Before
     public void setUp() {
+        LiveEdge.resetSegmentForTesting();
         getStateService().clear();
         mIsRememberLivePositionEnabled = getTweaksData().isRememberPositionOfLiveVideosEnabled();
     }

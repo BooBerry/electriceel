@@ -23,7 +23,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The updates are in Updates and the global search in Search|General
+     * The updates are in Updates and the global search in Search|General (off for now, see BridgePresenter)
      */
     public void show() {
         AppDialogPresenter.instance(getContext()).showPanel(String.format("%s %s",

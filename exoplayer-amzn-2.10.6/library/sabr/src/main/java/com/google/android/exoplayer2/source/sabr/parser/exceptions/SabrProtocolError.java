@@ -35,6 +35,7 @@ public class SabrProtocolError extends SabrStreamError {
      * stream's first one
      */
     private volatile long sessionAgeMs = UNSET;
+    private volatile boolean isFinal;
 
     public SabrProtocolError(SabrError sabrError) {
         this(sabrError.hasType() ? sabrError.getType() : null,
@@ -58,6 +59,15 @@ public class SabrProtocolError extends SabrStreamError {
     public void setRequest(@Nullable String request, long sessionAgeMs) {
         this.request = request;
         this.sessionAgeMs = sessionAgeMs;
+        isFinal = true;
+    }
+
+    /**
+     * The chunk isn't loaded again with a new session (see DefaultSabrChunkSource#onChunkLoadError): the player fails with it once it has
+     * played what it buffered
+     */
+    public boolean isFinal() {
+        return isFinal;
     }
 
     /**

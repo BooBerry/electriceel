@@ -294,7 +294,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         accounts.putBack();
 
         // The app closes: on a TV it looked like a crash
-        MessageHelpers.showLongMessage(mContext, R.string.msg_restored_start_again);
+        MessageHelpers.showLastMessage(mContext, R.string.msg_restored_start_again, true);
 
         // NOTE: Don't restart the app, just kill. The reboot will broke the files.
         // To apply settings we need to kill the app

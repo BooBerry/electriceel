@@ -6,7 +6,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -27,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
@@ -52,6 +50,8 @@ public class ModernCardPresenter extends LongClickPresenter {
     private boolean mTitleAutoScroll;
     private boolean mRoundedCorners;
     private CardHold mHold;
+    @Nullable
+    private ModernCardStock mStock;
     // The image of each bound card, but one that failed for good
     private final Map<View, CardImage> mImages = new WeakHashMap<>();
 
@@ -77,6 +77,13 @@ public class ModernCardPresenter extends LongClickPresenter {
         mHold = hold;
     }
 
+    /**
+     * Cards made before are used first (see ModernCardStock)
+     */
+    public void enableStock(ModernCardStock stock) {
+        mStock = stock;
+    }
+
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
@@ -90,7 +97,8 @@ public class ModernCardPresenter extends LongClickPresenter {
             mRoundedCorners = MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS);
         }
 
-        ModernVideoCard card = (ModernVideoCard) LayoutInflater.from(context).inflate(R.layout.modern_video_card, parent, false);
+        ModernVideoCard stocked = mStock != null ? mStock.take(context) : null;
+        ModernVideoCard card = stocked != null ? stocked : ModernCardStock.inflate(parent);
 
         if (mWidthResId != 0) {
             card.setThumbSize(context.getResources().getDimensionPixelSize(mWidthResId),

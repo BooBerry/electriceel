@@ -44,6 +44,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardStock;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 
@@ -67,6 +68,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
     };
     private VerticalGridView mRowsGrid;
+    /**
+     * The first cards of the suggestions and the chapters: one layout, sized by each presenter
+     */
+    private final ModernCardStock mCardStock = new ModernCardStock();
     private ModernVideoPlayerGlue mGlue;
     private ModernShortsOverlay mShorts;
     private Video mVideo;
@@ -118,6 +123,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     protected LongClickPresenter onCreateCardPresenter(CardHold imageHold) {
         ModernCardPresenter presenter = new ModernCardPresenter(R.dimen.modern_player_tile_width, R.dimen.modern_player_tile_thumb_height);
         presenter.enableImageHold(imageHold);
+        presenter.enableStock(mCardStock);
         return presenter;
     }
 
@@ -133,6 +139,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     protected LongClickPresenter onCreateChaptersPresenter(CardHold imageHold) {
         ModernCardPresenter presenter = new ModernCardPresenter(R.dimen.modern_player_chapter_width, R.dimen.modern_player_chapter_thumb_height);
         presenter.enableImageHold(imageHold);
+        presenter.enableStock(mCardStock);
         return presenter;
     }
 
@@ -496,6 +503,22 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         updateShortsMode();
     }
 
+    /**
+     * The formats are in and their fetch goes on in the background: the main thread waits for the first frame, and the rows of the
+     * suggestions come soon
+     */
+    @Override
+    protected void onSourceOpened() {
+        super.onSourceOpened();
+
+        View root = getView();
+
+        // A Short has no rows
+        if (root != null && !mIsShortsMode) {
+            mCardStock.fill(root.findViewById(R.id.container_list));
+        }
+    }
+
     @Override
     protected void onRenderedFirstFrame() {
         super.onRenderedFirstFrame();
@@ -801,6 +824,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
         mIsFocusPlayPending = false;
         Utils.removeCallbacks(mPrefetchNextShort);
+        mCardStock.clear();
         super.onDestroyView();
     }
 

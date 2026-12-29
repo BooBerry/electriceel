@@ -737,8 +737,9 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * Nothing is picked ahead for a video that never played (its error comes at once, with fixes of its own), a SABR stream (its
-     * refusals have their own), nor one whose end is buffered (it ends there)
+     * Nothing is picked ahead for a video that never played (its error comes at once, with fixes of its own), nor one whose end is
+     * buffered (it ends there). A SABR stream's refusals have a fix of their own: its client stays, and its player response is fetched
+     * again while the buffer plays out.
      */
     @Test
     public void aSegmentRefusedIsLeftToItsErrorWhereThatHasItsOwnFix() throws Exception {
@@ -753,15 +754,16 @@ public class ErrorFixerControllerTest {
         assertEquals(0, controller.mSwitches);
 
         controller.onPlay();
-        controller.mProtocol = PlayerFailure.PROTOCOL_SABR;
-        controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
-        assertEquals(0, controller.mSwitches);
-
-        controller.mProtocol = PlayerFailure.PROTOCOL_DASH;
         answers.put("getBufferedPositionMs", 599_000L);
         controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
         assertEquals(0, controller.mSwitches);
         assertEquals(0, controller.mReloadPrefetches);
+
+        answers.remove("getBufferedPositionMs");
+        controller.mProtocol = PlayerFailure.PROTOCOL_SABR;
+        controller.onMediaRefused(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR));
+        assertEquals(0, controller.mSwitches);
+        assertEquals(1, controller.mReloadPrefetches);
     }
 
     /**
