@@ -745,6 +745,7 @@
   <string name="keyword_filter_voice_no_match">საკვანძო სიტყვა ვერ ამოვიცანი</string>
   <string name="keyword_filter_voice_unavailable">ხმოვანი შეყვანა ამ მოწყობილობაზე მიუწვდომელია</string>
   <string name="keyword_filter_voice_error">ხმოვანი შეყვანა ვერ მოხერხდა (შეცდომა %d)</string>
+  <string name="voice_search_no_match">ნათქვამი ვერ ამოვიცანი</string>
   <string name="mic_permission_needed">ხმოვან შეყვანას მიკროფონი სჭირდება</string>
   <string name="mic_permission_settings">ხმოვან შეყვანას მიკროფონი სჭირდება: დაუშვით ის აპის ნებართვებში</string>
   <string name="keyword_filter_type">საკვანძო სიტყვის აკრეფა</string>
@@ -1067,6 +1068,8 @@
   <string name="okhttp_desc">ეს ქსელური ძრავა ყველაზე სწრაფია და კარგი სტაბილურობით გამოირჩევა.</string>
   <string name="select_channel_section">გახსენით შესაბამისი განყოფილება, როდესაც აპლიკაცია ATV არხებიდან გაეშვება</string>
   <string name="enable_voice_search_desc">ოფიციალური აპლიკაცია ჩანაცვლდება ე.წ. „ხიდით“. ხიდი ხელს უწყობს გლობალური ძიების მოთხოვნების ჩვენს აპლიკაციაში გადატანას.</string>
+  <string name="uninstall_search_bridge">გლობალური ძიების ხიდის წაშლა</string>
+  <string name="uninstall_search_bridge_desc">მან YouTube-ის აპლიკაციის ადგილი დაიკავა და მხოლოდ SmartTube-ს ხსნის, ამიტომ YouTube-ის ხმოვანი ძიება შეცდომით სრულდება.\nამის შემდეგ YouTube-ის აპლიკაციის ხელახლა დაყენება შესაძლებელია.</string>
   <string name="enable_master_password">მასტერ-პაროლის ჩართვა</string>
   <string name="enter_master_password">შეიყვანეთ მასტერ-პაროლი</string>
   <string name="disable_stream_buffer">ბუფერის გამორთვა სტრიმებზე</string>

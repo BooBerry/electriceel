@@ -730,6 +730,7 @@
   <string name="keyword_filter_voice_no_match">Märksõna ei tuvastatud</string>
   <string name="keyword_filter_voice_unavailable">Häälsisestus pole selles seadmes saadaval</string>
   <string name="keyword_filter_voice_error">Häälsisestus ebaõnnestus (viga %d)</string>
+  <string name="voice_search_no_match">Kõnet ei tuvastatud</string>
   <string name="mic_permission_needed">Häälsisend vajab mikrofoni</string>
   <string name="mic_permission_settings">Häälsisend vajab mikrofoni: luba see rakenduse lubades</string>
   <string name="keyword_filter_type">Kirjuta märksõna</string>
@@ -1031,6 +1032,8 @@
   <string name="okhttp_desc">Kiireim ja stabiilne.</string>
   <string name="select_channel_section">Saabudes vidina kaudu ava vastav jaotis</string>
   <string name="enable_voice_search_desc">Ametlik äpp asendatakse nn sillaga. Sild aitab globaalseid otsingupäringuid meie rakendusse üle kanda.</string>
+  <string name="uninstall_search_bridge">Desinstalli globaalse otsingu sild</string>
+  <string name="uninstall_search_bridge_desc">See võttis YouTube\'i äpi koha ja avab ainult SmartTube\'i, seega lõpeb YouTube\'i häälotsing veaga.\nPärast saab YouTube\'i äpi uuesti paigaldada.</string>
   <string name="enable_master_password">Kasuta peaparooli</string>
   <string name="enter_master_password">Sisesta peaparool</string>
   <string name="disable_stream_buffer">Keela puhver otseülekannetel</string>

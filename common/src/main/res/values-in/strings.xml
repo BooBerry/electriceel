@@ -731,6 +731,7 @@
   <string name="keyword_filter_voice_no_match">Tidak menangkap kata kunci</string>
   <string name="keyword_filter_voice_unavailable">Input suara tidak tersedia di perangkat ini</string>
   <string name="keyword_filter_voice_error">Input suara gagal (eror %d)</string>
+  <string name="voice_search_no_match">Ucapan tidak dikenali</string>
   <string name="mic_permission_needed">Input suara memerlukan mikrofon</string>
   <string name="mic_permission_settings">Input suara memerlukan mikrofon: izinkan di izin aplikasi</string>
   <string name="keyword_filter_type">Ketik kata kunci</string>
@@ -1031,6 +1032,8 @@
   <string name="okhttp_desc">Mesin jaringan ini adalah yang paling cepat dan memiliki stabilitas yang baik.</string>
   <string name="select_channel_section">Buka bagian yang sesuai saat aplikasi diluncurkan dari ATV Channel</string>
   <string name="enable_voice_search_desc">Aplikasi resmi akan digantikan dengan apa yang disebut \"bridge\". Bridge membantu mentransfer permintaan penelusuran global ke aplikasi kami.</string>
+  <string name="uninstall_search_bridge">Copot pemasangan bridge penelusuran global</string>
+  <string name="uninstall_search_bridge_desc">Bridge ini menggantikan aplikasi YouTube dan hanya membuka SmartTube, sehingga penelusuran suara untuk YouTube berakhir dengan kesalahan.\nSetelah itu aplikasi YouTube dapat dipasang lagi.</string>
   <string name="enable_master_password">Aktifkan kata sandi utama</string>
   <string name="enter_master_password">Masukkan kata sandi utama</string>
   <string name="disable_stream_buffer">Nonaktifkan buffer pada stream</string>

@@ -44,6 +44,6 @@ public class ATVBridgePresenter extends BridgePresenter {
 
     @Override
     protected boolean checkLauncher() {
-        return Helpers.isAndroidTVLauncher(getContext());
+        return IS_GLOBAL_SEARCH_ENABLED && Helpers.isAndroidTVLauncher(getContext());
     }
 }

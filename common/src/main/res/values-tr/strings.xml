@@ -742,6 +742,7 @@
     <string name="keyword_filter_voice_no_match">Anahtar kelime anlaşılamadı</string>
     <string name="keyword_filter_voice_unavailable">Sesli giriş bu cihazda kullanılamıyor</string>
     <string name="keyword_filter_voice_error">Sesli giriş başarısız oldu (hata %d)</string>
+    <string name="voice_search_no_match">Söyleneni anlayamadım</string>
     <string name="mic_permission_needed">Sesle giriş için mikrofon gerekiyor</string>
     <string name="mic_permission_settings">Sesle giriş için mikrofon gerekiyor: uygulamanın izinlerinden izin verin</string>
     <string name="keyword_filter_type">Bir anahtar kelime yaz</string>
@@ -1068,6 +1069,8 @@
     <string name="okhttp_desc">Bu ağ motoru en hızlı olanıdır ve iyi bir kararlılığa sahiptir.</string>
     <string name="select_channel_section">Uygulama ATV Kanallarından açıldığında ilgili bölümü aç</string>
     <string name="enable_voice_search_desc">Resmi uygulama sözde bir köprü ile değiştirilecek. Bir köprü, genel arama isteklerini uygulamamıza aktarmaya yardımcı olur.</string>
+    <string name="uninstall_search_bridge">Genel arama köprüsünü kaldır</string>
+    <string name="uninstall_search_bridge_desc">YouTube uygulamasının yerini aldı ve yalnızca SmartTube\'u açıyor, bu yüzden YouTube için sesli arama hatayla sonuçlanıyor.\nArdından YouTube uygulaması yeniden yüklenebilir.</string>
     <string name="enable_master_password">Ana şifreyi etkinleştir</string>
     <string name="enter_master_password">Ana şifreyi gir</string>
     <string name="disable_stream_buffer">Canlı yayınlarda ara belleği devre dışı bırak</string>

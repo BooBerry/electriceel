@@ -99,6 +99,25 @@ public class SettingsCatalogTest {
         assertTrue(isListed);
     }
 
+    /**
+     * The bridge it installs opens SmartTube, not this app: off till there's one that does (#268, see BridgePresenter)
+     */
+    @Test
+    public void build_globalSearchIsHidden() {
+        Application app = RuntimeEnvironment.getApplication();
+        String globalSearch = app.getString(R.string.enable_voice_search);
+        String history = app.getString(R.string.disable_search_history);
+        boolean isHistoryListed = false;
+
+        for (SettingEntry entry : SettingsCatalog.build(app).getEntries()) {
+            assertFalse(entry.toString(), globalSearch.equals(entry.title));
+            isHistoryListed |= history.equals(entry.title);
+        }
+
+        // The panel it was in is read
+        assertTrue(isHistoryListed);
+    }
+
     @Test
     public void search_findsSubtitles() {
         SettingsCatalog catalog = SettingsCatalog.build(RuntimeEnvironment.getApplication());

@@ -707,6 +707,7 @@
   <string name="keyword_filter_voice_no_match">沒有聽清楚關鍵字</string>
   <string name="keyword_filter_voice_unavailable">這部裝置不支援語音輸入</string>
   <string name="keyword_filter_voice_error">語音輸入失敗（錯誤 %d）</string>
+  <string name="voice_search_no_match">沒有聽清楚</string>
   <string name="mic_permission_needed">語音輸入需要麥克風</string>
   <string name="mic_permission_settings">語音輸入需要麥克風：請在應用程式權限中允許</string>
   <string name="keyword_filter_type">輸入關鍵字</string>
@@ -984,6 +985,8 @@
   <string name="okhttp_desc">這個網路引擎是最快的，而且穩定性較好。</string>
   <string name="select_channel_section">從 ATV Channels 啟動應用程式時，開啟對應的區塊</string>
   <string name="enable_voice_search_desc">官方應用程式將被「橋接程式」所取代。橋接程式可將全域搜尋請求轉移到我們的程式進行搜尋。</string>
+  <string name="uninstall_search_bridge">解除安裝全域搜尋橋接程式</string>
+  <string name="uninstall_search_bridge_desc">它取代了 YouTube 應用程式，而且只能開啟 SmartTube，因此 YouTube 的語音搜尋會以錯誤告終。\n之後可以重新安裝 YouTube 應用程式。</string>
   <string name="enable_master_password">啟用主控密碼</string>
   <string name="enter_master_password">輸入主控密碼</string>
   <string name="disable_stream_buffer">對串流停用緩衝</string>

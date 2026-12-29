@@ -739,6 +739,7 @@
     <string name="keyword_filter_voice_no_match">キーワードを聞き取れませんでした</string>
     <string name="keyword_filter_voice_unavailable">このデバイスでは音声入力を使用できません</string>
     <string name="keyword_filter_voice_error">音声入力に失敗しました (エラー %d)</string>
+    <string name="voice_search_no_match">聞き取れませんでした</string>
     <string name="mic_permission_needed">音声入力にはマイクが必要です</string>
     <string name="mic_permission_settings">音声入力にはマイクが必要です: アプリの権限で許可してください</string>
     <string name="keyword_filter_type">キーワードを入力</string>
@@ -1059,6 +1060,8 @@
     <string name="okhttp_desc">このネットワークエンジンは最速で、良好な安定性があります。</string>
     <string name="select_channel_section">ATV チャンネルから起動した際に対応したセクションを開く</string>
     <string name="enable_voice_search_desc">公式アプリを「ブリッジ」に置き換えます。これには、グローバル検索リクエストをこのアプリへ転送する役割があります。</string>
+    <string name="uninstall_search_bridge">グローバル検索のブリッジをアンインストール</string>
+    <string name="uninstall_search_bridge_desc">YouTube アプリと置き換わっており、SmartTube しか開けないため、YouTube の音声検索がエラーになります。\nアンインストール後に YouTube アプリを再インストールできます。</string>
     <string name="enable_master_password">マスターパスワードを有効化する</string>
     <string name="enter_master_password">マスターパスワードを入力</string>
     <string name="disable_stream_buffer">ライブ配信のバッファを無効化する</string>

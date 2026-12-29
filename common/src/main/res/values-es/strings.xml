@@ -714,6 +714,7 @@
   <string name="keyword_filter_voice_no_match">No se entendió ninguna palabra clave</string>
   <string name="keyword_filter_voice_unavailable">La entrada de voz no está disponible en este dispositivo</string>
   <string name="keyword_filter_voice_error">Falló la entrada de voz (error %d)</string>
+  <string name="voice_search_no_match">No se entendió lo que dijiste</string>
   <string name="mic_permission_needed">La entrada de voz necesita el micrófono</string>
   <string name="mic_permission_settings">La entrada de voz necesita el micrófono: permítelo en los permisos de la app</string>
   <string name="keyword_filter_type">Escribir una palabra clave</string>
@@ -1002,6 +1003,8 @@
   <string name="okhttp_desc">Esta pila de red es la más rápida y tiene buena estabilidad.</string>
   <string name="select_channel_section">Abrir la sección correspondiente cuando la aplicación se inicie desde ATV Channels</string>
   <string name="enable_voice_search_desc">La aplicación oficial será reemplazada por el llamado puente. Un puente ayuda a transferir solicitudes de búsqueda global a nuestra aplicación.</string>
+  <string name="uninstall_search_bridge">Desinstalar el puente de la búsqueda global</string>
+  <string name="uninstall_search_bridge_desc">Ocupó el lugar de la aplicación de YouTube y solo abre SmartTube, por lo que una búsqueda por voz en YouTube termina en un error.\nDespués se puede volver a instalar la aplicación de YouTube.</string>
   <string name="enable_master_password">Habilitar contraseña maestra</string>
   <string name="enter_master_password">Ingrese la contraseña maestra</string>
   <string name="disable_stream_buffer">Deshabilitar el búfer en las transmisiones</string>

@@ -720,6 +720,7 @@
   <string name="keyword_filter_voice_no_match">Aucun mot-clé compris</string>
   <string name="keyword_filter_voice_unavailable">La saisie vocale n\'est pas disponible sur cet appareil</string>
   <string name="keyword_filter_voice_error">Échec de la saisie vocale (erreur %d)</string>
+  <string name="voice_search_no_match">Je n\'ai pas compris</string>
   <string name="mic_permission_needed">La saisie vocale a besoin du micro</string>
   <string name="mic_permission_settings">La saisie vocale a besoin du micro : autorisez-le dans les autorisations de l\'application</string>
   <string name="keyword_filter_type">Saisir un mot-clé</string>
@@ -1021,6 +1022,8 @@
   <string name="okhttp_desc">Cette pile réseau est la plus rapide et apporte une bonne stabilité.</string>
   <string name="select_channel_section">Ouvrir la section correspondante lorsque l\'application est lancée depuis les chaînes ATV</string>
   <string name="enable_voice_search_desc">L\'application officielle sera remplacée par une \"passerelle\". Un pont permet de transférer les demandes de recherche globales vers notre application.</string>
+  <string name="uninstall_search_bridge">Désinstaller la passerelle de recherche globale</string>
+  <string name="uninstall_search_bridge_desc">Elle a pris la place de l\'application YouTube et n\'ouvre que SmartTube : une recherche vocale pour YouTube se termine donc par une erreur.\nL\'application YouTube peut ensuite être réinstallée.</string>
   <string name="enable_master_password">Protéger l\'application avec un mot de passe</string>
   <string name="enter_master_password">Veuillez entrer le mot de passe</string>
   <string name="disable_stream_buffer">Désactiver la mémoire tampon pour les diffusions en direct</string>

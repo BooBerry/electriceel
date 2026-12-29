@@ -741,6 +741,7 @@
     <string name="keyword_filter_voice_no_match">Բանալի բառը չճանաչվեց</string>
     <string name="keyword_filter_voice_unavailable">Ձայնային մուտքագրումը հասանելի չէ այս սարքում</string>
     <string name="keyword_filter_voice_error">Ձայնային մուտքագրումը ձախողվեց (սխալ %d)</string>
+    <string name="voice_search_no_match">Ասվածը չճանաչվեց</string>
     <string name="mic_permission_needed">Ձայնային մուտքագրման համար անհրաժեշտ է խոսափող</string>
     <string name="mic_permission_settings">Ձայնային մուտքագրման համար անհրաժեշտ է խոսափող․ թույլատրեք այն հավելվածի թույլտվություններում</string>
     <string name="keyword_filter_type">Մուտքագրել բանալի բառ</string>
@@ -1136,6 +1137,8 @@
     <string name="okhttp_desc">Այս ցանցային շարժիչը ամենաարագն է և ունի լավ կայունություն։</string>
     <string name="select_channel_section">Բացել համապատասխան բաժինը, երբ հավելվածը գործարկվում է ATV Channels-ից</string>
     <string name="enable_voice_search_desc">Պաշտոնական հավելվածը կփոխարինվի այսպես կոչված «կամրջով»։ Կամուրջը օգնում է գլոբալ որոնման հարցումները փոխանցել մեր հավելվածին։</string>
+    <string name="uninstall_search_bridge">Ապատեղադրել գլոբալ որոնման կամուրջը</string>
+    <string name="uninstall_search_bridge_desc">Այն զբաղեցրել է YouTube հավելվածի տեղը և բացում է միայն SmartTube-ը, ուստի YouTube-ի ձայնային որոնումն ավարտվում է սխալով։\nԴրանից հետո YouTube հավելվածը կարելի է նորից տեղադրել։</string>
     <string name="enable_master_password">Միացնել հիմնական գաղտնաբառը</string>
     <string name="enter_master_password">Մուտքագրեք հիմնական գաղտնաբառը</string>
     <string name="disable_stream_buffer">Անջատել բուֆերը հեռարձակումների համար</string>

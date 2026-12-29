@@ -703,6 +703,7 @@
     <string name="keyword_filter_voice_no_match">ไม่ได้ยินคำสำคัญ</string>
     <string name="keyword_filter_voice_unavailable">อุปกรณ์นี้ไม่รองรับการป้อนด้วยเสียง</string>
     <string name="keyword_filter_voice_error">การป้อนด้วยเสียงล้มเหลว (ข้อผิดพลาด %d)</string>
+    <string name="voice_search_no_match">ไม่เข้าใจสิ่งที่คุณพูด</string>
     <string name="mic_permission_needed">การป้อนด้วยเสียงต้องใช้ไมโครโฟน</string>
     <string name="mic_permission_settings">การป้อนด้วยเสียงต้องใช้ไมโครโฟน: อนุญาตในสิทธิ์ของแอป</string>
     <string name="keyword_filter_type">พิมพ์คำสำคัญ</string>
@@ -1128,6 +1129,8 @@
     <string name="okhttp_desc">เครื่องมือเครือข่ายนี้เร็วที่สุดและมีความเสถียรดี</string>
     <string name="select_channel_section">เปิดส่วนที่เกี่ยวข้องเมื่อแอปเปิดจาก ATV Channels</string>
     <string name="enable_voice_search_desc">แอปทางการจะถูกแทนที่ด้วย \"บริดจ์\" บริดจ์ช่วยส่งคำขอค้นหาส่วนกลางมายังแอปของเรา</string>
+    <string name="uninstall_search_bridge">ถอนการติดตั้งบริดจ์การค้นหาส่วนกลาง</string>
+    <string name="uninstall_search_bridge_desc">บริดจ์เข้ามาแทนที่แอป YouTube และเปิดได้เฉพาะ SmartTube การค้นหาด้วยเสียงสำหรับ YouTube จึงจบลงด้วยข้อผิดพลาด\nหลังจากนั้นสามารถติดตั้งแอป YouTube ได้อีกครั้ง</string>
     <string name="enable_master_password">เปิดใช้รหัสผ่านหลัก</string>
     <string name="enter_master_password">ป้อนรหัสผ่านหลัก</string>
     <string name="disable_stream_buffer">ปิดบัฟเฟอร์ในสตรีม</string>

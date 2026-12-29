@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
+import android.speech.SpeechRecognizer;
 
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
 import com.liskovsoft.appupdatechecker2.InstallSpace;
@@ -8,7 +9,9 @@ import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.leanbackassistant.channels.UpdateRunLimit;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -168,8 +171,8 @@ public class DiagnosticsContractTest {
         assertEquals(new HashSet<>(Arrays.asList(PlayerFailure.KIND_ENGINE_ERROR, PlayerFailure.KIND_FORMAT_ERROR,
                 PlayerFailure.KIND_UNPLAYABLE, PlayerFailure.KIND_EMPTY_FORMATS, PlayerFailure.KIND_STALL,
                 PlayerFailure.KIND_TRACK_LOAD_ERROR, PlaybackHealth.KIND_NO_VIDEO, PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_START_FROZEN,
-                PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, AppExits.KIND_CRASH,
-                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), kinds);
+                PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, PlaybackHealth.KIND_CLOCK_CRAWL, AppExits.KIND_CRASH,
+                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR, VoiceErrors.KIND_VOICE_ERROR, BrowseErrors.KIND_BROWSE_ERROR)), kinds);
         // The E-AC3 that failed and the AAC that played
         assertEquals(2, report.getJSONObject("playbackStats").getJSONArray("formats").length());
         // Counted by the client too: TV's, over SABR, signed in
@@ -316,8 +319,8 @@ public class DiagnosticsContractTest {
         assertEquals(new HashSet<>(Arrays.asList(PlayerFailure.KIND_ENGINE_ERROR, PlayerFailure.KIND_FORMAT_ERROR,
                 PlayerFailure.KIND_UNPLAYABLE, PlayerFailure.KIND_EMPTY_FORMATS, PlayerFailure.KIND_STALL,
                 PlayerFailure.KIND_TRACK_LOAD_ERROR, PlaybackHealth.KIND_NO_VIDEO, PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_START_FROZEN,
-                PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, AppExits.KIND_CRASH,
-                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), schemaKinds);
+                PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, PlaybackHealth.KIND_CLOCK_CRAWL, AppExits.KIND_CRASH,
+                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR, VoiceErrors.KIND_VOICE_ERROR, BrowseErrors.KIND_BROWSE_ERROR)), schemaKinds);
     }
 
     /**
@@ -625,7 +628,7 @@ public class DiagnosticsContractTest {
                 .action("reload_video").record();
 
         for (String kind : Arrays.asList(PlaybackHealth.KIND_NO_VIDEO, PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_START_FROZEN, PlaybackHealth.KIND_FRAME_DROPS,
-                PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT)) {
+                PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, PlaybackHealth.KIND_CLOCK_CRAWL)) {
             PlayerFailure.create(getContext(), kind).video(video).position(50_000, 212_000).formats(VP9_4K, FormatItem.AUDIO_HQ_MP4A)
                     .detail("renderedFrames", 1_200L).detail("droppedFrames", 40L).detail("silentMs", 15_000L).detail("stalls", 3)
                     .record();
@@ -673,6 +676,11 @@ public class DiagnosticsContractTest {
         InstallSpace.useForTesting(null);
         UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_INSTALL, "Not enough space to install the update",
                 Collections.emptyList(), "32.97", new NotEnoughSpaceException(space)), UpdateErrors.TRIGGER_INSTALL, 1, -1, true).record();
+
+        VoiceErrors.create(getContext(), SpeechRecognizer.ERROR_NETWORK).record();
+        // Home didn't load
+        BrowseErrors.create(getContext(), new IllegalStateException("fromNullable result is null: HTTP 429 (www.youtube.com)"),
+                new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, -1)).record();
 
         FormatAttempts.end(getContext());
     }

@@ -741,6 +741,7 @@
     <string name="keyword_filter_voice_no_match">Kein Stichwort erkannt</string>
     <string name="keyword_filter_voice_unavailable">Spracheingabe ist auf diesem Gerät nicht verfügbar</string>
     <string name="keyword_filter_voice_error">Spracheingabe fehlgeschlagen (Fehler %d)</string>
+    <string name="voice_search_no_match">Nichts verstanden</string>
     <string name="mic_permission_needed">Die Spracheingabe braucht das Mikrofon</string>
     <string name="mic_permission_settings">Die Spracheingabe braucht das Mikrofon: Erlauben Sie es in den Berechtigungen der App</string>
     <string name="keyword_filter_type">Stichwort eingeben</string>
@@ -1062,6 +1063,8 @@
     <string name="okhttp_desc">Diese Netzwerk-Engine ist die schnellste und hat eine gute Stabilität.</string>
     <string name="select_channel_section">Die entsprechende Kategorie öffnen, wenn die App über ATV-Kanäle gestartet wird</string>
     <string name="enable_voice_search_desc">Die offizielle App wird durch eine sogenannte \"Bridge\" ersetzt. Eine Bridge hilft dabei, globale Suchanfragen an unsere App zu übertragen.</string>
+    <string name="uninstall_search_bridge">Bridge für die globale Suche deinstallieren</string>
+    <string name="uninstall_search_bridge_desc">Sie hat die YouTube-App ersetzt und öffnet nur SmartTube, daher endet eine Sprachsuche für YouTube mit einem Fehler.\nDie YouTube-App kann danach wieder installiert werden.</string>
     <string name="enable_master_password">Master-Passwort aktivieren</string>
     <string name="enter_master_password">Master-Passwort eingeben</string>
     <string name="disable_stream_buffer">Puffer für Streams deaktivieren</string>

@@ -741,6 +741,7 @@
   <string name="keyword_filter_voice_no_match">Nenhuma palavra-chave entendida</string>
   <string name="keyword_filter_voice_unavailable">A entrada de voz não está disponível neste dispositivo</string>
   <string name="keyword_filter_voice_error">A entrada de voz falhou (erro %d)</string>
+  <string name="voice_search_no_match">Não entendi o que você disse</string>
   <string name="mic_permission_needed">A entrada de voz precisa do microfone</string>
   <string name="mic_permission_settings">A entrada de voz precisa do microfone: permita nas permissões do app</string>
   <string name="keyword_filter_type">Digitar uma palavra-chave</string>
@@ -1062,6 +1063,8 @@
   <string name="okhttp_desc">Essa rota de rede é a mais rápida e possui boa estabilidade.</string>
   <string name="select_channel_section">Abrir a seção correspondente quando o aplicativo for iniciado por canais da Android TV</string>
   <string name="enable_voice_search_desc">O aplicativo oficial será substituído por uma ponte. Uma ponte ajuda a transferir resultados de pesquisas globais ao nosso aplicativo.</string>
+  <string name="uninstall_search_bridge">Desinstalar a ponte da pesquisa global</string>
+  <string name="uninstall_search_bridge_desc">Ela tomou o lugar do aplicativo YouTube e só abre o SmartTube, por isso uma pesquisa por voz no YouTube termina em erro.\nDepois, o aplicativo YouTube pode ser instalado novamente.</string>
   <string name="enable_master_password">Habilitar senha mestra</string>
   <string name="enter_master_password">Digite a senha mestra</string>
   <string name="disable_stream_buffer">Desabilitar buffer nas transmissões ao vivo</string>

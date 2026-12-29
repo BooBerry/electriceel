@@ -715,6 +715,7 @@
   <string name="keyword_filter_voice_no_match">Không nhận ra từ khóa nào</string>
   <string name="keyword_filter_voice_unavailable">Thiết bị này không hỗ trợ nhập bằng giọng nói</string>
   <string name="keyword_filter_voice_error">Nhập bằng giọng nói thất bại (lỗi %d)</string>
+  <string name="voice_search_no_match">Không nhận ra lời nói</string>
   <string name="mic_permission_needed">Nhập bằng giọng nói cần micrô</string>
   <string name="mic_permission_settings">Nhập bằng giọng nói cần micrô: hãy cho phép trong quyền của ứng dụng</string>
   <string name="keyword_filter_type">Nhập một từ khóa</string>
@@ -1195,6 +1196,8 @@
   <string name="video_feature_hdr">HDR</string>
   <string name="unlock_all_formats_desc">Ở một số thiết bị thì hệ điều hành sẽ báo sai một số định dạng video là \"không được hỗ trợ\", mặc dù thực tế là có.\n(ví dụ như các TV thông minh có độ phân giải 1080p thường sẽ báo không hỗ trợ độ phân giải 4K).</string>
   <string name="enable_voice_search_desc">Ứng dụng chính thức sẽ được thay thế với một thứ gọi là \"cây cầu\". Một \"cây cầu\" sẽ giúp đỡ trong việc chuyển đổi yêu cầu tìm kiếm tổng quát sang ứng dụng của chúng tôi.</string>
+  <string name="uninstall_search_bridge">Gỡ cài đặt cầu nối tìm kiếm toàn cục</string>
+  <string name="uninstall_search_bridge_desc">Nó đã thay thế ứng dụng YouTube và chỉ mở SmartTube, nên tìm kiếm bằng giọng nói cho YouTube kết thúc bằng lỗi.\nSau đó có thể cài đặt lại ứng dụng YouTube.</string>
   <string name="sony_frame_drop_fix">Sửa lỗi giảm khung hình #1</string>
   <string name="sony_frame_drop_fix_desc">Sửa lỗi giật lag ở các TV của Sony và một số thiết bị khác. Lưu ý: có thể sẽ có vấn đề với việc đồng bộ hoá âm thanh.</string>
   <string name="amazon_frame_drop_fix">Sửa lỗi giảm khung hình #2</string>

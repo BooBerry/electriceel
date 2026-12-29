@@ -731,6 +731,7 @@
   <string name="keyword_filter_voice_no_match">没有听清关键词</string>
   <string name="keyword_filter_voice_unavailable">此设备不支持语音输入</string>
   <string name="keyword_filter_voice_error">语音输入失败（错误 %d）</string>
+  <string name="voice_search_no_match">没有听清</string>
   <string name="mic_permission_needed">语音输入需要麦克风</string>
   <string name="mic_permission_settings">语音输入需要麦克风：请在应用权限中允许</string>
   <string name="keyword_filter_type">输入关键词</string>
@@ -1031,6 +1032,8 @@
   <string name="okhttp_desc">此网络引擎速度最快，且稳定性极佳。</string>
   <string name="select_channel_section">从ATV频道启动应用时打开对应分区</string>
   <string name="enable_voice_search_desc">官方应用将被所谓的“桥接器”取代。桥接器有助于将全局搜索请求转发到我们的应用。</string>
+  <string name="uninstall_search_bridge">卸载全局搜索桥接器</string>
+  <string name="uninstall_search_bridge_desc">它取代了 YouTube 应用，并且只能打开 SmartTube，因此 YouTube 的语音搜索会以错误告终。\n之后可以重新安装 YouTube 应用。</string>
   <string name="enable_master_password">启用主密码</string>
   <string name="enter_master_password">输入主密码</string>
   <string name="disable_stream_buffer">禁用直播流缓冲</string>
