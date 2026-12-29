@@ -49,12 +49,14 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class SuggestionsController extends BasePlayerController {
     private static final String TAG = SuggestionsController.class.getSimpleName();
@@ -115,6 +117,10 @@ public class SuggestionsController extends BasePlayerController {
      */
     @VisibleForTesting
     static final long[] METADATA_RETRY_REFUSED_MS = {15_000};
+    /**
+     * Between two rows of the suggestions (see appendSuggestionRow): the player's frames and the keys pressed go in between
+     */
+    private static final long ROW_PERIOD_MS = 30;
     /**
      * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
      */
@@ -510,7 +516,10 @@ public class SuggestionsController extends BasePlayerController {
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
-        observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
+        // With the click tracking of the tile it was opened from, as YouTube's own app sends it: what YouTube learns which of the
+        // feed's videos are watched by. Not with a refresh, which no tap asked for.
+        observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams,
+                trigger != null ? video.clickTrackingParams : null);
 
         if (trigger != null) {
             onMetadataAsked(video, trigger);
@@ -1041,39 +1050,52 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private void appendSuggestionRows(Video video, List<MediaGroup> suggestions) {
-        if (getPlayer() == null) {
+        appendSuggestionRow(video, suggestions, 0);
+    }
+
+    /**
+     * FIX: one row at a time, the next one ROW_PERIOD_MS later: all of them in one pass held the main thread for up to 1,515 ms as the
+     * video began to play, and frames were dropped with it (MKZ1Q409 #1). A new video drops the rows left (see disposeActions).
+     */
+    private void appendSuggestionRow(Video video, List<MediaGroup> suggestions, int groupIndex) {
+        if (getPlayer() == null || groupIndex >= suggestions.size()) {
             return;
         }
 
-        int groupIndex = -1;
+        MediaGroup group = suggestions.get(groupIndex);
+        // Remove duplicated playlist
+        boolean isDuplicated = groupIndex == 0 && video.isSectionPlaylistEnabled(getContext()) && video.belongsToSamePlaylistGroup();
 
-        for (MediaGroup group : suggestions) {
-            groupIndex++;
+        if (isDuplicated || group == null || group.isEmpty()) {
+            appendSuggestionRow(video, suggestions, groupIndex + 1);
+            return;
+        }
 
-            // Remove duplicated playlist
-            if (groupIndex == 0 && video.isSectionPlaylistEnabled(getContext()) && video.belongsToSamePlaylistGroup()) {
-                continue;
+        // Before the row: what it asks for may end this video's rows (a new video)
+        if (groupIndex + 1 < suggestions.size()) {
+            mActions.add(Observable.timer(ROW_PERIOD_MS, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread())
+                    .subscribe(
+                            time -> appendSuggestionRow(video, suggestions, groupIndex + 1),
+                            error -> Log.e(TAG, "appendSuggestionRow error: %s", error.getMessage())
+                    ));
+        }
+
+        VideoGroup videoGroup = VideoGroup.from(group);
+
+        if (TextUtils.isEmpty(videoGroup.getTitle())) {
+            videoGroup.setTitle(getContext().getString(R.string.suggestions));
+            if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled()) {
+                videoGroup.setId(videoGroup.getTitle().hashCode()); // merge by the id
             }
+        }
 
-            if (group != null && !group.isEmpty()) {
-                VideoGroup videoGroup = VideoGroup.from(group);
+        getPlayer().updateSuggestions(videoGroup);
+        mBrowseProcessor.process(videoGroup);
 
-                if (TextUtils.isEmpty(videoGroup.getTitle())) {
-                    videoGroup.setTitle(getContext().getString(R.string.suggestions));
-                    if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled()) {
-                        videoGroup.setId(videoGroup.getTitle().hashCode()); // merge by the id
-                    }
-                }
-
-                getPlayer().updateSuggestions(videoGroup);
-                mBrowseProcessor.process(videoGroup);
-
-                if (groupIndex == 0) {
-                    focusAndContinueIfNeeded(videoGroup);
-                } else {
-                    continueGroupIfNeeded(videoGroup);
-                }
-            }
+        if (groupIndex == 0) {
+            focusAndContinueIfNeeded(videoGroup);
+        } else {
+            continueGroupIfNeeded(videoGroup);
         }
     }
 

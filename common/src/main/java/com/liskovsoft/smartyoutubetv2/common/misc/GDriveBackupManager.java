@@ -249,7 +249,7 @@ public class GDriveBackupManager {
                     if (onError != null)
                         onError.run();
                     else MessageHelpers.showLongMessage(mContext, ErrorMessages.describe(error));
-                }, () -> MessageHelpers.showMessage(mContext, R.string.msg_done));
+                }, () -> MessageHelpers.showLastMessage(mContext, R.string.msg_done, false)); // the app closes
     }
 
     private void logIn(Runnable onDone) {

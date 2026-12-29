@@ -21,6 +21,7 @@ import org.json.JSONObject;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -167,6 +168,10 @@ public final class FormatAttempts {
      * Of an attempt's stalls, the last ones kept with when they began (see Attempt#recentStalls)
      */
     private static final int MAX_RECENT_STALLS = 32;
+    /**
+     * Of a live stream's head waits, the last requests told with a stall (see #describeHeadWaitRequests)
+     */
+    private static final int MAX_HEAD_WAIT_REQUESTS = 8;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
     private static final long RECENT_LOADS_MS = 30_000;
@@ -450,6 +455,11 @@ public final class FormatAttempts {
          */
         int videoHeadWaits;
         int audioHeadWaits;
+        /**
+         * The last of those loads, MAX_HEAD_WAIT_REQUESTS at most: {1 for the video's or 0, when its request was sent, when it was
+         * answered}
+         */
+        final ArrayDeque<long[]> headWaitRequests = new ArrayDeque<>();
         boolean hasPlayed;
         boolean isVideoRendered;
         /**
@@ -1133,7 +1143,20 @@ public final class FormatAttempts {
                 last.audioHeadWaits++;
             }
 
+            if (isVideo || isAudio) {
+                long answeredMs = sClock.now();
+                last.headWaitRequests.addLast(new long[]{isVideo ? 1 : 0, answeredMs - Math.max(0, durationMs), answeredMs});
+
+                if (last.headWaitRequests.size() > MAX_HEAD_WAIT_REQUESTS) {
+                    last.headWaitRequests.removeFirst();
+                }
+            }
+
             return;
+        }
+
+        if (isVideo || isAudio) {
+            forgetHeadWaitRequests(last, isVideo);
         }
 
         if (isVideo) {
@@ -1190,6 +1213,11 @@ public final class FormatAttempts {
         failure.detail("loadsInFlight", LoadsInFlight.describe());
         failure.detail("loadStopped", isLoadStopped());
 
+        // Beside them: the cache warmer's and the prefetcher's. A SABR source's: after another one's, they're of a playback before.
+        if (PlayerFailure.PROTOCOL_SABR.equals(sProtocol)) {
+            AheadRequests.addDetails(failure);
+        }
+
         // Since each track's last load with media, the answers that brought none: the live head stands, and the "loaded ahead" above is
         // of the last media, not of a guess (see #onLoad)
         if (last.videoHeadWaits > 0) {
@@ -1200,12 +1228,47 @@ public final class FormatAttempts {
             failure.detail("audioHeadWaits", last.audioHeadWaits);
         }
 
+        if (!last.headWaitRequests.isEmpty()) {
+            failure.detail("headWaitRequests", describeHeadWaitRequests(last, now));
+        }
+
         // A crawl ended lately: its rest was asked for again, and the stall came all the same
         JSONArray crawlCuts = describeCrawlCuts(now);
 
         if (crawlCuts != null) {
             failure.detail("crawlCuts", crawlCuts);
         }
+    }
+
+    /**
+     * The track's media came: its requests before are of a wait that's over
+     */
+    private static void forgetHeadWaitRequests(Attempt attempt, boolean isVideo) {
+        for (Iterator<long[]> requests = attempt.headWaitRequests.iterator(); requests.hasNext(); ) {
+            if (requests.next()[0] == 1 == isVideo) {
+                requests.remove();
+            }
+        }
+    }
+
+    /**
+     * Of each track, its requests answered with no media since the last that brought some: when each was sent and answered, the oldest
+     * first. EHAN719X #1: a live stream's audio came 21.9 s late with one such answer between, and whether the server held that request
+     * or the next one was sent late wasn't told.
+     */
+    private static JSONArray describeHeadWaitRequests(Attempt attempt, long now) {
+        JSONArray result = new JSONArray();
+
+        try {
+            for (long[] request : attempt.headWaitRequests) {
+                result.put(new JSONObject().put("track", request[0] == 1 ? "video" : "audio").put("sentMsAgo", now - request[1])
+                        .put("answeredMsAgo", now - request[2]));
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result;
     }
 
     /**
@@ -1254,6 +1317,16 @@ public final class FormatAttempts {
     }
 
     /**
+     * A response was ended for crawling in the last ms given, at the kbps given or more (see #onCrawlCut): the line brought the video till
+     * then, and the request made for the rest has had no time to receive (see ErrorFixerController#waitForSlowLoad)
+     */
+    public static boolean isCrawlCutWithin(long withinMs, long minKbps) {
+        CrawlCut last = sCrawlCuts.peekLast();
+
+        return last != null && sClock.now() - last.atMs <= withinMs && last.kbps >= minKbps;
+    }
+
+    /**
      * The responses ended for crawling in the last CRAWL_CUTS_TOLD_MS, oldest first, as {load, agoMs, kbps, provenKbps, server}: null for
      * none. With sessionRenewal for one that asked for a new session, was to and wasn't given one, or was ended for one swapped in
      * (sessionCameMs: how long after its ask the new one was first seen in use, null for none so far); trickle for one found over the
@@ -1274,7 +1347,8 @@ public final class FormatAttempts {
                 item.put("load", nullable(cut.load));
                 item.put("agoMs", Math.max(0, now - cut.atMs));
                 item.put("kbps", cut.kbps);
-                item.put("provenKbps", cut.provenKbps);
+                // None: cut on the format's need alone (see CrawlCutDataSource#UNPROVEN_WINDOW_MS)
+                item.put("provenKbps", cut.provenKbps > 0 ? cut.provenKbps : JSONObject.NULL);
                 item.put("server", cut.server > 0 ? cut.server : JSONObject.NULL);
 
                 if (cut.sessionRenewal != null) {
@@ -1490,6 +1564,17 @@ public final class FormatAttempts {
         Collections.sort(speeds);
 
         return speeds.get(speeds.size() / 2);
+    }
+
+    /**
+     * The speed of the newest of them (see #onLineResponse): the line as it is now, -1 for none kept
+     */
+    public static long getLastLineKbps() {
+        synchronized (sProvenResponses) {
+            long[] newest = sProvenResponses.peekLast();
+
+            return newest != null && sClock.now() - newest[0] <= PROVEN_LINE_MEMORY_MS ? newest[1] : -1;
+        }
     }
 
     /**

@@ -14,21 +14,23 @@ fi
 APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
 ASSEMBLE_TASK=":smarttubetv:assembleStstableRelease"
 
-# Only these two APKs go on the release; scripts/update-manifest.py points the in-app updater at them.
-# The x86 and universal APKs built next to them, and older versions' APKs, stay behind.
+# Only these APKs go on the release; scripts/update-manifest.py (ABIS) points the in-app updater at
+# them. The universal APK built next to them, and older versions' APKs, stay behind.
 APKS=(
   "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_arm64-v8a.apk"
   "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
+  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_x86.apk"
+  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_x86_64.apk"
 )
 
 # R8 changes the line numbers in the release's stack traces and drops the calls it inlined. Its
-# mapping.txt, one for both APKs, turns them back, so it goes on the release too, gzipped (68 MB
+# mapping.txt, one for all the APKs, turns them back, so it goes on the release too, gzipped (68 MB
 # down to 5.5). To read a trace, gunzip it and run the Android SDK's
 #   cmdline-tools/latest/bin/retrace mapping.txt trace.txt
 MAPPING="smarttubetv/build/outputs/mapping/ststableRelease/mapping.txt"
 MAPPING_ASSET_NAME="ElectricEel_stable_${VERSION_NAME}_mapping.txt.gz"
 
-# The same two APKs are also copied, under names without the version, onto the release tagged
+# The same APKs are also copied, under names without the version, onto the release tagged
 # "latest", so a link or Downloader code always gets the current build, e.g.
 #   https://github.com/cygnusx-1-org/electriceel/releases/download/latest/ElectricEel_stable_arm64-v8a.apk
 LATEST_TAG="latest"

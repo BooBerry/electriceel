@@ -84,9 +84,11 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
                 mSearchData.isSearchHistoryDisabled()));
 
         // Was in About
-        OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search), option -> startBridgePresenter());
-        globalSearch.setMenu(true);
-        options.add(globalSearch);
+        if (ATVBridgePresenter.IS_GLOBAL_SEARCH_ENABLED) {
+            OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search), option -> startBridgePresenter());
+            globalSearch.setMenu(true);
+            options.add(globalSearch);
+        }
 
         rows.appendToggleCategory(getContext().getString(R.string.settings_general), options);
     }

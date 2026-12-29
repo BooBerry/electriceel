@@ -8,14 +8,13 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import static androidx.core.content.IntentCompat.EXTRA_START_PLAYBACK;
 
 public class SearchableActivity extends Activity {
     private static final String TAG = "SearchableActivity";
+    private static final int VIDEO_ID_LENGTH = 11;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -26,34 +25,25 @@ public class SearchableActivity extends Activity {
             Uri uri = getIntent().getData();
 
             if (uri.getLastPathSegment() != null) {
-                int id = Helpers.parseInt(uri.getLastPathSegment());
-
                 boolean startPlayback = getIntent().getBooleanExtra(EXTRA_START_PLAYBACK, false);
                 Log.d(TAG, "Should start playback? " + (startPlayback ? "yes" : "no"));
 
-                String url = obtainVideoOrChannelUrl(id);
+                String url = obtainVideoOrChannelUrl(uri.getLastPathSegment());
 
-                if (url != null) {
-                    Intent intent = AppUtil.getInstance(this).createAppIntent(url);
-                    Log.d(TAG, "Starting search intent: " + intent);
+                Intent intent = AppUtil.getInstance(this).createAppIntent(url);
+                Log.d(TAG, "Starting search intent: " + intent);
 
-                    startActivity(intent);
-                } else {
-                    Log.e(TAG, "Cannot find video id inside the url: %s", uri);
-                }
+                startActivity(intent);
             }
         }
 
         finish();
     }
 
-    private String obtainVideoOrChannelUrl(int id) {
-        MediaItem video = VideoContentProvider.findVideoWithId(id);
-
-        if (video != null) {
-            return video.getVideoId() != null ? ServiceHelper.videoIdToFullUrl(video.getVideoId()) : ServiceHelper.channelIdToFullUrl(video.getChannelId());
-        }
-
-        return null;
+    /**
+     * @param id a video's or a channel's, see VideoContentProvider#getIntentDataId
+     */
+    private static String obtainVideoOrChannelUrl(String id) {
+        return id.length() == VIDEO_ID_LENGTH ? ServiceHelper.videoIdToFullUrl(id) : ServiceHelper.channelIdToFullUrl(id);
     }
 }

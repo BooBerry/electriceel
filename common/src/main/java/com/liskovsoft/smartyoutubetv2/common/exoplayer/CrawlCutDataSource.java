@@ -51,9 +51,11 @@ import java.util.Map;
  * The line's speed: a source with too few responses of its own goes by the process's last ones, whatever source they came by (see
  * #getLineKbps), when they came as fast as the format plays or faster. Each video's sources begin with none of their own, so a crawl at
  * a video's start was never cut: F5D7BVNY, 41 of 55 stalls in a video's first minute at 0.1-1.5 Mbps (#43-#47, #54-#57, #2), on a line
- * that carried 8-39 Mbps on another server the same minute. A line slow on every request has no such speed to go by (WE0VWJ64: a VPN's
- * 0.8 Mbps under its 1080p's 1.3 Mbps), and one that slowed for good loses it to its own slow responses, which are told once the cuts
- * are spent.<br/>
+ * that carried 8-39 Mbps on another server the same minute. With nothing recent, what the line proved in the last hours (see
+ * FormatAttempts#getProvenLineKbps); with nothing at all, one crawl is cut on the format's need alone (see UNPROVEN_WINDOW_MS):
+ * 208073N7 #1, the first play in 24 min, one video chunk at 0.7 of 3.1 Mbps for 11.6 s, uncut. A line slow on every request has no such
+ * speed to go by (WE0VWJ64: a VPN's 0.8 Mbps under its 1080p's 1.3 Mbps), and one that slowed for good loses it to its own slow
+ * responses, which are told once the cuts are spent.<br/>
  * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED: a video's, and a live stream's whose segment asked for is 3 or more segments
  * before its head (see DefaultSabrChunkSource#newMediaChunk); never one at its head, which its server may hold. A live stream has no
  * session renewal (its cuts move it to its next host only), and one that plays at its head has no responses of its own to go by till
@@ -150,6 +152,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @VisibleForTesting
     static final long LINE_RECENT_MS = 10 * 60_000;
     /**
+     * With nothing that tells the line's speed, a video response that crawled (see CRAWL_NEEDED_PERCENT) this long is cut, once in
+     * CUTS_WINDOW_MS of the process: the line may be as slow as that, and then the next host's response says so (it's told, see #close)
+     */
+    @VisibleForTesting
+    static final long UNPROVEN_WINDOW_MS = 5_000;
+    /**
      * What a cut did of the stream's session (see FormatAttempts#onCrawlCut): asked for a new one, its next host having crawled too,
      * ended a response of the session before the one swapped in, or wasn't given one it asked for (one asked for lately or under way,
      * see SabrManifest#requestSessionRenewal)
@@ -215,6 +223,10 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      * the class's lock: each track's loads have a thread of their own.
      */
     private static final ArrayDeque<long[]> sLineResponses = new ArrayDeque<>();
+    /**
+     * When the last cut with nothing proven was (see UNPROVEN_WINDOW_MS), -1 for none
+     */
+    private static volatile long sUnprovenCutAt = -1;
     private final DataSource mUpstream;
     /**
      * Of this source's responses, the ones told (see #close): their bytes, and the time from their headers to their last byte
@@ -483,6 +495,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
             mIsLineProven = false;
         } else {
             mProvenKbps = getLineKbps(now);
+
+            // Nothing in the last minutes: what it did in the last hours (see the class's)
+            if (mProvenKbps <= 0) {
+                mProvenKbps = FormatAttempts.getProvenLineKbps();
+            }
+
             mIsLineProven = mProvenKbps > 0;
         }
     }
@@ -529,6 +547,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @VisibleForTesting
     static synchronized void resetLine() {
         sLineResponses.clear();
+        sUnprovenCutAt = -1;
     }
 
     /**
@@ -621,12 +640,16 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         long provenKbps = mProvenKbps;
 
         // Fast ones end before the window is over: nothing more is looked at till then
-        if (mAverageKbps <= 0 || provenKbps <= 0 || mFirstByteAt < 0 || now - mFirstByteAt < CRAWL_WINDOW_MS) {
+        if (mAverageKbps <= 0 || mFirstByteAt < 0 || now - mFirstByteAt < CRAWL_WINDOW_MS) {
             return false;
         }
 
         float speed = PlaybackSpeed.get();
         long neededKbps = Math.round(mAverageKbps * (speed > 0 ? speed : 1));
+
+        if (provenKbps <= 0) {
+            return isUnprovenCrawl(now, neededKbps);
+        }
 
         // The line's speed, not this source's own: only one the format plays at. A line that carries less on every request has no host
         // that does better (WE0VWJ64: 0.8 Mbps through a VPN, under its 1080p's 1.3 Mbps), and the stall's fixes lower the format.
@@ -650,6 +673,28 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         }
 
         return false;
+    }
+
+    /**
+     * Nothing tells the line's speed (see UNPROVEN_WINDOW_MS): slower than its format needs alone, over a longer window, and once
+     */
+    private boolean isUnprovenCrawl(long now, long neededKbps) {
+        if (now - mFirstByteAt < UNPROVEN_WINDOW_MS || !FormatAttempts.LOAD_VIDEO_CHUNK.equals(mLoad)
+                || sUnprovenCutAt >= 0 && now - sUnprovenCutAt < CUTS_WINDOW_MS) {
+            return false;
+        }
+
+        int from = getWindowStart(now, UNPROVEN_WINDOW_MS);
+        long kbps = getKbps(now, from);
+
+        if (!isUnderNeed(kbps, neededKbps) || getLongestGapMs(now, from) > MAX_WINDOW_GAP_MS) {
+            return false;
+        }
+
+        sUnprovenCutAt = now;
+        mCrawlKbps = kbps;
+        mIsTrickle = false;
+        return true;
     }
 
     /**
@@ -677,7 +722,11 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     }
 
     private static boolean isSlow(long kbps, long neededKbps, long provenKbps) {
-        return kbps >= 0 && kbps < MAX_CRAWL_KBPS && kbps * 100 < neededKbps * CRAWL_NEEDED_PERCENT && kbps * CRAWL_RATIO < provenKbps;
+        return isUnderNeed(kbps, neededKbps) && kbps * CRAWL_RATIO < provenKbps;
+    }
+
+    private static boolean isUnderNeed(long kbps, long neededKbps) {
+        return kbps >= 0 && kbps < MAX_CRAWL_KBPS && kbps * 100 < neededKbps * CRAWL_NEEDED_PERCENT;
     }
 
     /**

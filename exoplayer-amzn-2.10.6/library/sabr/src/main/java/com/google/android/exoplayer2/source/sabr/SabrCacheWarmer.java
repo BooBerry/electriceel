@@ -1,6 +1,7 @@
 package com.google.android.exoplayer2.source.sabr;
 
 import android.net.Uri;
+import android.os.Process;
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
@@ -67,12 +68,22 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
      */
     private static final int JUDGED_SEGMENTS = 3;
     private static final long CACHED_MS = 30_000;
-    private static final int THREADS = 80;
     /**
      * Blocks asked for at a time, of each server. Each takes its time however many are: the next 20 s were there in 6.8 s on average by
-     * 12 at a time, in 4.2 s by 32 and in 2.9 s by 64 (2026-12-23).
+     * 12 at a time, in 4.2 s by 32 and in 2.9 s by 64 (2026-12-23). FIX: half as many on a box of 4 cores or fewer, each a connection
+     * and a thread of its own: with 80 of them a 4K60 HDR start dropped 160 frames, 0 to 15 in ten starts of the same video on the same
+     * box without them (FBX0CWS2 #1), and with 49 another dropped 31 of its first 81 (10J0G11F #1).
      */
-    private static final int BLOCK_THREADS = 32;
+    private static final int BLOCK_THREADS = Runtime.getRuntime().availableProcessors() <= 4 ? 16 : 32;
+    /**
+     * Both servers' blocks, the direct URLs and the segments asked for without one
+     */
+    private static final int THREADS = 2 * BLOCK_THREADS + 16;
+    /**
+     * While they're held (see #holdFor), the blocks of the segments that begin this soon after the playback position are asked for all
+     * the same: the player may run out of them
+     */
+    private static final long NEEDED_US = 10_000_000;
     /**
      * After so many blocks in a row with no answer, a server isn't asked for them. Nor after so many it sent on to the other: it keeps
      * none of a video few people watched.
@@ -109,6 +120,10 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
      */
     private static final int MAX_MOVES = 3;
     private static final int MAX_LEAVES = 2;
+    /**
+     * See #holdFor
+     */
+    private static volatile long sHeldUntilMs;
     private static final Executor sExecutor = createExecutor();
     private static final ScheduledExecutorService sTimer = createTimer();
     private final DataSource.Factory dataSourceFactory;
@@ -136,6 +151,11 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
      * How much of the file's beginning is needed: its init segment, and the media after it for a start there (see #prepare)
      */
     private long headBytes;
+    /**
+     * The first block that isn't needed soon (see NEEDED_US): all are while it isn't known where the playback is
+     */
+    private int heldBlock = Integer.MAX_VALUE;
+    private boolean isResumePosted;
     /**
      * What was asked for last (see #warm)
      */
@@ -308,6 +328,15 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
     }
 
     /**
+     * FIX: the picture starts or catches up now: the blocks not needed soon wait till it does. A new connection's handshake each, they
+     * took the CPU from the decoder and the playback thread (FBX0CWS2 #1, #2: the decoder starved with 15 s buffered, the playback thread
+     * held for 380 ms).
+     */
+    static void holdFor(long ms) {
+        sHeldUntilMs = Math.max(sHeldUntilMs, SystemClock.elapsedRealtime() + ms);
+    }
+
+    /**
      * An answer came too slowly for the video (see SabrVodPrefetcher#isSlow), or is held
      */
     synchronized void onSlow() {
@@ -410,6 +439,14 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
         if (endIndex == firstIndex) {
             return;
         }
+
+        int neededIndex = firstIndex;
+
+        while (neededIndex < endIndex && index.timesUs[neededIndex] < playbackPositionUs + NEEDED_US) {
+            neededIndex++;
+        }
+
+        heldBlock = neededIndex > firstIndex ? toBlock(getEndOffset(index, neededIndex - 1) - 1) + 1 : toBlock(index.offsets[firstIndex]);
 
         for (Server server : servers) {
             server.dropOutside(index.offsets[firstIndex], getEndOffset(index, endIndex - 1)); // of before a seek
@@ -689,6 +726,7 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
 
         this.formatId = formatId;
         askForMore = null;
+        heldBlock = Integer.MAX_VALUE;
         headBytes = 0;
         unreadableOffset = -1;
         forgetServers();
@@ -740,6 +778,10 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
 
     private void startWorkers(SabrDirectUrls directUrls) {
         for (Server server : new ArrayList<>(servers)) {
+            if (isHeldBack(server, directUrls)) {
+                continue;
+            }
+
             // Not counting the ones that wait for an answer: it may take seconds, and be of before a seek
             while (server.workerCount < BLOCK_THREADS && server.startingCount < server.queue.size()) {
                 server.workerCount++;
@@ -749,13 +791,40 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
         }
     }
 
+    /**
+     * The server's next block isn't needed soon, nor are the ones after it, and the picture starts (see #holdFor): asked for after that
+     */
+    private boolean isHeldBack(Server server, SabrDirectUrls directUrls) {
+        Integer block = server.queue.peek();
+        long heldMs = sHeldUntilMs - SystemClock.elapsedRealtime();
+
+        if (block == null || block < heldBlock || heldMs <= 0) {
+            return false;
+        }
+
+        if (!isResumePosted) {
+            isResumePosted = true;
+            later(() -> {
+                synchronized (this) {
+                    isResumePosted = false;
+
+                    if (!isReleased) {
+                        startWorkers(directUrls);
+                    }
+                }
+            }, heldMs);
+        }
+
+        return true;
+    }
+
     private void askForBlocks(Server server, SabrDirectUrls directUrls) {
         for (boolean isStarting = true; ; isStarting = false) {
             Integer block;
 
             synchronized (this) {
                 server.startingCount -= isStarting ? 1 : 0;
-                block = isReleased || !servers.contains(server) ? null : server.queue.poll();
+                block = isReleased || !servers.contains(server) || isHeldBack(server, directUrls) ? null : server.queue.poll();
 
                 if (block == null) {
                     server.workerCount--;
@@ -763,8 +832,15 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
                 }
             }
 
+            SabrAheadLog.Requests log = SabrAheadLog.getWarmed();
+            log.onAsked(server.host);
             long startMs = SystemClock.elapsedRealtime();
             IOException error = askForByte(server, (long) block * BLOCK_BYTES);
+            log.onEnded(error == null, SystemClock.elapsedRealtime() - startMs);
+
+            if (error == null) {
+                log.onBytes(BLOCK_BYTES);
+            }
 
             if (isRefused(error)) {
                 directUrls.onRefused(server.directUrl); // it may wait for an answer: not with the lock the playback thread needs
@@ -955,16 +1031,21 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
 
         long startMs = SystemClock.elapsedRealtime();
         DataSource dataSource = dataSourceFactory.createDataSource();
+        SabrAheadLog.Requests log = SabrAheadLog.getWarmed();
+        log.onAsked(dataSpec.uri.getHost());
+        boolean isAnswered = false;
 
         try {
             dataSource.open(dataSpec);
             dataSource.read(new byte[1], 0, 1);
+            isAnswered = true;
             long waitMs = SystemClock.elapsedRealtime() - startMs;
             Log.d(TAG, "Segment " + (segmentIndex + 1) + " asked for once, answered in " + waitMs + " ms");
             onAnswer(waitMs, left.decrementAndGet() == 0);
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "Segment " + (segmentIndex + 1) + " asked for once: " + withHost(e, dataSpec.uri));
         } finally {
+            log.onEnded(isAnswered, SystemClock.elapsedRealtime() - startMs);
             close(dataSource);
         }
     }
@@ -1000,7 +1081,11 @@ final class SabrCacheWarmer implements SabrDirectSegment.Pieces {
     private static Executor createExecutor() {
         AtomicInteger count = new AtomicInteger();
         ThreadPoolExecutor executor = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), runnable -> {
-            Thread thread = new Thread(runnable, TAG + "-" + count.incrementAndGet());
+            Thread thread = new Thread(() -> {
+                // FIX: after the player's own threads: at theirs, they took the CPU a start needed (see BLOCK_THREADS)
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+                runnable.run();
+            }, TAG + "-" + count.incrementAndGet());
             thread.setDaemon(true);
             return thread;
         });

@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.PreviewPrograms;
@@ -13,10 +14,8 @@ import com.liskovsoft.leanbackassistant.channels.ChannelsProviderProgressTest.Fa
 import com.liskovsoft.leanbackassistant.media.CardProgress;
 import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -26,7 +25,6 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowPackageManager;
-import org.robolectric.util.ReflectionHelpers;
 
 import static org.junit.Assert.assertEquals;
 
@@ -44,11 +42,17 @@ public class HomeScreenProgressTest {
     @Before
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
-        setAndroidTVLauncher(true);
+        ShadowPackageManager packageManager = Shadows.shadowOf(mContext.getPackageManager());
         Robolectric.setupContentProvider(FakeTvProvider.class, TvContract.AUTHORITY);
 
+        // The system tells of it (see HomeScreenPlaylistsData#isSupported)
+        ProviderInfo tvProvider = new ProviderInfo();
+        tvProvider.packageName = "com.android.providers.tv";
+        tvProvider.name = "com.android.providers.tv.TvProvider";
+        tvProvider.authority = TvContract.AUTHORITY;
+        packageManager.addOrUpdateProvider(tvProvider);
+
         // The cards open the app's launcher activity
-        ShadowPackageManager packageManager = Shadows.shadowOf(mContext.getPackageManager());
         ComponentName launcher = new ComponentName(mContext, "com.example.Launcher");
         IntentFilter filter = new IntentFilter(Intent.ACTION_MAIN);
         filter.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -57,11 +61,6 @@ public class HomeScreenProgressTest {
 
         publish(VIDEO_ID);
         publish(OTHER_VIDEO_ID);
-    }
-
-    @After
-    public void tearDown() {
-        setAndroidTVLauncher(null); // checked again
     }
 
     /**
@@ -96,13 +95,6 @@ public class HomeScreenProgressTest {
 
         waitForBar(OTHER_VIDEO_ID, 60_000);
         assertEquals(0, getBar(VIDEO_ID));
-    }
-
-    /**
-     * One that has the channels (see HomeScreenPlaylistsData#isSupported)
-     */
-    private static void setAndroidTVLauncher(Boolean isAndroidTVLauncher) {
-        ReflectionHelpers.setStaticField(Helpers.class, "sIsAndroidTVLauncher", isAndroidTVLauncher);
     }
 
     private static Video video(String videoId) {

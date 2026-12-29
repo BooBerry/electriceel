@@ -136,7 +136,7 @@ public class ExoMediaSourceFactory {
     static {
         // The SABR init answer kept whole while new connections are slow: its connection is the first media chunk's then (see
         // AdaptiveReadTimeout#isConnectSlow)
-        SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isConnectSlow);
+        SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isInitReadToEnd);
         // Why a session a crawl cut asked for wasn't swapped in, told with that cut (see FormatAttempts#onSessionRenewalFailed): from
         // the thread its answer came on to the player's
         SabrManifest.setSessionRenewalListener(reason -> Utils.post(() -> FormatAttempts.onSessionRenewalFailed(reason)));
@@ -297,7 +297,11 @@ public class ExoMediaSourceFactory {
                 }
                 return dashSource;
             case C.TYPE_HLS:
-                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(uri);
+                // A refused segment or playlist (HTTP 401 or 403) isn't asked for again, as DASH's isn't: the default's three more tries
+                // held the start 3-6 s before the next client was asked
+                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory())
+                        .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
+                        .createMediaSource(uri);
                 if (mTrackErrorFixer != null) {
                     hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -305,6 +309,7 @@ public class ExoMediaSourceFactory {
             case C.TYPE_OTHER:
                 ExtractorMediaSource extractorSource = new ExtractorMediaSource.Factory(getMediaDataSourceFactory())
                         .setExtractorsFactory(new DefaultExtractorsFactory())
+                        .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy()) // as HLS's
                         .createMediaSource(uri);
                 if (mTrackErrorFixer != null) {
                     extractorSource.addEventListener(Utils.sHandler, mTrackErrorFixer);

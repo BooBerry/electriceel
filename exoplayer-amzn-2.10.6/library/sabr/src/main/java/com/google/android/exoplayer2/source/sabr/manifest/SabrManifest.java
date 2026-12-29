@@ -128,6 +128,10 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
      */
     private SabrCdnSelector cdnSelector;
     private volatile String videoPlaybackUstreamerConfig;
+    /**
+     * Decoded once for the session's requests (see getDecodedUstreamerConfig): each carries it. Null till the first one.
+     */
+    @Nullable private ByteString decodedUstreamerConfig;
     @Nullable private volatile SabrDirectUrls directUrls;
     private volatile String poToken;
     private final ClientInfo clientInfo;
@@ -857,6 +861,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         cdnSelector = new SabrCdnSelector(serverAbrStreamingUrl);
         movedBackHosts.clear();
         this.videoPlaybackUstreamerConfig = videoPlaybackUstreamerConfig;
+        decodedUstreamerConfig = null;
         this.poToken = poToken;
         String url = cdnSelector.getCurrentUrl();
 
@@ -874,6 +879,14 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         sessionRefreshStartMs = -1;
         isSessionRefreshFailed = false;
         Log.d(TAG, "New session swapped in: %s", url);
+    }
+
+    private synchronized ByteString getDecodedUstreamerConfig() {
+        if (decodedUstreamerConfig == null) {
+            decodedUstreamerConfig = ByteString.copyFrom(Base64.decode(videoPlaybackUstreamerConfig, Base64.URL_SAFE));
+        }
+
+        return decodedUstreamerConfig;
     }
 
     public ClientInfo getClientInfo() {
@@ -997,11 +1010,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
                 .addAllPreferredSubtitleFormatIds(getFormatSelector(C.TRACK_TYPE_TEXT).formatIds)
                 .addAllSelectedFormatIds(selectedFormats)
                 .addAllBufferedRanges(bufferRanges.first)
-                .setVideoPlaybackUstreamerConfig(
-                        ByteString.copyFrom(
-                                Base64.decode(videoPlaybackUstreamerConfig, Base64.URL_SAFE)
-                        )
-                )
+                .setVideoPlaybackUstreamerConfig(getDecodedUstreamerConfig())
                 .setStreamerContext(createStreamerContext(trackType))
                 .build();
 

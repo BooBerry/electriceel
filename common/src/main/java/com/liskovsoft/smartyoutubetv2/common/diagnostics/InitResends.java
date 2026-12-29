@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.upstream.Loader;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -62,6 +63,11 @@ public final class InitResends {
     public static final String REASON_NOT_FIRST = "not a start's or a seek's first request";
     private static final ArrayDeque<Resend> sResends = new ArrayDeque<>();
     private static final ArrayDeque<Note> sNotes = new ArrayDeque<>();
+    /**
+     * The request none of whose tries has been answered (see Resend#onSilent), since the player was prepared: null for none
+     */
+    @Nullable
+    private static Resend sSilent;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -123,12 +129,74 @@ public final class InitResends {
         }
 
         /**
+         * Its tries are all unanswered, a while after the last host was asked (see SabrInitRetryDataSource#awaitAnswer): the session's,
+         * not a server's (see #isSilent)
+         */
+        public void onSilent() {
+            synchronized (InitResends.class) {
+                sSilent = this;
+            }
+        }
+
+        /**
+         * One of its tries was answered, or it isn't waited for any more (see #onSilent)
+         */
+        public void onEnded() {
+            synchronized (InitResends.class) {
+                if (sSilent == this) {
+                    sSilent = null;
+                }
+            }
+        }
+
+        /**
          * Its first try answered before the one sent again, and its answer was the one read (see SabrInitRetryDataSource#open): the
          * server was slow, not stuck
          */
         public void onFirstAnswered() {
             isFirstAnsweredFirst = true;
         }
+    }
+
+    /**
+     * The player was prepared with a source: the requests of the one before are over
+     */
+    public static synchronized void onPrepare() {
+        sSilent = null;
+    }
+
+    /**
+     * A request of the load was answered: one before it that wasn't is over (see #isSilent)
+     */
+    public static synchronized void onAnswered(@Nullable Loader.Loadable loadable) {
+        if (sSilent != null && Helpers.equals(sSilent.load, Connections.describeLoad(loadable))) {
+            sSilent = null;
+        }
+    }
+
+    /**
+     * A request of the source playing goes unanswered by every server it was sent to: two hosts with nothing in common, their
+     * connections made, stay silent together, so it's the session's, and new formats are what ends it (see
+     * ErrorFixerController#onStartUnanswered)
+     */
+    public static synchronized boolean isSilent() {
+        return sSilent != null;
+    }
+
+    /**
+     * For its failure: the load, how long it has waited since its first try and where it was sent again, e.g. "video init chunk, 4100 ms,
+     * also on r5---sn-b.googlevideo.com". Null for none silent.
+     */
+    @Nullable
+    public static synchronized String describeSilent() {
+        Resend silent = sSilent;
+
+        if (silent == null) {
+            return null;
+        }
+
+        return silent.load + ", " + Math.max(0, sClock.now() - silent.sentMs) + " ms"
+                + (silent.nextHost != null ? ", also on " + silent.nextHost : "");
     }
 
     /**

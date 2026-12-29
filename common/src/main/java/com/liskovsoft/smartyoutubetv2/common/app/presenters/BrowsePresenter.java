@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.CardSelection;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
+import com.liskovsoft.smartyoutubetv2.common.misc.HomeFreshness;
 import com.liskovsoft.smartyoutubetv2.common.misc.HomeRowOrderer;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
@@ -169,6 +170,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     // (see onBlockedChannelsFound)
     private List<Video> mBlockedChannels;
     private long mLastUpdateTimeMs = -1;
+    // How long YouTube says Home keeps, of its last load (see refreshIfNeeded), 0 when it doesn't say
+    private volatile long mHomeMaxAgeMs;
+    // When the account last changed something (see ContentService#getLastChangeTimeMs) as the screen was left, and whether a dialog was
+    // opened over it then (see refreshIfNeeded)
+    private long mChangeTimeAtPauseMs;
+    private boolean mIsPausedForDialog;
+    // The account changed something while Home was away since it was loaded: it's loaded again the next time it's shown after the
+    // player or another screen (see refreshIfNeeded)
+    private boolean mIsChangeKept;
     // The cards of the grid of the section shown, all its pages (see updateVideoGrid), not the results of a search of it
     private WeakReference<VideoGroup> mGridGroup = new WeakReference<>(null);
     // The search of the section shown, History, Subscriptions, Watch later or My videos (see searchSection): the query whose results are
@@ -276,6 +286,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewPaused();
 
         mIsViewPaused = true;
+        mChangeTimeAtPauseMs = getContentService().getLastChangeTimeMs();
+        mIsPausedForDialog = AppDialogPresenter.instance(getContext()).isDialogShown();
 
         if (mHomeLoad != null) {
             mHomeLoad.onPaused();
@@ -309,8 +321,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         MediaServiceManager.instance().warmUpPlaybackIfExpired();
     }
 
+    /**
+     * Home is loaded again as it's shown once it's outdated (see HomeFreshness): older than YouTube says it keeps, or the account has
+     * changed something while it was away (a watch, a like, a subscription, a "Not interested"). A change made from a dialog over it
+     * waits for the next time it's shown after the player or another screen: loaded again as the dialog closes, it would leave the
+     * card the dialog was opened from for the top of Home (a "Not interested" after another while going down a row).<br/>
+     * Only what changed while it was away: the player's last report of the watch may come after Home is back, and would load it
+     * again the next time it's shown. A change is kept until Home is loaded: not loaded again as it's shown (youtube.com didn't
+     * answer), it is the next time.
+     */
     private void refreshIfNeeded() {
-        if (getView() == null || !isHomeSection() || mLastUpdateTimeMs == -1 || System.currentTimeMillis() - mLastUpdateTimeMs < 3 * 60 * 60 * 1_000) {
+        if (getView() == null || !isHomeSection()) {
+            return;
+        }
+
+        if (getContentService().getLastChangeTimeMs() > mChangeTimeAtPauseMs) {
+            mIsChangeKept = true;
+        }
+
+        if (!HomeFreshness.isOutdated(mLastUpdateTimeMs, mHomeMaxAgeMs, mIsChangeKept && !mIsPausedForDialog, System.currentTimeMillis())) {
             return;
         }
 
@@ -432,7 +461,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      * As YouTube sends them while that's YouTube's order and nothing is added.
      */
     private Observable<List<MediaGroup>> createHomeObserve() {
-        Observable<List<MediaGroup>> youTubeRows = getContentService().getHomeObserve();
+        // How long YouTube says they keep, of each load (see refreshIfNeeded)
+        Observable<List<MediaGroup>> youTubeRows = getContentService().getHomeObserve()
+                .doOnSubscribe(disposable -> mHomeMaxAgeMs = 0)
+                .doOnNext(groups -> {
+                    if (mHomeMaxAgeMs == 0) {
+                        mHomeMaxAgeMs = HomeFreshness.getMaxAgeMs(groups);
+                    }
+                });
         HomeRowsData homeRowsData = HomeRowsData.instance(getContext());
 
         return Observable.defer(() -> {
@@ -1708,6 +1744,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void updateRefreshTime() {
         mLastUpdateTimeMs = System.currentTimeMillis();
+        mIsChangeKept = false;
     }
 
     private void updateCurrentSection() {

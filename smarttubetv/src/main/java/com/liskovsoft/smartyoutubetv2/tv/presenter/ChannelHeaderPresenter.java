@@ -27,6 +27,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VoiceErrors;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
@@ -113,6 +114,9 @@ public class ChannelHeaderPresenter extends RowPresenter {
         });
         // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given
         searchBar.setPermissionListener(() -> MicPermission.run(context, searchBar::startRecognition));
+        // Why it failed, not only the bar's sound
+        searchBar.setRecognitionErrorListener(error -> VoiceErrors.report(context, error));
+        searchBar.setRecognizerCheck(() -> VoiceErrors.isRecognizerMissing(context));
         searchTextEditor.setSelectAllOnFocus(true); // Select all on focus (easy clear previous search)
         searchTextEditor.setOnFocusChangeListener((v, focused) -> {
             Log.d(TAG, "on search field focused");

@@ -40,6 +40,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * Times each video started, from the user's action to the video playing: when a frame is shown and the playback runs. Each start is
@@ -145,6 +147,11 @@ public final class VideoStarts {
     static final String STAGE_VIDEO_INIT_CHUNK = "video init chunk";
     static final String STAGE_AUDIO_INIT_CHUNK = "audio init chunk";
     static final String STAGE_LOADING_HELD = "loading held";
+    /**
+     * What an edge was made to cache, and the responses asked for ahead, beside the player's own requests (see AheadRequests)
+     */
+    static final String STAGE_CACHE_WARMER = "cache warmer";
+    static final String STAGE_ASKED_AHEAD = "asked ahead";
     /**
      * A new connection of the player, its detail the load that made it first, e.g. "video init chunk" (see Connections)
      */
@@ -393,6 +400,16 @@ public final class VideoStarts {
      */
     static final String STAGE_POSITION_MOVED = "position moved";
     /**
+     * A moment: the player ended or went idle before the start played, so it loads nothing more till it's sent elsewhere (see
+     * #onPlayerStopped)
+     */
+    static final String STAGE_PLAYER_STATE = "player state";
+    static final int MAX_PLAYER_STOPS = 5;
+    /**
+     * The playback thread stood still, its detail in what (see PlaybackThreadHolds#take)
+     */
+    static final String STAGE_PLAYBACK_THREAD = "playback thread held";
+    /**
      * Played this far or more from where its seek sent it, a start says so (see STAGE_POSITION_MOVED): a keyframe re-seek is a seek of
      * its own, a resume's catch-up starts at its position
      */
@@ -498,6 +515,11 @@ public final class VideoStarts {
     static LoadHoldSource sBackoffs = ServerBackoffs::take;
     @VisibleForTesting
     static LoadHoldSource sLiveHeadWaits = LiveHeadWaits::take;
+    /**
+     * The times the playback thread stood still (see PlaybackThreadHolds)
+     */
+    @VisibleForTesting
+    static LoadHoldSource sThreadHolds = PlaybackThreadHolds::take;
     @VisibleForTesting
     static LoadHoldSource sInitResends = InitResends::take;
     @VisibleForTesting
@@ -508,6 +530,15 @@ public final class VideoStarts {
     static LoadHoldSource sRendererWaits = RendererWaits::take;
     @VisibleForTesting
     static Recorder sRecorder = VideoStarts::save;
+    /**
+     * Draws the starts' graphs for the log (see #record), one at a time
+     */
+    private static final Executor sGraphExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "VideoStartGraph");
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.setDaemon(true);
+        return thread;
+    });
     @VisibleForTesting
     static FramesRecorder sFramesRecorder = VideoStarts::saveFrames;
     /**
@@ -831,6 +862,10 @@ public final class VideoStarts {
         @Nullable
         Boolean playWhenReady;
         int playPauses;
+        /**
+         * Its STAGE_PLAYER_STATE rows, MAX_PLAYER_STOPS at most
+         */
+        int playerStops;
         /**
          * Since its screen has been behind another (see #onViewPaused), -1 when it isn't
          */
@@ -2794,6 +2829,27 @@ public final class VideoStarts {
     }
 
     /**
+     * The player has nothing more to do where it is, before the start played: a moment, e.g. "ended at 3:10.1 of 3:10.2". A4XC89JA
+     * OQgUvDIu1Q4: a live start joined 95 ms before its window's end stood still for 11.7 s with no load running, till the user pressed
+     * play, and nothing said that the player had ended there.
+     *
+     * @param isEnded it played to its end, false for idle (stopped, or an error)
+     * @param durationMs of what it plays, 0 or less for not known
+     */
+    public static void onPlayerStopped(boolean isEnded, long positionMs, long durationMs) {
+        Timer timer = getTimer();
+
+        if (timer == null || timer.prepareMs < 0 || timer.playingMs >= 0 || timer.playerStops >= MAX_PLAYER_STOPS) {
+            return;
+        }
+
+        timer.playerStops++;
+        String state = (isEnded ? "ended at " : "idle at ") + formatPositionTenths(Math.max(0, positionMs));
+        long now = sClock.now();
+        addToBuffering(timer, STAGE_PLAYER_STATE, durationMs > 0 ? state + " of " + formatPositionTenths(durationMs) : state, now, now);
+    }
+
+    /**
      * The player is ready and plays
      *
      * @param hasSurface the video is shown: with none, no frame is
@@ -3114,7 +3170,8 @@ public final class VideoStarts {
     }
 
     private static void record(VideoStart start) {
-        logGraph(StartGraphText.render(start));
+        // FIX: off the main thread: drawn there as the video begins to play, it held it for 368 ms, frames dropped with it (66RYAMN4 #1)
+        sGraphExecutor.execute(() -> logGraph(StartGraphText.render(start)));
         sRecorder.record(start);
 
         if (sListener != null) {
@@ -3382,10 +3439,14 @@ public final class VideoStarts {
             // A new connection to the server, and each request's wait for the answer: without a long one, a slow segment is slow to
             // come
             result.addAll(sConnections.take(timer.prepareMs, endMs));
+            // What's asked for beside them: it takes the same line and CPU
+            result.addAll(AheadRequests.take(timer.prepareMs, endMs));
             // A wait asked for by the server and not waited: what's asked for in it may be answered late
             result.addAll(sBackoffs.take(timer.prepareMs, endMs));
             // A live stream at its head: the next segment wasn't there yet, and its request waits
             result.addAll(sLiveHeadWaits.take(timer.prepareMs, endMs));
+            // The player's own thread stood still: nothing is asked for, read or seeked meanwhile
+            result.addAll(sThreadHolds.take(timer.prepareMs, endMs));
             // An init or a request after a seek sent again: its first try's wait, and where the second went
             result.addAll(sInitResends.take(timer.prepareMs, endMs));
             // Whether the server took the poToken: past its grace period, it sends no media with one it hasn't
@@ -3675,6 +3736,7 @@ public final class VideoStarts {
         sConnections = Connections::take;
         sBackoffs = ServerBackoffs::take;
         sLiveHeadWaits = LiveHeadWaits::take;
+        sThreadHolds = PlaybackThreadHolds::take;
         sInitResends = InitResends::take;
         sProtection = ProtectionStatuses::take;
         sLoadErrors = LoadErrors::take;

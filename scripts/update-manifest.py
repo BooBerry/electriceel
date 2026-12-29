@@ -5,7 +5,8 @@ The checker (SharedModules/appupdatechecker2, AppVersionChecker.triggerFromJson)
 raw.githubusercontent.com on master (common/src/st<flavor>/res/values/update_urls.xml), then:
   - offers an update only when the newest entry's versionName is higher than the installed one; versionCode
     is only passed on, so versions may share one (the script writes build.gradle's versionCode as is);
-  - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, trying its URLs in order:
+  - downloads the APK listed for the first of the device's ABIs that has one (downloadUrlList_<abi>; up to 32.99.2 only its primary
+    ABI is looked up, so each ABI needs its own), else downloadUrlList, trying its URLs in order:
     GitHub's, then the same asset through our Cloudflare Worker (opentofu cloudflare, worker/github-proxy.js), for when GitHub
     can't be reached (5VMCHHND #1-#2: the manifest read from raw.githubusercontent.com in China, the APK from github.com timed
     out twice). The Worker adds that twin to the manifest it serves itself, but not to GitHub's;
@@ -36,8 +37,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REPO = "cygnusx-1-org/electriceel"
 # The Worker that serves the release assets for clients that can't reach GitHub (see the docstring)
 PROXY = "https://updates.electric-eel.org"
-# The ABIs uploaded to each release; the first 32-bit one is the fallback for every other device
-ABIS = ["arm64-v8a", "armeabi-v7a"]
+# The ABIs uploaded to each release (scripts/release-github.sh), and the one of them for every other device
+ABIS = ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"]
 FALLBACK_ABI = "armeabi-v7a"
 VERSION_TAG = re.compile(r"^\d+(\.\d+)*$")
 CHANGELOG_OVERRIDE = os.path.join(ROOT, "changelog_override.txt")
