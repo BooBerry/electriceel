@@ -5,7 +5,6 @@ import android.app.Application;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -17,36 +16,42 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Global search is off till Electric Eel has a bridge of its own: SmartTube's isn't installed on the devices it's for either (#268)
+ * Electric Eel's own bridge (#86): each device is offered the one that takes the place of its YouTube app
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class BridgePresenterTest {
-    @Before
-    public void setUp() {
-        setDevice(true);
-    }
-
     @After
     public void tearDown() {
-        setDevice(null);
+        setDevice(null, null);
     }
 
     @Test
-    public void noBridgeIsInstalled() {
+    public void anAndroidTVGetsItsBridge() {
+        setDevice(true, false);
         Application app = RuntimeEnvironment.getApplication();
-        assertTrue(Helpers.isAndroidTVLauncher(app));
-        assertTrue(Helpers.isAmazonFireTVDevice());
 
-        assertFalse(ATVBridgePresenter.instance(app).checkLauncher());
+        assertTrue(ATVBridgePresenter.instance(app).checkLauncher());
         assertFalse(AmazonBridgePresenter.instance(app).checkLauncher());
     }
 
     /**
-     * @param isSupported one a bridge is for, null to look at the device again
+     * With an Android TV launcher installed too (e.g. Projectivy)
      */
-    private static void setDevice(Boolean isSupported) {
-        ReflectionHelpers.setStaticField(Helpers.class, "sIsAndroidTVLauncher", isSupported);
-        ReflectionHelpers.setStaticField(Helpers.class, "sIsAmazonFireTVDevice", isSupported);
+    @Test
+    public void aFireTVGetsAmazonsOnly() {
+        setDevice(true, true);
+        Application app = RuntimeEnvironment.getApplication();
+
+        assertFalse(ATVBridgePresenter.instance(app).checkLauncher());
+        assertTrue(AmazonBridgePresenter.instance(app).checkLauncher());
+    }
+
+    /**
+     * Null to look at the device again
+     */
+    private static void setDevice(Boolean isAndroidTVLauncher, Boolean isFireTV) {
+        ReflectionHelpers.setStaticField(Helpers.class, "sIsAndroidTVLauncher", isAndroidTVLauncher);
+        ReflectionHelpers.setStaticField(Helpers.class, "sIsAmazonFireTVDevice", isFireTV);
     }
 }

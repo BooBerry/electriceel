@@ -13,6 +13,7 @@ import com.liskovsoft.appupdatechecker2.InstallSpace;
 import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -163,6 +164,12 @@ public final class UpdateErrors {
             for (UpdateCheckException.Try aTry : error.getTries()) {
                 JSONObject item = new JSONObject();
                 item.put("url", Scrubber.scrub(aTry.url));
+
+                // The server a redirect led to, which answered or failed: the error's text names the URL's
+                if (aTry.host != null && !aTry.host.equalsIgnoreCase(ErrorMessages.hostOf(aTry.url))) {
+                    item.put("host", Scrubber.scrub(aTry.host));
+                }
+
                 item.put("ms", aTry.durationMs);
 
                 if (aTry.httpCode >= 0) {

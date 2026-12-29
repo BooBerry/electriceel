@@ -1390,7 +1390,13 @@
     <string name="player_time_stretching_desc">Zadržava prirodan glas pri promjeni brzine. Na nekim uređajima može znatno smanjiti performanse.</string>
     <string name="queue_respects_playback_mode">Red čekanja poštuje način reprodukcije</string>
     <string name="ignore_short_segments">Zanemari kratke segmente</string>
+    <string name="settings_bridge">Most</string>
     <string name="install_bridge">Instaliraj ATV/Amazon most</string>
+    <string name="bridge_built_in_title">YouTube je ugrađen u ovaj uređaj</string>
+    <string name="bridge_built_in_desc">Android ne dopušta da druga aplikacija zauzme mjesto YouTubea na ovom uređaju, pa se most ne može instalirati. Za slanje videozapisa s telefona uparite ga pod Udaljeno upravljanje. Da bi tipka YouTube na daljinskom upravljaču otvarala ovu aplikaciju, upotrijebite aplikaciju za preslikavanje tipki kao što su tvQuickActions ili Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Paket %s nije moguće deinstalirati</string>
+    <string name="bridge_download_failed">Most nije moguće preuzeti</string>
+    <string name="bridge_no_launcher">Most se ne može instalirati: na ovom uređaju nije pronađen podržani Android TV pokretač</string>
     <string name="fix_empty_subs_and_channels">Ispravi prazne Pretplate i Kanale</string>
     <string name="local_backup_not_supported">Automatska sigurnosna kopija na Android TV 11+ nije podržana zbog ograničenja sustava. Umjesto toga koristite GDrive.</string>
     <string name="rounded_card_corners">Zaobljeni kutovi kartica</string>

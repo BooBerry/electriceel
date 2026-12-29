@@ -1307,7 +1307,13 @@
   <string name="player_time_stretching_desc">Manté la veu natural en canviar la velocitat. Pot reduir considerablement el rendiment en alguns dispositius.</string>
   <string name="queue_respects_playback_mode">La cua respecta el mode de reproducció</string>
   <string name="ignore_short_segments">Ignora els segments curts</string>
+  <string name="settings_bridge">Pont</string>
   <string name="install_bridge">Instal·la el pont ATV/Amazon</string>
+  <string name="bridge_built_in_title">YouTube està integrat en aquest dispositiu</string>
+  <string name="bridge_built_in_desc">Android no permet que una altra aplicació ocupi el lloc de YouTube en aquest dispositiu, així que el pont no es pot instal·lar. Per enviar vídeos des d\'un telèfon, vincula\'l a Control remot. Perquè el botó de YouTube del comandament obri aquesta aplicació, fes servir una aplicació per reassignar botons com tvQuickActions o Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">No s\'ha pogut desinstal·lar el paquet %s</string>
+  <string name="bridge_download_failed">No s\'ha pogut baixar el pont</string>
+  <string name="bridge_no_launcher">El pont no es pot instal·lar: no s\'ha trobat cap llançador d\'Android TV compatible en aquest dispositiu</string>
   <string name="fix_empty_subs_and_channels">Corregeix les subscripcions i els canals buits</string>
   <string name="local_backup_not_supported">La còpia de seguretat automàtica a Android TV 11+ no és compatible a causa de les restriccions del sistema. Feu servir GDrive.</string>
   <string name="rounded_card_corners">Cantonades arrodonides de les targetes</string>

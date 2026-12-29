@@ -1356,7 +1356,13 @@
     <string name="premium_users_only">Лише для користувачів Premium. Виправлення неповного списку форматів відео</string>
     <string name="playback_buffering_fix">Виправлення буферизації відтворення</string>
     <string name="oculus_quest_fix">Виправлення для Oculus Quest</string>
+    <string name="settings_bridge">Міст</string>
     <string name="install_bridge">Встановити міст ATV/Amazon</string>
+    <string name="bridge_built_in_title">YouTube вбудовано в цей пристрій</string>
+    <string name="bridge_built_in_desc">Android не дозволяє іншому застосунку зайняти місце YouTube на цьому пристрої, тому міст не можна встановити. Щоб надсилати відео з телефона, під\'єднайте його в розділі «Дистанційне керування». Щоб кнопка YouTube на пульті відкривала цей застосунок, скористайтеся застосунком для перепризначення кнопок, наприклад tvQuickActions або Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Не вдалося видалити пакет %s</string>
+    <string name="bridge_download_failed">Не вдалося завантажити міст</string>
+    <string name="bridge_no_launcher">Міст не можна встановити: на цьому пристрої не знайдено підтримуваний лаунчер Android TV</string>
     <string name="fix_empty_subs_and_channels">Виправити порожні Підписки та Канали</string>
     <plurals name="hours">
         <item quantity="one">%s година</item>

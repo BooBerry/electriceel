@@ -1300,7 +1300,13 @@
   <string name="player_time_stretching_desc">Jaga suara tetap terdengar alami saat mengubah kecepatan. Mungkin akan berat di beberapa perangkat.</string>
   <string name="queue_respects_playback_mode">Sesuaikan antrean dengan mode pemutaran</string>
   <string name="ignore_short_segments">Abaikan segmen pendek</string>
+  <string name="settings_bridge">Bridge</string>
   <string name="install_bridge">Instal bridge ATV/Amazon</string>
+  <string name="bridge_built_in_title">YouTube sudah tertanam di perangkat ini</string>
+  <string name="bridge_built_in_desc">Android tidak mengizinkan aplikasi lain menggantikan YouTube di perangkat ini, jadi bridge tidak dapat dipasang. Untuk mengirim video dari ponsel, sambungkan ponsel di Remot kontrol. Agar tombol YouTube pada remote membuka aplikasi ini, gunakan aplikasi pemetaan ulang tombol seperti tvQuickActions atau Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Paket %s tidak dapat dicopot</string>
+  <string name="bridge_download_failed">Bridge tidak dapat diunduh</string>
+  <string name="bridge_no_launcher">Bridge tidak dapat dipasang: launcher Android TV yang didukung tidak ditemukan di perangkat ini</string>
   <string name="fix_empty_subs_and_channels">Perbaiki Subscription dan Channel yang kosong</string>
   <string name="local_backup_not_supported">Pencadangan otomatis di Android TV 11+ tidak didukung karena pembatasan sistem. Gunakan Google Drive.</string>
   <string name="rounded_card_corners">Kartu rounded corner</string>

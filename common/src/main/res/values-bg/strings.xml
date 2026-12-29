@@ -1309,7 +1309,13 @@
   <string name="player_time_stretching_desc">Запазва естествен глас при промяна на скоростта. Може значително да намали производителността на някои устройства.</string>
   <string name="queue_respects_playback_mode">Опашката спазва режима на възпроизвеждане</string>
   <string name="ignore_short_segments">Игнориране на къси сегменти</string>
+  <string name="settings_bridge">Мост</string>
   <string name="install_bridge">Инсталиране на ATV/Amazon bridge</string>
+  <string name="bridge_built_in_title">YouTube е вграден в това устройство</string>
+  <string name="bridge_built_in_desc">Android не позволява друго приложение да заеме мястото на YouTube на това устройство, затова мостът не може да бъде инсталиран. За да изпращате видеоклипове от телефон, сдвоете го в „Дистанционно управление“. За да отваря бутонът YouTube на дистанционното това приложение, използвайте приложение за пренастройване на бутони като tvQuickActions или Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">Пакетът %s не можа да бъде деинсталиран</string>
+  <string name="bridge_download_failed">Мостът не можа да бъде изтеглен</string>
+  <string name="bridge_no_launcher">Мостът не може да бъде инсталиран: на това устройство не е намерен поддържан лаунчер за Android TV</string>
   <string name="fix_empty_subs_and_channels">Поправка на празни Абонаменти и Канали</string>
   <string name="local_backup_not_supported">Автоматичното резервно копие на Android TV 11+ не се поддържа поради системни ограничения. Използвайте GDrive.</string>
   <string name="rounded_card_corners">Закръглени ъгли на картите</string>

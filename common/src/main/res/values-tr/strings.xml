@@ -1333,7 +1333,13 @@
         <item quantity="one">%s yorum</item>
         <item quantity="other">%s yorum</item>
     </plurals>
+    <string name="settings_bridge">Köprü</string>
     <string name="install_bridge">ATV/Amazon köprüsünü yükle</string>
+    <string name="bridge_built_in_title">YouTube bu cihaza yerleşik olarak gelir</string>
+    <string name="bridge_built_in_desc">Android bu cihazda başka bir uygulamanın YouTube\'un yerini almasına izin vermez, bu yüzden köprü yüklenemez. Bir telefondan video göndermek için telefonu Uzaktan kontrol bölümünde eşleyin. Kumandadaki YouTube düğmesinin bu uygulamayı açması için tvQuickActions veya Button Mapper gibi bir düğme atama uygulaması kullanın.</string>
+    <string name="bridge_cannot_uninstall">%s paketi kaldırılamadı</string>
+    <string name="bridge_download_failed">Köprü indirilemedi</string>
+    <string name="bridge_no_launcher">Köprü yüklenemez: bu cihazda desteklenen bir Android TV başlatıcısı bulunamadı</string>
     <string name="fix_empty_subs_and_channels">Boş Abonelikleri ve Kanalları düzelt</string>
     <plurals name="hours">
         <item quantity="one">%s saat</item>

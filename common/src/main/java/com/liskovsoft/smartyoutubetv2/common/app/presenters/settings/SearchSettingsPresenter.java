@@ -2,15 +2,12 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
 
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.ATVBridgePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AmazonBridgePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -84,25 +81,12 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
                 mSearchData.isSearchHistoryDisabled()));
 
         // Was in About
-        if (ATVBridgePresenter.IS_GLOBAL_SEARCH_ENABLED) {
-            OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search), option -> startBridgePresenter());
-            globalSearch.setMenu(true);
-            options.add(globalSearch);
-        }
+        OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search),
+                option -> BridgeSettingsPresenter.instance(getContext()).installBridge());
+        globalSearch.setMenu(true);
+        options.add(globalSearch);
 
         rows.appendToggleCategory(getContext().getString(R.string.settings_general), options);
-    }
-
-    private void startBridgePresenter() {
-        MessageHelpers.showLongMessage(getContext(), R.string.enable_voice_search_desc);
-
-        ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
-        atvPresenter.runBridgeInstaller(true);
-        atvPresenter.unhold();
-
-        AmazonBridgePresenter amazonPresenter = AmazonBridgePresenter.instance(getContext());
-        amazonPresenter.runBridgeInstaller(true);
-        amazonPresenter.unhold();
     }
 
     /**

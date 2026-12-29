@@ -1367,7 +1367,13 @@
     <string name="player_time_stretching_desc">รักษาเสียงพูดให้เป็นธรรมชาติเมื่อเปลี่ยนความเร็ว อาจลดประสิทธิภาพลงอย่างมากในบางอุปกรณ์</string>
     <string name="queue_respects_playback_mode">คิวทำตามโหมดการเล่น</string>
     <string name="ignore_short_segments">ไม่สนใจช่วงสั้นๆ</string>
+    <string name="settings_bridge">บริดจ์</string>
     <string name="install_bridge">ติดตั้งบริดจ์ ATV/Amazon</string>
+    <string name="bridge_built_in_title">YouTube ติดตั้งมากับอุปกรณ์นี้</string>
+    <string name="bridge_built_in_desc">Android ไม่อนุญาตให้แอปอื่นแทนที่ YouTube บนอุปกรณ์นี้ จึงติดตั้งบริดจ์ไม่ได้ หากต้องการส่งวิดีโอจากโทรศัพท์ ให้จับคู่โทรศัพท์ในการควบคุมระยะไกล หากต้องการให้ปุ่ม YouTube บนรีโมตเปิดแอปนี้ ให้ใช้แอปกำหนดปุ่มใหม่ เช่น tvQuickActions หรือ Button Mapper</string>
+    <string name="bridge_cannot_uninstall">ไม่สามารถถอนการติดตั้งแพ็กเกจ %s ได้</string>
+    <string name="bridge_download_failed">ไม่สามารถดาวน์โหลดบริดจ์ได้</string>
+    <string name="bridge_no_launcher">ติดตั้งบริดจ์ไม่ได้: ไม่พบตัวเปิดแอป Android TV ที่รองรับบนอุปกรณ์นี้</string>
     <string name="fix_empty_subs_and_channels">แก้ไขการสมัครสมาชิกและช่องที่ว่างเปล่า</string>
     <string name="local_backup_not_supported">ไม่รองรับการสำรองข้อมูลอัตโนมัติบน Android TV 11+ เนื่องจากข้อจำกัดของระบบ ให้ใช้ GDrive แทน</string>
     <string name="rounded_card_corners">มุมการ์ดมน</string>

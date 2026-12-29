@@ -1309,7 +1309,13 @@
     <string name="player_time_stretching_desc">Beholder en naturlig stemme når hastigheten endres. Kan redusere ytelsen betydelig på enkelte enheter.</string>
     <string name="queue_respects_playback_mode">Køen følger avspillingsmodus</string>
     <string name="ignore_short_segments">Ignorer korte segmenter</string>
+    <string name="settings_bridge">Bro</string>
     <string name="install_bridge">Installer ATV/Amazon-bro</string>
+    <string name="bridge_built_in_title">YouTube er innebygd i denne enheten</string>
+    <string name="bridge_built_in_desc">Android lar ikke en annen app ta YouTubes plass på denne enheten, så broen kan ikke installeres. For å sende videoer fra en telefon, par den under Fjernkontroll. For at YouTube-knappen på fjernkontrollen skal åpne denne appen, bruk en app for omtilordning av knapper, som tvQuickActions eller Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Pakken %s kunne ikke avinstalleres</string>
+    <string name="bridge_download_failed">Broen kunne ikke lastes ned</string>
+    <string name="bridge_no_launcher">Broen kan ikke installeres: fant ikke noe støttet Android TV-startprogram på denne enheten</string>
     <string name="fix_empty_subs_and_channels">Fiks tomme Abonnementer og Kanaler</string>
     <string name="local_backup_not_supported">Automatisk sikkerhetskopiering på Android TV 11+ støttes ikke på grunn av systembegrensninger. Bruk GDrive i stedet.</string>
     <string name="rounded_card_corners">Avrundede korthjørner</string>

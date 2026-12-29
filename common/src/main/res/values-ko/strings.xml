@@ -1300,7 +1300,13 @@
   <string name="player_time_stretching_desc">속도를 변경할 때 음성을 자연스럽게 유지합니다. 일부 기기에서는 성능이 크게 저하될 수 있습니다.</string>
   <string name="queue_respects_playback_mode">대기열에 재생 모드 적용</string>
   <string name="ignore_short_segments">짧은 구간 무시</string>
+  <string name="settings_bridge">브리지</string>
   <string name="install_bridge">ATV/Amazon 브리지 설치</string>
+  <string name="bridge_built_in_title">이 기기에는 YouTube가 내장되어 있습니다</string>
+  <string name="bridge_built_in_desc">이 기기에서는 Android가 다른 앱이 YouTube를 대신하도록 허용하지 않으므로 브리지를 설치할 수 없습니다. 휴대전화에서 동영상을 보내려면 원격 제어에서 휴대전화를 페어링하세요. 리모컨의 YouTube 버튼으로 이 앱을 열려면 tvQuickActions나 Button Mapper 같은 버튼 재지정 앱을 사용하세요.</string>
+  <string name="bridge_cannot_uninstall">%s 패키지를 제거할 수 없습니다</string>
+  <string name="bridge_download_failed">브리지를 다운로드할 수 없습니다</string>
+  <string name="bridge_no_launcher">브리지를 설치할 수 없습니다: 이 기기에서 지원되는 Android TV 런처를 찾을 수 없습니다</string>
   <string name="fix_empty_subs_and_channels">비어 있는 구독 및 채널 문제 해결</string>
   <string name="local_backup_not_supported">시스템 제한으로 인해 Android TV 11 이상에서는 자동 백업이 지원되지 않습니다. 대신 GDrive를 사용하세요.</string>
   <string name="rounded_card_corners">카드 모서리 둥글게</string>

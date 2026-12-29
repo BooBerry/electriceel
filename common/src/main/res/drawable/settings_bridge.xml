@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A suspension bridge: two towers, the deck and the cables. White like the other settings icons.
+     The viewport is cropped to the icon so it fills the card like the other settings icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <group
+        android:translateX="-2"
+        android:translateY="-2">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M6,4h2v11h8V4h2v11h4v2h-4v3h-2v-3H8v3H6v-3H2v-2h4z" />
+        <path
+            android:pathData="M1,12.8Q5.5,11 7,5Q12,17 17,5Q18.5,11 23,12.8"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="1.5" />
+    </group>
+</vector>

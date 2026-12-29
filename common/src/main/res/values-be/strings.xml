@@ -780,6 +780,8 @@
     <string name="finish_on_disconnect">Закрываць праграму пасля адключэння тэлефона/планшэта</string>
     <string name="update_error">Памылка абнаўлення</string>
     <string name="update_try_again_later">паспрабуйце пазней</string>
+    <string name="update_not_enough_space">Мала месца для абнаўлення: вольна %1$s, трэба каля %2$s. Вызваліце месца і паспрабуйце зноў.</string>
+    <string name="update_downloading">Загрузка абнаўлення…</string>
     <string name="hide_shorts_from_search">Хаваць Shorts з вынікаў пошуку</string>
     <string name="hide_shorts_history">Хаваць гісторыю Shorts</string>
     <string name="hide_shorts_from_sports">Хаваць Shorts у раздзеле «Спорт»</string>
@@ -1332,7 +1334,13 @@
     <string name="player_time_stretching_desc">Захоўвае натуральнасць голасу пры змяненні хуткасці. На некаторых прыладах можа істотна знізіць прадукцыйнасць.</string>
     <string name="queue_respects_playback_mode">Чарга ўлічвае рэжым прайгравання</string>
     <string name="ignore_short_segments">Ігнараваць кароткія сегменты</string>
+    <string name="settings_bridge">Мост</string>
     <string name="install_bridge">Усталяваць мост ATV/Amazon</string>
+    <string name="bridge_built_in_title">YouTube убудаваны ў гэтую прыладу</string>
+    <string name="bridge_built_in_desc">Android не дазваляе іншай праграме заняць месца YouTube на гэтай прыладзе, таму мост нельга ўсталяваць. Каб адпраўляць відэа з тэлефона, падключыце яго ў раздзеле «Аддаленае кіраванне». Каб кнопка YouTube на пульце адкрывала гэтую праграму, выкарыстоўвайце праграму для перапрызначэння кнопак, напрыклад tvQuickActions або Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Не ўдалося выдаліць пакет %s</string>
+    <string name="bridge_download_failed">Не ўдалося загрузіць мост</string>
+    <string name="bridge_no_launcher">Мост нельга ўсталяваць: на гэтай прыладзе не знойдзена праграма запуску Android TV, якая падтрымліваецца</string>
     <string name="fix_empty_subs_and_channels">Выправіць пустыя падпіскі і каналы</string>
     <string name="local_backup_not_supported">Аўтаматычнае рэзервовае капіраванне на Android TV 11+ не падтрымліваецца з-за сістэмных абмежаванняў. Замест гэтага выкарыстоўвайце GDrive.</string>
     <string name="rounded_card_corners">Закругленне вуглоў картак</string>

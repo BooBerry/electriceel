@@ -1318,7 +1318,13 @@
     <string name="player_time_stretching_desc">Чува природан глас при промени брзине. Може значајно смањити перформансе на неким уређајима.</string>
     <string name="queue_respects_playback_mode">Ред чекања поштује режим репродукције</string>
     <string name="ignore_short_segments">Игнориши кратке сегменте</string>
+    <string name="settings_bridge">Мост</string>
     <string name="install_bridge">Инсталирај ATV/Amazon мост</string>
+    <string name="bridge_built_in_title">YouTube је уграђен у овај уређај</string>
+    <string name="bridge_built_in_desc">Android не дозвољава да друга апликација заузме место YouTube-а на овом уређају, па мост не може да се инсталира. Да бисте слали видео снимке са телефона, упарите га у одељку Даљински управљач. Да би дугме YouTube на даљинском управљачу отварало ову апликацију, користите апликацију за преусмеравање дугмади као што су tvQuickActions или Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Пакет %s није могао да се деинсталира</string>
+    <string name="bridge_download_failed">Мост није могао да се преузме</string>
+    <string name="bridge_no_launcher">Мост не може да се инсталира: на овом уређају није пронађен подржани Android TV покретач</string>
     <string name="fix_empty_subs_and_channels">Поправи празне Претплате и Канале</string>
     <string name="local_backup_not_supported">Аутоматска резервна копија на Android TV 11+ није подржана због системских ограничења. Користите GDrive.</string>
     <string name="rounded_card_corners">Заобљени углови картица</string>
