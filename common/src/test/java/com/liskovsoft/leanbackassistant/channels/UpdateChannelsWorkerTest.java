@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
 import android.app.Application;
 import android.content.Intent;
+import android.content.pm.ProviderInfo;
 import android.content.res.Configuration;
 import android.media.tv.TvContract;
 import android.os.Looper;
@@ -20,7 +21,6 @@ import androidx.work.impl.WorkManagerImpl;
 import com.liskovsoft.leanbackassistant.channels.ChannelsProviderProgressTest.FakeTvProvider;
 import com.liskovsoft.leanbackassistant.media.AccountChannels;
 import com.liskovsoft.leanbackassistant.media.ClipService;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
 import org.junit.After;
@@ -73,11 +73,18 @@ public class UpdateChannelsWorkerTest {
     @Before
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
-        ReflectionHelpers.setStaticField(Helpers.class, "sIsAndroidTVLauncher", true);
         RxJavaPlugins.setIoSchedulerHandler(scheduler -> Schedulers.trampoline());
 
         // Its row fails before its videos are asked for: no request is made
         Robolectric.setupContentProvider(FakeTvProvider.class, TvContract.AUTHORITY).mIsFailing = true;
+
+        // The system tells of it (see HomeScreenPlaylistsData#isSupported)
+        ProviderInfo tvProvider = new ProviderInfo();
+        tvProvider.packageName = "com.android.providers.tv";
+        tvProvider.name = "com.android.providers.tv.TvProvider";
+        tvProvider.authority = TvContract.AUTHORITY;
+        Shadows.shadowOf(mContext.getPackageManager()).addOrUpdateProvider(tvProvider);
+
         ClipService.setChannelsSource(() -> {
             mUpdates++;
             return mAccounts;
@@ -93,7 +100,6 @@ public class UpdateChannelsWorkerTest {
 
     @After
     public void tearDown() {
-        ReflectionHelpers.setStaticField(Helpers.class, "sIsAndroidTVLauncher", null); // checked again
         RxJavaPlugins.setIoSchedulerHandler(null);
         ClipService.setChannelsSource(null);
         GlobalPreferences.instance(mContext).setChannelsServiceEnabled(true);
