@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -70,8 +71,10 @@ public abstract class BasePlayerController implements PlayerEventListener {
             return; // shorts overzoom fix
         }
         getPlayer().setZoomPercents(Math.round(totalZoom));
-        getPlayer().setVideoGravity(settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft() ?
-                Gravity.END | Gravity.CENTER_VERTICAL : Gravity.START | Gravity.CENTER_VERTICAL);
+        // Beside the dialog: at the end of the screen, but for the comments, on the side chosen for them. Start or end, not left or
+        // right: the subtitles are placed by it too (see SurfacePlaybackFragment#scaleSubtitles).
+        boolean isDialogAtStart = settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft() != Utils.isAppRtl();
+        getPlayer().setVideoGravity((isDialogAtStart ? Gravity.END : Gravity.START) | Gravity.CENTER_VERTICAL);
     };
     private final Runnable mFitVideoFinish = () -> {
         if (getPlayer() == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {

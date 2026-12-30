@@ -38,7 +38,8 @@
                 android:layout_marginEnd="@dimen/lb_preference_decor_title_margin_end"
                 android:fontFamily="sans-serif"
                 android:textStyle="bold"
-                android:gravity="center_vertical"
+                android:gravity="start|center_vertical"
+                android:textAlignment="viewStart"
                 android:textSize="@dimen/lb_preference_decor_title_text_size"
                 android:textColor="?android:attr/textColorPrimary"
 
@@ -56,6 +57,7 @@
                 android:layout_marginEnd="@dimen/lb_preference_decor_title_margin_end"
                 android:layout_marginBottom="@dimen/lb_preference_decor_title_margin_bottom"
                 android:fontFamily="sans-serif"
+                android:textAlignment="viewStart"
                 android:textSize="@dimen/decor_subtitle_text_size"
                 android:textColor="?android:attr/textColorSecondary"
                 android:singleLine="true"

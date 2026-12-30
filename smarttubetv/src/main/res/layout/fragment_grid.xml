@@ -28,6 +28,7 @@
             android:id="@+id/grid_message"
             android:layout_width="match_parent"
             android:layout_height="?attr/browseRowsMarginTop"
+            android:textAlignment="viewStart"
             android:layout_marginEnd="?attr/browseRowsMarginStart"
             android:paddingStart="?attr/browsePaddingStart"
             android:paddingEnd="?attr/browsePaddingEnd"

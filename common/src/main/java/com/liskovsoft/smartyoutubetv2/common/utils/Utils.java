@@ -39,6 +39,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
@@ -105,6 +106,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -619,10 +621,19 @@ public class Utils {
     }
 
     /**
+     * The app's language is written from right to left (e.g. Arabic, Hebrew): its screens are mirrored
+     */
+    public static boolean isAppRtl() {
+        return TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
+    }
+
+    /**
+     * Not in a right-to-left language: its letters aren't slanted by custom, and the slant is cut off at the right edge, where its lines
+     * start<br/>
      * NOTE: Android 5.1: Italic cause crashes with Arabic fonts
      */
     public static CharSequence italic(CharSequence string) {
-        if (Build.VERSION.SDK_INT <= 22) {
+        if (Build.VERSION.SDK_INT <= 22 || isAppRtl()) {
             return string;
         }
 

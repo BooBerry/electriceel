@@ -150,6 +150,8 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
         mTextView.setMaxLines(1);
+        // As wide as its text: one line that may scroll is laid out far wider, and in a right-to-left language its text is at the far end
+        mTextView.setHorizontallyScrolling(false);
         mTextView.setMaxWidth(Integer.MAX_VALUE);
         mTextView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         mTextView.setEllipsize(TruncateAt.END);
@@ -268,10 +270,27 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
         }
 
         // The first letter where the still text has it, not where the scrolling one would have it from the view's edge
-        float stillX = getCompoundPaddingLeft() + layout.getPrimaryHorizontal(0);
+        float stillX = getCompoundPaddingLeft() + layout.getPrimaryHorizontal(0) - getStillScroll(layout);
         float scrollX = mTextView.getCompoundPaddingLeft() + textLayout.getPrimaryHorizontal(0)
                 - (scrollRtl ? mTextView.getMeasuredWidth() - getWidth() : 0);
         mStartShift = stillX - scrollX;
+    }
+
+    /**
+     * A single line may be laid out far wider than the view, its text at either end of it: the view is scrolled to the text before it's
+     * drawn (see TextView#bringTextIntoView), which is after the layout
+     */
+    private int getStillScroll(Layout layout) {
+        int space = getWidth() - getCompoundPaddingLeft() - getCompoundPaddingRight();
+
+        if (layout.getWidth() <= space) {
+            return 0;
+        }
+
+        float left = layout.getLineLeft(0);
+        float right = layout.getLineRight(0);
+
+        return left > layout.getWidth() - right ? (int) Math.ceil(right) - space : (int) Math.floor(left);
     }
 
     @Override
@@ -279,11 +298,20 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
         if (isStaticMode()) {
             // When text width is smaller than view width, do not scroll
             super.onDraw(canvas);
-        } else if (mScrollRtl) {
+            return;
+        }
+
+        int save = canvas.save();
+        // The scrolling text is placed in the view, not in the layout of the still one (see getStillScroll)
+        canvas.translate(getScrollX(), 0f);
+
+        if (mScrollRtl) {
             onDrawRTL(canvas);
         } else {
             onDrawLTR(canvas);
         }
+
+        canvas.restoreToCount(save);
     }
 
     private void onDrawLTR(Canvas canvas) {

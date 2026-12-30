@@ -118,6 +118,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * device's own engine): no telling which, so that one isn't read anymore.
      */
     static final String PLAYER_ENGINE_DATA = "player_engine_data";
+    /**
+     * The chat, then the comments, put on the right by the user. {@link #VIDEO_PLAYER_TWEAKS_DATA} has only the left, and not chosen isn't
+     * the right in a right-to-left language (see {@link #isChatPlacedLeft()}). Not in there: its next fields are SmartTube's.
+     */
+    static final String PLAYER_PLACES_DATA = "player_places_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -170,6 +175,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAvcOverVp9Preferred;
     private boolean mIsChatPlacedLeft;
     private boolean mIsCommentsPlacedLeft;
+    private boolean mIsChatPlacedRight;
+    private boolean mIsCommentsPlacedRight;
     private boolean mIsRealChannelIconEnabled;
     private float mPixelRatio;
     private boolean mIsQualityInfoBitrateEnabled;
@@ -611,21 +618,30 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * The left of the screen, in every language. Till a side is chosen, it's the one opposite the video's title: the right, the left in a
+     * right-to-left language.
+     */
     public boolean isChatPlacedLeft() {
-        return mIsChatPlacedLeft;
+        return mIsChatPlacedLeft || (!mIsChatPlacedRight && Utils.isAppRtl());
     }
 
     public void setChatPlacedLeft(boolean left) {
         mIsChatPlacedLeft = left;
+        mIsChatPlacedRight = !left;
         persistData();
     }
 
+    /**
+     * As {@link #isChatPlacedLeft()}
+     */
     public boolean isCommentsPlacedLeft() {
-        return mIsCommentsPlacedLeft;
+        return mIsCommentsPlacedLeft || (!mIsCommentsPlacedRight && Utils.isAppRtl());
     }
 
     public void setCommentsPlacedLeft(boolean left) {
         mIsCommentsPlacedLeft = left;
+        mIsCommentsPlacedRight = !left;
         persistData();
     }
 
@@ -1149,6 +1165,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
+
+        String[] places = Helpers.splitData(mPrefs.getProfileData(PLAYER_PLACES_DATA));
+        mIsChatPlacedRight = Helpers.parseBoolean(places, 0, false);
+        mIsCommentsPlacedRight = Helpers.parseBoolean(places, 1, false);
+
         // Before anything is saved (addNewDefaultButtons): saving saves it too
         restorePlayerButtonsOrder();
 
@@ -1184,6 +1205,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
+        mPrefs.setProfileData(PLAYER_PLACES_DATA, Helpers.mergeData(mIsChatPlacedRight, mIsCommentsPlacedRight));
     }
 
     private void updateDefaultValues() {
@@ -1239,7 +1261,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
+                || keys.contains(PLAYER_PLACES_DATA)) {
             onProfileChanged();
         }
     }

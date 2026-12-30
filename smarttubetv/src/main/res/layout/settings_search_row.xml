@@ -14,6 +14,7 @@
         android:id="@+id/settings_search_row_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:textColor="@color/white"
         android:textSize="17sp" />
 
@@ -21,6 +22,7 @@
         android:id="@+id/settings_search_row_where"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:textColor="@color/white_50"
         android:textSize="14sp" />
 </LinearLayout>

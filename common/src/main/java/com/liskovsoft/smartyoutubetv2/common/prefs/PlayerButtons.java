@@ -33,7 +33,8 @@ public final class PlayerButtons {
     public static final int CLASSIC_TOP_ROW = 0;
     public static final int CLASSIC_BOTTOM_ROW = 1;
     /**
-     * The modern player's start pill: avatar, description, timestamps, video links, subscription, auto-play, next frame
+     * The modern player's start pill: avatar, description, timestamps, video links, subscription, auto-play, next frame. At the
+     * right in a right-to-left language, where the two sides are mirrored (see {@link Row#getTitleResId}).
      */
     public static final int MODERN_LEFT = 0;
     /**
@@ -41,7 +42,7 @@ public final class PlayerButtons {
      */
     public static final int MODERN_SOCIAL = 1;
     /**
-     * The modern player's end pill: everything else
+     * The modern player's end pill: everything else. At the left in a right-to-left language.
      */
     public static final int MODERN_RIGHT = 2;
 
@@ -49,7 +50,7 @@ public final class PlayerButtons {
      * Buttons of a row of a player, in their default order
      */
     public static final class Row {
-        public final int titleResId;
+        private final int titleResId;
         public final List<Long> buttons;
 
         private Row(int titleResId, long... buttons) {
@@ -61,6 +62,21 @@ public final class PlayerButtons {
             }
 
             this.buttons = Collections.unmodifiableList(list);
+        }
+
+        /**
+         * The row's name in the settings: the side it's shown on, the other one in a right-to-left language
+         */
+        public int getTitleResId(boolean isRtl) {
+            if (isRtl && titleResId == R.string.player_buttons_left) {
+                return R.string.player_buttons_right;
+            }
+
+            if (isRtl && titleResId == R.string.player_buttons_right) {
+                return R.string.player_buttons_left;
+            }
+
+            return titleResId;
         }
     }
 
