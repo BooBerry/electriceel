@@ -113,6 +113,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mSeekUiHideTimeoutMs;
     private int mMinVideoHeight;
     private int mAutoCodecOrder;
+    private boolean mIsAutoUnread;
     private int mAutoHdrCodecOrder;
     private int mAutoMaxSize;
     private boolean mIsSeekConfirmPauseEnabled;
@@ -325,6 +326,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAutoCodecOrder(int order) {
+        readAutoAgain();
         mAutoCodecOrder = order;
         persistAuto();
     }
@@ -338,6 +340,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAutoHdrCodecOrder(int order) {
+        readAutoAgain();
         mAutoHdrCodecOrder = order;
         persistAuto();
     }
@@ -350,28 +353,46 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAutoMaxSize(int size) {
+        readAutoAgain();
         mAutoMaxSize = size;
         persistAuto();
     }
 
     private void persistAuto() {
+        mIsAutoUnread = false;
         mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder, mAutoHdrCodecOrder));
     }
 
     /**
      * FIX (fork): the codec order was the index 67 of VIDEO_PLAYER_DATA, the next one SmartTube adds. Read from there once: its own field
-     * has it from then on, the default too.
+     * has it from then on, the default too. Not saved when either is there and can't be read: the defaults would replace the user's.
      */
-    private void restoreAuto(String[] split) {
-        String[] auto = Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA));
+    private void restoreAuto() {
+        String data = mPrefs.getProfileDataIfReadable(AUTO_MAX_SIZE_DATA);
+        String[] auto = Helpers.splitData(data);
+        mIsAutoUnread = data == null;
         mAutoMaxSize = Helpers.parseInt(auto, 0, AutoQuality.MAX_SIZE_DISPLAY);
         mAutoCodecOrder = Helpers.parseInt(auto, 1, -1);
         mAutoHdrCodecOrder = Helpers.parseInt(auto, 2, AutoQuality.HDR_ORDER_SAME);
 
         if (mAutoCodecOrder == -1) {
-            int order = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
+            String playerData = mPrefs.getProfileDataIfReadable(VIDEO_PLAYER_DATA);
+            int order = Helpers.parseInt(Helpers.splitData(playerData), 67, AutoQuality.ORDER_AV1_VP9_AVC);
             mAutoCodecOrder = order == AutoQuality.ORDER_VP9_AV1_AVC || order == AutoQuality.ORDER_AVC_FIRST ? order : AutoQuality.ORDER_AV1_VP9_AVC;
-            persistAuto();
+            mIsAutoUnread |= playerData == null;
+
+            if (!mIsAutoUnread) {
+                persistAuto();
+            }
+        }
+    }
+
+    /**
+     * Before one of them is changed: they're saved together, the others would be saved as the defaults
+     */
+    private void readAutoAgain() {
+        if (mIsAutoUnread) {
+            restoreAuto();
         }
     }
 
@@ -1417,7 +1438,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
-        restoreAuto(split);
+        restoreAuto();
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);

@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -12,7 +13,11 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.io.File;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The Auto preset's codec order: moved out of the player's string, where SmartTube's next setting goes to its index
@@ -85,6 +90,48 @@ public class PlayerDataAutoCodecOrderTest {
         assertEquals(AutoQuality.ORDER_VP9_AV1_AVC, data.getAutoHdrCodecOrder());
         assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoCodecOrder());
         assertEquals(3840, data.getAutoMaxSize());
+    }
+
+    /**
+     * There, but couldn't be read (e.g. too many files open): the defaults aren't saved over it, nor with the next change
+     */
+    @Test
+    public void unreadableOnesAreKept() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) new String[67]));
+        String saved = Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC);
+
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+        File temp = getPrefs().getDataFile("anonymous_" + PlayerData.AUTO_MAX_SIZE_DATA + ".tmp");
+        assertTrue(!temp.exists() || temp.delete());
+        data.onProfileChanged();
+        SharedPreferencesBase.awaitWrites();
+        // What a save that can't replace it leaves
+        assertFalse(temp.exists());
+
+        TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+        data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+
+        assertEquals(Helpers.mergeData(1920, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
+                getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+    }
+
+    @Test
+    public void theOldOneUnreadable_isTakenOverLater() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        getPrefs().setProfileData(PlayerData.AUTO_MAX_SIZE_DATA, Helpers.mergeData(3840));
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.VIDEO_PLAYER_DATA);
+
+        data.onProfileChanged();
+        assertEquals(Helpers.mergeData(3840), getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+
+        String[] player = new String[68];
+        player[67] = String.valueOf(AutoQuality.ORDER_AVC_FIRST);
+        TestAccounts.makeReadable(getPrefs(), PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) player));
+        data.onProfileChanged();
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
     }
 
     private void setPlayersIndex67(int value) {

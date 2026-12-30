@@ -1,6 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.sharedutils.helpers.FileHelpers;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
+
+import java.io.File;
+
+import static org.junit.Assert.assertTrue;
 
 /**
  * Signed in accounts for the settings each account has its own of: only the name (its profile) matters
@@ -16,6 +22,13 @@ final class TestAccounts {
      * AppPrefs outlives the test, so do the saved values: the shared ones and the ones of each account the tests use
      */
     static void clearSaved(AppPrefs prefs, String key) {
+        File unreadable = prefs.getDataFile("anonymous_" + key);
+
+        // Left by a test that failed (see makeUnreadable)
+        if (unreadable.isDirectory()) {
+            assertTrue(unreadable.delete());
+        }
+
         prefs.setData(key, "");
         prefs.setData("anonymous_" + key, "");
         prefs.setData(FIRST.getName() + "_" + key, "");
@@ -30,6 +43,27 @@ final class TestAccounts {
         for (String key : AppPrefs.getProfileKeys()) {
             clearSaved(prefs, key);
         }
+    }
+
+    /**
+     * None's setting there, but not to be read: a directory in its file's place, which root can't read either
+     */
+    static void makeUnreadable(AppPrefs prefs, String key) {
+        SharedPreferencesBase.awaitWrites();
+        File file = prefs.getDataFile("anonymous_" + key);
+        assertTrue(!file.exists() || file.delete());
+        assertTrue(file.mkdirs());
+    }
+
+    /**
+     * To be read again, as it was saved
+     */
+    static void makeReadable(AppPrefs prefs, String key, String data) {
+        SharedPreferencesBase.awaitWrites();
+        File file = prefs.getDataFile("anonymous_" + key);
+        assertTrue(file.delete());
+        // Not setData: the same as it saved last isn't written again
+        FileHelpers.stringToFileAtomic(data, file);
     }
 
     static Account named(String name) {

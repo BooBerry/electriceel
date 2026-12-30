@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
 import android.text.TextUtils;
@@ -1419,10 +1418,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * The buttons were saved by this app before LIVE_BUTTON_DATA: it always saved SHORTS_POSITION_DATA, upstream's never does
+     * The buttons were saved by this app before LIVE_BUTTON_DATA: it always saved SHORTS_POSITION_DATA, upstream's never does.
+     * FIX (fork): not when it's there and can't be read: the buttons moved already were moved again. Nor when the buttons can't be.
      */
     private boolean isOldLiveButton() {
-        return TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) && !TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA));
+        String liveButton = mPrefs.getProfileDataIfReadable(LIVE_BUTTON_DATA);
+
+        return liveButton != null && liveButton.isEmpty() && !TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA))
+                && mPrefs.getProfileDataIfReadable(VIDEO_PLAYER_TWEAKS_DATA) != null
+                && mPrefs.getProfileDataIfReadable(PLAYER_BUTTONS2_DATA) != null
+                && mPrefs.getProfileDataIfReadable(PLAYER_BUTTONS_ORDER_DATA) != null;
     }
 
     private void persistLiveButton() {

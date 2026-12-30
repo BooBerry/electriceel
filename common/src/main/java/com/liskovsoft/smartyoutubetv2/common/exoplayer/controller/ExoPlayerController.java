@@ -2588,8 +2588,6 @@ public class ExoPlayerController implements Player.EventListener {
             // Attempt to read from field 'java.util.TreeMap$Node java.util.TreeMap$Node.left' on a null object reference
             //mTrackSelectorManager.fixTracksSelection();
         }
-
-        updateAudioKeepAlive();
     }
 
     private void updateAudioKeepAlive() {

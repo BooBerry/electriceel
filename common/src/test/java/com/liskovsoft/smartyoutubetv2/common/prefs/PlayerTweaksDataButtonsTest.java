@@ -499,6 +499,49 @@ public class PlayerTweaksDataButtonsTest {
         }
     }
 
+    /**
+     * Moved already, but that couldn't be read (e.g. too many files open): not moved again, Hype isn't taken for the stream type
+     */
+    @Test
+    public void unreadableMovedButtonsAreNotMovedAgain() {
+        for (long button : new long[] {PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE, PlayerTweaksData.PLAYER_BUTTON_HYPE}) {
+            clearSaved();
+            saveButtons(OLD_BUTTONS);
+            getData().setPlayerButtonEnabled(button);
+            restart();
+            String buttons = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+
+            TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.LIVE_BUTTON_DATA);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData();
+            TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.LIVE_BUTTON_DATA, "false");
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertEquals(buttons, getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+            assertTrue(getData().isPlayerButtonEnabled(button));
+        }
+    }
+
+    /**
+     * The old buttons couldn't be read: moved once they can be, the defaults aren't in their place
+     */
+    @Test
+    public void unreadableOldButtonsAreMovedLater() {
+        saveButtons(OLD_BUTTONS);
+        getData();
+        restart();
+        getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, "false");
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+        getData();
+        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA)));
+
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(1 | 3 << 3));
+        PlayerTweaksData.resetInstanceForTesting();
+        assertButtons(true, true);
+    }
+
     private static void assertButtons(boolean isLive, boolean isStreamType) {
         assertEquals(isLive, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
         assertEquals(isStreamType, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));

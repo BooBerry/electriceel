@@ -670,6 +670,25 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     /**
+     * FIX (fork): for what's moved once from old settings: null when they're there and can't be read, empty when nothing is saved
+     */
+    @Nullable
+    String getProfileDataIfReadable(String key) {
+        String data = getProfileData(key);
+
+        if (data != null) {
+            return data;
+        }
+
+        try {
+            data = readProfileData(key);
+            return data != null ? data : "";
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /**
      * @param data the account's own, the shared ones are taken when it has none (see getProfileData)
      */
     private String withSharedData(String key, String profileKey, @Nullable String data) throws IOException {
