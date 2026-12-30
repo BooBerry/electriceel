@@ -14,6 +14,10 @@ public class SearchData implements ProfileChangeListener {
     public static final int SPEECH_RECOGNIZER_INTENT = 1;
     public static final int SPEECH_RECOGNIZER_GOTEV = 2;
     static final String SEARCH_DATA = "search_data";
+    /**
+     * See #isSectionSearchEnabled. Electric Eel's: kept apart from {@link #SEARCH_DATA}, where SmartTube adds its own.
+     */
+    static final String SECTION_SEARCH_DATA = "section_search_data";
     @SuppressLint("StaticFieldLeak")
     private static SearchData sInstance;
     private final AppPrefs mAppPrefs;
@@ -29,6 +33,7 @@ public class SearchData implements ProfileChangeListener {
     private boolean mIsPopularSearchesDisabled;
     private boolean mIsKeyboardFixEnabled;
     private boolean mIsTypingCorrectionDisabled;
+    private boolean mIsSectionSearchEnabled;
 
     private SearchData(Context context) {
         mAppPrefs = AppPrefs.instance(context);
@@ -153,6 +158,19 @@ public class SearchData implements ProfileChangeListener {
     }
 
     /**
+     * The search button, box and mic search inside History, Subscriptions, Watch later and My videos while one of them is shown (see
+     * BrowsePresenter.isSearchedFromTop). Off: YouTube, as on the other pages. Their cards' menu searches them either way.
+     */
+    public boolean isSectionSearchEnabled() {
+        return mIsSectionSearchEnabled;
+    }
+
+    public void setSectionSearchEnabled(boolean enabled) {
+        mIsSectionSearchEnabled = enabled;
+        persistData();
+    }
+
+    /**
      * The account (or the per account switch) has changed, the values are the new account's
      */
     @Override
@@ -162,7 +180,7 @@ public class SearchData implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(SEARCH_DATA)) {
+        if (keys.contains(SEARCH_DATA) || keys.contains(SECTION_SEARCH_DATA)) {
             onProfileChanged();
         }
     }
@@ -199,6 +217,7 @@ public class SearchData implements ProfileChangeListener {
         mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false);
         mIsKeyboardFixEnabled = Helpers.parseBoolean(split, 10, false);
         mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 11, true);
+        mIsSectionSearchEnabled = Helpers.parseBoolean(Helpers.splitData(mAppPrefs.getProfileData(SECTION_SEARCH_DATA)), 0, true);
     }
 
     private void persistData() {
@@ -207,5 +226,6 @@ public class SearchData implements ProfileChangeListener {
                         mIsKeyboardAutoShowEnabled, mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType,
                         mIsTrendingSearchesEnabled, mIsSearchHistoryDisabled, mIsPopularSearchesDisabled,
                         mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled));
+        mAppPrefs.setProfileData(SECTION_SEARCH_DATA, Helpers.mergeData(mIsSectionSearchEnabled));
     }
 }

@@ -74,7 +74,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             MembersData.class.getSimpleName(),
             OldVideosData.class.getSimpleName(), DurationData.class.getSimpleName(), ViewsData.class.getSimpleName(),
             AiSListFilterData.class.getSimpleName(), SponsorBlockData.SPONSOR_BLOCK_DATA,
-            HideContentData.HIDE_CONTENT_DATA, DeArrowData.class.getSimpleName(), SearchData.SEARCH_DATA,
+            HideContentData.HIDE_CONTENT_DATA, DeArrowData.class.getSimpleName(), SearchData.SEARCH_DATA, SearchData.SECTION_SEARCH_DATA,
             DuplicatesData.class.getSimpleName(), CensoredWordsData.class.getSimpleName(), SentenceSubtitlesData.class.getSimpleName(),
             SecondSubtitlesData.class.getSimpleName(),
             CaptionStylesData.class.getSimpleName(), ChannelGroupFilterData.class.getSimpleName(),

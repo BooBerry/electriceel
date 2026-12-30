@@ -49,6 +49,11 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
         //        option -> mSearchData.disablePopularSearches(option.isSelected()),
         //        mSearchData.isPopularSearchesDisabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.section_search),
+                getContext().getString(R.string.section_search_desc),
+                option -> mSearchData.setSectionSearchEnabled(option.isSelected()),
+                mSearchData.isSectionSearchEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.search_background_playback),
                 option -> mSearchData.setTempBackgroundModeEnabled(option.isSelected()),
                 mSearchData.isTempBackgroundModeEnabled()));

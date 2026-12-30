@@ -169,7 +169,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
      * The search button of the title searches the page shown, as the search box of the modern skins does (see
      * ModernBrowseFragment.showSearchKeyboard): inside History, Subscriptions, Watch later or My videos (see
      * BrowsePresenter.searchSection), the Channels page's channels by name while its filter field is shown (see
-     * MultiVideoGridFragment.setChannelsFilter). YouTube otherwise, as the remote's search button always does.
+     * MultiVideoGridFragment.setChannelsFilter). YouTube otherwise, or with the setting off (see
+     * BrowsePresenter.isSearchedFromTop), as the remote's search button always does.
      */
     private void onSearchClicked() {
         Fragment fragment = mSectionFragmentFactory != null ? mSectionFragmentFactory.getCurrentFragment() : null;
@@ -187,7 +188,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         BrowseSection section = mBrowsePresenter.getCurrentSection();
         int sectionId = section != null ? section.getId() : -1;
 
-        if (mBrowsePresenter.isSearchable(sectionId)) {
+        if (mBrowsePresenter.isSearchedFromTop(sectionId)) {
             // The query of the results shown, to change it
             SimpleEditDialog.showSearch(getContext(), getString(BrowsePresenter.getSectionSearchName(sectionId)),
                     mBrowsePresenter.getSectionSearchQuery(), query -> {

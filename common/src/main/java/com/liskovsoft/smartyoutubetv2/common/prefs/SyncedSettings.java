@@ -372,6 +372,9 @@ public final class SyncedSettings {
         add("search.historyDisabled", 8, Type.BOOL, "Search history off");
         add("search.popularSearchesDisabled", 9, Type.BOOL, "Popular searches off");
         add("search.typingCorrectionDisabled", 11, Type.BOOL, "Typing correction off");
+        // Electric Eel's
+        section("Search", SearchData.SECTION_SEARCH_DATA, true);
+        add("search.sectionSearch", 0, Type.BOOL, "Search inside the page shown");
 
         section("Sidebar", AppPrefs.SIDEBAR_DATA, true);
         add("sidebar.pinnedItems", 0, Type.RAW, "Sections and pinned items");

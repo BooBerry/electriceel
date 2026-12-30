@@ -75,6 +75,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -1396,6 +1397,13 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public boolean isSearchable(int sectionId) {
         return (sectionId == MediaGroup.TYPE_HISTORY || sectionId == MediaGroup.TYPE_SUBSCRIPTIONS
                 || sectionId == MediaGroup.TYPE_WATCH_LATER || sectionId == MediaGroup.TYPE_MY_VIDEOS) && getSignInService().isSigned();
+    }
+
+    /**
+     * The search button, box and mic search inside the section while it's shown, not YouTube: it can be searched, and the setting is on
+     */
+    public boolean isSearchedFromTop(int sectionId) {
+        return isSearchable(sectionId) && SearchData.instance(getContext()).isSectionSearchEnabled();
     }
 
     /**

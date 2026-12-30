@@ -524,10 +524,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
     /**
      * History, Subscriptions, Watch later or My videos is shown and can be searched: the mic and the box search inside it, not YouTube
-     * (see BrowsePresenter.searchSection)
+     * (see BrowsePresenter.searchSection), unless the setting is off
      */
     private boolean isSectionSearch() {
-        return mPresenter.isSearchable(mSectionId);
+        return mPresenter.isSearchedFromTop(mSectionId);
     }
 
     /**
