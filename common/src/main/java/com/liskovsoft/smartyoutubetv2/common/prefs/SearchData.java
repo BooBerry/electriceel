@@ -34,6 +34,11 @@ public class SearchData implements ProfileChangeListener {
     private boolean mIsKeyboardFixEnabled;
     private boolean mIsTypingCorrectionDisabled;
     private boolean mIsSectionSearchEnabled;
+    /**
+     * FIX (fork): it's there and couldn't be read: not saved till it is, unless it was changed meanwhile (see persistSectionSearch)
+     */
+    private boolean mIsSectionSearchUnread;
+    private boolean mIsSectionSearchEdited;
 
     private SearchData(Context context) {
         mAppPrefs = AppPrefs.instance(context);
@@ -167,7 +172,8 @@ public class SearchData implements ProfileChangeListener {
 
     public void setSectionSearchEnabled(boolean enabled) {
         mIsSectionSearchEnabled = enabled;
-        persistData();
+        mIsSectionSearchEdited = true;
+        persistSectionSearch(); // not the others, which may not have been read
     }
 
     /**
@@ -175,13 +181,30 @@ public class SearchData implements ProfileChangeListener {
      */
     @Override
     public void onProfileChanged() {
+        mIsSectionSearchEdited = false; // the other account's
         restoreData();
+    }
+
+    /**
+     * FIX (fork): the same account's: what was changed while it couldn't be read stays
+     */
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreData();
+        persistPendingData();
+    }
+
+    @Override
+    public void persistPendingData() {
+        if (mIsSectionSearchEdited) {
+            persistSectionSearch();
+        }
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(SEARCH_DATA) || keys.contains(SECTION_SEARCH_DATA)) {
-            onProfileChanged();
+            onProfileSelectedAgain();
         }
     }
 
@@ -189,7 +212,10 @@ public class SearchData implements ProfileChangeListener {
      * The next instance reads the saved values again
      */
     static void resetInstanceForTesting() {
-        sInstance = null;
+        if (sInstance != null) {
+            sInstance.mAppPrefs.removeListener(sInstance);
+            sInstance = null;
+        }
     }
 
     private void restoreData() {
@@ -217,7 +243,30 @@ public class SearchData implements ProfileChangeListener {
         mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false);
         mIsKeyboardFixEnabled = Helpers.parseBoolean(split, 10, false);
         mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 11, true);
-        mIsSectionSearchEnabled = Helpers.parseBoolean(Helpers.splitData(mAppPrefs.getProfileData(SECTION_SEARCH_DATA)), 0, true);
+        restoreSectionSearch();
+    }
+
+    private void restoreSectionSearch() {
+        String data = mAppPrefs.getProfileDataIfReadable(SECTION_SEARCH_DATA);
+        mIsSectionSearchUnread = data == null;
+
+        if (!mIsSectionSearchEdited) {
+            mIsSectionSearchEnabled = Helpers.parseBoolean(Helpers.splitData(data), 0, true);
+        }
+    }
+
+    /**
+     * Read again first when it couldn't be
+     */
+    private void persistSectionSearch() {
+        if (mIsSectionSearchUnread) {
+            restoreSectionSearch();
+        }
+
+        if (!mIsSectionSearchUnread) {
+            mAppPrefs.setProfileData(SECTION_SEARCH_DATA, Helpers.mergeData(mIsSectionSearchEnabled));
+            mIsSectionSearchEdited = false;
+        }
     }
 
     private void persistData() {
@@ -226,6 +275,6 @@ public class SearchData implements ProfileChangeListener {
                         mIsKeyboardAutoShowEnabled, mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType,
                         mIsTrendingSearchesEnabled, mIsSearchHistoryDisabled, mIsPopularSearchesDisabled,
                         mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled));
-        mAppPrefs.setProfileData(SECTION_SEARCH_DATA, Helpers.mergeData(mIsSectionSearchEnabled));
+        persistSectionSearch();
     }
 }

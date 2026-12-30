@@ -95,6 +95,73 @@ public class SectionSearchSettingTest {
         assertEquals(12, Helpers.splitData(getPrefs().getProfileData(SearchData.SEARCH_DATA)).length);
     }
 
+    /**
+     * Not read at the start: another search setting saved doesn't turn it on again, nor off a default one
+     */
+    @Test
+    public void unreadable_anotherSettingSavedDoesntChangeIt() {
+        AppPrefs prefs = getPrefs();
+
+        for (boolean isEnabled : new boolean[] {false, true}) {
+            startUnreadable();
+            getData().setPopularSearchesDisabled(isEnabled);
+            TestAccounts.assertNotSaved(prefs, SearchData.SECTION_SEARCH_DATA);
+            TestAccounts.makeReadable(prefs, SearchData.SECTION_SEARCH_DATA, Helpers.mergeData(isEnabled));
+            getData().setPopularSearchesDisabled(!isEnabled);
+            assertEquals(isEnabled, getData().isSectionSearchEnabled());
+            assertRestarted(isEnabled);
+        }
+    }
+
+    /**
+     * Changed while it can't be read: kept over a sync and the account picked again, saved once it can be. Not another account's.
+     */
+    @Test
+    public void unreadable_changeIsKept() {
+        AppPrefs prefs = getPrefs();
+        startUnreadable();
+        getData().setSectionSearchEnabled(false);
+        TestAccounts.assertNotSaved(prefs, SearchData.SECTION_SEARCH_DATA);
+        getData().onProfileDataSynced(Collections.singleton(SearchData.SEARCH_DATA));
+        prefs.onAccountChanged(null);
+        assertFalse(getData().isSectionSearchEnabled());
+        TestAccounts.makeReadable(prefs, SearchData.SECTION_SEARCH_DATA, Helpers.mergeData(true));
+        prefs.persistPendingData();
+        assertRestarted(false);
+
+        startUnreadable();
+        getData().setSectionSearchEnabled(false);
+        prefs.onAccountChanged(TestAccounts.FIRST);
+        assertTrue(getData().isSectionSearchEnabled());
+        TestAccounts.makeReadable(prefs, SearchData.SECTION_SEARCH_DATA, Helpers.mergeData(true));
+    }
+
+    /**
+     * SmartTube's search settings not read: this switch doesn't save their defaults
+     */
+    @Test
+    public void unreadableSmartTubes_notSavedWithIt() {
+        AppPrefs prefs = getPrefs();
+        SearchData.resetInstanceForTesting();
+        TestAccounts.makeUnreadable(prefs, SearchData.SEARCH_DATA);
+        getData().setSectionSearchEnabled(false);
+        TestAccounts.assertNotSaved(prefs, SearchData.SEARCH_DATA);
+        TestAccounts.makeReadable(prefs, SearchData.SEARCH_DATA, "");
+        assertRestarted(false);
+    }
+
+    private static void startUnreadable() {
+        SearchData.resetInstanceForTesting();
+        TestAccounts.makeUnreadable(getPrefs(), SearchData.SECTION_SEARCH_DATA);
+        getData();
+    }
+
+    private static void assertRestarted(boolean isEnabled) {
+        com.liskovsoft.sharedutils.prefs.SharedPreferencesBase.awaitWrites();
+        SearchData.resetInstanceForTesting();
+        assertEquals(isEnabled, getData().isSectionSearchEnabled());
+    }
+
     @Test
     public void eachAccountHasItsOwn() {
         SearchData data = getData();

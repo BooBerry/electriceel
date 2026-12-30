@@ -34,6 +34,13 @@ public class SidebarService implements ProfileChangeListener {
     private int mBootSectionId;
     private boolean mIsSettingsMovable;
     private boolean mIsIconsKept;
+    /**
+     * FIX (fork): the options are there and couldn't be read: not saved till they are (see restoreOptions). The ones changed meanwhile
+     * are kept over the ones read then.
+     */
+    private boolean mIsOptionsUnread;
+    private boolean mIsSettingsMovableEdited;
+    private boolean mIsIconsKeptEdited;
     private final static int RESERVED_ID = 100;
     /**
      * Boot to the section at the top of the sidebar, whichever it is. Below RESERVED_ID, so no pinned item has it (see
@@ -326,6 +333,7 @@ public class SidebarService implements ProfileChangeListener {
 
     public void setSettingsMovable(boolean movable) {
         mIsSettingsMovable = movable;
+        mIsSettingsMovableEdited = true;
         persistState(); // last again when it's off
     }
 
@@ -338,7 +346,40 @@ public class SidebarService implements ProfileChangeListener {
 
     public void setIconsKept(boolean kept) {
         mIsIconsKept = kept;
-        persistState();
+        mIsIconsKeptEdited = true;
+        persistOptions();
+    }
+
+    /**
+     * FIX (fork): not the defaults for options that can't be read now: Settings would be moved last, and the next save would keep it so
+     */
+    private void restoreOptions() {
+        String data = mPrefs.getProfileDataIfReadable(AppPrefs.SIDEBAR_OPTIONS_DATA);
+        String[] options = Helpers.splitData(data);
+        mIsOptionsUnread = data == null;
+
+        if (!mIsSettingsMovableEdited) {
+            mIsSettingsMovable = Helpers.parseBoolean(options, 0, false);
+        }
+
+        if (!mIsIconsKeptEdited) {
+            mIsIconsKept = Helpers.parseBoolean(options, 1, false);
+        }
+    }
+
+    /**
+     * Read again first when they couldn't be
+     */
+    private void persistOptions() {
+        if (mIsOptionsUnread) {
+            restoreOptions();
+        }
+
+        if (!mIsOptionsUnread) {
+            mPrefs.setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, Helpers.mergeData(mIsSettingsMovable, mIsIconsKept));
+            mIsSettingsMovableEdited = false;
+            mIsIconsKeptEdited = false;
+        }
     }
 
     private int getSectionId(Video item) {
@@ -417,9 +458,7 @@ public class SidebarService implements ProfileChangeListener {
      */
     private void restoreState(boolean isSynced) {
         // Before the sections are put in order
-        String[] options = Helpers.splitData(mPrefs.getProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA));
-        mIsSettingsMovable = Helpers.parseBoolean(options, 0, false);
-        mIsIconsKept = Helpers.parseBoolean(options, 1, false);
+        restoreOptions();
 
         String data = mPrefs.getSidebarData();
 
@@ -480,10 +519,11 @@ public class SidebarService implements ProfileChangeListener {
 
     /**
      * Settings is always the last section: the sections and pinned items are added at the end, e.g. all of them again when
-     * Child mode is turned off, and a sidebar saved before kept it first. Not once it can be moved: where it was put.
+     * Child mode is turned off, and a sidebar saved before kept it first. Not once it can be moved: where it was put. Nor
+     * while it isn't known whether it can (see restoreOptions).
      */
     private void keepSettingsLast() {
-        if (!mIsSettingsMovable) {
+        if (!mIsSettingsMovable && (!mIsOptionsUnread || mIsSettingsMovableEdited)) {
             moveSettingsLast();
         }
     }
@@ -501,9 +541,9 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     public void persistState() {
+        persistOptions(); // first: the order depends on them
         keepSettingsLast();
         mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
-        mPrefs.setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, Helpers.mergeData(mIsSettingsMovable, mIsIconsKept));
     }
 
     /**
@@ -553,13 +593,35 @@ public class SidebarService implements ProfileChangeListener {
 
     @Override
     public void onProfileChanged() {
+        // The other account's
+        mIsSettingsMovableEdited = false;
+        mIsIconsKeptEdited = false;
         restoreState();
+    }
+
+    /**
+     * FIX (fork): the same account's: the options changed while they couldn't be read stay
+     */
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreState();
+        persistPendingData();
+    }
+
+    @Override
+    public void persistPendingData() {
+        if (mIsSettingsMovableEdited) {
+            persistState(); // the order too
+        } else if (mIsIconsKeptEdited) {
+            persistOptions();
+        }
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(AppPrefs.SIDEBAR_DATA) || keys.contains(AppPrefs.SIDEBAR_OPTIONS_DATA)) {
             restoreState(true);
+            persistPendingData();
         }
     }
 
