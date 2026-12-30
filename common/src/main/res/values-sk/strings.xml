@@ -835,6 +835,8 @@
     <string name="subtitle_scale">Veľkosť titulkov</string>
     <string name="audio_sync_fix_desc">Alternatívna Audio/Video synchronizácia. Považované za zastaralé, ale v niektorých prípadoch môže pomôcť.</string>
     <string name="audio_sync_fix">Oprava Audio synchronizácie</string>
+    <string name="keep_audio_alive">Udržiavať zvuk aktívny</string>
+    <string name="keep_audio_alive_desc">Pri otvorenej aplikácii prehráva ticho, aby soundbar alebo receiver nezaspal. Môže odstrániť zasekávanie, keď video pokračuje po pauze.</string>
     <string name="ambilight_ratio_fix_desc">Opravuje chýbajúce podsvietenie. Opravuje nesprávny pomer strán a škálovanie videa. Opravuje prázdne snímky obrazovky. Ovplyvňuje výkon!</string>
     <string name="ambilight_ratio_fix">Oprava pre Ambilight/Pomeru strán/Škálovanie videa/Snímok obrazovky</string>
     <string name="force_legacy_codecs_desc">Výrazne zlepšuje výkon na slabších zariadeniach. Maximálne rozlíšenie je 720p.</string>

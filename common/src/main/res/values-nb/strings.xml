@@ -838,6 +838,8 @@
     <string name="subtitle_scale">Skalering av undertekst</string>
     <string name="audio_sync_fix_desc">En alternativ måte å synkronisere lyd/video på. Den anses som utdatert, men kan i noen tilfeller hjelpe.</string>
     <string name="audio_sync_fix">Lydsynkroniseringsfiks</string>
+    <string name="keep_audio_alive">Hold lyden aktiv</string>
+    <string name="keep_audio_alive_desc">Spiller av stillhet mens appen er åpen, slik at en lydplanke eller receiver ikke går i dvale. Kan fjerne hakking når en video fortsetter etter en pause.</string>
     <string name="ambilight_ratio_fix_desc">Fikser fraværende bakgrunnsbelysning. Fikser feil sideforhold eller videoskalering. Fikser blanke skjermbilder. Påvirker ytelsen!</string>
     <string name="ambilight_ratio_fix">Ambilight/Sideforhold/Videoskalering/Skjermbilder-fiks</string>
     <string name="force_legacy_codecs_desc">Forbedrer ytelsen betydelig på enheter med lav ytelse. Maksimal oppløsning er 720p.</string>

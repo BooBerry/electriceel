@@ -778,6 +778,8 @@
   <string name="subtitle_scale">Tekstityksen koko</string>
   <string name="audio_sync_fix_desc">Vaihtoehtoinen tapa synkronoida ääni/video. Jissain tapauksissa tämä voi auttaa.</string>
   <string name="audio_sync_fix">Äänen synkronoinnin korjaus</string>
+  <string name="keep_audio_alive">Pidä ääni aktiivisena</string>
+  <string name="keep_audio_alive_desc">Toistaa hiljaisuutta sovelluksen ollessa auki, jotta soundbar tai vastaanotin ei mene lepotilaan. Voi korjata nykimisen, kun video jatkuu tauon jälkeen.</string>
   <string name="ambilight_ratio_fix_desc">Korjaa puuttuvan vinovalaistuksen. Korjaa virheellisen kuvasuhteen. Korjaa tyhjät kuvakaappaukset. Vaikuttaa suorituskykyyn!</string>
   <string name="ambilight_ratio_fix">Ambilight/kuvasuhde/kuvakaappaus korjaus</string>
   <string name="force_legacy_codecs_desc">Parantaa huomattavasti suorituskykyä halvempien laitteiden kanssa. Suurin resoluutio on 720p.</string>

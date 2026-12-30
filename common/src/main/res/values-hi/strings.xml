@@ -788,6 +788,8 @@
   <string name="subtitle_scale">उपशीर्षक आकर</string>
   <string name="audio_sync_fix_desc">ऑडियो/वीडियो को सिंक्रनाइज़ करने का एक अप्रचलित तरीका माना जाता है, लेकिन, कुछ मामलों में मदद कर सकता है</string>
   <string name="audio_sync_fix">ऑडियो सिंक फिक्स</string>
+  <string name="keep_audio_alive">ऑडियो को सक्रिय रखें</string>
+  <string name="keep_audio_alive_desc">ऐप खुला रहने पर मौन चलाता है ताकि साउंडबार या रिसीवर निष्क्रिय न हो। रुकने के बाद वीडियो फिर से शुरू होने पर होने वाली अटकन ठीक कर सकता है।</string>
   <string name="ambilight_ratio_fix">एम्बिलाइट/आस्पेक्ट अनुपात/स्क्रीनशॉट फिक्स</string>
   <string name="force_legacy_codecs_desc">निम्न स्तर उपकरणों पर प्रदर्शन में सुधार करता है। अधिकतम गुणवत्ता 720P</string>
   <string name="prefer_avc_over_vp9">कोडेक चयन:vp9 पर avc को प्राथमिकता दें</string>

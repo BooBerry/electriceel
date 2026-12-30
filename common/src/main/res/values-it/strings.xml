@@ -828,6 +828,8 @@
     <string name="subtitle_scale">Scala dei sottotitoli</string>
     <string name="audio_sync_fix_desc">Un modo alternativo per sincronizzare audio/video. È considerato obsoleto, ma, in alcuni casi, può aiutare.</string>
     <string name="audio_sync_fix">Correggi sincronizzazione audio</string>
+    <string name="keep_audio_alive">Mantieni attivo l\'audio</string>
+    <string name="keep_audio_alive_desc">Riproduce silenzio mentre l\'app è aperta, così soundbar o ricevitore non vanno in standby. Può correggere gli scatti quando un video riprende dopo una pausa.</string>
     <string name="ambilight_ratio_fix_desc">Correggi illuminazione bias assente. Correggi proporzioni errate o scala del video. Correggi screenshot vuoti. Influisce sulle prestazioni!</string>
     <string name="ambilight_ratio_fix">Correggi Ambilight/Proporzioni/Scala video/Screenshot</string>
     <string name="force_legacy_codecs_desc">Migliora significativamente le prestazioni sui dispositivi di fascia bassa. La risoluzione massima è 720p.</string>

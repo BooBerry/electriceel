@@ -827,6 +827,8 @@
     <string name="subtitle_scale">Escala das legendas</string>
     <string name="audio_sync_fix_desc">Método alternativo para sincronizar áudio e vídeo. Considerado obsoleto por alguns mas, em certos casos, pode funcionar.</string>
     <string name="audio_sync_fix">Corrigir sincronização de áudio</string>
+    <string name="keep_audio_alive">Manter o áudio ativo</string>
+    <string name="keep_audio_alive_desc">Reproduz silêncio enquanto a aplicação está aberta para que a barra de som ou o recetor não entre em repouso. Pode corrigir soluços quando um vídeo é retomado após uma pausa.</string>
     <string name="ambilight_ratio_fix_desc">Corrige a luz em falta. Corrige a proporção ou escala dos vídeos. Corrige as capturas de ecrã vazias. Afeta o desempenho.</string>
     <string name="ambilight_ratio_fix">Correção de luz/proporção/escala dos vídeos/capturas de ecrã</string>
     <string name="force_legacy_codecs_desc">Melhora significativamente o desempenho em dispositivos fracos. A resolução máxima é de 720p.</string>

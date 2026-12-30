@@ -131,8 +131,7 @@ public final class AudioKeepAlive {
     }
 
     /**
-     * The device refused a player's track: the silence's is let go, playing or paused, as it may be the one there's no room for. FIX:
-     * it was kept, and the device was told as refusing any sound.
+     * The device refused a player's track: the silence's is let go, playing or paused, as it may be the one there's no room for.
      *
      * @return true if there was one
      */
@@ -192,7 +191,7 @@ public final class AudioKeepAlive {
         }
 
         if (play) {
-            // FIX: asked for once it's to play: refused while a player played sound, none was there for the pause after
+            // Asked for once it's to play, not sooner: refused while a player plays sound, there'd be none for the pause after
             if (sTrack == null && !sIsRefused) {
                 sTrack = sTrackFactory.create();
                 sIsRefused = sTrack == null;
@@ -208,7 +207,7 @@ public final class AudioKeepAlive {
                 return;
             }
         } else if (!sTrack.pause()) {
-            // FIX: it may still play: let go, another is made for the next pause
+            // It may still play: let go, another is made for the next pause
             releaseTrack();
         }
 
@@ -244,7 +243,7 @@ public final class AudioKeepAlive {
             sPipActivity = null;
         }
 
-        // FIX: the others than one in picture-in-picture: the app left with the player in it, the silence played on behind another app
+        // Not counting one in picture-in-picture: the app left with the player in it has another app in front
         if (getOpenActivities() <= 0 && !isChangingConfigurations) {
             // Opened again, a track refused is asked again
             sIsRefused = false;

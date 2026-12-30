@@ -398,7 +398,8 @@ public class PlayerTweaksDataButtonsTest {
         assertEquals(1L << 35, PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
         saveButtons(OLD_BUTTONS);
         getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "8");
-        getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, ""); // nothing saved by this app
+        getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false"); // upstream's too
+        getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, ""); // nothing saved by this app
         getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
         restart();
 
@@ -418,6 +419,23 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Upstream's Hype, 16 there as the stream type once was here, is Hype
+     */
+    @Test
+    public void upstreamsHypeIsntTheStreamType() {
+        assertEquals(1L << 36, PlayerTweaksData.PLAYER_BUTTON_HYPE);
+        saveButtons(OLD_BUTTONS);
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, "16");
+        getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false");
+        getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, "");
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
+        restart();
+
+        assertButtons(false, false);
+        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HYPE));
+    }
+
+    /**
      * Saved by this app with the live indicator as 8 and the stream type as 16: each is kept, once, and its place in the order
      */
     @Test
@@ -432,7 +450,7 @@ public class PlayerTweaksDataButtonsTest {
             order.add(0, 1L << 36);
             getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, Helpers.mergeData(" ", Helpers.mergeList(order)));
             getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(1 | old << 3));
-            getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false");
+            getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, "false");
             getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
             PlayerTweaksData.resetInstanceForTesting();
 
@@ -464,7 +482,7 @@ public class PlayerTweaksDataButtonsTest {
                 order.add(0, written >= 3 ? PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE : 1L << 36);
                 getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, Helpers.mergeData(" ", Helpers.mergeList(order)));
                 getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(written >= 2 ? moved : 1 | old << 3));
-                getPrefs().setProfileData(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, "false");
+                getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, "false");
                 getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, written >= 1 ? Helpers.mergeData(isLive, moved) : "");
 
                 // The 2nd: finished
@@ -537,6 +555,7 @@ public class PlayerTweaksDataButtonsTest {
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.LIVE_BUTTON_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA);
+        TestAccounts.clearSaved(prefs, PlayerTweaksData.SHORTS_POSITION_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
         PlayerTweaksData.resetInstanceForTesting();
     }

@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.service;
 
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -80,6 +82,121 @@ public class VideoStateServiceTest {
         assertEquals(1_000, old.positionMs);
         assertEquals(1f, old.speed, 0);
         assertEquals(0, old.timestamp);
+    }
+
+    /**
+     * The history paused: a list loaded after the place was saved has YouTube's from before it, which isn't newer. One of another device
+     * is.
+     */
+    @Test
+    public void thePlaceYouTubeStillHasIsNotNewer() {
+        State state = getService().createUntoldState(listed(20_000, 0), 45_000, DURATION_MS, 1f);
+        long laterMs = state.timestamp + 60_000;
+
+        assertFalse(state.isOutdated(listed(20_000, laterMs)));
+        assertFalse(state.isOutdated(listed(21_000, laterMs))); // told in whole percents
+        assertTrue(state.isOutdated(listed(30_000, laterMs)));
+        assertFalse(state.isOutdated(listed(30_000, state.timestamp - 60_000)));
+
+        // Told, as before
+        assertTrue(new State(listed(20_000, 0), 45_000, DURATION_MS).isOutdated(listed(20_000, laterMs)));
+    }
+
+    /**
+     * Saved over and over while it plays: the item has the app's place by then
+     */
+    @Test
+    public void thePlaceYouTubeStillHasIsKeptWhileItPlays() {
+        Video video = listed(20_000, 0);
+        play(video, 30_000);
+        play(video, 40_000);
+        play(listed(20_000, System.currentTimeMillis() + 60_000), 50_000); // opened again from a list loaded since
+
+        assertTrue(isPlaceYouTubeHas(20_000));
+        assertFalse(isPlaceYouTubeHas(30_000));
+        assertFalse(isPlaceYouTubeHas(40_000));
+    }
+
+    /**
+     * Told before the history was paused: YouTube has that place, not the one of the list loaded before
+     */
+    @Test
+    public void aPlaceToldBeforeIsTheOneYouTubeHas() {
+        getService().save(new State(listed(20_000, 0), 30_000, DURATION_MS));
+
+        play(listed(20_000, 0), 45_000);
+
+        assertTrue(isPlaceYouTubeHas(30_000));
+        assertFalse(isPlaceYouTubeHas(40_000));
+    }
+
+    /**
+     * Watched on another device since the place saved here
+     */
+    @Test
+    public void aNewerPlaceOfTheListIsTheOneYouTubeHas() {
+        getService().save(new State(listed(6_500, 0), 30_000, DURATION_MS));
+
+        play(listed(48_000, System.currentTimeMillis() + 60_000), 54_000);
+
+        assertTrue(isPlaceYouTubeHas(48_000));
+        assertFalse(isPlaceYouTubeHas(40_000));
+    }
+
+    @Test
+    public void thePlaceYouTubeStillHasSurvivesRestartAndASpeedChange() throws InterruptedException {
+        getService().save(getService().createUntoldState(listed(20_000, 0), 45_000, DURATION_MS, 1f).withSpeed(1.5f));
+        getService().save(createState("told", 1_000));
+
+        restart();
+
+        State untold = getService().getByVideoId("a");
+        assertEquals(1.5f, untold.speed, 0);
+        assertEquals(45_000, untold.positionMs);
+        assertTrue(isPlaceYouTubeHas(20_000));
+        assertFalse(getService().getByVideoId("told").isOldProgress(listed(20_000, 0)));
+    }
+
+    /**
+     * Play from start in the menu, the duration not known there: YouTube's place, and the one here told before, are kept
+     */
+    @Test
+    public void aStartOfNoDurationKeepsThePlaceYouTubeHas() {
+        getService().save(new State(listed(20_000, 0), 40_000, DURATION_MS));
+
+        State start = getService().createUntoldState(listed(20_000, 0), 0, -1, 1f);
+
+        assertFalse(start.isOutdated(listed(20_000, start.timestamp + 60_000)));
+        assertFalse(start.isOutdated(listed(40_000, start.timestamp + 60_000)));
+        assertTrue(start.isOldProgress(listed(40_000, 0)));
+        assertFalse(start.isOldProgress(listed(30_000, 0)));
+    }
+
+    /**
+     * Saved by upstream's app: one place, the one YouTube still has
+     */
+    @Test
+    public void thePlaceUpstreamSavedIsRead() {
+        State state = State.from("a&sf;45000&sf;60000&sf;1.0&sf;1000&sf;33.3");
+
+        assertFalse(state.isOutdated(listed(20_000, 2_000)));
+        assertTrue(state.isOutdated(listed(30_000, 2_000)));
+    }
+
+    private static boolean isPlaceYouTubeHas(long positionMs) {
+        return getService().getByVideoId("a").isOldProgress(listed(positionMs, 0));
+    }
+
+    /**
+     * Its bar on a card is where it resumes from, unless YouTube has a newer place
+     */
+    @Test
+    public void aCardWithThePlaceYouTubeStillHasShowsTheAppsOne() {
+        play(listed(20_000, 0), 45_000);
+
+        assertEquals(75, addToGroup(100f / 3).percentWatched, 0.1f);
+        assertEquals(50, addToGroup(50).percentWatched, 0);
+        assertEquals(100, addToGroup(100).percentWatched, 0);
     }
 
     @Test
@@ -210,6 +327,33 @@ public class VideoStateServiceTest {
             assertEquals(data, expected, restored);
             assertEquals(data, Helpers.parseBoolean(split, 1), getService().isHistoryBroken());
         }
+    }
+
+    private static Video addToGroup(float percentWatched) {
+        Video video = listed(0, 0);
+        video.percentWatched = percentWatched;
+        VideoGroup.from(new ArrayList<>()).add(video);
+
+        return video;
+    }
+
+    /**
+     * As VideoStateController#savePosition with the history paused
+     */
+    private static void play(Video video, long positionMs) {
+        State state = getService().createUntoldState(video, positionMs, DURATION_MS, 1f);
+        getService().save(state);
+        video.sync(state);
+    }
+
+    /**
+     * The video "a" of a list loaded at the time, with the place YouTube has
+     */
+    private static Video listed(long positionMs, long timeMs) {
+        Video video = createState("a", 0).video;
+        video.setProgress(ClipProgress.from(positionMs, DURATION_MS, timeMs));
+
+        return video;
     }
 
     private static State createState(String videoId, long positionMs) {

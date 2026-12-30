@@ -12,6 +12,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -117,12 +118,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String PLAYER_BUTTONS2_ADDED_DATA = "player_buttons2_added_data";
     /**
-     * The audio kept awake (see #isKeepAudioAliveEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where
-     * SmartTube adds its values at the end. The account's, as the other settings (see AppPrefs#PROFILE_DATA_KEYS), but not synced to its
-     * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
-     */
-    static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
-    /**
      * The next decoder tried when one can't start (see #isDecoderFallbackEnabled), Electric Eel's: kept apart from
      * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, as the other settings (see
      * AppPrefs#PROFILE_DATA_KEYS), but not synced to its other devices (see SyncedSettings): it's for this one's decoders.
@@ -192,6 +187,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * device's own engine): no telling which, so that one isn't read anymore.
      */
     static final String PLAYER_ENGINE_DATA = "player_engine_data";
+    /**
+     * The audio kept awake (see #isKeepAudioAliveEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where
+     * SmartTube adds its values at the end. The account's, as the other settings (see AppPrefs#PROFILE_DATA_KEYS), but not synced to its
+     * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
+     */
+    static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -1418,10 +1419,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * The buttons were saved by this app before LIVE_BUTTON_DATA: it always saves KEEP_AUDIO_ALIVE_DATA, upstream's never does
+     * The buttons were saved by this app before LIVE_BUTTON_DATA: it always saved SHORTS_POSITION_DATA, upstream's never does
      */
     private boolean isOldLiveButton() {
-        return TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) && !TextUtils.isEmpty(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA));
+        return TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) && !TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA));
     }
 
     private void persistLiveButton() {
@@ -1508,7 +1509,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileChanged() {
         mPersistDataInt.cancel();
         restoreData();
-        // FIX: the account's (see KEEP_AUDIO_ALIVE_DATA): another account's applied at once, not once an activity or a player changed
+        // Another account's setting is applied at once, not once an activity or a player changed
         AudioKeepAlive.onSettingChanged();
     }
 

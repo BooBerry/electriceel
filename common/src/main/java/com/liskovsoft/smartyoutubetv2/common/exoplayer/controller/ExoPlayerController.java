@@ -419,7 +419,7 @@ public class ExoPlayerController implements Player.EventListener {
         @Override
         public void onDecoderDisabled(EventTime eventTime, int trackType, DecoderCounters decoderCounters) {
             if (trackType == C.TRACK_TYPE_AUDIO) {
-                // SimpleExoPlayer clears audioFormat after notifying audioDebugListeners, so don't read getAudioFormat() here
+                // The player still has the audio's format here (see SimpleExoPlayer#getAudioFormat): not read
                 AudioKeepAlive.onPlayerState(ExoPlayerController.this, false);
             }
         }
@@ -2570,6 +2570,8 @@ public class ExoPlayerController implements Player.EventListener {
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
+
+        updateAudioKeepAlive();
     }
 
     private void notifyOnVideoLoad() {
@@ -2591,11 +2593,9 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     private void updateAudioKeepAlive() {
-        if (mPlayer == null) {
-            return;
+        if (mPlayer != null) {
+            updateAudioKeepAlive(mPlayer.getPlayWhenReady(), mPlayer.getPlaybackState());
         }
-
-        updateAudioKeepAlive(mPlayer.getPlayWhenReady(), mPlayer.getPlaybackState());
     }
 
     private void updateAudioKeepAlive(boolean playWhenReady, int playbackState) {

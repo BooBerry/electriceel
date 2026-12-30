@@ -808,6 +808,8 @@
   <string name="subtitle_scale">Subtiitrite skaala</string>
   <string name="audio_sync_fix_desc">Alternatiivne viis heli/video sünkroonimiseks.</string>
   <string name="audio_sync_fix">Heli sünkroonimise parandus</string>
+  <string name="keep_audio_alive">Hoia heli aktiivsena</string>
+  <string name="keep_audio_alive_desc">Esitab vaikust, kui rakendus on avatud, et heliriba või ressiiver ei läheks jõudeolekusse. Võib parandada hakkimist, kui video pärast pausi jätkub.</string>
   <string name="ambilight_ratio_fix_desc">Mõjutab jõudlust!</string>
   <string name="ambilight_ratio_fix">Ambilighti/Kuvasuhte/Video skaala/Kuvatõmmiste parandus</string>
   <string name="force_legacy_codecs_desc">Parandab märkimisväärselt jõudlust madalama jõudlusega seadmetes. Maksimaalne eraldusvõime on 720p.</string>

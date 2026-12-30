@@ -373,7 +373,7 @@ public class AudioKeepAliveTest {
     }
 
     /**
-     * AKA-01: a player's track refused lets go of the silence's, playing or paused, and none is made till a player plays sound
+     * A player's track refused lets go of the silence's, playing or paused, and none is made till a player plays sound
      */
     @Test
     public void aPlayersTrackRefusedLetsItGoTillSoundPlays() {
@@ -400,7 +400,7 @@ public class AudioKeepAliveTest {
     }
 
     /**
-     * AKA-02: opened during background playback, no track is asked for: a refusal then left none for the pause
+     * Opened during background playback, no track is asked for: a refusal then left none for the pause
      */
     @Test
     public void itIsntAskedForWhileAPlayerPlaysSound() {
@@ -417,7 +417,7 @@ public class AudioKeepAliveTest {
     }
 
     /**
-     * AKA-02: refused, asked again once as an output comes or goes (e.g. HDMI), and once back from picture-in-picture
+     * Refused, asked again once as an output comes or goes (e.g. HDMI), and once back from picture-in-picture
      */
     @Test
     public void aRefusedTrackIsAskedAgainWithAnotherOutputOrBackFromPip() {
@@ -449,7 +449,7 @@ public class AudioKeepAliveTest {
     }
 
     /**
-     * AKA-03: one that didn't pause is let go, and another is made for the next pause
+     * One that didn't pause is let go, and another is made for the next pause
      */
     @Test
     public void oneThatDoesntPauseIsLetGo() {

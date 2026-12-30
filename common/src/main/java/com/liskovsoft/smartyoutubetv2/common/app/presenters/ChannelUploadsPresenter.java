@@ -33,8 +33,8 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
-import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -401,7 +401,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         int opened = mOpenedCount;
 
         Utils.postDelayed(() -> {
-            // FIX (fork): another one opened, or the page left meanwhile: that one's videos were added to it
+            // FIX: another one opened, or the page left meanwhile: that one's videos were added to it
             if (opened == mOpenedCount) {
                 update(mediaGroup);
             }

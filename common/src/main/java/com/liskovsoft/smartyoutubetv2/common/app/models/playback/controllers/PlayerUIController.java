@@ -1354,7 +1354,7 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.action_clocks) {
             applyClocksAutoHide(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
-            // FIX (fork): from the setting, not the button's state
+            // FIX: from the setting, not the button's state: it may have been changed elsewhere (e.g. the player's menu)
             getPlayerData().setAfrEnabled(!getPlayerData().isAfrEnabled());
             applyAfr();
         } else if (buttonId == R.id.action_repeat) {

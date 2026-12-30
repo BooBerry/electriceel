@@ -139,6 +139,13 @@ public class VideoStateService implements ProfileChangeListener {
         return mStates.isEmpty();
     }
 
+    /**
+     * A place YouTube isn't told, e.g. with the history paused or in incognito: it keeps the one it has (see State#notTold)
+     */
+    public State createUntoldState(Video video, long positionMs, long durationMs, float speed) {
+        return State.notTold(video, positionMs, durationMs, speed, getByVideoId(video.videoId));
+    }
+
     public void save(State state) {
         mStates.add(state);
         onStatesChanged();
@@ -227,7 +234,7 @@ public class VideoStateService implements ProfileChangeListener {
 
     public static class State {
         private static final String DELIM = "&sf;";
-        private static final float RESET_PERCENT_TOLERANCE = 3; // as VideoStateController.isStateOutdated
+        private static final float SAME_PLACE_PERCENT = 3; // places this close are taken for the same one
         public final Video video;
         public final long positionMs;
         public final long durationMs;
@@ -253,7 +260,6 @@ public class VideoStateService implements ProfileChangeListener {
          * Saved in this launch, not read from the data. Not told by the time: the clock may be behind (not set yet after a power loss).
          */
         public final boolean isOfThisLaunch;
-
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
         }
@@ -282,9 +288,11 @@ public class VideoStateService implements ProfileChangeListener {
          * @param before the video's state till now
          */
         public static State notTold(Video video, long positionMs, long durationMs, float speed, @Nullable State before) {
+            // Not known, e.g. Play from start in the menu
+            long videoMs = durationMs > 0 ? durationMs : before != null && before.durationMs > 0 ? before.durationMs : video.getDurationMs();
             float percent = -1;
-            float servicePercent = video.getServicePercent(durationMs);
-            boolean isPlaceKnown = video.isServicePlaceKnown(durationMs);
+            float servicePercent = video.getServicePercent(videoMs);
+            boolean isPlaceKnown = video.isServicePlaceKnown(videoMs);
 
             if (before != null && before.hasOldProgress()) {
                 percent = before.resetPercent;
@@ -294,8 +302,8 @@ public class VideoStateService implements ProfileChangeListener {
                     servicePercent = before.resetServicePercent;
                     isPlaceKnown = before.isResetPlaceKnown;
                 }
-            } else if (before != null && durationMs > 0) {
-                percent = before.positionMs * 100f / durationMs;
+            } else if (before != null && videoMs > 0) {
+                percent = before.positionMs * 100f / videoMs;
             }
 
             return new State(video, positionMs, durationMs, speed, percent, servicePercent, isPlaceKnown);
@@ -319,6 +327,9 @@ public class VideoStateService implements ProfileChangeListener {
             return new State(video, 0, durationMs, speed, percent, video.getServicePercent(durationMs), video.isServicePlaceKnown(durationMs));
         }
 
+        /**
+         * The same place, saved now
+         */
         public State withSpeed(float speed) {
             return new State(video, positionMs, durationMs, speed, resetPercent, resetServicePercent, isResetPlaceKnown);
         }
@@ -334,6 +345,27 @@ public class VideoStateService implements ProfileChangeListener {
             this.speed = speed;
             this.timestamp = timestamp;
             this.isOfThisLaunch = isOfThisLaunch;
+        }
+
+        /**
+         * YouTube's place in the item is newer than this one, e.g. watched on another device since
+         */
+        public boolean isOutdated(Video item) {
+            // Web live position is broken. Ignore it.
+            if (item.isLive || item.getPositionMs() <= 0) {
+                return false;
+            }
+
+            // FIX: YouTube wasn't told this place (the history paused, incognito), or it was reset: a list loaded since told the one from
+            // before again, taken for newer, and the video went back to it
+            if (isOldProgress(item)) {
+                return false;
+            }
+
+            float posPercents1 = positionMs * 100f / durationMs;
+            float posPercents2 = item.getPositionMs() * 100f / item.getDurationMs();
+
+            return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > SAME_PLACE_PERCENT) && timestamp < item.getPositionTimeMs();
         }
 
         public static State from(String spec) {
@@ -367,7 +399,7 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            float resetPercent = Helpers.parseFloat(split, 5, -1);
+            float resetPercent = Helpers.parseFloat(split, 5, -1); // of upstream's too: the place YouTube still has
 
             // For a day it was saved where the time is since, e.g. "60.0": the time has no point
             if (split.length == 5 && split[4].contains(".")) {
@@ -428,8 +460,8 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         private boolean isOldPercent(float percent) {
-            return resetPercent >= 0 && Math.abs(percent - resetPercent) <= RESET_PERCENT_TOLERANCE
-                    || resetServicePercent >= 0 && Math.abs(percent - resetServicePercent) <= RESET_PERCENT_TOLERANCE;
+            return resetPercent >= 0 && Math.abs(percent - resetPercent) <= SAME_PLACE_PERCENT
+                    || resetServicePercent >= 0 && Math.abs(percent - resetServicePercent) <= SAME_PLACE_PERCENT;
         }
 
         private boolean hasOldProgress() {

@@ -29,9 +29,9 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenPageSkipper;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
-import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import io.reactivex.Observable;
 import io.reactivex.disposables.CompositeDisposable;
@@ -354,7 +354,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         int opened = mOpenedCount;
 
         Utils.postDelayed(() -> {
-            // FIX (fork): another channel opened, or the page left meanwhile: they showed on that one's page, and set whether it's
+            // FIX: another channel opened, or the page left meanwhile: they showed on that one's page, and set whether it's
             // subscribed to
             if (opened == mOpenedCount) {
                 updateRows(mediaGroups);
@@ -498,7 +498,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     /**
-     * FIX (fork): another row takes the row's place, with the same id: a next page of it still on its way was added to that one, with all
+     * FIX: another row takes the row's place, with the same id: a next page of it still on its way was added to that one, with all
      * of its videos. The other rows' go on.
      */
     private void disposePages(VideoGroup row) {
@@ -632,7 +632,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     public void clear() {
         mIsSubscribed = null;
         mLateLookups.clear();
-        // FIX (fork): all that's on its way for this channel: it showed on the next one's page. Not the service manager's (see
+        // FIX: all that's on its way for this channel: it showed on the next one's page. Not the service manager's (see
         // disposeActions): the next channel's rows are loading there.
         RxHelper.disposeActions(mUpdateAction, mSortAction, mSortMenuAction, mSearchAction);
         disposeRowActions();
@@ -691,7 +691,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                     for (MediaGroup group : items) {
                         final int tempIdx = idx;
                         options.add(UiOptionItem.from(group.getTitle(), item -> {
-                            // FIX (fork): the menu left open while another channel opened: its orders aren't this one's
+                            // FIX: the menu left open while another channel opened: its orders aren't this one's
                             if (Helpers.equals(channelId, getChannelId())) {
                                 sortUploads(group, tempIdx);
                             }
@@ -767,7 +767,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     /**
-     * FIX (fork): not with continueGroup: it does nothing while another row's next page is on its way, and the sorted row never showed
+     * FIX: not with continueGroup: it does nothing while another row's next page is on its way, and the sorted row never showed
      */
     private void fillSortedRow(VideoGroup row) {
         if (getView() == null) {

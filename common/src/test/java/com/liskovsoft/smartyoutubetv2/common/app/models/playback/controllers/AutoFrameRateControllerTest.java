@@ -8,6 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -1475,7 +1476,7 @@ public class AutoFrameRateControllerTest {
         OptionCategory list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
                 getPlayerData());
 
-        for (com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem item : list.options) {
+        for (OptionItem item : list.options) {
             item.onSelect(true);
             assertFalse(item.getTitle().toString(), getPlayerData().isAfrEnabled());
         }
@@ -1490,20 +1491,19 @@ public class AutoFrameRateControllerTest {
     @Test
     public void thePlayersMenuShowsTheAfrAsItIsNow() throws Exception {
         getPlayerData().setAfrEnabled(true);
-        List<com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem> menu = new TestController(true).createMenuOptions();
+        List<OptionItem> menu = new TestController(true).createMenuOptions();
 
         getPlayerData().setAfrEnabled(false);
         menu.get(0).onSelect(true);
 
-        List<OptionCategory> shown = com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-                .instance(RuntimeEnvironment.getApplication()).getCategories();
+        List<OptionCategory> shown = AppDialogPresenter.instance(RuntimeEnvironment.getApplication()).getCategories();
         assertEquals(1, shown.size());
         assertFalse(shown.get(0).options.get(0).isSelected());
         assertTrue(shown.get(0).isMasterOff());
     }
 
     private static boolean hasOption(OptionCategory category, String title) {
-        for (com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem item : category.options) {
+        for (OptionItem item : category.options) {
             if (title.equals(String.valueOf(item.getTitle()))) {
                 return true;
             }
@@ -1993,23 +1993,6 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * Turned off, with no switch back to make: the window asks for no mode at once, not with the next video
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrTurnedOffWithoutASwitchLetsTheModeGo() throws Exception {
-        TestController controller = windowSetUp(24f, 60f, 50f);
-        controller.applyAfr();
-        assertEquals(2, getWindowMode(controller));
-        setOriginalMode(new Mode(9, 1280, 720, 75f)); // not listed any more
-
-        getPlayerData().setAfrEnabled(false);
-        controller.applyAfr();
-
-        assertEquals(0, getWindowMode(controller));
-    }
-
-    /**
      * The same, with the video's format not known
      */
     @Test
@@ -2041,100 +2024,6 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * AFR-04: turned off, the original mode is asked for once, then the window asks for none
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrTurnedOffRestoresTheDisplayOnce() throws Exception {
-        // In Robolectric the display stays in its first mode, of id 0, which a window asks for none with
-        TestController controller = windowSetUp(24f, 60f, 50f);
-        Mode firstMode = AutoFrameRateHelper.instance(null).getOriginalMode();
-        setOriginalMode(new Mode(1, firstMode.getPhysicalWidth(), firstMode.getPhysicalHeight(), 60f));
-        controller.applyAfr();
-        assertEquals(2, getWindowMode(controller));
-
-        getPlayerData().setAfrEnabled(false);
-        controller.applyAfr();
-
-        assertEquals(1, getWindowMode(controller));
-
-        controller.onModeEnd(true);
-        controller.applyAfr(); // the next video's
-
-        assertEquals(0, getWindowMode(controller));
-    }
-
-    /**
-     * AFR-04: turned off away from the player, and the display's mode changed in the system: the next video leaves it
-     */
-    @Test
-    @Config(sdk = 31)
-    public void aVideoWithTheAfrOffLeavesTheDisplay() throws Exception {
-        TestController controller = windowSetUp(60f, 50f);
-        controller.applyAfr();
-        getPlayerData().setAfrEnabled(false);
-        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get(); // the player opened again
-        setDisplayRates(50f, 60f);
-
-        controller.applyAfr();
-        controller.applyAfr();
-
-        assertEquals(0, getWindowMode(controller));
-        assertNull(AfrStatus.getModeSwitch());
-    }
-
-    /**
-     * AFR-04: on again: the display's mode now is the original
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrTurnedOnAgainTakesTheDisplaysModeAsTheOriginal() throws Exception {
-        TestController controller = windowSetUp(60f, 50f);
-        getPlayerData().setAfrEnabled(false);
-        controller.applyAfr();
-        setDisplayRates(50f, 60f);
-
-        getPlayerData().setAfrEnabled(true);
-        controller.applyAfr();
-
-        assertEquals(50f, AutoFrameRateHelper.instance(null).getOriginalMode().getRefreshRate(), 0.01f);
-    }
-
-    /**
-     * A 25 fps video in a player opened with the AFR on, on a display of these refresh rates, in the first one
-     */
-    private TestController windowSetUp(float... refreshRates) throws Exception {
-        setDisplayRates(refreshRates);
-        getPlayerData().setAfrEnabled(true);
-        TestController controller = new TestController(true);
-        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
-        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,25,avc1", false);
-        mVideo = new Video();
-        controller.onInit();
-        restoreStateController(controller);
-
-        return controller;
-    }
-
-    private static void restoreStateController(TestController controller) throws Exception {
-        Field field = AutoFrameRateController.class.getDeclaredField("mStateController");
-        field.setAccessible(true);
-
-        if (field.get(controller) == null) { // none to find in onInit
-            field.set(controller, new VideoStateController() {
-                @Override
-                public PlaybackView getPlayer() {
-                    return controller.getPlayer();
-                }
-            });
-        }
-    }
-
-    private static int getWindowMode(TestController controller) {
-        return controller.mActivity.getWindow().getAttributes().preferredDisplayModeId;
-    }
-
-    /**
      * AFR-10: a duration not known isn't a Short's; one known is
      */
     @Test
@@ -2152,20 +2041,6 @@ public class AutoFrameRateControllerTest {
         controller.applyAfr();
 
         assertEquals(1, countSent(".STOP_AFR"));
-    }
-
-    /**
-     * AFR-08: the player's button shows the AFR as it is, turned on or off elsewhere (e.g. in the player's menu)
-     */
-    @Test
-    public void theButtonShowsTheAfrAsItIs() throws Exception {
-        TestController controller = appliedSetUp(60);
-        assertEquals(Integer.valueOf(PlayerUI.BUTTON_ON), mAfrButton);
-
-        getPlayerData().setAfrEnabled(false);
-        controller.applyAfr();
-
-        assertEquals(Integer.valueOf(PlayerUI.BUTTON_OFF), mAfrButton);
     }
 
     /**
@@ -2205,6 +2080,134 @@ public class AutoFrameRateControllerTest {
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
 
         return controller;
+    }
+
+    /**
+     * Turned off, the original mode is asked for once, then the window asks for none
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOffRestoresTheDisplayOnce() throws Exception {
+        // In Robolectric the display stays in its first mode, of id 0, which a window asks for none with
+        TestController controller = windowSetUp(24f, 60f, 50f);
+        Mode firstMode = AutoFrameRateHelper.instance(null).getOriginalMode();
+        setOriginalMode(new Mode(1, firstMode.getPhysicalWidth(), firstMode.getPhysicalHeight(), 60f));
+        controller.applyAfr();
+        assertEquals(2, getWindowMode(controller));
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(1, getWindowMode(controller));
+
+        controller.onModeEnd(true);
+        controller.applyAfr(); // the next video's
+
+        assertEquals(0, getWindowMode(controller));
+    }
+
+    /**
+     * Turned off, with no switch back to make: the window asks for no mode at once, not with the next video
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOffWithoutASwitchLetsTheModeGo() throws Exception {
+        TestController controller = windowSetUp(24f, 60f, 50f);
+        controller.applyAfr();
+        assertEquals(2, getWindowMode(controller));
+        setOriginalMode(new Mode(9, 1280, 720, 75f)); // not listed any more
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(0, getWindowMode(controller));
+    }
+
+    /**
+     * Turned off away from the player, and the display's mode changed in the system: the next video leaves it
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aVideoWithTheAfrOffLeavesTheDisplay() throws Exception {
+        TestController controller = windowSetUp(60f, 50f);
+        controller.applyAfr();
+        getPlayerData().setAfrEnabled(false);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get(); // the player opened again
+        setDisplayRates(50f, 60f);
+
+        controller.applyAfr();
+        controller.applyAfr();
+
+        assertEquals(0, getWindowMode(controller));
+        assertNull(AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * On again: the display's mode now is the original
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrTurnedOnAgainTakesTheDisplaysModeAsTheOriginal() throws Exception {
+        TestController controller = windowSetUp(60f, 50f);
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+        setDisplayRates(50f, 60f);
+
+        getPlayerData().setAfrEnabled(true);
+        controller.applyAfr();
+
+        assertEquals(50f, AutoFrameRateHelper.instance(null).getOriginalMode().getRefreshRate(), 0.01f);
+    }
+
+    /**
+     * The player's button shows the AFR as it is, turned on or off elsewhere (e.g. in the player's menu)
+     */
+    @Test
+    public void theButtonShowsTheAfrAsItIs() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        mVideo = new Video();
+        TestController controller = new TestController(true);
+        controller.applyAfr();
+        assertEquals(Integer.valueOf(PlayerUI.BUTTON_ON), mAfrButton);
+
+        getPlayerData().setAfrEnabled(false);
+        controller.applyAfr();
+
+        assertEquals(Integer.valueOf(PlayerUI.BUTTON_OFF), mAfrButton);
+    }
+
+    /**
+     * A 25 fps video in a player opened with the AFR on, on a display of these refresh rates, in the first one
+     */
+    private TestController windowSetUp(float... refreshRates) throws Exception {
+        setDisplayRates(refreshRates);
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,25,avc1", false);
+        mVideo = new Video();
+        controller.onInit();
+        restoreStateController(controller);
+
+        return controller;
+    }
+
+    private static void restoreStateController(TestController controller) throws Exception {
+        Field field = AutoFrameRateController.class.getDeclaredField("mStateController");
+        field.setAccessible(true);
+
+        if (field.get(controller) == null) { // none to find in onInit
+            field.set(controller, new VideoStateController() {
+                @Override
+                public PlaybackView getPlayer() {
+                    return controller.getPlayer();
+                }
+            });
+        }
+    }
+
+    private static int getWindowMode(TestController controller) {
+        return controller.mActivity.getWindow().getAttributes().preferredDisplayModeId;
     }
 
     /**

@@ -181,7 +181,8 @@ public final class AudioOutputProbe {
      * Now, of the player's refused track of the rate, channel mask and buffer size given (0 or less for unknown): e.g. {"nativeStatus":
      * -12, "log": ["E/AudioTrack: createTrack_l(0): AudioFlinger could not create track, status: -12 output 13 (x10)", …],
      * "minBuffer44100": 7056, "track44100": "refused", "minBuffer48000": 7680, "track48000": "ok", "trackAsPlayer": "refused",
-     * "trackLowLatency": "ok", "trackFloat": "refused", "players": 3, "outputChangeMsAgo": 5200, "outputsWatchedMs": 123000}.
+     * "trackLowLatency": "ok", "trackFloat": "refused", "players": 3, "keepAlive": false, "outputChangeMsAgo": 5200,
+     * "outputsWatchedMs": 123000}.
      * <ul>
      *     <li>nativeStatus and log: what the platform logged in the app's process of the player's refusal, before the probe's own
      *     tracks; nativeStatus null when no line had one, logError when the log couldn't be read</li>
@@ -189,7 +190,7 @@ public final class AudioOutputProbe {
      *     <li>trackAsPlayer: the player's exact config, 16-bit; trackLowLatency (Android 8+): its rate and channels on the device's
      *     low-latency output, 16-bit; trackFloat: its rate and channels as float. 44.1 kHz stereo when the player's isn't known, and no
      *     trackAsPlayer.</li>
-     *     <li>the players are every app's (Android 8+)</li>
+     *     <li>the players are every app's, keepAlive whether the app's own silence is one of them (Android 8+, see AudioKeepAlive)</li>
      *     <li>the change is null with none since the outputs were watched</li>
      * </ul>
      * A part that can't be read is {"error": "…"}, the rest is still there.
@@ -235,7 +236,7 @@ public final class AudioOutputProbe {
 
             if (VERSION.SDK_INT >= 26 && audioManager != null) {
                 result.put("players", audioManager.getActivePlaybackConfigurations().size());
-                // Its silence one of them (see AudioKeepAlive)
+                // Its silence is one of them (see AudioKeepAlive)
                 result.put("keepAlive", AudioKeepAlive.isPlaying());
             }
 

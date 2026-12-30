@@ -999,7 +999,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         updateHintAndBackend(); // the switch works its mode out again, with the display's mode as it is then
         updateResample();
 
-        if (isEmbedPlayer()) { // the display isn't the preview's (see isEmbedPreviewWithAfr)
+        // FIX: a card's preview (see BasePlayerController#isEmbedPlayer) plays in the browse screen's window: switching it back to the
+        // original mode let go of the mode kept after the player (see keepOrClearMode), and held the preview for the switch. The preview
+        // leaves the display as it is, with the AFR off too: turned off since, it's the player's to end (see endAfr).
+        if (isEmbedPlayer()) {
             return;
         }
 
@@ -1054,13 +1057,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     /**
      * With the AFR off: the original mode restored once as it's turned off, if the player's window asks for a mode. Then it asks for
-     * none. FIX (fork): each video with the AFR off had the original mode restored, though the display was the user's to set since (e.g.
-     * 50 Hz chosen in the system went back to 60).
+     * none. FIX: each video with the AFR off had the original mode restored, though the display was the user's to set since (e.g. 50 Hz
+     * chosen in the system went back to 60).
      *
      * @return true if the display is switched back (see onModeStart)
      */
     private boolean endAfr(boolean wasEnabled) {
-        // FIX (fork): not switched back (e.g. in the original mode already), the window still asked for the mode till the next video
+        // Not switched back (e.g. in the original mode already), the window would ask for the mode till the next video: let go below
         if (wasEnabled && (mRequestedMode != null || UhdHelper.isModeAsked(getWindow())) && restoreAfr()) {
             return true;
         }
@@ -1071,7 +1074,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             mAutoFrameRateHelper.releaseMode(getActivity());
         }
 
-        return false;
+        // Applied again (e.g. the quality dialog closed) while the display is still switching back: held on till it has
+        return mRequestedMode != null;
     }
 
     @Nullable
@@ -1082,9 +1086,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * FIX (fork): the AFR on again: the display's mode now is the original, before the video's is told or asked for. The one from
-     * before it was turned off was restored. Not a mode kept, nor one the display is still going back from (see
-     * DisplaySyncHelper#saveOriginalState).
+     * FIX: the AFR on again: the display's mode now is the original, before the video's is told or asked for. The one from before it was
+     * turned off was restored. Not a mode kept, nor one the display is still going back from (see DisplaySyncHelper#saveOriginalState).
      */
     private void renewOriginalMode() {
         if (!mIsOriginalModeOld || isEmbedPlayer() || getActivity() == null) {
@@ -1099,7 +1102,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * FIX (fork): the player's button shows the AFR as it is: it kept the state of the video's start when turned on or off in the
+     * FIX: the player's button shows the AFR as it is: it kept the state of the video's start when the AFR was turned on or off in the
      * player's menu, and its first click changed nothing
      */
     private void updateAfrButton() {
@@ -1495,7 +1498,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     boolean isModeSwitchComing(@Nullable Mode targetMode) {
         // FIX: not with Audio only: nothing to see, the sound isn't stopped for the display's switch (see onModeStart)
-        if (getPlayer() == null || !getPlayerData().isAfrEnabled() || isEmbedPreviewWithAfr() || getPlayerData().isVideoOff()) {
+        if (getPlayer() == null || !getPlayerData().isAfrEnabled() || isEmbedPlayer() || getPlayerData().isVideoOff()) {
             return false;
         }
 
@@ -1791,7 +1794,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // FIX: as read, not read again at each resume: the modes are read again for each video with the AFR on (see
         // updateHintAndBackend)
         if (mAutoFrameRateHelper.isSupportedAsRead() && getContext() != null) {
-            mHQDialogController.addCategory(OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_STRING_LIST, getContext().getString(R.string.auto_frame_rate), createMenuOptions()));
+            mHQDialogController.addCategory(OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_STRING_LIST, getContext().getString(R.string.auto_frame_rate),
+                    createMenuOptions()));
             mHQDialogController.addOnDialogHide(mApplyAfr); // Apply NEW Settings on dialog close
         } else {
             mHQDialogController.removeCategory(AUTO_FRAME_RATE_ID);
@@ -1799,17 +1803,19 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
     }
 
+    /**
+     * FIX: each list is made as it's opened. Made at each resume, it showed the AFR as it was then: still on after it was turned off with
+     * the player's button. Two of them read the display's modes too (see createAutoFrameRateSkipRefreshRatesCategory,
+     * createAutoFrameRateModesCategory), which each resume waited for.
+     */
     @VisibleForTesting
     List<OptionItem> createMenuOptions() {
-        // FIX (fork): each list is made as it's opened. Made at each resume, it showed the AFR as it was then: still on after it was
-        // turned off with the player's button. Two of them read the display's modes too, which each resume waited for.
         List<OptionItem> options = new ArrayList<>();
         options.add(createMenuOption(R.string.auto_frame_rate, () -> {
             PlayerData playerData = PlayerData.instance(getContext());
             SettingsLog.record("Player's menu opened: AFR " + SettingsLog.toOnOff(playerData.isAfrEnabled()));
-            return createAutoFrameRateCategory(getContext(), playerData,
-                    () -> {}, this::onResolutionSwitchClick, this::onFpsCorrectionClick, this::onDoubleRefreshRateClick,
-                    this::onSkip24RateClick);
+            return createAutoFrameRateCategory(getContext(), playerData, () -> {}, this::onResolutionSwitchClick,
+                    this::onFpsCorrectionClick, this::onDoubleRefreshRateClick, this::onSkip24RateClick);
         }));
         options.add(createMenuOption(R.string.auto_frame_rate_pause,
                 () -> createAutoFrameRatePauseCategory(getContext(), PlayerData.instance(getContext()))));
@@ -1926,8 +1932,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * FIX (fork): a pause or a keep mode chosen turned the AFR on, even the one already chosen, with its switch still shown off: the AFR
-     * turned off came back on. It's only told now, as the options under the switch do (see OptionItem#setRequired).
+     * FIX: a pause or a keep mode chosen turned the AFR on, even the one already chosen, with its switch still shown off: the AFR turned
+     * off came back on. It's only told now, as the options under the switch do (see OptionItem#setRequired).
      */
     private static void warnIfAfrOff(Context context, PlayerData playerData) {
         if (!playerData.isAfrEnabled()) {
@@ -2158,15 +2164,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @VisibleForTesting
     static boolean isListedRefreshRate(float refreshRate, List<Integer> ratesMilli) {
         return UhdHelper.isListedRate(refreshRate, ratesMilli);
-    }
-
-    /**
-     * FIX: a card's preview (see BasePlayerController#isEmbedPlayer) plays in the browse screen's window: switching it back to the
-     * original mode let go of the mode kept after the player (see keepOrClearMode), and held the preview for the switch. With the app's
-     * AFR on, the preview leaves the display as it is. With it off, as before.
-     */
-    private boolean isEmbedPreviewWithAfr() {
-        return isEmbedPlayer() && getPlayerData() != null && getPlayerData().isAfrEnabled();
     }
 
     private boolean isSkipShortsPrefs() {

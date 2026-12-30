@@ -827,6 +827,8 @@
   <string name="subtitle_scale">Escala das legendas</string>
   <string name="audio_sync_fix_desc">Uma maneira alternativa de sincronizar áudio/vídeo. Considerada obsoleta, mas, em alguns casos, pode ajudar.</string>
   <string name="audio_sync_fix">Correção de sincronização de áudio</string>
+  <string name="keep_audio_alive">Manter o áudio ativo</string>
+  <string name="keep_audio_alive_desc">Reproduz silêncio enquanto o app está aberto para que a soundbar ou o receiver não entre em repouso. Pode corrigir engasgos quando um vídeo é retomado após uma pausa.</string>
   <string name="ambilight_ratio_fix_desc">Corrige a iluminação de polarização ausente. Corrige a proporção incorreta. Corrige capturas de tela em branco. Afeta o desempenho!</string>
   <string name="ambilight_ratio_fix">Luz ambiente/Proporção/Correção de capturas de tela</string>
   <string name="force_legacy_codecs_desc">Melhora significativamente o desempenho em dispositivos com baixo poder de processamento. A resolução máxima é de 720p.</string>

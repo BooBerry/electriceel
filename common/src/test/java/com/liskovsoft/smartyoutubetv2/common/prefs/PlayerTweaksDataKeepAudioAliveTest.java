@@ -12,6 +12,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
@@ -130,7 +131,7 @@ public class PlayerTweaksDataKeepAudioAliveTest {
      */
     @Test
     public void isAccountData() throws Exception {
-        java.lang.reflect.Field keys = AppPrefs.class.getDeclaredField("PROFILE_DATA_KEYS");
+        Field keys = AppPrefs.class.getDeclaredField("PROFILE_DATA_KEYS");
         keys.setAccessible(true);
 
         assertTrue(Arrays.asList((String[]) keys.get(null)).contains(PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA));

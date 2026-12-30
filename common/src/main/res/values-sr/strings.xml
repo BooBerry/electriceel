@@ -928,6 +928,8 @@
     <string name="openvpn_address_invalid">Адреса подешавања за ОпенВПН није постављена</string>
     <string name="audio_sync_fix_desc">Алтернативни начин синхронизације. Сматра се застарелим али некада може да помогне</string>
     <string name="audio_sync_fix">Сређивање аудио синх.</string>
+    <string name="keep_audio_alive">Одржавај звук активним</string>
+    <string name="keep_audio_alive_desc">Репродукује тишину док је апликација отворена да саундбар или рисивер не би прешао у мировање. Може да уклони застајкивање када се видео настави после паузе.</string>
     <string name="ambilight_ratio_fix_desc">Сређује недостајући ниво осветљења, размеру, празне снимке екрана. Утиче на перформансе!</string>
     <string name="ambilight_ratio_fix">Среди амби-светло/размеру/снимке екрана</string>
     <string name="force_legacy_codecs_desc">Значајно побољшава рад на слабијим уређајима. Највећа резолуција је 720п</string>

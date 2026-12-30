@@ -6,7 +6,6 @@
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
 ## Additional features in this "forbidden fruit" fork
-- Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
 - Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for a video that keeps buffering, and back up a size at a time after two minutes without buffering on a line fast enough (Settings > Player > Video > Video presets, with Auto: codec preference and Auto: max resolution, greyed out unless Auto is chosen). HDR videos can have a codec preference of their own, e.g. AV1 for all but HDR in VP9, on a box and display that play HDR in both (Auto: codec preference for HDR). Auto goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
 - A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p"
 - The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
