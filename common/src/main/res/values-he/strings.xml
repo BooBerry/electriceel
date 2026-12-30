@@ -429,11 +429,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="header_uploads">העלאות</string>
     <string name="player_show_global_clock">הצגת שעון תמיד על המסך</string>
     <string name="player_show_global_ending_time">הצגת זמן הסיום תמיד על המסך</string>
-    <string name="app_corner_clock">בית: שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_clock">שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_ending_time">זמן סיום בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית קבועה של השעונים בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_button">כפתור השעונים בפינה הימנית העליונה</string>
+    <string name="app_corner_clock">בית: שעון בפינה השמאלית העליונה</string>
+    <string name="player_corner_clock">שעון בפינה השמאלית העליונה</string>
+    <string name="player_corner_ending_time">זמן סיום בפינה השמאלית העליונה</string>
+    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית קבועה של השעונים בפינה השמאלית העליונה</string>
+    <string name="player_corner_clocks_button">כפתור השעונים בפינה השמאלית העליונה</string>
     <string name="uploads_old_look">החזרת המראה הישן של מדור ההעלאות</string>
     <string name="background_playback_activation">הפעלה ברקע (שפעול)</string>
     <string name="channels_old_look">החזרת המראה הישן של מדור הערוצים</string>
@@ -810,7 +810,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="proxy_credentials_invalid">שם משתמש או סיסמה לא חוקיים.</string>
     <string name="proxy_test_aborted">הבדיקה בוטלה, נא לתקן הגדרות פרוקסי קודם.</string>
     <string name="proxy_application_aborted">נא לתקן הגדרות פרוקסי קודם.</string>
-    <string name="proxy_test_start">בדיקה #%1$d: %2$s …</string>
+    <string name="proxy_test_start">בדיקה #%1$d: %2$s…</string>
     <string name="proxy_test_error">שגיאה #%1$d: %2$s</string>
     <string name="proxy_test_status">מצב #%1$d: %2$s %3$d %4$s</string>
     <string name="openvpn_config_address_hint">כתובת קובץ התצורה (*.ovpn)</string>

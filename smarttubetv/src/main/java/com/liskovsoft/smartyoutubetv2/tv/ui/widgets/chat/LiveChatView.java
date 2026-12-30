@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -15,6 +16,9 @@ import com.stfalcon.chatkit.messages.MessagesListAdapter;
 
 public class LiveChatView extends com.stfalcon.chatkit.messages.MessagesList {
     private static final String SENDER_ID = LiveChatView.class.getSimpleName();
+    private final OnLayoutChangeListener mPlaceBelowCorner = (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+            post(this::placeBelowCorner);
+    private ViewGroup mCornerView;
     private ChatReceiver mChatReceiver;
     private MessagesListAdapter<ChatItemMessage> mAdapter;
 
@@ -71,13 +75,44 @@ public class LiveChatView extends com.stfalcon.chatkit.messages.MessagesList {
         mChatReceiver.setCallback(chatItem -> mAdapter.addToStart(ChatItemMessage.from(chatItem), true));
     }
 
+    @SuppressLint("RtlHardcoded") // The side chosen, in every language
     private void alignChat() {
-        int gravity = Gravity.RIGHT;
-
-        if (PlayerTweaksData.instance(getContext()).isChatPlacedLeft()) {
-            gravity = Gravity.LEFT;
-        }
+        int gravity = PlayerTweaksData.instance(getContext()).isChatPlacedLeft() ? Gravity.LEFT : Gravity.RIGHT;
 
         ((FrameLayout.LayoutParams)((ViewGroup) getParent()).getLayoutParams()).gravity = gravity;
+        placeBelowCorner();
+    }
+
+    /**
+     * The corner clock (global clock and ending time) at the top end of the screen: the chat starts below it when it's on that side, as
+     * the info card (see InfoCardView). Its oldest message was under the clock.
+     */
+    public void setCornerView(@Nullable ViewGroup cornerView) {
+        if (mCornerView != null) {
+            mCornerView.removeOnLayoutChangeListener(mPlaceBelowCorner);
+        }
+
+        mCornerView = cornerView;
+
+        if (mCornerView != null) {
+            mCornerView.addOnLayoutChangeListener(mPlaceBelowCorner);
+        }
+    }
+
+    @SuppressLint("RtlHardcoded") // The side it's on, in every language
+    private void placeBelowCorner() {
+        ViewGroup wrapper = (ViewGroup) getParent();
+
+        if (wrapper == null) {
+            return;
+        }
+
+        // Where the chat is, not where the setting has it by now: it's moved when it's opened (see alignChat)
+        int gravity = Gravity.getAbsoluteGravity(((FrameLayout.LayoutParams) wrapper.getLayoutParams()).gravity, wrapper.getLayoutDirection());
+        boolean isChatLeft = (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
+        boolean isCornerLeft = mCornerView != null && mCornerView.getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+        boolean isBelow = isCornerLeft == isChatLeft;
+
+        wrapper.setPadding(0, isBelow ? ViewUtil.getShownBottom(mCornerView) : 0, 0, 0);
     }
 }

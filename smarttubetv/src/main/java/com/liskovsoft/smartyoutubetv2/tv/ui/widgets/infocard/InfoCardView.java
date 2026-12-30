@@ -29,6 +29,7 @@ import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * The teaser of an info card over the video (see InfoCardController), at the top end of the video's frame, below the corner clock when
@@ -253,10 +254,12 @@ public class InfoCardView extends FrameLayout {
 
         updateFrame();
 
-        int cardRight = mFrame.right - mMargin;
+        int cardWidth = mCard.getMeasuredWidth();
+        // The top end: the left in a right-to-left language, as the corner clock
+        int cardLeft = getLayoutDirection() == LAYOUT_DIRECTION_RTL ? mFrame.left + mMargin : mFrame.right - mMargin - cardWidth;
         int cardTop = Math.max(mFrame.top + mMargin, getCornerBottom());
 
-        mCard.layout(cardRight - mCard.getMeasuredWidth(), cardTop, cardRight, cardTop + mCard.getMeasuredHeight());
+        mCard.layout(cardLeft, cardTop, cardLeft + cardWidth, cardTop + mCard.getMeasuredHeight());
     }
 
     /**
@@ -276,17 +279,11 @@ public class InfoCardView extends FrameLayout {
      * The bottom of the corner clock in this view's coordinates, 0 when nothing of it shows
      */
     private int getCornerBottom() {
-        if (mCornerView == null || mCornerView.getVisibility() != VISIBLE || mCornerView.getParent() != getParent()) {
+        if (mCornerView == null || mCornerView.getParent() != getParent()) {
             return 0;
         }
 
-        for (int i = 0; i < mCornerView.getChildCount(); i++) {
-            if (mCornerView.getChildAt(i).getVisibility() == VISIBLE) {
-                return mCornerView.getBottom() - getTop();
-            }
-        }
-
-        return 0;
+        return ViewUtil.getShownBottom(mCornerView) - getTop();
     }
 
     private void show(@Nullable InfoCardItem item) {
@@ -346,7 +343,7 @@ public class InfoCardView extends FrameLayout {
         LinearLayout text = new LinearLayout(context);
         text.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        textParams.leftMargin = mTextGap;
+        textParams.setMarginStart(mTextGap);
         card.addView(text, textParams);
 
         TextView teaser = createText(R.dimen.info_card_teaser_text_size);
@@ -412,6 +409,8 @@ public class InfoCardView extends FrameLayout {
         text.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(textSizeResId));
         text.setMaxLines(1);
         text.setMaxWidth(mTextMaxWidth);
+        // From the start of the view (the right in a right-to-left language), whatever the direction of the text: YouTube's
+        text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         text.setEllipsize(TextUtils.TruncateAt.END);
         return text;
     }

@@ -188,6 +188,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String PLAYER_ENGINE_DATA = "player_engine_data";
     /**
+     * The chat, then the comments, put on the right by the user. {@link #VIDEO_PLAYER_TWEAKS_DATA} has only the left, and not chosen isn't
+     * the right in a right-to-left language (see {@link #isChatPlacedLeft()}). Not in there: its next fields are SmartTube's.
+     */
+    static final String PLAYER_PLACES_DATA = "player_places_data";
+    /**
      * The audio kept awake (see #isKeepAudioAliveEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where
      * SmartTube adds its values at the end. The account's, as the other settings (see AppPrefs#PROFILE_DATA_KEYS), but not synced to its
      * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
@@ -263,6 +268,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAvcOverVp9Preferred;
     private boolean mIsChatPlacedLeft;
     private boolean mIsCommentsPlacedLeft;
+    private boolean mIsChatPlacedRight;
+    private boolean mIsCommentsPlacedRight;
     private boolean mIsRealChannelIconEnabled;
     private float mPixelRatio;
     private boolean mIsQualityInfoBitrateEnabled;
@@ -811,21 +818,30 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * The left of the screen, in every language. Till a side is chosen, it's the one opposite the video's title: the right, the left in a
+     * right-to-left language.
+     */
     public boolean isChatPlacedLeft() {
-        return mIsChatPlacedLeft;
+        return mIsChatPlacedLeft || (!mIsChatPlacedRight && Utils.isAppRtl());
     }
 
     public void setChatPlacedLeft(boolean left) {
         mIsChatPlacedLeft = left;
+        mIsChatPlacedRight = !left;
         persistData();
     }
 
+    /**
+     * As {@link #isChatPlacedLeft()}
+     */
     public boolean isCommentsPlacedLeft() {
-        return mIsCommentsPlacedLeft;
+        return mIsCommentsPlacedLeft || (!mIsCommentsPlacedRight && Utils.isAppRtl());
     }
 
     public void setCommentsPlacedLeft(boolean left) {
         mIsCommentsPlacedLeft = left;
+        mIsCommentsPlacedRight = !left;
         persistData();
     }
 
@@ -1382,6 +1398,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mStartBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(START_BUFFER_DATA)), 0, 0);
         // Follows it there, as #setLiveBufferMs
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
+        String[] places = Helpers.splitData(mPrefs.getProfileData(PLAYER_PLACES_DATA));
+        mIsChatPlacedRight = Helpers.parseBoolean(places, 0, false);
+        mIsCommentsPlacedRight = Helpers.parseBoolean(places, 1, false);
         // Another account's
         mEditedButtons = 0;
         mEditedOrders.clear();
@@ -1431,6 +1450,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
         mPrefs.setProfileData(START_BUFFER_DATA, Helpers.mergeData(mStartBufferMs));
+        mPrefs.setProfileData(PLAYER_PLACES_DATA, Helpers.mergeData(mIsChatPlacedRight, mIsCommentsPlacedRight));
     }
 
     /**
@@ -1609,7 +1629,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
                 || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
-                || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA)) {
+                || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA)
+                || keys.contains(PLAYER_PLACES_DATA)) {
             // The same account's: its changes not saved yet stay
             restoreKeepingEdits(this::onProfileChanged);
         }

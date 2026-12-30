@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Not slanted: Arabic and Hebrew letters aren't by custom, and the slant is cut off at the right edge, where the lines start -->
+    <style name="DialogNoteTitle">
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

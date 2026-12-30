@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBar;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +29,9 @@ import java.util.List;
  * Secondary bar spans the whole row: left group buttons from the start, social and other groups from the end. Each side
  * is one pill, its buttons side by side, so the bar is symmetric around the transport bar. The social group goes to the
  * side that keeps the two pills closest in width, however many buttons are on. The label of the focused button is drawn
- * below it.
+ * below it.<br/>
+ * In a right-to-left language the secondary bar is mirrored: it starts at the right. The transport bar isn't (see
+ * modern_playback_transport_row).
  */
 public class ModernControlBar extends ControlBar {
     private final Paint mPillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -230,7 +233,6 @@ public class ModernControlBar extends ControlBar {
     }
 
     private void layoutGroups(int width) {
-        int left = 0;
         List<View> start = new ArrayList<>();
         List<View> social = new ArrayList<>();
         List<View> other = new ArrayList<>();
@@ -249,7 +251,8 @@ public class ModernControlBar extends ControlBar {
         }
 
         // Each group's buttons are in their order already: the row's (see ModernVideoPlayerGlue)
-        // The start pill: the left group, then the social group when it is on this side, side by side
+        // The start pill: the left group, then the social group when it is on this side. The end pill: the social group when it is
+        // on this side, then the other group.
         List<View> startPill = new ArrayList<>(start);
         List<View> endPill = new ArrayList<>(other);
 
@@ -259,7 +262,20 @@ public class ModernControlBar extends ControlBar {
             endPill.addAll(0, social);
         }
 
-        for (View child : startPill) {
+        List<View> leftPill = startPill;
+        List<View> rightPill = endPill;
+
+        // Right to left: the pills change sides, each with its buttons from the right
+        if (ModernRtl.isRtl(this)) {
+            Collections.reverse(startPill);
+            Collections.reverse(endPill);
+            leftPill = endPill;
+            rightPill = startPill;
+        }
+
+        int left = 0;
+
+        for (View child : leftPill) {
             if (child.getVisibility() == View.GONE) {
                 continue;
             }
@@ -267,11 +283,11 @@ public class ModernControlBar extends ControlBar {
             left += child.getMeasuredWidth();
         }
 
-        // The end pill: the social group when it is on this side, then the other group, side by side up to the end
+        // Side by side up to the right edge
         int right = width;
 
-        for (int i = endPill.size() - 1; i >= 0; i--) {
-            View child = endPill.get(i);
+        for (int i = rightPill.size() - 1; i >= 0; i--) {
+            View child = rightPill.get(i);
             if (child.getVisibility() == View.GONE) {
                 continue;
             }
@@ -284,9 +300,9 @@ public class ModernControlBar extends ControlBar {
 
     /**
      * The transport bar (separate dock, centered on the row) is moved to the middle of the free space between the
-     * start group and the end groups when centered on the row it would come closer than the min gap to one of them.
+     * two pills when centered on the row it would come closer than the min gap to one of them.
      */
-    private void placeTransport(int freeStart, int freeEnd) {
+    private void placeTransport(int freeLeft, int freeRight) {
         View parent = getParent() instanceof View ? (View) getParent() : null;
         View row = parent != null && parent.getParent() instanceof View ? (View) parent.getParent() : null;
         View dock = row != null ? row.findViewById(R.id.controls_dock) : null;
@@ -297,15 +313,15 @@ public class ModernControlBar extends ControlBar {
 
         int dockWidth = dock.getMeasuredWidth();
         int centered = (row.getWidth() - dockWidth) / 2;
-        int min = freeStart + mTransportGap;
-        int max = freeEnd - mTransportGap - dockWidth;
+        int min = freeLeft + mTransportGap;
+        int max = freeRight - mTransportGap - dockWidth;
         int x;
 
         if (centered >= min && centered <= max) {
             x = centered;
         } else {
             // Centered on the row it would touch a group: centered in the free space, same distance from both groups
-            x = freeStart + (freeEnd - freeStart - dockWidth) / 2;
+            x = freeLeft + (freeRight - freeLeft - dockWidth) / 2;
         }
 
         dock.setTranslationX(x - centered);

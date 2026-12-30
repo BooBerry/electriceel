@@ -85,14 +85,14 @@ public class ViewUtil {
 
         for (TextView textView : textViews) {
             textView.setEllipsize(TruncateAt.END);
-            // Line below cause broken grid layout on Android 4 and older
-            textView.setHorizontallyScrolling(false);
-
-            applyMarqueeRtlParams(textView, false);
+            // The still text back in place of the scrolling one
+            textView.invalidate();
         }
     }
 
     /**
+     * Only for {@link MarqueeTextViewCompat}: it scrolls a text of either direction itself, from where the still text has it. Its own
+     * directions aren't changed for that: a title in another one than the app's language would jump to the other side of its card.<br/>
      * <a href="https://stackoverflow.com/questions/3332924/textview-marquee-not-working">More info</a>
      */
     public static void enableMarquee(TextView... textViews) {
@@ -104,12 +104,9 @@ public class ViewUtil {
             if (ViewUtil.isTruncated(textView)) { // multiline scroll fix
                 textView.setEllipsize(TruncateAt.MARQUEE);
                 textView.setMarqueeRepeatLimit(-1);
-                textView.setHorizontallyScrolling(true);
 
                 // App dialog title fix.
                 //textView.setSelected(true);
-
-                applyMarqueeRtlParams(textView, true);
             }
         }
     }
@@ -281,7 +278,11 @@ public class ViewUtil {
         }
     }
 
-    public static void enableLeftDialog(Context context, View rootView) {
+    /**
+     * The dialog on the left of the screen or on the right, in every language (it's at the end otherwise)
+     */
+    @SuppressLint("RtlHardcoded")
+    public static void placeDialog(Context context, View rootView, boolean left) {
         if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
             return;
         }
@@ -290,8 +291,34 @@ public class ViewUtil {
         View mainContainer = rootView.findViewById(R.id.settings_preference_fragment_container);
 
         if (mainContainer instanceof FrameLayout) {
-            ((FrameLayout.LayoutParams) mainContainer.getLayoutParams()).gravity = Gravity.START;
+            ((FrameLayout.LayoutParams) mainContainer.getLayoutParams()).gravity = left ? Gravity.LEFT : Gravity.RIGHT;
         }
+    }
+
+    /**
+     * The bottom of a group in its parent, 0 when nothing of it shows (its padding alone has a height too)
+     */
+    public static int getShownBottom(@Nullable ViewGroup group) {
+        return group != null && isAnyShown(group) ? group.getBottom() : 0;
+    }
+
+    /**
+     * FIX (fork): a group in it shows only when something in that one does: the clock and the date are in one of their own
+     */
+    private static boolean isAnyShown(ViewGroup group) {
+        if (group.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+
+            if (child instanceof ViewGroup ? isAnyShown((ViewGroup) child) : child.getVisibility() == View.VISIBLE) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void makeMonochrome(ImageView iconView) {

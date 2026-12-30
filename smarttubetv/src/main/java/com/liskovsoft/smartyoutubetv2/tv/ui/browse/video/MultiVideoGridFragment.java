@@ -161,6 +161,8 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     }
 
     /**
+     * The padding between the channels and their uploads: at the end of the first grid and at the start of the second one, whichever
+     * side that is in the app's language<br/>
      * https://stackoverflow.com/questions/9685658/add-padding-on-view-programmatically
      */
     private void removePadding() {
@@ -168,14 +170,14 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft(), browseGrid.getPaddingTop(), browseGrid.getPaddingRight() / 3, browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart(), browseGrid.getPaddingTop(), browseGrid.getPaddingEnd() / 3, browseGrid.getPaddingBottom());
         }
 
         browseGrid = getBrowseGrid2();
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingEnd(), browseGrid.getPaddingBottom());
         }
     }
 
