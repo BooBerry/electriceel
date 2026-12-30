@@ -32,8 +32,9 @@ public class SearchData implements ProfileChangeListener {
 
     private SearchData(Context context) {
         mAppPrefs = AppPrefs.instance(context);
-        restoreData();
+        // Before the values are read: an account picked in between, on another thread, would be missed
         mAppPrefs.addListener(this);
+        restoreData();
     }
 
     public static SearchData instance(Context context) {
