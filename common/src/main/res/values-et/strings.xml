@@ -380,6 +380,8 @@
   <string name="msg_drops_at_minimum">%1$s kiirusel %2$s jätab selles seadmes kaadreid vahele. %3$s mängiks sujuvalt, kuid see on väikseimast resolutsioonist (%4$s) madalam: langeta seda pleieri videoseadetes või vähenda kiirust.</string>
   <string name="msg_drops_at_pick">Valitud kvaliteet kaotab selles seadmes kaadreid (%s): selle asemel esitatakse madalam. Valige see uuesti, et see alles jätta.</string>
   <string name="msg_server_unreachable">Videoserverit ei saa kätte: %s. YouTube ise vastab, seega võib seda blokeerida sinu võrk, puhverserver või VPN. Proovitakse uuesti…</string>
+  <string name="msg_video_servers_blocked">Sellest võrgust ei saa kätte ühtegi YouTube\'i videoserverit: %s. YouTube ise vastab, seega blokeerib googlevideo.com-i tõenäoliselt sinu võrk, selle teenusepakkuja, puhverserver või VPN. Proovitakse uuesti…</string>
+  <string name="msg_video_server_fails">Videoserver praegu ei tööta: %s. Proovitakse uuesti…</string>
   <string name="msg_attestation_wall">Proovi seda videot hiljem uuesti: YouTube kontrollib, et sa pole robot.</string>
   <string name="video_preset_disabled">Eelistus puudub</string>
   <string name="video_preset_enabled">Järgmise video vorming määratakse vastavalt profiilile</string>

@@ -111,6 +111,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue.OnActionClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.LiveChatView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.endscreen.EndScreenView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.infocard.InfoCardView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.startgraph.StartGraphView;
@@ -645,9 +646,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mReleasedWhy = null;
         }
 
+        mPlaybackPresenter.setView(this); // replaced by the embed player?
+        EmbedPlayerView.finishOpen();
         createPlayerObjects();
 
-        mPlaybackPresenter.setView(this); // replaced by the embed player?
         mPlaybackPresenter.onEngineInitialized();
     }
 

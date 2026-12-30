@@ -622,11 +622,12 @@ public class ExoMediaSourceFactory {
         if (mSabrMediaDataSourceFactory == null) {
             DataSource.Factory factory = buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS);
             // The engine built just above (see #buildHttpDataSourceFactory): the spare connection is made in OkHttp's pool
-            // The default engine's as well, in its own pool (see DefaultEngineSpareConnection). Not Cronet's: it keeps its own pool,
-            // warmed up when a video's formats come (see CronetHostWarmUp).
+            // The default engine's as well, in its own pool (see DefaultEngineSpareConnection), and Cronet's in its own, where it has no
+            // HTTP/3 (see CronetSpareConnection)
             SabrInitRetryDataSource.SpareConnection spare = Utils.NETWORK_ENGINE_OKHTTP.equals(mBuiltEngine) ? new SabrSpareConnection()
-                    : Utils.NETWORK_ENGINE_DEFAULT.equals(mBuiltEngine) ? new DefaultEngineSpareConnection(getMediaSslSocketFactory()) : null;
-            mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(SabrInitRetryDataSource.wrap(factory, spare));
+                    : Utils.NETWORK_ENGINE_DEFAULT.equals(mBuiltEngine) ? new DefaultEngineSpareConnection(getMediaSslSocketFactory())
+                    : Utils.NETWORK_ENGINE_CRONET.equals(mBuiltEngine) ? new CronetSpareConnection() : null;
+            mSabrMediaDataSourceFactory = RestartableDataSource.wrap(CrawlCutDataSource.wrap(SabrInitRetryDataSource.wrap(factory, spare)));
         }
 
         return mSabrMediaDataSourceFactory;
@@ -668,10 +669,17 @@ public class ExoMediaSourceFactory {
      */
     private DataSource.Factory getSabrWarmingDataSourceFactory() {
         if (mSabrWarmingDataSourceFactory == null) {
-            mSabrWarmingDataSourceFactory = buildSabrPrefetchDataSourceFactory(SABR_WARMING_TIMEOUT_MS);
+            mSabrWarmingDataSourceFactory = buildSabrWarmingDataSourceFactory();
         }
 
         return mSabrWarmingDataSourceFactory;
+    }
+
+    /**
+     * See #getSabrWarmingDataSourceFactory. For a video that isn't opened yet too (see NextVideoWarmer).
+     */
+    static DataSource.Factory buildSabrWarmingDataSourceFactory() {
+        return buildSabrPrefetchDataSourceFactory(SABR_WARMING_TIMEOUT_MS);
     }
 
     private static DataSource.Factory buildSabrPrefetchDataSourceFactory(int readTimeoutMs) {
@@ -721,8 +729,8 @@ public class ExoMediaSourceFactory {
         releaseIfEngineChanged();
 
         if (mDashMediaDataSourceFactory == null) {
-            mDashMediaDataSourceFactory = HedgedDataSource.wrap(GoogleVideoFallbackDataSource.wrap(
-                    CrawlCutDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS))));
+            mDashMediaDataSourceFactory = RestartableDataSource.wrap(HedgedDataSource.wrap(GoogleVideoFallbackDataSource.wrapVod(
+                    CrawlCutDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS)))));
         }
 
         return mDashMediaDataSourceFactory;

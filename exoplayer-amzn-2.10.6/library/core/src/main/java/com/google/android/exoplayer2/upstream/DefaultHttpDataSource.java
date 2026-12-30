@@ -326,9 +326,11 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
     // Check for a valid response code.
     if (responseCode < 200 || responseCode > 299) {
       Map<String, List<String>> headers = connection.getHeaderFields();
+      Uri answeredUri = Uri.parse(connection.getURL().toString()); // MOD
       closeConnectionQuietly();
       InvalidResponseCodeException exception =
           new InvalidResponseCodeException(responseCode, responseMessage, headers, dataSpec);
+      exception.answeredUri = answeredUri; // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }

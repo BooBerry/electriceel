@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.ClassPresenterSelector;
@@ -15,6 +14,7 @@ import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -481,7 +481,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemLongClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }
@@ -494,7 +494,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }

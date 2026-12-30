@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -69,6 +70,15 @@ public final class FrameDropCodecs {
      * Of kindOf: the codec ("vp9"), the size (720), then the rate
      */
     private static final Pattern CODEC_SIZE_RATE = Pattern.compile("^(.+) (\\d{1,4})p(\\d{1,4})$");
+    /**
+     * Of this process: when each kind dropped frames last (see #hasDroppedLately)
+     */
+    private static final Map<String, Long> sDroppedMs = new HashMap<>();
+    /**
+     * Tried again after it: what held the decoder may be gone
+     */
+    @VisibleForTesting
+    static final long LATELY_MS = 2 * 60 * 60 * 1_000;
 
     @VisibleForTesting
     interface Clock {
@@ -102,6 +112,7 @@ public final class FrameDropCodecs {
 
         SharedPreferences prefs = getPrefs(context);
         long now = sClock.now();
+        sDroppedMs.put(kind, now);
         Map<String, Long> videos = read(prefs.getString(kind, null), now);
         boolean isNewKind = !prefs.contains(kind);
         // The latest last
@@ -156,6 +167,48 @@ public final class FrameDropCodecs {
     }
 
     /**
+     * Some video dropped frames on the kind in this process, within LATELY_MS, as #count counts it. For the normal speed, where a decoder
+     * that keeps up with the kind in one run may not in the next: a Mi Box 3's AVC 720p60 and 1080p60 dropped 40-50 frames a second on
+     * seven videos of one process, and none of 637 in the next one (E4BHS0RP #11-#38).
+     */
+    public static synchronized boolean hasDroppedLately(@Nullable String kind) {
+        Matcher matcher = kind != null ? CODEC_SIZE_RATE.matcher(kind) : null;
+        long now = sClock.now();
+
+        boolean isParsed = matcher != null && matcher.matches();
+
+        for (Map.Entry<String, Long> entry : sDroppedMs.entrySet()) {
+            if (now - entry.getValue() > LATELY_MS) {
+                continue;
+            }
+
+            if (entry.getKey().equals(kind) || isParsed && isDroppedBy(entry.getKey(), matcher.group(1),
+                    Integer.parseInt(matcher.group(2)), Integer.parseInt(matcher.group(3)))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * What dropped frames on the other kind drops them on the codec at the size and rate: it's of the codec, at the size and a lower rate,
+     * or at a smaller size and a rate no higher
+     */
+    private static boolean isDroppedBy(String otherKind, String codec, int size, int rate) {
+        Matcher other = CODEC_SIZE_RATE.matcher(otherKind);
+
+        if (!other.matches() || !codec.equals(other.group(1))) {
+            return false;
+        }
+
+        int otherSize = Integer.parseInt(other.group(2));
+        int otherRate = Integer.parseInt(other.group(3));
+
+        return otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate;
+    }
+
+    /**
      * The videos of the kind, of the kinds of its codec and size at a lower rate, and of its codec at a smaller size and a rate no higher
      */
     private static Set<String> collect(SharedPreferences prefs, String kind, long now) {
@@ -171,16 +224,7 @@ public final class FrameDropCodecs {
         int rate = Integer.parseInt(matcher.group(3));
 
         for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-            Matcher other = CODEC_SIZE_RATE.matcher(entry.getKey());
-
-            if (!other.matches() || !codec.equals(other.group(1)) || !(entry.getValue() instanceof String)) {
-                continue;
-            }
-
-            int otherSize = Integer.parseInt(other.group(2));
-            int otherRate = Integer.parseInt(other.group(3));
-
-            if (otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate) {
+            if (entry.getValue() instanceof String && isDroppedBy(entry.getKey(), codec, size, rate)) {
                 videos.addAll(read((String) entry.getValue(), now).keySet());
             }
         }
@@ -260,6 +304,7 @@ public final class FrameDropCodecs {
     @VisibleForTesting
     static synchronized void resetForTesting() {
         sIsOldCleared = false;
+        sDroppedMs.clear();
     }
 
     private static SharedPreferences getPrefs(Context context) {

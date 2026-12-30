@@ -34,7 +34,11 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.Restore
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * https://chatgpt.com/c/6806b729-1ab0-8010-94f0-56f6b71cdbfb
@@ -43,6 +47,10 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     private static final String TAG = EmbedPlayerView.class.getSimpleName();
     public static final int QUALITY_LOW = 0;
     public static final int QUALITY_NORMAL = 1;
+    /**
+     * The ones with a player, weakly: a view let go of without #finish is finished by the collector (see #finalize)
+     */
+    private static final Set<EmbedPlayerView> sOpen = Collections.newSetFromMap(new WeakHashMap<>());
     private SimpleExoPlayer mPlayer;
     private ExoPlayerInitializer mPlayerInitializer;
     private ExoPlayerController mExoPlayerController;
@@ -639,6 +647,22 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     /**
+     * The fullscreen player is about to be made: a preview that's still stopping (its card lost the focus, not by a click, see
+     * ModernVideoCard#stopPreview) lets go of its decoder first
+     */
+    public static void finishOpen() {
+        List<EmbedPlayerView> open;
+
+        synchronized (sOpen) {
+            open = new ArrayList<>(sOpen);
+        }
+
+        for (EmbedPlayerView view : open) {
+            view.finish();
+        }
+    }
+
+    /**
      * A preview may play: the fullscreen playback isn't running (a card in the player's suggestions doesn't play), and the device isn't
      * short of memory. A preview takes a decoder and its buffers: KBRKV6MW #2, a native crash during one on a stick told
      * RUNNING_CRITICAL two minutes before.
@@ -687,6 +711,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
         //mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);
 
         mExoPlayerController.setPlayer(mPlayer);
+
+        synchronized (sOpen) {
+            sOpen.add(this);
+        }
+
         // Its frames as counted: a tunneled decoder that doesn't report each one isn't a frozen picture (see isRenderedCountKnown)
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
         mExoPlayerController.selectFormat(mQuality == QUALITY_LOW ? FormatItem.VIDEO_SUB_SD_AVC_30 : FormatItem.VIDEO_SD_AVC_30);
@@ -714,6 +743,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
             // Fix access calls when player isn't initialized
             mExoPlayerController.release();
             mPlayer = null;
+
+            synchronized (sOpen) {
+                sOpen.remove(this);
+            }
+
             setPlayer(null);
             hideView();
             syncPositionIfNeeded();

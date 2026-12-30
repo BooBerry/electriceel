@@ -389,6 +389,8 @@
     <string name="msg_drops_at_minimum">%1$s ที่ %2$s ทำให้เฟรมตกบนอุปกรณ์นี้ %3$s จะเล่นได้ลื่นไหล แต่ต่ำกว่าความละเอียดต่ำสุด (%4$s) ลดค่านี้ในการตั้งค่าวิดีโอของเครื่องเล่น หรือลดความเร็ว</string>
     <string name="msg_drops_at_pick">คุณภาพที่เลือกทำให้เฟรมตกบนอุปกรณ์นี้ (%s): จึงเล่นคุณภาพที่ต่ำกว่าแทน เลือกอีกครั้งเพื่อคงไว้</string>
     <string name="msg_server_unreachable">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอได้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย พร็อกซี หรือ VPN ของคุณอาจบล็อกไว้ กำลังลองอีกครั้ง…</string>
+    <string name="msg_video_servers_blocked">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอใดของ YouTube ได้จากเครือข่ายนี้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย ผู้ให้บริการ พร็อกซี หรือ VPN ของคุณน่าจะบล็อก googlevideo.com ไว้ กำลังลองอีกครั้ง…</string>
+    <string name="msg_video_server_fails">เซิร์ฟเวอร์วิดีโอไม่ทำงานในขณะนี้: %s กำลังลองอีกครั้ง…</string>
     <string name="msg_attestation_wall">ลองวิดีโอนี้ใหม่ภายหลัง: YouTube กำลังตรวจว่าคุณไม่ใช่บอท</string>
     <string name="video_preset_disabled">ไม่ได้ตั้งค่า</string>
     <string name="video_preset_enabled">รูปแบบของวิดีโอจะถูกตั้งค่าตามที่ตั้งไว้</string>

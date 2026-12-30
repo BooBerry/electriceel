@@ -47,8 +47,8 @@ public final class SabrSessionRefresher implements SabrManifest.SessionRefresher
 
     private void fetchFormatInfo(@Nullable String reloadPlaybackToken, SabrManifest.SessionCallback callback) {
         Log.d(TAG, "Fetching the formats of %s again for a new SABR session", mVideoId);
-        // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
-        // without it, the server keeps asking for it
+        // The cached formats are dropped, and the next player request of the video has the server's token, if given one (see
+        // ReloadPlaybackGate, DefaultSabrChunkSource#onChunkLoadError)
         YouTubeServiceManager.instance().reloadPlayerResponse(mVideoId, reloadPlaybackToken);
 
         // Another client's session doesn't fit the tracks in use

@@ -403,6 +403,8 @@
   <string name="msg_drops_at_minimum">%1$s em %2$s perde quadros neste dispositivo. %3$s seria reproduzido sem travar, mas está abaixo da resolução mínima (%4$s): diminua-a nas configurações de vídeo do player ou diminua a velocidade.</string>
   <string name="msg_drops_at_pick">A qualidade escolhida perde quadros neste dispositivo (%s): uma inferior é reproduzida no lugar. Escolha-a de novo para mantê-la.</string>
   <string name="msg_server_unreachable">Não é possível acessar o servidor do vídeo: %s. O próprio YouTube responde, então sua rede, um proxy ou uma VPN pode estar bloqueando-o. Tentando novamente…</string>
+  <string name="msg_video_servers_blocked">Não é possível acessar nenhum dos servidores de vídeo do YouTube a partir desta rede: %s. O próprio YouTube responde, então é muito provável que sua rede, seu provedor, um proxy ou uma VPN esteja bloqueando googlevideo.com. Tentando novamente…</string>
+  <string name="msg_video_server_fails">O servidor do vídeo não está funcionando no momento: %s. Tentando novamente…</string>
   <string name="msg_attestation_wall">Tente de novo mais tarde: o YouTube verifica se você não é um robô.</string>
   <string name="video_preset_disabled">Sem predefinição</string>
   <string name="video_preset_enabled">O formato do próximo vídeo será definido de acordo com a predefinição</string>

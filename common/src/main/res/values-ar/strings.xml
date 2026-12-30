@@ -396,6 +396,8 @@
   <string name="msg_drops_at_minimum">%1$s بسرعة %2$s يُسقط إطارات على هذا الجهاز. سيُعرض %3$s بسلاسة، لكنه أقل من الحد الأدنى للدقة (%4$s): اخفضه في إعدادات الفيديو في المشغل، أو اخفض السرعة.</string>
   <string name="msg_drops_at_pick">الجودة المختارة تُسقط إطارات على هذا الجهاز (%s): تُشغَّل جودة أقل بدلًا منها. اخترها مرة أخرى للإبقاء عليها.</string>
   <string name="msg_server_unreachable">لا يمكن الوصول إلى خادم الفيديو: %s. يوتيوب نفسه يستجيب، لذا قد تحجبه شبكتك أو وكيل أو VPN. تجري المحاولة مجددًا…</string>
+  <string name="msg_video_servers_blocked">لا يمكن الوصول إلى أي من خوادم فيديو يوتيوب من هذه الشبكة: %s. يوتيوب نفسه يستجيب، لذا فالأرجح أن شبكتك أو مزود الخدمة أو وكيلًا أو VPN يحجب googlevideo.com. تجري المحاولة مجددًا…</string>
+  <string name="msg_video_server_fails">خادم الفيديو لا يعمل حاليًا: %s. تجري المحاولة مجددًا…</string>
   <string name="msg_attestation_wall">حاول تشغيل هذا الفيديو لاحقًا: يتحقق YouTube من أنك لست روبوتًا.</string>
   <string name="video_preset_disabled">بدون إعداد مسبق</string>
   <string name="video_preset_enabled">سيتم ضبط تنسيق الفيديو التالي وفقًا للإعداد المسبق</string>

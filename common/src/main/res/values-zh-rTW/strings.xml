@@ -391,6 +391,8 @@
   <string name="msg_drops_at_minimum">%1$s 在 %2$s 速度下在此裝置上會掉格。%3$s 可以流暢播放，但低於最低解析度（%4$s）：請在播放器的影片設定中調低，或降低速度。</string>
   <string name="msg_drops_at_pick">所選畫質在此裝置上會掉格（%s），已改為播放較低畫質。再次選擇即可保留。</string>
   <string name="msg_server_unreachable">無法連線到影片伺服器：%s。YouTube 本身有回應，可能是你的網路、Proxy 或 VPN 封鎖了它。正在重試…</string>
+  <string name="msg_video_servers_blocked">此網路無法連線到 YouTube 的任何影片伺服器：%s。YouTube 本身有回應，很可能是你的網路、網路業者、Proxy 或 VPN 封鎖了 googlevideo.com。正在重試…</string>
+  <string name="msg_video_server_fails">影片伺服器目前無法正常運作：%s。正在重試…</string>
   <string name="msg_attestation_wall">請稍後再試這部影片：YouTube 正在確認你不是機器人。</string>
   <string name="video_preset_disabled">不使用預設規則</string>
   <string name="video_preset_enabled">下一段影片的格式將根據預設規則播放</string>

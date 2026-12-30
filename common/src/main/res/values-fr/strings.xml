@@ -395,6 +395,8 @@
   <string name="msg_drops_at_minimum">%1$s à %2$s perd des images sur cet appareil. %3$s serait fluide, mais se situe sous la résolution minimale (%4$s) : baissez-la dans les paramètres vidéo du lecteur, ou baissez la vitesse.</string>
   <string name="msg_drops_at_pick">La qualité choisie perd des images sur cet appareil (%s) : une qualité inférieure est lue à la place. Choisissez-la à nouveau pour la garder.</string>
   <string name="msg_server_unreachable">Le serveur de la vidéo est injoignable : %s. YouTube lui-même répond, votre réseau, un proxy ou un VPN le bloque peut-être. Nouvel essai…</string>
+  <string name="msg_video_servers_blocked">Aucun des serveurs vidéo de YouTube n\'est joignable depuis ce réseau : %s. YouTube lui-même répond, votre réseau, son fournisseur, un proxy ou un VPN bloque donc très probablement googlevideo.com. Nouvel essai…</string>
+  <string name="msg_video_server_fails">Le serveur de la vidéo ne fonctionne pas en ce moment : %s. Nouvel essai…</string>
   <string name="msg_attestation_wall">Réessayez plus tard : YouTube vérifie que vous n\'êtes pas un robot.</string>
   <string name="video_preset_disabled">Aucune préférence</string>
   <string name="video_preset_enabled">Le format de la prochaine vidéo sera défini selon vos préférences</string>

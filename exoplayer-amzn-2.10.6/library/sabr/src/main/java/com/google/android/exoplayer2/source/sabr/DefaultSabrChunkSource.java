@@ -16,6 +16,7 @@ import com.google.android.exoplayer2.extractor.TrackOutput;
 import com.google.android.exoplayer2.extractor.rawcc.RawCcExtractor;
 import com.google.android.exoplayer2.source.BehindLiveWindowException;
 import com.google.android.exoplayer2.source.chunk.BaseMediaChunkOutput;
+import com.google.android.exoplayer2.source.chunk.BaseMediaChunk;
 import com.google.android.exoplayer2.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.chunk.ChunkExtractorWrapper;
 import com.google.android.exoplayer2.source.chunk.ChunkHolder;
@@ -414,6 +415,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 @Override
                 public String leaveSlowHost(String slowUrl) {
                     return DefaultSabrChunkSource.this.moveToNextHost(slowUrl, HostFailure.SLOW);
+                }
+
+                @Nullable
+                @Override
+                public String followAnsweringTrack() {
+                    SabrManifest manifest = DefaultSabrChunkSource.this.manifest;
+
+                    return manifest.followAnsweringTrack(trackType) ? manifest.getRequestUrl(trackType) : null;
                 }
 
                 @Override
@@ -901,8 +910,55 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             Log.w(TAG, "Requesting the rest of the segment on an alternate media network");
             onVodNetworkLeft();
         }
+        // Where the other track goes when its own server doesn't answer (see SabrManifest#maybeUseNextCdn)
+        if (sabrStream != null && responseError == null && chunk.bytesLoaded() > 0 && !(chunk instanceof SingleSampleMediaChunk)) {
+            GoogleVideoHosts.markHostAnswered(chunk.getUri().toString());
+
+            if (chunk instanceof MediaChunk) {
+                manifest.onMediaLoaded();
+            }
+        }
+        noteLiveSeekEnd(chunk);
         noteAnswerWithoutMedia(chunk);
         maybeEndTrack(chunk, responseError);
+    }
+
+    /**
+     * FIX: the first chunk of a live stream since a seek has the time asked for and one segment's length (see newMediaChunk), and its
+     * server may send another segment. KQJRZY6Y #8: sent 74 s past the live end, it got the newest segment, and the video counted as
+     * loaded to 24:01:18 with its media ending at 23:59:54: only the audio was loaded from then on (see CompositeSequenceableLoader).
+     * Loaded up to where the segments that came end, it's asked for from there.
+     */
+    private void noteLiveSeekEnd(Chunk chunk) {
+        SabrStream sabrStream = this.sabrStream;
+
+        if (sabrStream == null || !(chunk instanceof BaseMediaChunk) || chunk.trackFormat.id == null
+                || ((BaseMediaChunk) chunk).clippedStartTimeUs == C.TIME_UNSET) { // not a seek's
+            return;
+        }
+
+        int trackIndex = trackSelection.indexOf(chunk.trackFormat);
+        int iTag;
+
+        try {
+            iTag = Integer.parseInt(chunk.trackFormat.id);
+        } catch (NumberFormatException e) {
+            return;
+        }
+
+        long offsetUs = trackIndex >= 0 ? representationHolders[trackIndex].representation.presentationTimeOffsetUs : 0;
+
+        if (offsetUs == 0 || sabrStream.getResponseFirstHeader(iTag) == null || !sabrStream.hasSegmentStartTime(iTag)) {
+            return;
+        }
+
+        long endUs = sabrStream.getSegmentStartTimeMs(iTag) * 1_000L - offsetUs;
+
+        if (endUs > 0 && endUs != chunk.endTimeUs) {
+            Log.d(TAG, "The seek's segments end at " + C.usToMs(endUs) + " ms, not at " + C.usToMs(chunk.endTimeUs)
+                    + " ms as asked for, track=" + trackType);
+            ((BaseMediaChunk) chunk).setMediaEndTimeUs(endUs);
+        }
     }
 
     /**
@@ -1163,8 +1219,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         // loaded again with a new session, swapped in while the player plays what it buffered (see SabrManifest#requestSessionRefresh).
         // Before, the player was failed and the app reloaded the video: the playback stopped for about 3 s (SmartTube #6478). One
         // that can't be dropped (the player read from it) is failed as before.
-        if (cause instanceof SabrReloadPlayerError && cancelable && sabrStream != null
-                && manifest.requestSessionRefresh(chunkSessionId, ((SabrReloadPlayerError) cause).reloadPlaybackToken)) {
+        //
+        // Asked for without the server's token: a session fetched with it was refused at its first request each time one is told of,
+        // sabr.no_video_selected or no_audio_selected (13 of 13, e.g. XXYQ9VD0 #1, 94BBZWTG #1, #2), and the player response fetched
+        // without it played on. Asked again soon after, the stream fails and the app reloads the video with the token.
+        //
+        // Not before anything played: the client doesn't give this video (8 starts of the 13), and the app asks the next one.
+        if (cause instanceof SabrReloadPlayerError && cancelable && sabrStream != null && manifest.isMediaLoaded()
+                && manifest.requestSessionRefresh(chunkSessionId, null)) {
             Log.w(TAG, "Loading the chunk again with a new SABR session");
             resetSampleDeduplicator(); // the chunk is discarded with its samples
             return true;
@@ -1196,11 +1258,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
         if (cause instanceof SabrProtocolError) {
             // What was refused, and whether with a session just fetched again: the error is parsed from the response alone
-            ((SabrProtocolError) cause).setRequest(manifest.getLastRequest(trackType), manifest.getSessionAgeMs());
+            ((SabrProtocolError) cause).setRequest(manifest.getLastRequest(trackType), manifest.getSessionAgeMs(),
+                    manifest.getPoToken());
         }
 
         // Refused with HTTP 401 or 403: the same, kept for the app by the error (see SabrRefusedRequest)
-        SabrRefusedRequest.onLoadError(e, manifest.getLastRequest(trackType), manifest.getSessionAgeMs());
+        SabrRefusedRequest.onLoadError(e, manifest.getLastRequest(trackType), manifest.getSessionAgeMs(), manifest.getPoToken());
 
         // A reload request is not a transport failure. Handing it back as "handled" would
         // retry the very same request at full speed. Let it fall through to the
@@ -1234,6 +1297,22 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
             resetSampleDeduplicator(); // the chunk is discarded with its samples
             return true;
+        }
+
+        // The server has no such video (HTTP 404), which its other servers may: every client's URLs named it, and each was given up for it.
+        // E4BHS0RP #14-#26: the audio, then the video of TV, VISIONOS, TV_SAMSUNG and TV_DOWNGRADED, four requests each, then none played
+        // for 34 s, while another server gave the other track at 12-15 Mbps. Avoided, or new formats' stream would start there again.
+        // Not a live stream's: a segment not made yet, or gone, is one everywhere.
+        if (!(chunk instanceof SingleSampleMediaChunk) && sabrStream != null && !manifest.isLive() && isNotFound(e)) {
+            String url = chunk.dataSpec.uri.toString();
+            GoogleVideoHosts.markNetworkAvoided(url);
+
+            if (manifest.maybeUseNextCdn(url, HostFailure.UNREACHABLE)) {
+                Log.w(TAG, "HTTP 404, retrying the SABR request on an alternate media network");
+                onVodNetworkLeft();
+                resetSampleDeduplicator(); // the chunk is discarded with its samples
+                return true;
+            }
         }
 
         if (!(chunk instanceof SingleSampleMediaChunk) && isEndpointConnectionFailure(chunk, e)) {
@@ -1347,6 +1426,9 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         LiveHeadWaitListener listener = liveHeadWaitListener;
 
         if (listener != null) {
+            long headTimeMs = sabrStream.getLiveHeadTimeMs();
+            long offsetMs = representationHolders.length > 0 ? representationHolders[0].representation.presentationTimeOffsetUs / 1_000 : 0;
+            listener.onLiveHead(headTimeMs >= offsetMs ? headTimeMs - offsetMs : -1);
             listener.onLiveHeadWait(trackType, waitMs);
         }
     }
@@ -1386,6 +1468,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
          * @param waitMs how long the next request waits
          */
         void onLiveHeadWait(int trackType, long waitMs);
+
+        /**
+         * Told before each wait: where the newest segment the server has begins, on the player's timeline
+         *
+         * @param positionMs -1 when the server hasn't said
+         */
+        default void onLiveHead(long positionMs) {
+        }
     }
 
     public static void setLiveHeadWaitListener(@Nullable LiveHeadWaitListener listener) {
@@ -2468,6 +2558,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         return !isLive && bufferedAheadUs != C.TIME_UNSET && bufferedAheadUs <= LOW_BUFFER_US ? DataSpec.FLAG_LOW_BUFFER : 0;
     }
 
+    private static boolean isNotFound(Exception error) {
+        return error instanceof InvalidResponseCodeException && ((InvalidResponseCodeException) error).responseCode == 404;
+    }
+
     private static boolean isEndpointConnectionFailure(Chunk chunk, Exception error) {
         if (!(error instanceof IOException) || error instanceof InvalidResponseCodeException || hasCause(error, LeftException.class)) {
             return false;
@@ -2645,7 +2739,9 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         if (representationHolder.extractorWrapper == null) {
             DataSpec dataSpec = new DataSpec(
                     Uri.parse(representation.baseUrl), DataSpec.HTTP_METHOD_GET, null,
-                    0, 0, C.LENGTH_UNSET, representation.getCacheKey(), 0,
+                    0, 0, C.LENGTH_UNSET, representation.getCacheKey(),
+                    // The one request of the track, which the player waits for: sent again when it hangs, as the media's first ones are
+                    DataSpec.FLAG_AFTER_SEEK,
                     manifest.visitorCookie != null
                             ? Collections.singletonMap("Cookie", manifest.visitorCookie)
                             : Collections.emptyMap());

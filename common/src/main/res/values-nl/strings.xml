@@ -399,6 +399,8 @@
   <string name="msg_drops_at_minimum">%1$s op %2$s laat beelden vallen op dit apparaat. %3$s zou soepel spelen, maar ligt onder de minimale resolutie (%4$s): verlaag die in de video-instellingen van de speler, of verlaag de snelheid.</string>
   <string name="msg_drops_at_pick">De gekozen kwaliteit verliest beelden op dit apparaat (%s): er wordt een lagere afgespeeld. Kies hem opnieuw om hem te houden.</string>
   <string name="msg_server_unreachable">De videoserver is niet bereikbaar: %s. YouTube zelf antwoordt, dus je netwerk, een proxy of een VPN blokkeert hem misschien. Opnieuw proberen…</string>
+  <string name="msg_video_servers_blocked">Geen van de videoservers van YouTube is bereikbaar vanaf dit netwerk: %s. YouTube zelf antwoordt, dus je netwerk, je provider, een proxy of een VPN blokkeert googlevideo.com waarschijnlijk. Opnieuw proberen…</string>
+  <string name="msg_video_server_fails">De videoserver werkt op dit moment niet: %s. Opnieuw proberen…</string>
   <string name="msg_attestation_wall">Probeer het later opnieuw: YouTube controleert dat je geen bot bent.</string>
   <string name="video_preset_disabled">Geen voorinstelling</string>
   <string name="video_preset_enabled">De kwaliteit van de volgende video wordt ingesteld volgens je voorinstelling</string>

@@ -570,6 +570,8 @@
   <string name="msg_drops_at_minimum">%1$s pri %2$s v tej napravi izpušča sličice. %3$s bi se predvajal tekoče, vendar je pod najmanjšo ločljivostjo (%4$s): znižajte jo v nastavitvah videa predvajalnika ali znižajte hitrost.</string>
   <string name="msg_drops_at_pick">Izbrana kakovost na tej napravi izgublja sličice (%s): namesto nje se predvaja nižja. Izberite jo znova, da jo obdržite.</string>
   <string name="msg_server_unreachable">Strežnik videoposnetka ni dosegljiv: %s. Sam YouTube odgovarja, zato ga morda blokira vaše omrežje, proxy ali VPN. Poskušam znova…</string>
+  <string name="msg_video_servers_blocked">Iz tega omrežja ni dosegljiv noben YouTubov videostrežnik: %s. Sam YouTube odgovarja, zato googlevideo.com najverjetneje blokira vaše omrežje, njegov ponudnik, proxy ali VPN. Poskušam znova…</string>
+  <string name="msg_video_server_fails">Strežnik videoposnetka trenutno ne deluje: %s. Poskušam znova…</string>
   <string name="msg_attestation_wall">Poskusite ta videoposnetek pozneje: YouTube preverja, da niste bot.</string>
   <string name="video_preset_disabled">Brez prednastavitve</string>
   <string name="video_preset_enabled">Oblika naslednjega videa bo nastavljena glede na prednastavitev</string>
