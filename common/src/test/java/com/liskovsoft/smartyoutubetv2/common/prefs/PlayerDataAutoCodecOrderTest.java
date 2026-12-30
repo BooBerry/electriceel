@@ -113,6 +113,73 @@ public class PlayerDataAutoCodecOrderTest {
                 getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
     }
 
+    /**
+     * Changed while they can't be read, two of them: both are kept, and saved with the third with the player's next save
+     */
+    @Test
+    public void changesWhileUnreadableAreSavedLater() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) new String[67]));
+        String saved = Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+        data.onProfileChanged();
+
+        data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+        data.setAutoMaxSize(3840);
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+        TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+
+        TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+        data.persistNow();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertEquals(Helpers.mergeData(3840, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
+                getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+    }
+
+    /**
+     * Another one changed once they can be read: the first change stays, not only shown till then
+     */
+    @Test
+    public void anotherChangeOnceReadableKeepsTheFirst() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+        data.onProfileChanged();
+        data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+
+        TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA,
+                Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC));
+        data.setAutoMaxSize(2560);
+
+        assertEquals(Helpers.mergeData(2560, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
+                getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+    }
+
+    /**
+     * Not saved to another account
+     */
+    @Test
+    public void changesWhileUnreadableStayTheAccounts() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        String saved = Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+        data.onProfileChanged();
+        data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+
+        // As another account's
+        data.onProfileChanged();
+        TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+        data.setAutoMaxSize(3840);
+
+        assertEquals(Helpers.mergeData(3840, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC),
+                getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+    }
+
     @Test
     public void theOldOneUnreadable_isTakenOverLater() {
         PlayerData data = getData();

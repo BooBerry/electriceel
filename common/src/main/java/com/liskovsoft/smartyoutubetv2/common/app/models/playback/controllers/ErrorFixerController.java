@@ -5520,17 +5520,20 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         int size = Math.max(playing.getWidth(), playing.getHeight());
         int toSize = Math.max(raiseTo.getWidth(), raiseTo.getHeight());
 
-        if (size >= toSize) {
+        // FIX (fork): lowered to a lower frame rate of its size (see lowerVideoFormat), e.g. 720p60 to 720p30: back to the one before too
+        boolean isSlowerOfSize = size == toSize && playing.getFrameRate() > 0 && playing.getFrameRate() < raiseTo.getFrameRate() - 1;
+
+        if (size >= toSize && !isSlowerOfSize) {
             mRaiseTo = null;
             return;
         }
 
         long keptUpKbps = FormatAttempts.getKeptUpKbps();
-        int upSize = findNextSizeUp(videoFormats, size, toSize);
+        int upSize = isSlowerOfSize ? toSize : findNextSizeUp(videoFormats, size, toSize);
         // FIX: the last step is to the very one it was lowered from, not the first of its size and codec (e.g. at a lower frame rate)
         int toIndex = upSize >= toSize ? videoFormats.indexOf(raiseTo) : -1;
         FormatItem up = toIndex >= 0 ? videoFormats.get(toIndex)
-                : upSize > 0 ? findOfSize(videoFormats, upSize, raiseTo) : null;
+                : upSize > 0 && !isSlowerOfSize ? findOfSize(videoFormats, upSize, raiseTo) : null;
         // What it ran at in this video when that's more than it says (see FormatAttempts#getShownKbps): PEXQ65WF #12-#14, a live
         // stream's 1080p60 declared at 2056 kbps had run 11.2 Mbps, was raised to on a line keeping up with 7.5 Mbps, and stalled at once
         int bitrate = up != null ? Math.max(getBitrate(up), FormatAttempts.getShownKbps(up) * 1_000) : -1;

@@ -611,6 +611,105 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Changed while they still can't be read: kept over the ones read later, and saved with the next change of any player tweak
+     */
+    @Test
+    public void changesWhileUnreadableAreSavedLater() {
+        for (boolean isOld : new boolean[] {false, true}) {
+            clearSaved();
+
+            if (isOld) {
+                saveOldLiveAndStreamType();
+            } else {
+                getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+                getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+                restart();
+            }
+
+            String data = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+            TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+            PlayerTweaksData.resetInstanceForTesting();
+            List<Long> order = new ArrayList<>(getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+            Collections.reverse(order);
+
+            getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+            getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+            getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, order);
+            ShadowLooper.shadowMainLooper().idle();
+            assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+            TestAccounts.assertNotSaved(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+
+            TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, data);
+            getData().setLongSpeedListEnabled(!getData().isLongSpeedListEnabled());
+            restart();
+
+            assertButtons(false, true);
+            assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS));
+            assertEquals(order, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+        }
+    }
+
+    /**
+     * The order alone couldn't be read, and can be before the save posted by the change: the Live button read again then doesn't undo it
+     */
+    @Test
+    public void theOrderReadableBeforeTheSaveKeepsTheLiveButton() {
+        getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, reversedOrder());
+        restart();
+        List<Long> saved = getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN);
+        String data = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+        assertButtons(false, false);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, data);
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertButtons(true, false);
+        assertEquals("true", getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA));
+        restart();
+        assertButtons(true, false);
+        assertEquals(saved, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+    }
+
+    /**
+     * Not saved to another account
+     */
+    @Test
+    public void changesWhileUnreadableStayTheAccounts() {
+        getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, reversedOrder());
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        restart();
+        List<Long> saved = getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN);
+        String buttons = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+        String order = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        List<Long> two = new ArrayList<>(getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN).subList(0, 2));
+        Collections.reverse(two);
+        getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, two);
+
+        // As another account's
+        getData().onProfileChanged();
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, buttons);
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, order);
+        getData().setLongSpeedListEnabled(!getData().isLongSpeedListEnabled());
+        restart();
+
+        assertButtons(false, true);
+        assertEquals(saved, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+    }
+
+    private static List<Long> reversedOrder() {
+        List<Long> order = new ArrayList<>(getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+        Collections.reverse(order);
+        return order;
+    }
+
+    /**
      * Only the buttons' files are saved, from the start or finished: the other settings may not have been read, they'd be the defaults
      */
     @Test

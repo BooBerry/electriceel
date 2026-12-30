@@ -6481,6 +6481,45 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * Lowered to a lower frame rate of the same size: back to the one before
+     */
+    @Test
+    public void autoLoweredToALowerFrameRateGoesBackUp() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        int savedMinHeight = getPlayerData().getMinVideoHeight();
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+        getPlayerData().setMinVideoHeight(720);
+        FormatItem best = videoFormat("vp09.00.40.08", "video/x-vnd.on2.vp9", 6_000_000, 1280, 720, 60);
+        FormatItem slower = videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 1_000_000, 1280, 720, 30);
+        FormatItem[] playing = {best};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(Arrays.asList(slower, best,
+                videoFormat("vp09.00.30.08", "video/x-vnd.on2.vp9", 500_000, 854, 480, 30)), playing));
+
+        try {
+            playingAt(18_000_000, 1_200);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(slower, playing[0]);
+
+            // 1.5 times its 6 Mbps are needed
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+            loadsLatelyAt(1_000_000, 8_000);
+            controller.checkRaise();
+            assertEquals(slower, playing[0]);
+
+            loadsLatelyAt(1_000_000, 40_000);
+            controller.checkRaise();
+            assertEquals(best, playing[0]);
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setMinVideoHeight(savedMinHeight);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * The Auto preset on a line far too slow to play the format at all (see FormatAttempts#isFarTooSlow): to what the line keeps up
      * with at once, and still not for the next video
      */

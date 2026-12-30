@@ -228,6 +228,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * A file of the buttons couldn't be read (see restoreMovableButtons), the old ones may not be moved yet: none is saved till it can be
      */
     private boolean mIsButtonsMovePutOff;
+    /**
+     * Changed meanwhile, kept over the ones read then (see retryButtonsMove): the buttons, and the players whose order was
+     */
+    private long mEditedButtons;
+    private final Set<Integer> mEditedOrders = new HashSet<>();
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsDecoderFallbackEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
@@ -495,12 +500,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void setPlayerButtonEnabled(long playerButtons) {
         retryButtonsMove();
         setPlayerButtons(withHype(getPlayerButtons() | playerButtons, playerButtons, true));
+        noteEditedButtons(playerButtons);
         persistData();
     }
 
     public void setPlayerButtonDisabled(long playerButtons) {
         retryButtonsMove();
         setPlayerButtons(withHype(getPlayerButtons() & ~playerButtons, playerButtons, false));
+        noteEditedButtons(playerButtons);
         persistData();
     }
 
@@ -510,6 +517,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void setPlayerButtonsDefault() {
         retryButtonsMove();
         setPlayerButtons(PLAYER_BUTTON_DEFAULT);
+        noteEditedButtons(~0L);
         persistData();
     }
 
@@ -617,6 +625,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         }
 
         mPlayerButtonsOrder.set(player, result);
+
+        if (mIsButtonsMovePutOff) {
+            mEditedOrders.add(player);
+        }
+
         persistData();
     }
 
@@ -1369,6 +1382,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mStartBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(START_BUFFER_DATA)), 0, 0);
         // Follows it there, as #setLiveBufferMs
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
+        // Another account's
+        mEditedButtons = 0;
+        mEditedOrders.clear();
         // Before anything is saved (addNewDefaultButtons): saving saves them too
         restoreMovableButtons();
 
@@ -1464,11 +1480,40 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * Before a button is changed and before the buttons are saved: a change made to the ones not moved yet would be lost with them
+     * Before a button is changed and before the buttons are saved. FIX (fork): the ones changed since they couldn't be read are kept.
      */
     private void retryButtonsMove() {
+        if (!mIsButtonsMovePutOff) {
+            return;
+        }
+
+        long buttons = getPlayerButtons();
+        List<List<Long>> orders = new ArrayList<>(mPlayerButtonsOrder);
+        restoreMovableButtons();
+
+        setPlayerButtons((getPlayerButtons() & ~mEditedButtons) | (buttons & mEditedButtons));
+
+        for (int player : mEditedOrders) {
+            mPlayerButtonsOrder.set(player, orders.get(player));
+        }
+
+        if (!mIsButtonsMovePutOff) {
+            boolean isEdited = mEditedButtons != 0 || !mEditedOrders.isEmpty();
+            mEditedButtons = 0;
+            mEditedOrders.clear();
+
+            if (isEdited) {
+                persistMovableButtons();
+            }
+        }
+    }
+
+    /**
+     * @param changed the buttons turned on or off
+     */
+    private void noteEditedButtons(long changed) {
         if (mIsButtonsMovePutOff) {
-            restoreMovableButtons();
+            mEditedButtons |= (changed & PLAYER_BUTTON_HYPE) != 0 ? changed | PLAYER_BUTTON_HYPE_OFF : changed;
         }
     }
 

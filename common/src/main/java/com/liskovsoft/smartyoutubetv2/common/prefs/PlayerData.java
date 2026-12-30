@@ -105,6 +105,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public static final int SEEK_PREVIEW_SINGLE = 1;
     public static final int SEEK_PREVIEW_CAROUSEL_SLOW = 2;
     public static final int SEEK_PREVIEW_CAROUSEL_FAST = 3;
+    private static final int AUTO_CODEC_ORDER = 1;
+    private static final int AUTO_HDR_CODEC_ORDER = 1 << 1;
+    private static final int AUTO_MAX_SIZE = 1 << 2;
     @SuppressLint("StaticFieldLeak")
     private static PlayerData sInstance;
     private final AppPrefs mPrefs;
@@ -114,6 +117,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mMinVideoHeight;
     private int mAutoCodecOrder;
     private boolean mIsAutoUnread;
+    /**
+     * Of the Auto preset's settings, the ones changed while they couldn't be read (see readAutoAgain): AUTO_ ones
+     */
+    private int mAutoEdits;
     private int mAutoHdrCodecOrder;
     private int mAutoMaxSize;
     private boolean mIsSeekConfirmPauseEnabled;
@@ -328,7 +335,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void setAutoCodecOrder(int order) {
         readAutoAgain();
         mAutoCodecOrder = order;
-        persistAuto();
+        persistAutoEdit(AUTO_CODEC_ORDER);
     }
 
     /**
@@ -342,7 +349,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void setAutoHdrCodecOrder(int order) {
         readAutoAgain();
         mAutoHdrCodecOrder = order;
-        persistAuto();
+        persistAutoEdit(AUTO_HDR_CODEC_ORDER);
     }
 
     /**
@@ -355,15 +362,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void setAutoMaxSize(int size) {
         readAutoAgain();
         mAutoMaxSize = size;
-        persistAuto();
+        persistAutoEdit(AUTO_MAX_SIZE);
+    }
+
+    /**
+     * @param edited the one changed, an AUTO_ one
+     */
+    private void persistAutoEdit(int edited) {
+        // FIX (fork): still not read: the others would be saved as the defaults. Saved once they are.
+        if (mIsAutoUnread) {
+            mAutoEdits |= edited;
+        } else {
+            persistAuto();
+        }
     }
 
     private void persistAuto() {
-        // FIX (fork): still not read: the others would be saved as the defaults
-        if (mIsAutoUnread) {
-            return;
-        }
-
         mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder, mAutoHdrCodecOrder));
     }
 
@@ -392,11 +406,26 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * Before one of them is changed: they're saved together, the others would be saved as the defaults
+     * Before one of them is changed: they're saved together, the others would be saved as the defaults. And before the player's settings
+     * are saved: the ones changed meanwhile are kept, and saved with the others once they're read.
      */
     private void readAutoAgain() {
-        if (mIsAutoUnread) {
-            restoreAuto();
+        if (!mIsAutoUnread) {
+            return;
+        }
+
+        int codecOrder = mAutoCodecOrder;
+        int hdrCodecOrder = mAutoHdrCodecOrder;
+        int maxSize = mAutoMaxSize;
+        restoreAuto();
+
+        mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
+        mAutoHdrCodecOrder = (mAutoEdits & AUTO_HDR_CODEC_ORDER) != 0 ? hdrCodecOrder : mAutoHdrCodecOrder;
+        mAutoMaxSize = (mAutoEdits & AUTO_MAX_SIZE) != 0 ? maxSize : mAutoMaxSize;
+
+        if (!mIsAutoUnread && mAutoEdits != 0) {
+            mAutoEdits = 0;
+            persistAuto();
         }
     }
 
@@ -1442,6 +1471,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
+        mAutoEdits = 0; // another account's
         restoreAuto();
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
@@ -1478,6 +1508,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private void persistStateInt() {
+        readAutoAgain();
         mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
