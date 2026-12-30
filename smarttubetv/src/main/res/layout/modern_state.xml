@@ -32,6 +32,7 @@
         android:id="@+id/modern_state_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:layout_marginTop="@dimen/modern_state_text_gap"
         android:lineSpacingExtra="3sp"
         android:maxWidth="@dimen/modern_state_text_width"

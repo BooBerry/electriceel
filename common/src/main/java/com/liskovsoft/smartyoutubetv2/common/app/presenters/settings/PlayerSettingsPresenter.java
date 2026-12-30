@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.Pair;
+import android.view.View;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
@@ -802,6 +803,8 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendPlayerButtonsOrderRows(SettingsRows dialog) {
         int player = Skins.getTraits().hasModernPlayer() ? PlayerButtons.PLAYER_MODERN : PlayerButtons.PLAYER_CLASSIC;
         List<Long> order = mPlayerTweaksData.getPlayerButtonsOrder(player);
+        // The sides of the modern player are mirrored (see ModernControlBar)
+        boolean isRtl = getContext().getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
 
         for (PlayerButtons.Row row : PlayerButtons.getRows(player)) {
             List<OptionItem> options = new ArrayList<>();
@@ -818,7 +821,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 continue;
             }
 
-            dialog.appendReorderCategory(getContext().getString(row.titleResId), options, items -> {
+            dialog.appendReorderCategory(getContext().getString(row.getTitleResId(isRtl)), options, items -> {
                 List<Long> buttons = new ArrayList<>();
 
                 for (OptionItem item : items) {

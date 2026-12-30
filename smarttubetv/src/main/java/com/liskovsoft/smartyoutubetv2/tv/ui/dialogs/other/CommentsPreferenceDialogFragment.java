@@ -187,9 +187,7 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
             ViewUtil.enableTransparentDialog(getActivity(), view);
         }
 
-        if (PlayerTweaksData.instance(getActivity()).isCommentsPlacedLeft()) {
-            ViewUtil.enableLeftDialog(getActivity(), container);
-        }
+        ViewUtil.placeDialog(getActivity(), container, PlayerTweaksData.instance(getActivity()).isCommentsPlacedLeft());
 
         return view;
     }

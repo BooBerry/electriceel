@@ -89,6 +89,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
+import com.liskovsoft.smartyoutubetv2.common.utils.InfoLine;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
@@ -276,6 +277,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mInfoCard.setFrameView(root.findViewById(R.id.surface_root));
         mInfoCard.setCornerView(root.findViewById(R.id.player_overlay_wrapper));
         mInfoCard.setListener(item -> mPlaybackPresenter.onInfoCardClicked(item));
+
+        LiveChatView liveChat = root.findViewById(R.id.live_chat);
+        liveChat.setCornerView(root.findViewById(R.id.player_overlay_wrapper));
 
         return root;
     }
@@ -902,10 +906,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
-     * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
-     * below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card (see
-     * InfoCardView), stays where it is.
+     * The top right corner clocks (top left in a right-to-left language, see initializeGlobalClock) show and hide with the controls
+     * when they auto-hide (see PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its
+     * visibility: what goes below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo), the
+     * info card (see InfoCardView) and the live chat (see LiveChatView), stays where it is.
      */
     private void updateCornerClocks() {
         View root = getView();
@@ -1480,27 +1484,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : video.getSecondTitleFull();
 
         if (getContext() != null && video.isLive) {
-            result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
+            result = InfoLine.add(result, Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
         }
 
         if (getContext() != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_UP); // color of thumb cannot be changed
+            result = InfoLine.addCount(result, video.likeCount, Helpers.THUMB_UP); // color of thumb cannot be changed
         }
 
         if (getContext() != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
+            result = InfoLine.addCount(result, video.dislikeCount, Helpers.THUMB_DOWN); // color of thumb cannot be changed
         }
 
         // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
-        // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
+        // the end of a line too long to fit.
         if (getContext() != null && video.commentCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, SPEECH_BALLOON);
+            result = InfoLine.addCount(result, video.commentCount, SPEECH_BALLOON);
         }
 
         // A collaboration's would be the uploader's alone: each channel's is in the Collaborators panel (see CollaboratorsPresenter)
         if (getContext() != null && video.subscriberCount != null && !video.hasCollaborators()) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
+            result = InfoLine.add(result, video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
         }
 
         return result;

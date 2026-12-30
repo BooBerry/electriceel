@@ -297,6 +297,10 @@ public final class SyncedSettings {
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
         add("tweaks.playerButtonsOrderModern", PlayerButtons.PLAYER_MODERN, Type.RAW, "Order of the modern player's buttons");
+        // The sides chosen, beside tweaks.chatPlacedLeft and tweaks.commentsPlacedLeft (Electric Eel)
+        section("Player tweaks", PlayerTweaksData.PLAYER_PLACES_DATA, true);
+        add("tweaks.chatPlacedRight", 0, Type.BOOL, "Chat on the right");
+        add("tweaks.commentsPlacedRight", 1, Type.BOOL, "Comments on the right");
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers
