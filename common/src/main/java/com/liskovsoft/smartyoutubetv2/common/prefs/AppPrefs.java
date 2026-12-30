@@ -92,6 +92,13 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         void onProfileChanged();
 
         /**
+         * The selected profile is told again: e.g. another account was removed. What it has not saved yet is still its own.
+         */
+        default void onProfileSelectedAgain() {
+            onProfileChanged();
+        }
+
+        /**
          * The settings of another account were copied to the current one (see copyProfileData)
          */
         default void onProfileDataCopied() {
@@ -413,14 +420,21 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         selectProfile(account);
 
         // Before anything is taken into it. The same profile again stays what it was: it may have saved its defaults since.
-        if (!getProfileName().equals(profileName)) {
+        boolean isSameProfile = getProfileName().equals(profileName);
+
+        if (!isSameProfile) {
             mIsNewProfile = !hasProfileData();
         }
 
         takeNoneSidebar(noneSidebar);
         takeNoneSettings(noneSettings, isNoneNew);
         migrateHiddenStreams();
-        onProfileChanged();
+
+        if (isSameProfile) {
+            mListeners.forEach(ProfileChangeListener::onProfileSelectedAgain);
+        } else {
+            onProfileChanged();
+        }
     }
 
     /**

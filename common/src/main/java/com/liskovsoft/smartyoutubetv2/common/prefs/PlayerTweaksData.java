@@ -1590,6 +1590,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
         AudioKeepAlive.onSettingChanged();
     }
 
+    /**
+     * FIX (fork): its changes not saved yet stay (see retryButtonsMove)
+     */
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreKeepingEdits(this::onProfileChanged);
+    }
+
     @Override
     public void persistPendingData() {
         mPersistDataInt.flush();

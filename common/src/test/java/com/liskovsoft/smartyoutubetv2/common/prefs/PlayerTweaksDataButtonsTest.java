@@ -715,6 +715,45 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Told again, as when another account is removed: the changes stay. Another one selected: they're neither its own nor kept.
+     */
+    @Test
+    public void onlyTheSameAccountKeepsTheChangesWhileUnreadable() {
+        String othersKey = TestAccounts.FIRST.getProfileName() + "_" + PlayerTweaksData.LIVE_BUTTON_DATA;
+
+        try {
+            for (boolean isSame : new boolean[] {true, false}) {
+                getPrefs().onAccountChanged(null);
+                clearSaved();
+                getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, reversedOrder());
+                restart();
+                List<Long> saved = getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN);
+                String order = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+                getPrefs().setData(othersKey, "false");
+                TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+                PlayerTweaksData.resetInstanceForTesting();
+                getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+                ShadowLooper.shadowMainLooper().idle(); // its save has run
+
+                getPrefs().onAccountChanged(isSame ? null : TestAccounts.FIRST);
+                assertButtons(isSame, false);
+
+                TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, order);
+                getPrefs().persistPendingData();
+                assertEquals("false", getPrefs().getData(othersKey));
+                getPrefs().onAccountChanged(null);
+                restart();
+
+                assertButtons(isSame, false);
+                assertEquals(saved, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+            }
+        } finally {
+            getPrefs().onAccountChanged(null);
+            TestAccounts.clearProfiles(getPrefs());
+        }
+    }
+
+    /**
      * Not saved to another account
      */
     @Test

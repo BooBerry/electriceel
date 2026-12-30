@@ -1542,6 +1542,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
+     * FIX (fork): its changes not saved yet stay (see readAutoAgain)
+     */
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreKeepingAutoEdits(this::onProfileChanged);
+    }
+
+    /**
      * FIX: the mode kept after the player is the app's, the AFR and the keep option the account's: another account's with either off
      * left the app's screens in the video's mode till a video played. On the main thread: the windows are changed (the account may
      * change on another).

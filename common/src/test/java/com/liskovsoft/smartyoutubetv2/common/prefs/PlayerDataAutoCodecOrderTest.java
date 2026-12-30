@@ -203,6 +203,46 @@ public class PlayerDataAutoCodecOrderTest {
     }
 
     /**
+     * Told again, as when another account is removed: the changes stay. Another one selected: they're neither its own nor kept.
+     */
+    @Test
+    public void onlyTheSameAccountKeepsTheChangesWhileUnreadable() {
+        PlayerData data = getData();
+        String others = Helpers.mergeData(3840, AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.HDR_ORDER_SAME);
+        String othersKey = TestAccounts.FIRST.getProfileName() + "_" + PlayerData.AUTO_MAX_SIZE_DATA;
+
+        try {
+            for (boolean isSame : new boolean[] {true, false}) {
+                int maxSize = isSame ? 1920 : 2560; // the same value isn't written twice (see AppPrefs)
+                getPrefs().onAccountChanged(null);
+                getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) new String[67]));
+                getPrefs().setData(othersKey, others);
+                TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+                data.onProfileChanged();
+                data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+
+                getPrefs().onAccountChanged(isSame ? null : TestAccounts.FIRST);
+                assertEquals(isSame ? AutoQuality.ORDER_AVC_FIRST : AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoCodecOrder());
+                TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+
+                TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA,
+                        Helpers.mergeData(maxSize, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC));
+                getPrefs().persistPendingData();
+                assertEquals(others, getPrefs().getData(othersKey));
+                getPrefs().onAccountChanged(null);
+
+                int order = isSame ? AutoQuality.ORDER_AVC_FIRST : AutoQuality.ORDER_VP9_AV1_AVC;
+                assertEquals(order, data.getAutoCodecOrder());
+                assertEquals(Helpers.mergeData(maxSize, order, AutoQuality.ORDER_VP9_AV1_AVC),
+                        getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+            }
+        } finally {
+            getPrefs().onAccountChanged(null);
+            getPrefs().setData(othersKey, "");
+        }
+    }
+
+    /**
      * Not saved to another account
      */
     @Test
