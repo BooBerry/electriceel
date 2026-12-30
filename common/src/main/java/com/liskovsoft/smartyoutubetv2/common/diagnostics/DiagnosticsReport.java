@@ -630,8 +630,8 @@ public final class DiagnosticsReport {
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it. Now one of Live stream buffer's: no buffer.
         video.put("bufferOnStreamsDisabled", tweaksData.getLiveBufferMs() == 0);
-        video.put("liveBufferMs", tweaksData.getLiveBufferMs());
-        video.put("startBufferMs", tweaksData.getStartBufferMs());
+        // FIX (fork): the fork's own buffer times (Live stream buffer, Buffer before playback) aren't sent: the report goes to upstream's
+        // server, whose schema doesn't have them (see DiagnosticsContractTest)
         video.put("networkErrorFixingDisabled", tweaksData.isNetworkErrorFixingDisabled());
         // Live stream fix (1080p) and (4K): a live stream plays from its HLS or DASH manifest, without rewinding
         video.put("liveHlsForced", tweaksData.isHlsStreamsForced());

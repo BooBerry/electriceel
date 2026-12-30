@@ -407,14 +407,21 @@ public class DiagnosticsReportTest {
         try {
             tweaksData.setLiveBufferMs(0);
             assertTrue(getVideoSettings().getBoolean("bufferOnStreamsDisabled"));
-            assertEquals(0, getVideoSettings().getInt("liveBufferMs"));
 
             tweaksData.setLiveBufferMs(5_000);
             assertFalse(getVideoSettings().getBoolean("bufferOnStreamsDisabled"));
-            assertEquals(5_000, getVideoSettings().getInt("liveBufferMs"));
         } finally {
             tweaksData.setLiveBufferMs(savedBufferMs);
         }
+    }
+
+    /**
+     * The fork's own settings aren't in the schema of upstream's server, which may refuse a report with fields it doesn't know
+     */
+    @Test
+    public void theForksBufferTimesAreNotSent() throws Exception {
+        assertFalse(getVideoSettings().has("liveBufferMs"));
+        assertFalse(getVideoSettings().has("startBufferMs"));
     }
 
     @Test
