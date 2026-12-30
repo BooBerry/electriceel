@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.misc.GlobalSearchHistory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
@@ -126,6 +127,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         AudioOutputProbe.init(this);
         // The players' AudioTracks counted since the device booted, for a refused one (see DeviceCapabilities#buildState)
         AudioTracksSinceBoot.init(this);
+        // Silence while the app is open, with its setting on: the audio output and a receiver after it kept awake (see AudioKeepAlive)
+        AudioKeepAlive.init(this);
         // When each server's name was looked up before, told on a slow lookup (see Connections)
         HostRecency.init(this);
         // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too

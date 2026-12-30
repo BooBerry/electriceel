@@ -827,6 +827,8 @@
     <string name="subtitle_scale">Untertitel-Skalierung</string>
     <string name="audio_sync_fix_desc">Eine alternative Methode zur Synchronisierung von Audio/Video. Sie gilt als veraltet, kann aber in manchen Fällen hilfreich sein.</string>
     <string name="audio_sync_fix">Audio-Synchronisation-Fix</string>
+    <string name="keep_audio_alive">Audio aktiv halten</string>
+    <string name="keep_audio_alive_desc">Spielt Stille ab, solange die App geöffnet ist, damit Soundbar oder Receiver nicht in den Ruhezustand gehen. Kann Ruckler beheben, wenn ein Video nach einer Pause weiterläuft.</string>
     <string name="ambilight_ratio_fix_desc">Behebt fehlende Bias-Beleuchtung. Korrigiert falsches Seitenverhältnis oder Video-Skalierung. Behebt leere Screenshots. Beeinträchtigt die Performance!</string>
     <string name="ambilight_ratio_fix">Ambilight/Seitenverhältnis/Video-Skalierung/Screenshots-Fix</string>
     <string name="force_legacy_codecs_desc">Erhebliche Verbesserung der Leistung auf Low-End-Geräten. Die maximale Auflösung beträgt 720p.</string>

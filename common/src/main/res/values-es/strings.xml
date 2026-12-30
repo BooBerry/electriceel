@@ -792,6 +792,8 @@
   <string name="subtitle_scale">Escala de subtítulos</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronizar audio/vídeo. Se considera obsoleta, pero, en algunos casos, puede ayudar.</string>
   <string name="audio_sync_fix">Corrección de la sincronización de audio</string>
+  <string name="keep_audio_alive">Mantener el audio activo</string>
+  <string name="keep_audio_alive_desc">Reproduce silencio con la aplicación abierta para que la barra de sonido o el receptor no entren en reposo. Puede evitar tirones al reanudar un vídeo tras una pausa.</string>
   <string name="ambilight_ratio_fix_desc">Corrige la ausencia de luz de polarización. Corrige la relación de aspecto incorrecta. Corrige las capturas de pantalla en blanco. Afecta al rendimiento.</string>
   <string name="ambilight_ratio_fix">Corrección de Ambilight/Relación de aspecto/Capturas de pantalla</string>
   <string name="force_legacy_codecs_desc">Mejora significativamente el rendimiento en dispositivos de gama baja. La resolución máxima es de 720p.</string>

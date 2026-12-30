@@ -138,6 +138,22 @@ public class VideoStateService implements ProfileChangeListener {
         return mStates.isEmpty();
     }
 
+    /**
+     * A place YouTube isn't told, e.g. with the history paused or in incognito: it keeps the one it has (see State#servicePercent)
+     */
+    public State createUntoldState(Video video, long positionMs, long durationMs, float speed) {
+        State before = getByVideoId(video.videoId);
+        float servicePercent;
+
+        if (before == null || before.isOutdated(video)) {
+            servicePercent = State.getPlacePercent(video);
+        } else {
+            servicePercent = before.servicePercent >= 0 ? before.servicePercent : before.getPercent();
+        }
+
+        return new State(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, servicePercent);
+    }
+
     public void save(State state) {
         mStates.add(state);
         onStatesChanged();
@@ -226,6 +242,10 @@ public class VideoStateService implements ProfileChangeListener {
 
     public static class State {
         private static final String DELIM = "&sf;";
+        /**
+         * Places this close are taken for the same one
+         */
+        private static final float SAME_PLACE_PERCENT = 3;
         public final Video video;
         public final long positionMs;
         public final long durationMs;
@@ -238,6 +258,11 @@ public class VideoStateService implements ProfileChangeListener {
          * Saved in this launch, not read from the data. Not told by the time: the clock may be behind (not set yet after a power loss).
          */
         public final boolean isOfThisLaunch;
+        /**
+         * Where YouTube still has the video, in percent, when it wasn't told this place (see createUntoldState): 0 for nowhere, -1 when it
+         * was told
+         */
+        public final float servicePercent;
 
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
@@ -248,16 +273,75 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
-            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true);
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, -1);
         }
 
-        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch) {
+        private State(Video video, long positionMs, long durationMs, float speed, long timestamp, boolean isOfThisLaunch,
+                float servicePercent) {
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
             this.timestamp = timestamp;
             this.isOfThisLaunch = isOfThisLaunch;
+            this.servicePercent = servicePercent;
+        }
+
+        /**
+         * The same place, saved now
+         */
+        public State withSpeed(float speed) {
+            return new State(video, positionMs, durationMs, speed, System.currentTimeMillis(), true, servicePercent);
+        }
+
+        /**
+         * YouTube's place in the item is newer than this one, e.g. watched on another device since
+         */
+        public boolean isOutdated(Video item) {
+            // Web live position is broken. Ignore it.
+            if (item.isLive || item.getPositionMs() <= 0) {
+                return false;
+            }
+
+            // FIX: YouTube wasn't told this place (the history paused, incognito): a list loaded since told the one from before again, taken
+            // for newer, and the video went back to it
+            if (isServicePlace(item)) {
+                return false;
+            }
+
+            float posPercents1 = positionMs * 100f / durationMs;
+            float posPercents2 = item.getPositionMs() * 100f / item.getDurationMs();
+
+            return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > SAME_PLACE_PERCENT) && timestamp < item.getPositionTimeMs();
+        }
+
+        /**
+         * The item's place is the one YouTube had before this one, which it wasn't told
+         */
+        public boolean isServicePlace(Video item) {
+            float percent = getPlacePercent(item);
+
+            return servicePercent > 0 && percent > 0 && Math.abs(percent - servicePercent) <= SAME_PLACE_PERCENT;
+        }
+
+        /**
+         * YouTube's place in the item, 0 for none
+         */
+        private static float getPlacePercent(Video item) {
+            long itemDurationMs = item.getDurationMs();
+            long itemPositionMs = item.getPositionMs();
+
+            if (itemPositionMs > 0 && itemDurationMs > 0) {
+                return itemPositionMs * 100f / itemDurationMs;
+            }
+
+            return Math.max(0, item.percentWatched); // e.g. too little to resume from, or watched to the end
+        }
+
+        private float getPercent() {
+            long videoDurationMs = durationMs > 0 ? durationMs : video.getDurationMs();
+
+            return videoDurationMs > 0 ? positionMs * 100f / videoDurationMs : 0;
         }
 
         public static State from(String spec) {
@@ -274,6 +358,7 @@ public class VideoStateService implements ProfileChangeListener {
             long durationMs = Helpers.parseLong(split, 2);
             float speed = Helpers.parseFloat(split, 3);
             long timestamp = Math.max(0, Helpers.parseLong(split, 4));
+            float servicePercent = Helpers.parseFloat(split, 5, -1);
 
             Video video = Video.fromString(videoId);
 
@@ -291,13 +376,14 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed, timestamp, false);
+            return new State(video, positionMs, durationMs, speed, timestamp, false, servicePercent);
         }
 
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp);
+            return servicePercent >= 0 ? Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp, servicePercent)
+                    : Helpers.merge(DELIM, video, positionMs, durationMs, speed, timestamp);
         }
 
         @Override

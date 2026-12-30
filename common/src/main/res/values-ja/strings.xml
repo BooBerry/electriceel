@@ -824,6 +824,8 @@
     <string name="subtitle_scale">字幕の大きさ</string>
     <string name="audio_sync_fix_desc">音声 / 動画を同期させるための代替手段です。古い方法ですが、状況によっては役に立つかもしれません。</string>
     <string name="audio_sync_fix">音声同期の修正</string>
+    <string name="keep_audio_alive">音声をアクティブに保つ</string>
+    <string name="keep_audio_alive_desc">アプリを開いている間は無音を再生し、サウンドバーやレシーバーが待機状態にならないようにします。一時停止後に動画を再開したときの引っかかりを改善できる場合があります。</string>
     <string name="ambilight_ratio_fix_desc">背面照明の欠落、誤ったアスペクト比や映像スケール、スクリーンショットが空白になる問題を修正します。性能に影響します!</string>
     <string name="ambilight_ratio_fix">Ambilight / アスペクト比 / 映像スケール / スクリーンショットの修正</string>
     <string name="force_legacy_codecs_desc">低性能なデバイスのパフォーマンスを大きく向上させます。最大解像度は 720p です。</string>

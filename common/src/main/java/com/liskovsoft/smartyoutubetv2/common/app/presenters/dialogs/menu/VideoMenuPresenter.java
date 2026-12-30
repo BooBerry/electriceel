@@ -1179,7 +1179,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 UiOptionItem.from(getContext().getString(R.string.play_from_start),
                         optionItem -> {
                             VideoStateService stateService = VideoStateService.instance(getContext());
-                            stateService.save(new State(mVideo, 0));
+                            // YouTube isn't told: a list loaded later has its place still
+                            stateService.save(stateService.createUntoldState(mVideo, 0, -1, 1.0f));
                             // The saved position isn't enough: a live stream drops it and opens at the live edge,
                             // and the video already in the player saves its own position over it on open.
                             mVideo.pendingPosMs = VideoStateController.START_POSITION_MS;

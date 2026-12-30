@@ -831,6 +831,8 @@
     <string name="subtitle_scale">Skala sari kata</string>
     <string name="audio_sync_fix_desc">Cara alternatif untuk menyegerakkan audio/video. Dianggap lapuk, tetapi dalam sesetengah kes, mungkin membantu.</string>
     <string name="audio_sync_fix">Pembetulan segerak audio</string>
+    <string name="keep_audio_alive">Kekalkan audio aktif</string>
+    <string name="keep_audio_alive_desc">Memainkan senyap semasa aplikasi dibuka supaya bar bunyi atau penerima tidak melahu. Boleh membetulkan video tersekat apabila disambung selepas jeda.</string>
     <string name="ambilight_ratio_fix_desc">Membetulkan ketiadaan lampu bias. Membetulkan nisbah aspek atau skala video yang salah. Membetulkan tangkapan skrin kosong. Menjejaskan prestasi!</string>
     <string name="ambilight_ratio_fix">Pembetulan Ambilight/Nisbah aspek/Skala video/Tangkapan skrin</string>
     <string name="force_legacy_codecs_desc">Meningkatkan prestasi dengan ketara pada peranti rendah. Resolusi maksimum ialah 360p.</string>

@@ -793,6 +793,8 @@
     <string name="subtitle_scale">Veličina podnsalova</string>
     <string name="audio_sync_fix_desc">Alternativan način usklađivanja slike/zvuka. Smatra se zastarjelim, ali u određenim slučajevima može pomoći.</string>
     <string name="audio_sync_fix">Isprvak usklađivanja zvuka</string>
+    <string name="keep_audio_alive">Održavaj zvuk aktivnim</string>
+    <string name="keep_audio_alive_desc">Reproducira tišinu dok je aplikacija otvorena kako soundbar ili prijamnik ne bi prešao u mirovanje. Može ukloniti zastajkivanje kada se video nastavi nakon pauze.</string>
     <string name="ambilight_ratio_fix_desc">Ispravlja nedostajuću razinu osvjetljenja. Ispravlja netočan omjer slike. Ispravlja prazne snimke zaslona. Utječe na performanse!</string>
     <string name="ambilight_ratio_fix">Ispravak ambijetalnog osvjetljenja/Omjera slike/slikanja zaslona</string>
     <string name="force_legacy_codecs_desc">Značajno poboljšava performanse na slabijim uređajima. Najveća razlučivost je 720p.</string>
