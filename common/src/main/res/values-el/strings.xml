@@ -776,6 +776,8 @@
   <string name="subtitle_scale">Κλίμακα υπότιτλου</string>
   <string name="audio_sync_fix_desc">Ένας εναλλακτικός τρόπος συγχρονισμού ήχου/εικόνας. Θεωρείται απαρχαιωμένος, μπορεί σε κάποιες περιπτώσεις να βοηθήσει.</string>
   <string name="audio_sync_fix">Διόρθωση συγχρονισμού ήχου</string>
+  <string name="keep_audio_alive">Διατήρηση ήχου ενεργού</string>
+  <string name="keep_audio_alive_desc">Αναπαράγει σιωπή όσο η εφαρμογή είναι ανοιχτή, ώστε το soundbar ή ο δέκτης να μην αδρανεί. Μπορεί να διορθώσει κολλήματα όταν ένα βίντεο συνεχίζεται μετά από παύση.</string>
   <string name="playback_queue_category_title">Ουρά αναπαραγωγής</string>
   <string name="open_playlist">Άνοιγμα λίστας αναπαραγωγής</string>
   <string name="search_in_playlist">Αναζήτηση στη λίστα αναπαραγωγής</string>

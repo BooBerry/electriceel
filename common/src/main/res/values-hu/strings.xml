@@ -790,6 +790,8 @@
   <string name="subtitle_scale">Felirat mérete</string>
   <string name="audio_sync_fix_desc">A hang/videó szinkronizálásának alternatív módja. Elavultnak tekinthető, de bizonyos esetekben segíthet.</string>
   <string name="audio_sync_fix">Hangszinkron javítás</string>
+  <string name="keep_audio_alive">Hang ébren tartása</string>
+  <string name="keep_audio_alive_desc">Csendet játszik le, amíg az alkalmazás nyitva van, hogy a hangprojektor vagy az erősítő ne aludjon el. Megszüntetheti az akadást, amikor a videó szünet után folytatódik.</string>
   <string name="ambilight_ratio_fix_desc">Javítja a hiányzó torzítású világítást. Javítja a helytelen képarányt. Javítja az üres képernyőképeket. Befolyásolja a teljesítményt!</string>
   <string name="ambilight_ratio_fix">Ambilight/Képarány/Képernyőképek javítása</string>
   <string name="force_legacy_codecs_desc">Jelentősen javítja a teljesítményt gyenge hardveren. A maximális felbontás 720p.</string>

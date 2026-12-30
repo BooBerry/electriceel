@@ -808,6 +808,8 @@
   <string name="subtitle_scale">자막 스케일</string>
   <string name="audio_sync_fix_desc">오디오/동영상을 동기화하는 다른 방법입니다. 구식으로 간주되지만 경우에 따라 도움이 될 수 있습니다.</string>
   <string name="audio_sync_fix">오디오 동기화 수정</string>
+  <string name="keep_audio_alive">오디오 활성 상태 유지</string>
+  <string name="keep_audio_alive_desc">앱이 열려 있는 동안 무음을 재생하여 사운드바나 리시버가 대기 상태로 들어가지 않게 합니다. 일시중지 후 동영상을 다시 재생할 때 끊기는 현상을 해결할 수 있습니다.</string>
   <string name="ambilight_ratio_fix_desc">누락된 바이어스 조명을 수정합니다. 잘못된 화면비를 수정합니다. 빈 스크린샷을 수정합니다. 성능에 영향을 미칩니다!</string>
   <string name="ambilight_ratio_fix">엠비라이트/화면비/스크린샷 수정</string>
   <string name="force_legacy_codecs_desc">저사양 기기의 성능을 크게 향상시킵니다. 최대 해상도는 720p입니다.</string>

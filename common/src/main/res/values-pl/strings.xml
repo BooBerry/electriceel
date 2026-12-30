@@ -820,6 +820,8 @@
   <string name="subtitle_scale">Skalowanie napisów</string>
   <string name="audio_sync_fix_desc">Alternatywny sposób synchronizacji audio/wideo. Uważany za przestarzały, ale w niektórych przypadkach może pomóc</string>
   <string name="audio_sync_fix">Poprawka synchronizacji dźwięku</string>
+  <string name="keep_audio_alive">Utrzymuj dźwięk aktywny</string>
+  <string name="keep_audio_alive_desc">Odtwarza ciszę, gdy aplikacja jest otwarta, aby soundbar lub amplituner nie przechodził w stan czuwania. Może usunąć przycięcia, gdy film jest wznawiany po pauzie.</string>
   <string name="ambilight_ratio_fix_desc">Naprawia brakujące oświetlenie bias (np. Ambilight). Naprawia nieprawidłowe proporcje lub skalowanie. Naprawia puste zrzuty ekranu. Wpływa na wydajność!</string>
   <string name="ambilight_ratio_fix">Poprawka Ambilight/Proporcje/Skalowanie/Zrzuty ekranu</string>
   <string name="force_legacy_codecs_desc">Znacząco poprawia wydajność na słabszych urządzeniach. Maksymalna rozdzielczość to 720p</string>

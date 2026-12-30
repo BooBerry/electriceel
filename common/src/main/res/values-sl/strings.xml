@@ -888,6 +888,8 @@
   <string name="subtitle_scale">Merilo podnapisov</string>
   <string name="audio_sync_fix_desc">Alternativni način sinhronizacije zvoka/videa. Velja za zastarelega, a v nekaterih primerih lahko pomaga.</string>
   <string name="audio_sync_fix">Popravek sinhronizacije zvoka</string>
+  <string name="keep_audio_alive">Ohrani zvok aktiven</string>
+  <string name="keep_audio_alive_desc">Predvaja tišino, dokler je aplikacija odprta, da zvočna letev ali sprejemnik ne preide v mirovanje. Lahko odpravi zatikanje, ko se video nadaljuje po premoru.</string>
   <string name="ambilight_ratio_fix_desc">Popravi manjkajočo osvetlitev ozadja. Popravi napačno razmerje stranic ali merilo videa. Popravi prazne posnetke zaslona. Vpliva na zmogljivost!</string>
   <string name="ambilight_ratio_fix">Popravek za Ambilight/razmerje stranic/merilo videa/posnetke zaslona</string>
   <string name="force_legacy_codecs_desc">Bistveno izboljša zmogljivost na šibkih napravah. Največja ločljivost je 360p.</string>

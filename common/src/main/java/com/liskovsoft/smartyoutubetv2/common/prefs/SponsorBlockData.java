@@ -51,8 +51,9 @@ public class SponsorBlockData implements ProfileChangeListener {
         initLocalizedMapping();
         initColorMapping();
         initAllCategories();
-        restoreState();
+        // Before the values are read: an account picked in between, on another thread, would be missed
         mAppPrefs.addListener(this);
+        restoreState();
     }
 
     public static SponsorBlockData instance(Context context) {
@@ -271,7 +272,10 @@ public class SponsorBlockData implements ProfileChangeListener {
         GlobalPreferences.instance(mAppPrefs.getContext()).setContentBlockAltServerEnabled(enabled);
     }
 
-    private void restoreState() {
+    /**
+     * One at a time: the first read may be off the main thread (Submit data), and the account may change during it
+     */
+    private synchronized void restoreState() {
         String data = mAppPrefs.getProfileData(SPONSOR_BLOCK_DATA);
 
         String[] split = Helpers.splitData(data);

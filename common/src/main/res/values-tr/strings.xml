@@ -828,6 +828,8 @@
     <string name="subtitle_scale">Altyazı ölçeği</string>
     <string name="audio_sync_fix_desc">Ses/video senkronize etmenin alternatif bir yolu. Eskimiş bir yöntem sayılır ama bazı durumlarda işe yarayabilir.</string>
     <string name="audio_sync_fix">Ses senk. düzeltmesi</string>
+    <string name="keep_audio_alive">Sesi etkin tut</string>
+    <string name="keep_audio_alive_desc">Uygulama açıkken sessizlik çalar, böylece soundbar veya alıcı boşta moduna geçmez. Video duraklatıldıktan sonra devam ederken oluşan takılmaları giderebilir.</string>
     <string name="ambilight_ratio_fix_desc">Olmayan ön gerilim aydınlatmasını düzeltir. Yanlış en boy oranını ya da video ölçeğini düzeltir. Boş ekran görüntülerini düzeltir. Performansı etkiler!</string>
     <string name="ambilight_ratio_fix">Ambilight/En boy oranı/Video ölçeği/Ekran görüntüleri düzeltmesi</string>
     <string name="force_legacy_codecs_desc">Alt sınıf cihazlarda performansı önemli ölçüde artırır. Maksimum çözünürlük 360p\'dir.</string>

@@ -815,6 +815,8 @@
   <string name="subtitle_scale">Ondertitel schaal</string>
   <string name="audio_sync_fix_desc">Een alternatieve manier om audio/video te synchroniseren. Het wordt als achterhaald beschouwd, maar kan in sommige gevallen helpen.</string>
   <string name="audio_sync_fix">Audiosynchronisatie oplossing</string>
+  <string name="keep_audio_alive">Audio actief houden</string>
+  <string name="keep_audio_alive_desc">Speelt stilte af zolang de app open is, zodat een soundbar of receiver niet in slaapstand gaat. Kan haperingen verhelpen wanneer een video na een pauze verdergaat.</string>
   <string name="ambilight_ratio_fix_desc">Corrigeert afwezige biasverlichting. Corrigeert onjuiste beeldverhouding. Lost lege schermafbeeldingen op. Beïnvloedt de prestaties!</string>
   <string name="ambilight_ratio_fix">Ambilight/beeldverhouding/screenshots opgelost</string>
   <string name="force_legacy_codecs_desc">Verbetert de prestaties op low-end apparaten aanzienlijk. Maximale resolutie is 720p.</string>

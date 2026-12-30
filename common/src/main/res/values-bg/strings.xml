@@ -801,6 +801,8 @@
   <string name="subtitle_scale">Мащаб на субтитрите</string>
   <string name="audio_sync_fix_desc">Алтернативен начин за синхронизиране на аудио/видео. Смята се за остарял, но в някои случаи може да помогне.</string>
   <string name="audio_sync_fix">Поправка на аудио синхронизацията.</string>
+  <string name="keep_audio_alive">Поддържане на аудиото активно</string>
+  <string name="keep_audio_alive_desc">Възпроизвежда тишина, докато приложението е отворено, за да не заспива саундбарът или ресийвърът. Може да премахне насичането, когато видеото продължи след пауза.</string>
   <string name="ambilight_ratio_fix_desc">Коригира липсващото пристрастно осветление. Поправя неправилно съотношение на страните или мащаб на видеото. Поправя празни снимки на екрана. Влияе на производителността!</string>
   <string name="force_legacy_codecs_desc">Значително подобрява производителността на устройства от нисък клас. Максималната разделителна способност е 720p.</string>
   <string name="ambilight_ratio_fix">Поправка на Ambilight/Aspect ratio/Video scale/Screenshots</string>

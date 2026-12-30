@@ -828,6 +828,8 @@
   <string name="subtitle_scale">Undertextskala</string>
   <string name="audio_sync_fix_desc">Ett alternativt sätt att synkronisera ljud och video. Det anses vara föråldrat, men kan i vissa fall vara till hjälp.</string>
   <string name="audio_sync_fix">Korrigering för ljudsynkronisering</string>
+  <string name="keep_audio_alive">Håll ljudet aktivt</string>
+  <string name="keep_audio_alive_desc">Spelar upp tystnad medan appen är öppen så att en soundbar eller receiver inte går ner i vila. Kan åtgärda hack när en video fortsätter efter en paus.</string>
   <string name="ambilight_ratio_fix_desc">Åtgärdar bakgrundsbelysning som saknas. Åtgärdar felaktigt bildformat eller felaktig videoskala. Åtgärdar tomma skärmdumpar. Påverkar prestandan!</string>
   <string name="ambilight_ratio_fix">Korrigering för Ambilight-ljus/bildformat/videoskala/skärmdumpar</string>
   <string name="force_legacy_codecs_desc">Förbättrar prestandan avsevärt på enheter med låg prestanda. Maximal upplösning är 360p.</string>
