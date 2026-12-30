@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s, %2$s hızda bu cihazda kare atlıyor. %3$s akıcı oynatılırdı ancak en düşük çözünürlüğün (%4$s) altında: oynatıcının video ayarlarından düşürün veya hızı düşürün.</string>
     <string name="msg_drops_at_pick">Seçilen kalite bu cihazda kare atlatıyor (%s): yerine daha düşük bir kalite oynatılıyor. Korumak için yeniden seçin.</string>
     <string name="msg_server_unreachable">Video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden ağınız, bir proxy ya da VPN onu engelliyor olabilir. Yeniden deneniyor…</string>
+    <string name="msg_video_servers_blocked">Bu ağdan YouTube\'un hiçbir video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden büyük olasılıkla ağınız, sağlayıcınız, bir proxy ya da VPN googlevideo.com adresini engelliyor. Yeniden deneniyor…</string>
+    <string name="msg_video_server_fails">Video sunucusu şu anda çalışmıyor: %s. Yeniden deneniyor…</string>
     <string name="msg_attestation_wall">Bu videoyu daha sonra deneyin: YouTube bot olmadığınızı doğruluyor.</string>
     <string name="video_preset_disabled">Ön ayar olmadan</string>
     <string name="video_preset_enabled">Bir sonraki videonun biçimi ön ayara göre ayarlanacaktır.</string>

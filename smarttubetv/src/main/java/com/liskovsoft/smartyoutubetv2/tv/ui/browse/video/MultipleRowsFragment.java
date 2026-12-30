@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.leanback.app.RowsSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -19,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
@@ -454,7 +454,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemLongClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }
@@ -467,7 +467,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }

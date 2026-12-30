@@ -725,7 +725,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         try {
           codec.stop();
         } finally {
-          codec.release();
+          try {
+            codec.release();
+          } finally {
+            onCodecReleased(); // MOD: see VideoDecoderCounts
+          }
         }
       }
     } finally {
@@ -1061,6 +1065,20 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     return codecInfos;
   }
 
+  /** MOD: the codec named codecName is there from now (see VideoDecoderCounts). */
+  private void onCodecMade() {
+    if (getTrackType() == C.TRACK_TYPE_VIDEO) {
+      VideoDecoderCounts.onMade(codecName);
+    }
+  }
+
+  /** MOD: and gone (see VideoDecoderCounts). */
+  private void onCodecReleased() {
+    if (getTrackType() == C.TRACK_TYPE_VIDEO) {
+      VideoDecoderCounts.onReleased(codecName);
+    }
+  }
+
   private void initCodec(MediaCodecInfo codecInfo, MediaCrypto crypto) throws Exception {
     long codecInitializingTimestamp;
     // MOD: the init split into its calls (see CodecInitTimes)
@@ -1082,6 +1100,7 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       codecInitializingTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("createCodec:" + codecName);
       codec = MediaCodec.createByCodecName(codecName);
+      onCodecMade(); // MOD: see VideoDecoderCounts
       TraceUtil.endSection();
       codecCreatedTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("configureCodec");
@@ -1096,7 +1115,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     } catch (Exception e) {
       if (codec != null) {
         resetCodecBuffers();
-        codec.release();
+        try {
+          codec.release();
+        } finally {
+          onCodecReleased(); // MOD: see VideoDecoderCounts
+        }
       }
       throw e;
     }

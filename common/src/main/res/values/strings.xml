@@ -437,6 +437,8 @@
     <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
     <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
     <string name="msg_server_unreachable">The video server can\'t be reached: %s. YouTube itself answers, so your network, a proxy or a VPN may be blocking it. Trying again…</string>
+    <string name="msg_video_servers_blocked">None of YouTube\'s video servers can be reached from this network: %s. YouTube itself answers, so your network, its provider, a proxy or a VPN is most likely blocking googlevideo.com. Trying again…</string>
+    <string name="msg_video_server_fails">The video server isn\'t working right now: %s. Trying again…</string>
     <string name="msg_internet_unreachable">Neither the video server nor YouTube can be reached: %s. Your internet connection may be down. Trying again…</string>
     <string name="msg_attestation_wall">Try this video again later: YouTube checks that you\'re not a bot.</string>
     <string name="video_preset_disabled">Without preset</string>

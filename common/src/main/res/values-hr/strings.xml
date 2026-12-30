@@ -395,6 +395,8 @@
     <string name="msg_drops_at_minimum">%1$s pri %2$s ispušta sličice na ovom uređaju. %3$s bi se reproducirao glatko, ali je ispod najmanje razlučivosti (%4$s): smanji je u postavkama videozapisa reproduktora ili smanji brzinu.</string>
     <string name="msg_drops_at_pick">Odabrana kvaliteta na ovom uređaju gubi sličice (%s): umjesto nje reproducira se niža. Odaberite je ponovno da biste je zadržali.</string>
     <string name="msg_server_unreachable">Poslužitelj videozapisa nije dostupan: %s. Sam YouTube odgovara, pa ga možda blokira vaša mreža, proxy ili VPN. Ponovni pokušaj…</string>
+    <string name="msg_video_servers_blocked">Nijedan YouTubeov poslužitelj videozapisa nije dostupan s ove mreže: %s. Sam YouTube odgovara, pa googlevideo.com najvjerojatnije blokira vaša mreža, njezin pružatelj, proxy ili VPN. Ponovni pokušaj…</string>
+    <string name="msg_video_server_fails">Poslužitelj videozapisa trenutačno ne radi: %s. Ponovni pokušaj…</string>
     <string name="msg_attestation_wall">Pokušaj s ovim videozapisom kasnije: YouTube provjerava da nisi bot.</string>
     <string name="video_preset_disabled">Bez predloška</string>
     <string name="video_preset_enabled">Format sljedećeg videa biti će postavljen po predlošku</string>

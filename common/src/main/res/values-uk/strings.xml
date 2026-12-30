@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s на швидкості %2$s пропускає кадри на цьому пристрої. %3$s відтворювалося б плавно, але воно нижче за мінімальну роздільну здатність (%4$s): зменште її в налаштуваннях відео плеєра або зменште швидкість.</string>
     <string name="msg_drops_at_pick">Вибрана якість втрачає кадри на цьому пристрої (%s): замість неї відтворюється нижча. Виберіть її знову, щоб залишити.</string>
     <string name="msg_server_unreachable">Сервер відео недоступний: %s. Сам YouTube відповідає, тож його може блокувати ваша мережа, проксі або VPN. Повторна спроба…</string>
+    <string name="msg_video_servers_blocked">Жоден відеосервер YouTube недоступний із цієї мережі: %s. Сам YouTube відповідає, тож googlevideo.com, найімовірніше, блокує ваша мережа, її провайдер, проксі або VPN. Повторна спроба…</string>
+    <string name="msg_video_server_fails">Сервер відео зараз не працює: %s. Повторна спроба…</string>
     <string name="msg_attestation_wall">Спробуйте це відео пізніше: YouTube перевіряє, що ви не бот.</string>
     <string name="video_preset_disabled">Без пресета</string>
     <string name="video_preset_enabled">Формат слідуючого відео буде встановлений у відповідності до пресету</string>

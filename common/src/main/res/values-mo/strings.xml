@@ -405,6 +405,8 @@
     <string name="msg_drops_at_minimum">%1$s la %2$s pierde cadre pe acest dispozitiv. %3$s ar rula fluent, dar este sub rezoluția minimă (%4$s): micșorați-o în setările video ale playerului sau micșorați viteza.</string>
     <string name="msg_drops_at_pick">Calitatea aleasă pierde cadre pe acest dispozitiv (%s): se redă una mai mică în schimb. Alegeți-o din nou pentru a o păstra.</string>
     <string name="msg_server_unreachable">Serverul videoclipului nu poate fi accesat: %s. YouTube însuși răspunde, deci rețeaua dvs., un proxy sau un VPN îl poate bloca. Se încearcă din nou…</string>
+    <string name="msg_video_servers_blocked">Niciunul dintre serverele video YouTube nu poate fi accesat din această rețea: %s. YouTube însuși răspunde, deci cel mai probabil rețeaua dvs., furnizorul ei, un proxy sau un VPN blochează googlevideo.com. Se încearcă din nou…</string>
+    <string name="msg_video_server_fails">Serverul videoclipului nu funcționează momentan: %s. Se încearcă din nou…</string>
     <string name="msg_attestation_wall">Încercați videoclipul mai târziu: YouTube verifică dacă sunteți un robot.</string>
     <string name="video_preset_disabled">Fără presetare</string>
     <string name="video_preset_enabled">Formatul următorului videoclip va fi setat conform presetării</string>

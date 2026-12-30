@@ -35,6 +35,11 @@ public class SabrProtocolError extends SabrStreamError {
      * stream's first one
      */
     private volatile long sessionAgeMs = UNSET;
+    /**
+     * The one the refused request carried (see SabrRefusedRequest#poToken), null for none
+     */
+    @Nullable
+    private volatile String poToken;
     private volatile boolean isFinal;
 
     public SabrProtocolError(SabrError sabrError) {
@@ -60,6 +65,22 @@ public class SabrProtocolError extends SabrStreamError {
         this.request = request;
         this.sessionAgeMs = sessionAgeMs;
         isFinal = true;
+    }
+
+    /**
+     * @param poToken see {@link #getPoToken()}
+     */
+    public void setRequest(@Nullable String request, long sessionAgeMs, @Nullable String poToken) {
+        this.poToken = poToken;
+        setRequest(request, sessionAgeMs);
+    }
+
+    /**
+     * The poToken the refused request carried, null for none. Never to be told: only whether there was one, and its age.
+     */
+    @Nullable
+    public String getPoToken() {
+        return poToken;
     }
 
     /**

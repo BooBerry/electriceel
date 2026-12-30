@@ -403,6 +403,8 @@
   <string name="msg_drops_at_minimum">%1$s i %2$s tappar bildrutor på den här enheten. %3$s skulle spelas upp jämnt, men ligger under den lägsta upplösningen (%4$s): sänk den i spelarens videoinställningar eller sänk hastigheten.</string>
   <string name="msg_drops_at_pick">Den valda kvaliteten tappar bildrutor på den här enheten (%s): en lägre spelas upp i stället. Välj den igen för att behålla den.</string>
   <string name="msg_server_unreachable">Videoservern kan inte nås: %s. YouTube självt svarar, så ditt nätverk, en proxy eller ett VPN kanske blockerar den. Försöker igen…</string>
+  <string name="msg_video_servers_blocked">Ingen av YouTubes videoservrar kan nås från det här nätverket: %s. YouTube självt svarar, så ditt nätverk, din leverantör, en proxy eller ett VPN blockerar troligen googlevideo.com. Försöker igen…</string>
+  <string name="msg_video_server_fails">Videoservern fungerar inte just nu: %s. Försöker igen…</string>
   <string name="msg_attestation_wall">Försök igen senare: YouTube kontrollerar att du inte är en bot.</string>
   <string name="video_preset_disabled">Utan förinställning</string>
   <string name="video_preset_enabled">Formatet för nästa video ställs in enligt förinställningen</string>

@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s při %2$s na tomto zařízení vynechává snímky. %3$s by se přehrávalo plynule, ale je pod minimálním rozlišením (%4$s): snižte ho v nastavení videa přehrávače, nebo snižte rychlost.</string>
     <string name="msg_drops_at_pick">Zvolená kvalita na tomto zařízení zahazuje snímky (%s): místo ní se přehrává nižší. Vyberte ji znovu, chcete-li ji ponechat.</string>
     <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovídá, takže ho může blokovat vaše síť, proxy nebo VPN. Zkouší se znovu…</string>
+    <string name="msg_video_servers_blocked">Z této sítě není dostupný žádný videoserver YouTube: %s. Samotný YouTube odpovídá, takže googlevideo.com nejspíš blokuje vaše síť, její poskytovatel, proxy nebo VPN. Zkouší se znovu…</string>
+    <string name="msg_video_server_fails">Server videa momentálně nefunguje: %s. Zkouší se znovu…</string>
     <string name="msg_attestation_wall">Zkuste toto video později: YouTube ověřuje, že nejste bot.</string>
     <string name="video_preset_disabled">Bez video předvolby</string>
     <string name="video_preset_enabled">Formát dalšího videa bude nastaven podle video předvolby</string>
