@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">알파벳순</string>
   <string name="sorting_most_relevant">관련성 높은 순</string>
   <string name="add_to_playlist_sorting">재생 목록에서 추가/제거의 정렬</string>
-  <string name="playlists_section_sorting">재생 목록 섹션의 정렬</string>
+  <string name="playlists_section_sorting">재생목록 순서</string>
   <string name="sorting_last_edited">최근 수정순 (YouTube와 동일)</string>
   <string name="player_pause_when_seek">탐색바 사용중 일시 정지</string>
   <string name="playlists_style">재생 목록 섹션 스타일</string>
@@ -914,7 +914,7 @@
   <string name="playlist_order_published_date_newer_first">발매일 (최신순)</string>
   <string name="playlist_order_published_date_older_first">발매일 (이전순)</string>
   <string name="playlist_order_popularity">인기도</string>
-  <string name="playlist_order_source">재생목록 순서</string>
+  <string name="playlist_order_source">재생목록 콘텐츠 순서</string>
   <string name="playlist_order_source_youtube">YouTube에 저장된 순서</string>
   <string name="playlist_order_source_youtube_desc">다른 YouTube 앱에서 바꾼 내용이 유지됩니다</string>
   <string name="playlist_order_source_local">로컬 순서</string>

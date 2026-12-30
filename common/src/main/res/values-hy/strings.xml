@@ -147,7 +147,7 @@
     <string name="sorting_alphabetically">Այբբենական կարգով</string>
     <string name="sorting_most_relevant">Ամենահամապատասխանները</string>
     <string name="add_to_playlist_sorting">Երգացանկին ավելացնելու դասավորությունը</string>
-    <string name="playlists_section_sorting">Երգացանկերի բաժնի դասավորությունը</string>
+    <string name="playlists_section_sorting">Նվագացանկերի դասավորություն</string>
     <string name="sorting_last_edited">Վերջին խմբագրվածը (ինչպես YouTube-ում)</string>
     <string name="player_pause_when_seek">Դադար տալ որոնելիս</string>
     <string name="playlists_style">Երգացանկերի ոճը</string>
@@ -937,7 +937,7 @@
     <string name="playlist_order_published_date_newer_first">Հրապարակման ամսաթիվ (նորերը սկզբում)</string>
     <string name="playlist_order_published_date_older_first">Հրապարակման ամսաթիվ (հները սկզբում)</string>
     <string name="playlist_order_popularity">Հանրաճանաչություն</string>
-    <string name="playlist_order_source">Նվագացանկի դասավորություն</string>
+    <string name="playlist_order_source">Նվագացանկի բովանդակության դասավորություն</string>
     <string name="playlist_order_source_youtube">YouTube-ում պահված դասավորությունը</string>
     <string name="playlist_order_source_youtube_desc">YouTube-ի այլ հավելվածում արված փոփոխությունները պահպանվում են</string>
     <string name="playlist_order_source_local">Տեղային դասավորություն</string>

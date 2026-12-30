@@ -149,7 +149,7 @@
   <string name="sorting_alphabetically">Tähestiku järgi</string>
   <string name="sorting_most_relevant">Kõige asjakohasemad</string>
   <string name="add_to_playlist_sorting">Esitusloendisse lisamise sorteerimine</string>
-  <string name="playlists_section_sorting">Esitusloendite jaotise sorteerimine</string>
+  <string name="playlists_section_sorting">Esitusloendite järjestus</string>
   <string name="sorting_last_edited">Viimati muudetud (nagu YouTube\'is)</string>
   <string name="player_pause_when_seek">Peata taasesitus kerimisel</string>
   <string name="playlists_style">Esitusloendi stiil</string>
@@ -913,7 +913,7 @@
   <string name="playlist_order_published_date_newer_first">Avaldamise kuupäev (uuem enne)</string>
   <string name="playlist_order_published_date_older_first">Avaldamise kuupäev (vanem enne)</string>
   <string name="playlist_order_popularity">Populaarsus</string>
-  <string name="playlist_order_source">Esitusloendi järjestus</string>
+  <string name="playlist_order_source">Esitusloendi sisu järjestus</string>
   <string name="playlist_order_source_youtube">YouTube\'i salvestatud järjestus</string>
   <string name="playlist_order_source_youtube_desc">Teises YouTube\'i rakenduses tehtud muudatused jäävad alles</string>
   <string name="playlist_order_source_local">Kohalik järjestus</string>

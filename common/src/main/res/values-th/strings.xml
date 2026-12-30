@@ -158,7 +158,7 @@
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
     <string name="sorting_most_relevant">เกี่ยวข้องที่สุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
-    <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
+    <string name="playlists_section_sorting">ลำดับของเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
     <string name="player_pause_when_seek">หยุดชั่วคราวเมื่อกรอวิดีโอ</string>
     <string name="playlists_style">รูปแบบของส่วนเพลย์ลิสต์</string>
@@ -931,7 +931,7 @@
     <string name="playlist_order_published_date_newer_first">วันที่เผยแพร่ (ใหม่ก่อน)</string>
     <string name="playlist_order_published_date_older_first">วันที่เผยแพร่ (เก่าก่อน)</string>
     <string name="playlist_order_popularity">ความนิยม</string>
-    <string name="playlist_order_source">ลำดับของเพลย์ลิสต์</string>
+    <string name="playlist_order_source">ลำดับเนื้อหาของเพลย์ลิสต์</string>
     <string name="playlist_order_source_youtube">ลำดับที่บันทึกไว้ใน YouTube</string>
     <string name="playlist_order_source_youtube_desc">การเปลี่ยนแปลงที่ทำในแอป YouTube อื่นจะคงอยู่</string>
     <string name="playlist_order_source_local">ลำดับในเครื่อง</string>

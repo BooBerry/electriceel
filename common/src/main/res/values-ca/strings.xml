@@ -160,7 +160,7 @@
   <string name="sorting_alphabetically">Alfabèticament</string>
   <string name="sorting_most_relevant">Més rellevants</string>
   <string name="add_to_playlist_sorting">Ordenació d\'Afegeix/elimina de la llista de reproducció</string>
-  <string name="playlists_section_sorting">Ordenació de la secció de llistes de reproducció</string>
+  <string name="playlists_section_sorting">Ordre de les llistes de reproducció</string>
   <string name="sorting_last_edited">Darrera edició (com a YouTube)</string>
   <string name="player_pause_when_seek">	Pausa en cercar</string>
   <string name="playlists_style">Estil de la secció de llistes de reproducció</string>
@@ -890,7 +890,7 @@
   <string name="playlist_order_published_date_newer_first">Data de publicació (el més nou primer)</string>
   <string name="playlist_order_published_date_older_first">Data de publicació (antiga primer)</string>
   <string name="playlist_order_popularity">Popularitat</string>
-  <string name="playlist_order_source">Ordre de la llista de reproducció</string>
+  <string name="playlist_order_source">Ordre del contingut de la llista de reproducció</string>
   <string name="playlist_order_source_youtube">Ordre desat a YouTube</string>
   <string name="playlist_order_source_youtube_desc">Es mantenen els canvis fets en una altra aplicació de YouTube</string>
   <string name="playlist_order_source_local">Ordre local</string>

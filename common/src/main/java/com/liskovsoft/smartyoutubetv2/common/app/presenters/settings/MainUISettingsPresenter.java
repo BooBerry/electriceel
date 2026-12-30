@@ -294,6 +294,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     public void appendSortingRows(SettingsRows rows) {
         appendChannelSortingCategory(rows);
         appendPlaylistsSortingCategory(rows);
+        appendPlaylistOrderSourceCategory(rows);
         appendAddToPlaylistSortingCategory(rows);
     }
 
@@ -1264,84 +1265,37 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see BrowsePresenter.updatePlaylistsStyle).
-     * Under its label, the order a playlist's videos are in: YouTube's saved one, or the one picked for it with Sort playlist (see
-     * PlaylistOrderKeeper).<br/>
-     * Two groups of radio rows in one list (see setRadioGroup).
+     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see BrowsePresenter.updatePlaylistsStyle)
      */
     private void appendPlaylistsSortingCategory(SettingsRows settingsPresenter) {
-        List<OptionItem> sortings = new ArrayList<>();
+        List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
                 {R.string.sorting_alphabetically, MainUIData.PLAYLISTS_SORTING_NAME},
                 {R.string.sorting_last_edited, MainUIData.PLAYLISTS_SORTING_LAST_EDITED}}) {
-            sortings.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
-                if (onRadioSelect(optionItem, sortings)) {
-                    mMainUIData.setPlaylistsSorting(pair[1]);
-                    BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
-                }
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
+                mMainUIData.setPlaylistsSorting(pair[1]);
+                BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
             }, mMainUIData.getPlaylistsSorting() == pair[1]));
         }
 
-        List<OptionItem> orderSources = new ArrayList<>();
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_section_sorting), options);
+    }
+
+    /**
+     * The order a playlist's videos are in: YouTube's saved one, or the one picked for it with Sort playlist (see PlaylistOrderKeeper)
+     */
+    private void appendPlaylistOrderSourceCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
 
         for (int[] triple : new int[][] {
                 {R.string.playlist_order_source_youtube, R.string.playlist_order_source_youtube_desc, MainUIData.PLAYLIST_ORDER_YOUTUBE},
                 {R.string.playlist_order_source_local, R.string.playlist_order_source_local_desc, MainUIData.PLAYLIST_ORDER_LOCAL}}) {
-            orderSources.add(UiOptionItem.from(getContext().getString(triple[0]), getContext().getString(triple[1]), optionItem -> {
-                if (onRadioSelect(optionItem, orderSources)) {
-                    mMainUIData.setPlaylistOrderSource(triple[2]);
-                }
-            }, mMainUIData.getPlaylistOrderSource() == triple[2]));
+            options.add(UiOptionItem.from(getContext().getString(triple[0]), getContext().getString(triple[1]),
+                    optionItem -> mMainUIData.setPlaylistOrderSource(triple[2]), mMainUIData.getPlaylistOrderSource() == triple[2]));
         }
 
-        setRadioGroup(sortings);
-        setRadioGroup(orderSources);
-
-        List<OptionItem> options = new ArrayList<>(sortings);
-
-        OptionItem separator = UiOptionItem.from("");
-        separator.setSeparator(true);
-        options.add(separator);
-
-        OptionItem label = UiOptionItem.from(getContext().getString(R.string.playlist_order_source));
-        label.setLabel(true);
-        options.add(label);
-        options.addAll(orderSources);
-
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.playlists_section_sorting), options);
-    }
-
-    /**
-     * A group of radio rows in a checked list, one of them always checked: checking a row unchecks the others, which are told first
-     * (see onRadioSelect)
-     */
-    private static void setRadioGroup(List<OptionItem> group) {
-        for (OptionItem item : group) {
-            List<OptionItem> others = new ArrayList<>(group);
-            others.remove(item);
-            item.setRadio(others.toArray(new OptionItem[0]));
-        }
-    }
-
-    /**
-     * @return true when the row was checked: its setting is the one picked, and the others of the group are unchecked. Unchecked, it
-     * stays checked (the list backs the change out, see AppPreferenceManager): clicking the checked row keeps it, and checking another
-     * row unchecks it right after.
-     */
-    private static boolean onRadioSelect(OptionItem item, List<OptionItem> group) {
-        if (!item.isSelected()) {
-            item.setSelected(true);
-            return false;
-        }
-
-        for (OptionItem other : group) {
-            if (other != item) {
-                other.setSelected(false);
-            }
-        }
-
-        return true;
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlist_order_source), options);
     }
 
     /**

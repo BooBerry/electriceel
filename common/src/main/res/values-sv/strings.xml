@@ -167,7 +167,7 @@
   <string name="sorting_alphabetically">Alfabetiskt</string>
   <string name="sorting_most_relevant">Mest relevanta</string>
   <string name="add_to_playlist_sorting">Sortering i Lägg till/ta bort från spellista</string>
-  <string name="playlists_section_sorting">Sortera avsnittet Spellistor</string>
+  <string name="playlists_section_sorting">Spellistornas ordning</string>
   <string name="sorting_last_edited">Senast redigerad (som på YouTube)</string>
   <string name="player_pause_when_seek">Pausa vid spolning</string>
   <string name="playlists_style">Stil för spellistor</string>
@@ -938,7 +938,7 @@
   <string name="playlist_order_published_date_newer_first">Publiceringsdatum (nyare först)</string>
   <string name="playlist_order_published_date_older_first">Publiceringsdatum (äldre först)</string>
   <string name="playlist_order_popularity">Popularitet</string>
-  <string name="playlist_order_source">Spellistans ordning</string>
+  <string name="playlist_order_source">Ordning för spellistans innehåll</string>
   <string name="playlist_order_source_youtube">Ordningen sparad på YouTube</string>
   <string name="playlist_order_source_youtube_desc">Ändringar som görs i en annan YouTube-app behålls</string>
   <string name="playlist_order_source_local">Lokal ordning</string>
