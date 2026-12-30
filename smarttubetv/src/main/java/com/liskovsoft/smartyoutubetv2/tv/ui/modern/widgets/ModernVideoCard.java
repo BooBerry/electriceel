@@ -55,6 +55,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Tile of a video, a playlist, a channel or a tab of a channel's page.<br/>
@@ -70,6 +71,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private static final long PREVIEW_START_DELAY_MS = 2_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
     private static final double MIN_TEXT_CONTRAST = 4.5;
+    private static final Pattern RESOLUTION_LABEL = Pattern.compile("\\d+K");
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -359,7 +361,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
      */
     private static int getResolutionIndex(List<String> labels) {
         for (int i = 0; i < labels.size(); i++) {
-            if (labels.get(i).matches("\\d+K")) {
+            if (RESOLUTION_LABEL.matcher(labels.get(i)).matches()) {
                 return i;
             }
         }

@@ -66,6 +66,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSe
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * A PlaybackTransportRowPresenter renders a {@link PlaybackControlsRow} to display a
@@ -125,6 +126,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
      */
     private static final float LIVE_FOCUS_PADDING_EM = LIVE_DOT_GAP_EM;
     private static final float LIVE_FOCUS_HEIGHT_EM = 1.4f;
+    private static final Pattern ENDING_TIME_DELIM = Pattern.compile(Pattern.quote(" " + Video.TERTIARY_TEXT_DELIM + " "));
 
     /**
      * A ViewHolder for the PlaybackControlsRow supporting seek UI.
@@ -1136,8 +1138,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             ViewGroup.LayoutParams params = mEndingTime.getLayoutParams();
             int gap = (params instanceof ViewGroup.MarginLayoutParams ? ((ViewGroup.MarginLayoutParams) params).getMarginEnd() : 0)
                     + (mTotalTime != null ? mTotalTime.getPaddingLeft() : 0);
-            String delim = " " + Video.TERTIARY_TEXT_DELIM + " ";
-            String[] parts = text.split(java.util.regex.Pattern.quote(delim));
+            String[] parts = ENDING_TIME_DELIM.split(text);
             SpannableStringBuilder result = new SpannableStringBuilder();
 
             for (int i = 0; i < parts.length; i++) {

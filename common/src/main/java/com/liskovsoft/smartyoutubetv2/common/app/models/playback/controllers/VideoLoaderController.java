@@ -1611,13 +1611,20 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     private static boolean hasNativePremiumFormats(@Nullable List<MediaFormat> adaptiveFormats) {
-        for (MediaTrack track : getPlayableVideoTracks(adaptiveFormats)) {
-            if (TrackSelectorUtil.isHighBitrateITag(track.format.id)) {
-                return true;
+        if (adaptiveFormats == null) {
+            return false;
+        }
+
+        List<MediaFormat> premium = new ArrayList<>();
+
+        // Only these are checked against the decoders: one or two of a video's 20-30 formats
+        for (MediaFormat format : adaptiveFormats) {
+            if (format != null && TrackSelectorUtil.isHighBitrateITag(format.getITag())) {
+                premium.add(format);
             }
         }
 
-        return false;
+        return !getPlayableVideoTracks(premium).isEmpty();
     }
 
     /**
