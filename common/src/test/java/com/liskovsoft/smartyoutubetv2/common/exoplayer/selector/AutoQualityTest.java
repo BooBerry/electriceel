@@ -21,6 +21,7 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class AutoQualityTest {
     private static final MediaTrack AV1_4K60 = track("401", "av01.0.13M.08", 3840, 2160, 60, 20_000_000);
+    private static final MediaTrack AV1_4K30 = track("401", "av01.0.12M.08", 3840, 2160, 30, 12_000_000);
     private static final MediaTrack VP9_4K60 = track("315", "vp09.00.51.08", 3840, 2160, 60, 25_000_000);
     private static final MediaTrack VP9_4K30 = track("313", "vp09.00.51.08", 3840, 2160, 30, 18_000_000);
     private static final MediaTrack VP9_4K60_HDR = track("337", "vp09.02.51.10.01.09.16.09.00", 3840, 2160, 60, 30_000_000);
@@ -120,6 +121,62 @@ public class AutoQualityTest {
         assertSame(unsized, pick(Collections.singletonList(unsized), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
         // A known size first
         assertSame(VP9_1080P60, pick(Arrays.asList(unsized, VP9_1080P60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    /**
+     * No VP9 format added (the high-bitrate HLS ones) is picked over it: they aren't loaded then
+     */
+    @Test
+    public void av1Certain_atTheTopSizeAndFrameRate() {
+        assertTrue(isAv1Certain(Arrays.asList(VP9_4K60, AV1_4K60, VP9_1440P60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        // Above the display's: left out
+        assertTrue(isAv1Certain(Arrays.asList(VP9_4K60, VP9_1080P60, track("399", "av01.0.09M.08", 1920, 1080, 60, 3_000_000)), 1920,
+                false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void av1NotCertain_anotherCodecFirst() {
+        List<MediaTrack> tracks = Arrays.asList(VP9_4K60, AV1_4K60);
+        assertFalse(isAv1Certain(tracks, -1, false, AutoQuality.ORDER_VP9_AV1_AVC));
+        assertFalse(isAv1Certain(tracks, -1, false, AutoQuality.ORDER_AVC_FIRST));
+        // The only one of the DASH formats: an HLS one is over it still
+        assertFalse(isAv1Certain(Collections.singletonList(AV1_4K60), -1, false, AutoQuality.ORDER_AVC_FIRST));
+    }
+
+    @Test
+    public void av1NotCertain_smallerSlowerOrNone() {
+        assertFalse(isAv1Certain(Arrays.asList(VP9_4K60, track("400", "av01.0.12M.08", 2560, 1440, 60, 10_000_000)), -1, false,
+                AutoQuality.ORDER_AV1_VP9_AVC));
+        assertFalse(isAv1Certain(Arrays.asList(AV1_4K30, VP9_1440P60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertFalse(isAv1Certain(Collections.singletonList(VP9_4K60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertFalse(isAv1Certain(Collections.<MediaTrack>emptyList(), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertFalse(isAv1Certain(null, -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        // None fits the display
+        assertFalse(isAv1Certain(Collections.singletonList(AV1_4K60), 1920, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void av1NotCertain_upscaled() {
+        assertFalse(isAv1Certain(Collections.singletonList(track("401-sr", "av01.0.13M.08", 3840, 2160, 60, 20_000_000)), -1, false,
+                AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void av1Certain_hdr() {
+        MediaTrack av1Hdr = track("701", "av01.0.13M.10.0.110.09.16.09.0", 3840, 2160, 60, 25_000_000);
+        List<MediaTrack> tracks = Arrays.asList(AV1_4K60, VP9_4K60, VP9_4K60_HDR, av1Hdr);
+        int order = AutoQuality.ORDER_AV1_VP9_AVC;
+
+        assertTrue(AutoQuality.isAv1Certain(tracks, -1, true, order, AutoQuality.HDR_ORDER_SAME));
+        // VP9 for HDR: on an HDR display only
+        assertFalse(AutoQuality.isAv1Certain(tracks, -1, true, order, AutoQuality.ORDER_VP9_AV1_AVC));
+        assertTrue(AutoQuality.isAv1Certain(tracks, -1, false, order, AutoQuality.ORDER_VP9_AV1_AVC));
+        // AV1 in SDR only, VP9 in HDR
+        assertFalse(AutoQuality.isAv1Certain(Arrays.asList(AV1_4K60, VP9_4K60_HDR), -1, true, order, AutoQuality.HDR_ORDER_SAME));
+    }
+
+    private static boolean isAv1Certain(List<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int order) {
+        return AutoQuality.isAv1Certain(tracks, maxSize, isHdrDisplay, order, AutoQuality.HDR_ORDER_SAME);
     }
 
     private static MediaTrack pick(List<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int order) {

@@ -1272,7 +1272,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return renderer.selectedTrack;
     }
 
-    private boolean hasPlaybackGlitch(MediaTrack mediaTrack) {
+    public static boolean hasPlaybackGlitch(MediaTrack mediaTrack) {
         // Shorts on Fire TV Cube has green screen or crashed
         return mediaTrack.isAV1Codec()
                 && !TrackSelectorUtil.isWideScreen(mediaTrack.format)

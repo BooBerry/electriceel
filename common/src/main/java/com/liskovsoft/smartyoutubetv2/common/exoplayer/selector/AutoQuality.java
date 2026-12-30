@@ -111,6 +111,55 @@ public final class AutoQuality {
     }
 
     /**
+     * Auto picks AV1 of these, whatever VP9 or AVC formats of their sizes and frame rates are added to them (e.g. the high-bitrate HLS
+     * ones, see VideoLoaderController#isHlsMergeWorthIt)
+     *
+     * @param tracks the ones the device plays
+     * @param maxSize see #pick
+     */
+    public static boolean isAv1Certain(@Nullable Iterable<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int codecOrder,
+            int hdrCodecOrder) {
+        MediaTrack best = pick(tracks, maxSize, isHdrDisplay, codecOrder, hdrCodecOrder);
+
+        if (best == null || !best.isAV1Codec() || maxSize > 0 && getSize(best.format) > maxSize) {
+            return false;
+        }
+
+        // The best one that may be added: of the biggest size and the highest frame rate there are, in HDR if there's any for the display
+        int width = 0;
+        int height = 0;
+        float frameRate = 0;
+        boolean isHdr = false;
+
+        for (MediaTrack track : tracks) {
+            if (track == null || track.format == null || maxSize > 0 && getSize(track.format) > maxSize) {
+                continue;
+            }
+
+            if (getSize(track.format) > Math.max(width, height)) {
+                width = track.format.width;
+                height = track.format.height;
+            }
+
+            frameRate = Math.max(frameRate, track.format.frameRate);
+            isHdr |= isHdrDisplay && TrackSelectorUtil.isHdrFormat(track.format);
+        }
+
+        MediaTrack rival = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+
+        for (String codecs : new String[] {isHdr ? "vp9.2" : "vp9", "avc1"}) {
+            rival.format = Format.createVideoSampleFormat(null, null, codecs, Integer.MAX_VALUE, Format.NO_VALUE, width, height, frameRate,
+                    null, null);
+
+            if (compare(best, rival, isHdrDisplay, codecOrder, hdrCodecOrder) <= 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Above 0 when the first is the better
      */
     static int compare(MediaTrack a, MediaTrack b, boolean isHdrDisplay, int codecOrder, int hdrCodecOrder) {

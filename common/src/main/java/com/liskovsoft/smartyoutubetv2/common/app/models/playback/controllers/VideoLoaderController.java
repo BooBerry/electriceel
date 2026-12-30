@@ -10,6 +10,7 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
@@ -32,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerC
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
@@ -42,8 +44,11 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
@@ -1632,6 +1637,11 @@ public class VideoLoaderController extends BasePlayerController {
         String codec = track != null && track.codecs != null ? TrackSelectorUtil.codecNameShort(track.codecs) : null;
         List<MediaFormat> formats = formatInfo.getAdaptiveFormats();
 
+        // FIX (fork): the Auto preset plays AV1 too, and has no codec of its own to tell it by
+        if (AutoQuality.isAuto(requested)) {
+            return !isAutoAv1Certain(formats);
+        }
+
         if (!TrackSelectorUtil.isAv1Codec(codec) || formats == null) {
             return true;
         }
@@ -1657,6 +1667,52 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         return !isAv1AtTop;
+    }
+
+    /**
+     * The Auto preset plays the AV1 of these DASH formats, with the high-bitrate HLS ones merged in or not (see AutoQuality)
+     */
+    private boolean isAutoAv1Certain(@Nullable List<MediaFormat> formats) {
+        Context context = getContext();
+
+        return context != null && AutoQuality.isAv1Certain(getPlayableVideoTracks(formats), AutoQuality.getMaxSize(context),
+                DeviceCapabilities.isHdrDisplay(context), getPlayerData().getAutoCodecOrder(), getPlayerData().getAutoHdrCodecOrder());
+    }
+
+    /**
+     * The video formats the device plays, as the Auto preset has them to pick from (see TrackSelectorManager#findAutoQuality)
+     */
+    @VisibleForTesting
+    static List<MediaTrack> getPlayableVideoTracks(@Nullable List<MediaFormat> formats) {
+        List<MediaTrack> result = new ArrayList<>();
+
+        if (formats == null) {
+            return result;
+        }
+
+        for (MediaFormat format : formats) {
+            String mimeType = format != null ? format.getMimeType() : null;
+
+            if (mimeType == null || !mimeType.startsWith("video/")) {
+                continue;
+            }
+
+            // E.g. video/mp4; codecs="av01.0.09M.08"
+            int start = mimeType.indexOf("codecs=\"");
+            int end = start != -1 ? mimeType.indexOf('"', start + 8) : -1;
+            String codecs = end != -1 ? mimeType.substring(start + 8, end) : null;
+            MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+            track.format = Format.createVideoSampleFormat(format.getITag(), MimeTypes.getVideoMediaMimeType(codecs), codecs,
+                    Helpers.parseInt(format.getBitrate()), Format.NO_VALUE, format.getWidth(), format.getHeight(),
+                    Helpers.parseFloat(format.getFps()), null, null, format.isSr());
+
+            if (!TrackSelectorManager.hasPlaybackGlitch(track) && !TrackSelectorUtil.hasNoDecoder(track.format)
+                    && Utils.isFormatSupported(track)) {
+                result.add(track);
+            }
+        }
+
+        return result;
     }
 
     private boolean isHlsMergeAllowed() {
