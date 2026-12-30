@@ -65,6 +65,11 @@ public class CollaborationManagerTest {
     private final Map<String, List<String>> mResults = new HashMap<>(SEARCH_RESULTS);
     private final Map<String, PublishSubject<List<String>>> mHeldSearches = new HashMap<>();
     private boolean mIsSearchFailing;
+    // Video id -> the channel that uploaded it. YouTube doesn't tell of the others, as of every card here but where a test says so.
+    private final Map<String, String> mUploaderNames = new HashMap<>();
+    private final List<String> mAskedVideoIds = new ArrayList<>();
+    private final Map<String, PublishSubject<String>> mHeldAsks = new HashMap<>(); // end when the test says
+    private String mUploadersReason = "HTTP 401 (www.youtube.com)"; // why it doesn't tell
     private long mNowMs = 1_700_000_000_000L;
 
     @Before
@@ -74,7 +79,7 @@ public class CollaborationManagerTest {
         mData = CollaborationsData.instance(context);
         setMode(mData, CollaborationsData.MODE_SHOW);
         mManager = CollaborationManager.instance(context);
-        mManager.resetForTesting(this::search, () -> mNowMs);
+        mManager.resetForTesting(this::search, this::getUploaderName, () -> mNowMs);
     }
 
     @After
@@ -205,7 +210,7 @@ public class CollaborationManagerTest {
         mManager.resetForTesting(query -> COLLABORATION.equals(query) ? wholeSearch : search(query));
         List<Boolean> done = new ArrayList<>();
 
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
+        mManager.resolve(toCards(COLLABORATION)).subscribe(done::add);
 
         // The sides don't wait for the whole name
         assertEquals(Arrays.asList("Sidemen", "Jesser"), mSearches);
@@ -261,7 +266,7 @@ public class CollaborationManagerTest {
         PublishSubject<List<String>> jesser = hold("Jesser");
         PublishSubject<List<String>> duo = hold(DUO);
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe(done::add);
+        mManager.resolve(toCards(COLLABORATION, DUO)).subscribe(done::add);
 
         // "Dan" and "Phil" wait for their turn
         assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO), mSearches);
@@ -329,7 +334,7 @@ public class CollaborationManagerTest {
         hold("Sidemen");
         hold("Jesser");
         hold(DUO);
-        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe();
+        mManager.resolve(toCards(COLLABORATION, DUO)).subscribe();
         assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO), mSearches);
 
         whole.onError(new IllegalStateException("fromNullable result is null: timed out (www.youtube.com)"));
@@ -348,8 +353,8 @@ public class CollaborationManagerTest {
         PublishSubject<List<String>> duo = hold(DUO);
         PublishSubject<List<String>> dan = hold("Dan");
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe(done::add);
-        mManager.resolve(Collections.singletonList(DUO)).subscribe();
+        mManager.resolve(toCards(COLLABORATION, DUO)).subscribe(done::add);
+        mManager.resolve(toCards(DUO)).subscribe();
         // "Phil" is the second page's: it doesn't wait for its turn there
         assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO, "Dan", "Phil"), mSearches);
 
@@ -373,8 +378,8 @@ public class CollaborationManagerTest {
         });
 
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
+        mManager.resolve(toCards(COLLABORATION)).subscribe(done::add);
+        mManager.resolve(toCards(COLLABORATION)).subscribe(done::add);
 
         assertTrue(done.isEmpty());
 
@@ -586,7 +591,7 @@ public class CollaborationManagerTest {
     @Test
     public void answerWithoutItsTimeIsStale() {
         Map<String, Answer> read = new LinkedHashMap<>();
-        CollaborationManager.readNames("will tenny\t0\nwill tennyson\t1\nbroken\t0\tsoon\nunknown\t2\t5\n\n", read);
+        CollaborationManager.readNames("will tenny\t0\nwill tennyson\t1\nbroken\t0\tsoon\nunknown\t3\t5\n\n", read);
 
         assertTrue(read.get("will tenny").isStale(mNowMs));
         assertFalse(read.get("will tennyson").isStale(mNowMs));
@@ -599,6 +604,221 @@ public class CollaborationManagerTest {
         assertTrue(new Answer(false, mNowMs + 1).isStale(mNowMs));
         assertFalse(new Answer(false, mNowMs).isStale(mNowMs));
         assertFalse(new Answer(true, 0).isStale(mNowMs));
+    }
+
+    @Test
+    public void uploaderTellsTheCollaboration() {
+        String guestFirst = "Jesser and Sidemen";
+        String andMore = "Sidemen and 2 more"; // the names alone never tell this one: "2 more" is no channel
+        setUploader(COLLABORATION, "Sidemen");
+        setUploader(guestFirst, "Sidemen");
+        setUploader(andMore, "sidemen");
+
+        assertTrue(resolve(COLLABORATION, guestFirst, andMore));
+
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(guestFirst));
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(andMore));
+        assertTrue(mSearches.isEmpty());
+
+        // Known now, for good
+        mNowMs += 10 * CollaborationManager.RECHECK_MS;
+        assertTrue(resolve(COLLABORATION, guestFirst, andMore));
+        assertEquals(3, mAskedVideoIds.size());
+        assertTrue(mSearches.isEmpty());
+    }
+
+    @Test
+    public void uploaderTellsTheDuoChannel() {
+        setUploader(DUO, DUO);
+
+        assertTrue(resolve(DUO));
+
+        assertEquals(Boolean.FALSE, mManager.getCachedResult(DUO));
+        assertTrue(mSearches.isEmpty());
+    }
+
+    @Test
+    public void uploaderOnNoSideTellsNothing() {
+        assertNull(CollaborationManager.tell(COLLABORATION, "MoreSidemen", mNowMs));
+        setUploader(COLLABORATION, "MoreSidemen"); // e.g. renamed since
+
+        assertTrue(resolve(COLLABORATION));
+
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser"), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    /**
+     * A plain HTTP 403 too: it's the video's, the uploaders of the others are still asked
+     */
+    @Test
+    public void refusedVideoIsSearchedForAndNotAskedAgain() {
+        for (String reason : new String[]{"HTTP 401 (www.youtube.com)", "HTTP 403 (www.youtube.com)", "HTTP 404 (www.youtube.com)"}) {
+            mManager.resetForTesting(this::search, this::getUploaderName, () -> mNowMs);
+            mSearches.clear();
+            mAskedVideoIds.clear();
+            mUploadersReason = reason;
+            mIsSearchFailing = true;
+            setUploader(DUO, DUO);
+
+            assertTrue(resolve(COLLABORATION));
+            assertEquals(reason, Arrays.asList(COLLABORATION, "Sidemen", "Jesser"), mSearches);
+            assertTrue(resolve(COLLABORATION, DUO));
+
+            assertEquals(reason, Arrays.asList(toVideoId(COLLABORATION), toVideoId(DUO)), mAskedVideoIds);
+            assertNull(mManager.getCachedResult(COLLABORATION));
+            assertEquals(Boolean.FALSE, mManager.getCachedResult(DUO));
+        }
+    }
+
+    /**
+     * The network is refused, not the video: none is asked for a while, the names are searched for instead
+     */
+    @Test
+    public void refusedUploadersPause() {
+        for (String reason : new String[]{"HTTP 429 (www.youtube.com)", "HTTP 403 automated queries (www.youtube.com)"}) {
+            mManager.resetForTesting(this::search, this::getUploaderName, () -> mNowMs);
+            mSearches.clear();
+            mAskedVideoIds.clear();
+            mUploaderNames.clear();
+            mUploadersReason = reason;
+            mIsSearchFailing = true; // the cards stay unknown
+
+            assertTrue(resolve(COLLABORATION));
+            assertEquals(reason, Arrays.asList(COLLABORATION, "Sidemen", "Jesser"), mSearches);
+
+            setUploader(COLLABORATION, "Sidemen");
+            mNowMs += CollaborationManager.REFUSED_PAUSE_MS - 1;
+            assertTrue(resolve(COLLABORATION));
+            assertEquals(reason, 1, mAskedVideoIds.size());
+            assertNull(mManager.getCachedResult(COLLABORATION));
+
+            mNowMs += 1;
+            assertTrue(resolve(COLLABORATION));
+            assertEquals(reason, 2, mAskedVideoIds.size());
+            assertEquals(reason, Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+        }
+    }
+
+    /**
+     * As on the network whose signed-out searches were all refused
+     */
+    @Test
+    public void uploadersAreAskedDuringTheSearchesPause() {
+        PublishSubject<List<String>> refused = hold(COLLABORATION);
+        resolve(COLLABORATION);
+        refuse(refused, 403);
+        mSearches.clear();
+        setUploader(DUO, DUO);
+        setUploader("Sidemen and 2 more", "Sidemen");
+
+        assertTrue(resolve(COLLABORATION, DUO, "Sidemen and 2 more"));
+
+        assertTrue(mSearches.isEmpty());
+        assertNull(mManager.getCachedResult(COLLABORATION));
+        assertEquals(Boolean.FALSE, mManager.getCachedResult(DUO));
+        assertEquals(Boolean.TRUE, mManager.getCachedResult("Sidemen and 2 more"));
+    }
+
+    @Test
+    public void runningAskIsShared() {
+        PublishSubject<String> ask = holdAsk(COLLABORATION);
+        List<Boolean> done = new ArrayList<>();
+        mManager.resolve(toCards(COLLABORATION)).subscribe(done::add);
+        mManager.resolve(toCards(COLLABORATION)).subscribe(done::add);
+
+        // The names wait for the uploader
+        assertTrue(done.isEmpty());
+        assertTrue(mSearches.isEmpty());
+
+        ask.onNext("Sidemen");
+        ask.onComplete();
+
+        assertEquals(Arrays.asList(true, true), done);
+        assertEquals(1, mAskedVideoIds.size());
+        assertTrue(mSearches.isEmpty());
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    /**
+     * A playlist's card: its video may be another channel's
+     */
+    @Test
+    public void cardWithoutItsVideoIsSearchedFor() {
+        List<Boolean> done = new ArrayList<>();
+        mManager.resolve(Collections.singletonMap(COLLABORATION, null)).subscribe(done::add);
+
+        assertEquals(Collections.singletonList(true), done);
+        assertTrue(mAskedVideoIds.isEmpty());
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser"), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    /**
+     * Another page has the name on a playlist's card, searched for meanwhile: "not a channel" doesn't replace what the uploader told
+     */
+    @Test
+    public void searchDoesNotReplaceWhatTheUploaderTold() {
+        String andMore = "Sidemen and 2 more";
+        PublishSubject<List<String>> whole = hold(andMore);
+        mManager.resolve(Collections.singletonMap(andMore, null)).subscribe();
+        setUploader(andMore, "Sidemen");
+        assertTrue(resolve(andMore));
+
+        whole.onNext(Collections.singletonList("Sidemen"));
+        whole.onComplete();
+
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(andMore));
+    }
+
+    /**
+     * E.g. "X and 2 more", which the searches alone took for no collaboration
+     */
+    @Test
+    public void staleCardIsToldByItsUploaderFirst() {
+        String andMore = "Sidemen and 2 more";
+        mManager.resolve(Collections.singletonMap(andMore, null)).subscribe();
+        assertEquals(Boolean.FALSE, mManager.getCachedResult(andMore));
+        mSearches.clear();
+        setUploader(andMore, "Sidemen");
+
+        // Fresh yet
+        assertTrue(resolve(andMore));
+        assertTrue(mAskedVideoIds.isEmpty());
+
+        mNowMs += CollaborationManager.RECHECK_MS;
+        PublishSubject<String> ask = holdAsk(andMore);
+        // The card doesn't wait
+        assertTrue(resolve(andMore));
+        assertEquals(Boolean.FALSE, mManager.getCachedResult(andMore));
+
+        ask.onNext("Sidemen");
+        ask.onComplete();
+
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(andMore));
+        assertTrue(mSearches.isEmpty());
+    }
+
+    @Test
+    public void collaborationIsSavedAndNeverStale() {
+        Map<String, Answer> answers = new LinkedHashMap<>();
+        answers.put("sidemen and jesser", CollaborationManager.tell(COLLABORATION, "Jesser", 5));
+        answers.put("dan and phil", CollaborationManager.tell(DUO, DUO, 7));
+
+        String content = CollaborationManager.writeNames(answers);
+        assertEquals("sidemen and jesser\t2\t5\ndan and phil\t1\t7\n", content);
+
+        Map<String, Answer> read = new LinkedHashMap<>();
+        CollaborationManager.readNames(content, read);
+        Answer collaboration = read.get("sidemen and jesser");
+
+        assertTrue(collaboration.isCollaboration);
+        assertFalse(collaboration.isChannel);
+        assertEquals(5, collaboration.checkedMs);
+        assertFalse(collaboration.isStale(mNowMs));
+        assertTrue(read.get("dan and phil").isChannel);
+        assertFalse(read.get("dan and phil").isCollaboration);
     }
 
     /**
@@ -640,11 +860,55 @@ public class CollaborationManagerTest {
     }
 
     /**
+     * The ask for the card's uploader ends when the test says
+     */
+    private PublishSubject<String> holdAsk(String author) {
+        PublishSubject<String> ask = PublishSubject.create();
+        mHeldAsks.put(toVideoId(author), ask);
+        return ask;
+    }
+
+    private void setUploader(String author, String uploader) {
+        mUploaderNames.put(toVideoId(author), uploader);
+    }
+
+    private Observable<String> getUploaderName(String videoId) {
+        mAskedVideoIds.add(videoId);
+        PublishSubject<String> held = mHeldAsks.get(videoId);
+
+        if (held != null) {
+            return held;
+        }
+
+        String uploader = mUploaderNames.get(videoId);
+
+        return uploader != null ? Observable.just(uploader) :
+                Observable.error(new IllegalStateException("fromNullable result is null: " + mUploadersReason));
+    }
+
+    private static String toVideoId(String author) {
+        return "video of " + author;
+    }
+
+    /**
+     * Each with a video of its own (see CollaborationManager.resolve)
+     */
+    private static Map<String, String> toCards(String... authors) {
+        Map<String, String> cards = new LinkedHashMap<>();
+
+        for (String author : authors) {
+            cards.put(author, toVideoId(author));
+        }
+
+        return cards;
+    }
+
+    /**
      * @return the lookups ended
      */
     private boolean resolve(String... authors) {
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Arrays.asList(authors)).subscribe(done::add);
+        mManager.resolve(toCards(authors)).subscribe(done::add);
         return done.equals(Collections.singletonList(true));
     }
 

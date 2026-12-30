@@ -4,7 +4,7 @@
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:angle="0"
+                android:angle="@dimen/modern_channel_scrim_angle"
                 android:centerX="0.45"
                 android:startColor="@color/modern_player_scrim_end"
                 android:centerColor="@color/modern_player_scrim_center"

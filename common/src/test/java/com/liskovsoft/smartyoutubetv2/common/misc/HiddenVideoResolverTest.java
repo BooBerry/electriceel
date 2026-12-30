@@ -335,6 +335,49 @@ public class HiddenVideoResolverTest {
         assertFalse(group.get(1).isCollaboration);
     }
 
+    /**
+     * One request about the card's video in place of the searches for its names
+     */
+    @Test
+    public void collaborationIsToldByItsUploader() {
+        List<String> asked = askUploaders("Sidemen");
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        BrowseSection home = createSection(MediaGroup.TYPE_HOME);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("collab", COLLABORATION),
+                createVideo("more", "Sidemen and 2 more"), createVideo("collab2", COLLABORATION), createVideo("solo", "Sidemen"))), home)
+                .subscribe(shown::add);
+
+        VideoGroup group = VideoGroup.from(shown.get(0), home);
+        assertEquals(1, group.getSize());
+        assertEquals("solo", group.get(0).videoId);
+        assertEquals(Arrays.asList("collab", "more"), asked);
+        assertTrue(mSearches.isEmpty());
+    }
+
+    /**
+     * A playlist's card has its first video, maybe another channel's: the uploader of that one says nothing of the card's name
+     */
+    @Test
+    public void playlistsVideoIsNotAskedForItsUploader() {
+        List<String> asked = askUploaders("Sidemen");
+        setMode(mCollaborationsData, CollaborationsData.MODE_MARK);
+        Video playlist = createVideo("first", COLLABORATION);
+        playlist.itemType = MediaItem.TYPE_PLAYLIST;
+        Video duoPlaylist = createVideo("first2", DUO);
+        duoPlaylist.itemType = MediaItem.TYPE_PLAYLIST;
+
+        // The playlist first: the video's card of the same name is still asked with its own
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(playlist, createVideo("collab", COLLABORATION), duoPlaylist)),
+                createSection(MediaGroup.TYPE_HOME)).subscribe();
+
+        assertEquals(Collections.singletonList("collab"), asked);
+        assertEquals(Arrays.asList(DUO, "Dan", "Phil"), mSearches);
+        assertEquals(Boolean.TRUE, CollaborationManager.instance(mContext).getCachedResult(COLLABORATION));
+        assertEquals(Boolean.FALSE, CollaborationManager.instance(mContext).getCachedResult(DUO));
+    }
+
     @Test
     public void watchLaterVideoNeverAppears() {
         PublishSubject<List<String>> load = PublishSubject.create(); // ends when the test says
@@ -1485,6 +1528,20 @@ public class HiddenVideoResolverTest {
         List<String> names = SEARCH_RESULTS.get(query);
 
         return Observable.just(names != null ? names : Collections.emptyList());
+    }
+
+    /**
+     * Every video was uploaded by the channel
+     * @return gets the videos asked about
+     */
+    private List<String> askUploaders(String uploader) {
+        List<String> asked = new ArrayList<>();
+        CollaborationManager.instance(mContext).resetForTesting(this::search, videoId -> {
+            asked.add(videoId);
+            return Observable.just(uploader);
+        }, System::currentTimeMillis);
+
+        return asked;
     }
 
     private Observable<Map<String, String>> readSubscriptions() {
