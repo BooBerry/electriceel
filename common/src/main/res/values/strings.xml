@@ -1008,6 +1008,11 @@
     <string name="playlist_order_published_date_newer_first">Published date (newer first)</string>
     <string name="playlist_order_published_date_older_first">Published date (older first)</string>
     <string name="playlist_order_popularity">Popularity</string>
+    <string name="playlist_order_source">Playlist order</string>
+    <string name="playlist_order_source_youtube">YouTube\'s saved order</string>
+    <string name="playlist_order_source_youtube_desc">Changes made in another YouTube app are kept</string>
+    <string name="playlist_order_source_local">Local order</string>
+    <string name="playlist_order_source_local_desc">The order picked with Sort playlist is sent to YouTube again, also after another app changed it</string>
     <string name="cant_do_this_for_foreign_playlist">Can\'t do this for foreign playlist</string>
     <string name="owned_playlist_warning">Error: This action can be applied only for owned playlists</string>
     <string name="content_block_alt_server">Use alternative server</string>

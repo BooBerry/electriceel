@@ -931,6 +931,11 @@
     <string name="playlist_order_published_date_newer_first">วันที่เผยแพร่ (ใหม่ก่อน)</string>
     <string name="playlist_order_published_date_older_first">วันที่เผยแพร่ (เก่าก่อน)</string>
     <string name="playlist_order_popularity">ความนิยม</string>
+    <string name="playlist_order_source">ลำดับของเพลย์ลิสต์</string>
+    <string name="playlist_order_source_youtube">ลำดับที่บันทึกไว้ใน YouTube</string>
+    <string name="playlist_order_source_youtube_desc">การเปลี่ยนแปลงที่ทำในแอป YouTube อื่นจะคงอยู่</string>
+    <string name="playlist_order_source_local">ลำดับในเครื่อง</string>
+    <string name="playlist_order_source_local_desc">ลำดับที่เลือกด้วยเรียงลำดับเพลย์ลิสต์จะถูกส่งไปยัง YouTube อีกครั้ง แม้แอปอื่นจะเปลี่ยนไปแล้ว</string>
     <string name="cant_do_this_for_foreign_playlist">ไม่สามารถทำสิ่งนี้กับเพลย์ลิสต์ของผู้อื่นได้</string>
     <string name="owned_playlist_warning">ข้อผิดพลาด: การดำเนินการนี้ใช้ได้กับเพลย์ลิสต์ของคุณเองเท่านั้น</string>
     <string name="content_block_alt_server">ใช้เซิร์ฟเวอร์สำรอง</string>

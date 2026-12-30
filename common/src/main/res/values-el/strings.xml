@@ -937,6 +937,11 @@
   <string name="owned_playlist_warning">Σφάλμα. Αυτή η ενέργεια είναι δυνατή μόνο στις δικές σας λίστες αναπαραγωγής</string>
   <string name="cant_do_this_for_foreign_playlist">Δεν είναι δυνατό αυτό σε ξένη λίστα αναπαραγωγής</string>
   <string name="playlist_order_popularity">Δημοτικότητα</string>
+  <string name="playlist_order_source">Σειρά λίστας αναπαραγωγής</string>
+  <string name="playlist_order_source_youtube">Σειρά αποθηκευμένη στο YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Οι αλλαγές από άλλη εφαρμογή YouTube διατηρούνται</string>
+  <string name="playlist_order_source_local">Τοπική σειρά</string>
+  <string name="playlist_order_source_local_desc">Η σειρά που επιλέχθηκε με την Ταξινόμηση λίστας αναπαραγωγής στέλνεται ξανά στο YouTube, ακόμη κι αν την άλλαξε άλλη εφαρμογή</string>
   <string name="playlist_order_published_date_older_first">Ημερομηνία δημοσίευσης (πρώτα τα παλαιότερα)</string>
   <string name="playlist_order_published_date_newer_first">Ημερομηνία δημοσίευσης (πρώτα τα νεότερα)</string>
   <string name="playlist_order_added_date_older_first">Ημερομηνία προσθήκης (πρώτα τα παλαιότερα)</string>

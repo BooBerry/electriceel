@@ -330,6 +330,7 @@ public final class SyncedSettings {
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
         add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
         add("ui.customTheme", 36, Type.RAW, "Custom theme");
+        add("ui.playlistOrderSource", 37, Type.INT, "Playlist order");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");
@@ -451,6 +452,8 @@ public final class SyncedSettings {
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
         choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,
                 "Last edited");
+        choices("ui.playlistOrderSource", MainUIData.PLAYLIST_ORDER_YOUTUBE, "YouTube's saved order", MainUIData.PLAYLIST_ORDER_LOCAL,
+                "Local order");
         choices("ui.playlistsStyle", MainUIData.PLAYLISTS_STYLE_GRID, "Grid", MainUIData.PLAYLISTS_STYLE_ROWS, "Rows");
         choices("ui.cardPreviewType", MainUIData.CARD_PREVIEW_DISABLED, "Off", MainUIData.CARD_PREVIEW_MUTED, "Video without sound",
                 MainUIData.CARD_PREVIEW_FULL, "Video with sound");

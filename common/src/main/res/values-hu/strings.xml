@@ -891,6 +891,11 @@
   <string name="playlist_order_published_date_newer_first">Közzététel dátuma (először az újabbak)</string>
   <string name="playlist_order_published_date_older_first">Közzététel dátuma (először a régebbiek)</string>
   <string name="playlist_order_popularity">Népszerűség szerint</string>
+  <string name="playlist_order_source">Videólista sorrendje</string>
+  <string name="playlist_order_source_youtube">A YouTube-on mentett sorrend</string>
+  <string name="playlist_order_source_youtube_desc">A másik YouTube-alkalmazásban tett módosítások megmaradnak</string>
+  <string name="playlist_order_source_local">Helyi sorrend</string>
+  <string name="playlist_order_source_local_desc">A Videólista rendezése menüben választott sorrendet újra elküldi a YouTube-nak, akkor is, ha egy másik alkalmazás megváltoztatta</string>
   <string name="cant_do_this_for_foreign_playlist">Idegen videólisták esetén ez nem lehetséges</string>
   <string name="owned_playlist_warning">Hiba. Ez a művelet csak a saját videólistákra alkalmazható</string>
   <string name="content_block_alt_server">Alternatív szerver használata</string>

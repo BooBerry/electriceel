@@ -937,6 +937,11 @@
     <string name="playlist_order_published_date_newer_first">Data de publicação (recentes primeiro)</string>
     <string name="playlist_order_published_date_older_first">Data de publicação (antigas primeiro)</string>
     <string name="playlist_order_popularity">Popularidade</string>
+    <string name="playlist_order_source">Ordem da lista de reprodução</string>
+    <string name="playlist_order_source_youtube">Ordem guardada no YouTube</string>
+    <string name="playlist_order_source_youtube_desc">As alterações feitas noutra aplicação do YouTube são mantidas</string>
+    <string name="playlist_order_source_local">Ordem local</string>
+    <string name="playlist_order_source_local_desc">A ordem escolhida em Ordenar lista de reprodução é enviada novamente para o YouTube, mesmo depois de outra aplicação a alterar</string>
     <string name="cant_do_this_for_foreign_playlist">Não pode exercer esta opção em listas de reprodução externas</string>
     <string name="owned_playlist_warning">ERRO: apenas pode aplicar esta opção em listas de reprodução próprias</string>
     <string name="content_block_alt_server">Utilizar servidor alternativo</string>

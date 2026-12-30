@@ -879,6 +879,11 @@
   <string name="playlist_order_published_date_newer_first">Julkaisupäivä (uusin ensin)</string>
   <string name="playlist_order_published_date_older_first">Julkaisupäivä (vanhin ensin)</string>
   <string name="playlist_order_popularity">Katselukertoja</string>
+  <string name="playlist_order_source">Soittolistan järjestys</string>
+  <string name="playlist_order_source_youtube">YouTubeen tallennettu järjestys</string>
+  <string name="playlist_order_source_youtube_desc">Toisessa YouTube-sovelluksessa tehdyt muutokset säilyvät</string>
+  <string name="playlist_order_source_local">Paikallinen järjestys</string>
+  <string name="playlist_order_source_local_desc">Järjestä soittolista -valinnalla valittu järjestys lähetetään YouTubeen uudelleen, myös kun toinen sovellus on muuttanut sitä</string>
   <string name="cant_do_this_for_foreign_playlist">Tätä ei voi tehdä ulkomaisille soittolistoille</string>
   <string name="owned_playlist_warning">Tätä toimintoa voidaan soveltaa vain omistamiisi soittolistoihin.</string>
   <string name="content_block_alt_server">Käytä vaihtoehtoista palvelinta</string>

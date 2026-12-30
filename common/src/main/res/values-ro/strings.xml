@@ -928,6 +928,11 @@
   <string name="playlist_order_published_date_newer_first">Data publicării (mai întâi mai nouă)</string>
   <string name="playlist_order_published_date_older_first">Data publicării (mai întâi mai veche)</string>
   <string name="playlist_order_popularity">Popularitate</string>
+  <string name="playlist_order_source">Ordinea listei de redare</string>
+  <string name="playlist_order_source_youtube">Ordinea salvată pe YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Modificările făcute în altă aplicație YouTube se păstrează</string>
+  <string name="playlist_order_source_local">Ordine locală</string>
+  <string name="playlist_order_source_local_desc">Ordinea aleasă cu Sortați lista de redare este trimisă din nou la YouTube, chiar și după ce altă aplicație a schimbat-o</string>
   <string name="cant_do_this_for_foreign_playlist">Nu se poate face acest lucru pentru lista de redare necunoscută</string>
   <string name="owned_playlist_warning">Eroare: această acțiune poate fi aplicată numai pentru listele de redare deținute</string>
   <string name="content_block_alt_server">Utilizați un server alternativ</string>

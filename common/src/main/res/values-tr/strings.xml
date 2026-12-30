@@ -938,6 +938,11 @@
     <string name="playlist_order_published_date_newer_first">Yayımlanma tarihi (önce daha yenisi)</string>
     <string name="playlist_order_published_date_older_first">Yayımlanma tarihi (önce eski)</string>
     <string name="playlist_order_popularity">Popülerlik</string>
+    <string name="playlist_order_source">Oynatma listesi sırası</string>
+    <string name="playlist_order_source_youtube">YouTube\'da kayıtlı sıra</string>
+    <string name="playlist_order_source_youtube_desc">Başka bir YouTube uygulamasında yapılan değişiklikler korunur</string>
+    <string name="playlist_order_source_local">Yerel sıra</string>
+    <string name="playlist_order_source_local_desc">Oynatma listesini sırala ile seçilen sıra, başka bir uygulama değiştirdikten sonra bile YouTube\'a yeniden gönderilir</string>
     <string name="cant_do_this_for_foreign_playlist">Bunu yabancı oynatma listesi için yapamazsınız</string>
     <string name="owned_playlist_warning">Hata. Bu işlem sedece sahip olunan oynatma listeleri için uygulanabilir</string>
     <string name="content_block_alt_server">Alternatif sunucu kullan</string>

@@ -882,6 +882,11 @@
   <string name="playlist_order_published_date_newer_first">Ngày đã xuất bản (Mới nhất trước)</string>
   <string name="playlist_order_published_date_older_first">Ngày đã xuất bản (Cũ nhất trước)</string>
   <string name="playlist_order_popularity">Độ phổ biến</string>
+  <string name="playlist_order_source">Thứ tự danh sách phát</string>
+  <string name="playlist_order_source_youtube">Thứ tự đã lưu trên YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Các thay đổi trong ứng dụng YouTube khác được giữ lại</string>
+  <string name="playlist_order_source_local">Thứ tự cục bộ</string>
+  <string name="playlist_order_source_local_desc">Thứ tự chọn bằng Sắp xếp danh sách phát được gửi lại cho YouTube, kể cả sau khi ứng dụng khác đã thay đổi</string>
   <string name="cant_do_this_for_foreign_playlist">Không thể làm điều này cho danh sách phát của người khác</string>
   <string name="owned_playlist_warning">Lỗi: Tác vụ này chỉ có thể được áp dụng cho chủ sở hữu danh sách phát</string>
   <string name="content_block_alt_server">Sử dụng máy chủ thay thế</string>

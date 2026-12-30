@@ -939,6 +939,11 @@
     <string name="playlist_order_published_date_newer_first">ప్రచురించిన తేదీ (కొత్తవి మొదట)</string>
     <string name="playlist_order_published_date_older_first">ప్రచురించిన తేదీ (పాతవి మొదట)</string>
     <string name="playlist_order_popularity">ప్రజాదరణ</string>
+    <string name="playlist_order_source">ప్లేలిస్ట్ క్రమం</string>
+    <string name="playlist_order_source_youtube">YouTubeలో సేవ్ చేసిన క్రమం</string>
+    <string name="playlist_order_source_youtube_desc">మరొక YouTube యాప్‌లో చేసిన మార్పులు అలాగే ఉంటాయి</string>
+    <string name="playlist_order_source_local">స్థానిక క్రమం</string>
+    <string name="playlist_order_source_local_desc">ప్లేలిస్ట్‌ను క్రమబద్ధీకరించండితో ఎంచుకున్న క్రమం YouTubeకు మళ్లీ పంపబడుతుంది, మరొక యాప్ దాన్ని మార్చిన తర్వాత కూడా</string>
     <string name="cant_do_this_for_foreign_playlist">ఇతరుల ప్లేలిస్ట్‌కు ఇది చేయలేరు</string>
     <string name="owned_playlist_warning">లోపం: ఈ చర్యను మీ స్వంత ప్లేలిస్ట్‌లకు మాత్రమే వర్తింపజేయవచ్చు</string>
     <string name="content_block_alt_server">ప్రత్యామ్నాయ సర్వర్‌ను ఉపయోగించండి</string>

@@ -913,6 +913,11 @@
   <string name="playlist_order_published_date_newer_first">Avaldamise kuupäev (uuem enne)</string>
   <string name="playlist_order_published_date_older_first">Avaldamise kuupäev (vanem enne)</string>
   <string name="playlist_order_popularity">Populaarsus</string>
+  <string name="playlist_order_source">Esitusloendi järjestus</string>
+  <string name="playlist_order_source_youtube">YouTube\'i salvestatud järjestus</string>
+  <string name="playlist_order_source_youtube_desc">Teises YouTube\'i rakenduses tehtud muudatused jäävad alles</string>
+  <string name="playlist_order_source_local">Kohalik järjestus</string>
+  <string name="playlist_order_source_local_desc">Sorteeri esitusloendit abil valitud järjestus saadetakse YouTube\'i uuesti, ka pärast seda, kui mõni teine rakendus seda muutis</string>
   <string name="cant_do_this_for_foreign_playlist">Seda ei saa teha võõraste esitusloenditega</string>
   <string name="owned_playlist_warning">Viga. Seda toimingut saab teostada ainult esitusloenditega, mis kuuluvad sulle</string>
   <string name="content_block_alt_server">Kasuta alternatiivset serverit</string>

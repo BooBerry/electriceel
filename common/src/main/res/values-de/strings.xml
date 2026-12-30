@@ -937,6 +937,11 @@
     <string name="playlist_order_published_date_newer_first">Veröffentlichungsdatum (neue zuerst)</string>
     <string name="playlist_order_published_date_older_first">Veröffentlichungsdatum (ältere zuerst)</string>
     <string name="playlist_order_popularity">Beliebtheit</string>
+    <string name="playlist_order_source">Reihenfolge der Wiedergabeliste</string>
+    <string name="playlist_order_source_youtube">Auf YouTube gespeicherte Reihenfolge</string>
+    <string name="playlist_order_source_youtube_desc">Änderungen in einer anderen YouTube-App bleiben erhalten</string>
+    <string name="playlist_order_source_local">Lokale Reihenfolge</string>
+    <string name="playlist_order_source_local_desc">Die mit „Wiedergabeliste sortieren“ gewählte Reihenfolge wird erneut an YouTube gesendet, auch nachdem eine andere App sie geändert hat</string>
     <string name="cant_do_this_for_foreign_playlist">Kann dies nicht für fremde Wiedergabelisten tun</string>
     <string name="owned_playlist_warning">Fehler: Diese Aktion kann nur auf eigene Wiedergabelisten angewendet werden</string>
     <string name="content_block_alt_server">Alternativen Server verwenden</string>

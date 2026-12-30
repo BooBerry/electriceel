@@ -938,6 +938,11 @@
     <string name="playlist_order_published_date_newer_first">Data di pubblicazione (prima i più recenti)</string>
     <string name="playlist_order_published_date_older_first">Data di pubblicazione (prima i più vecchi)</string>
     <string name="playlist_order_popularity">Popolarità</string>
+    <string name="playlist_order_source">Ordine della playlist</string>
+    <string name="playlist_order_source_youtube">Ordine salvato su YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Le modifiche fatte in un\'altra app di YouTube vengono mantenute</string>
+    <string name="playlist_order_source_local">Ordine locale</string>
+    <string name="playlist_order_source_local_desc">L\'ordine scelto con Ordina la playlist viene inviato di nuovo a YouTube, anche dopo che un\'altra app lo ha cambiato</string>
     <string name="cant_do_this_for_foreign_playlist">Non posso fare questo per le playlist esterne</string>
     <string name="owned_playlist_warning">Errore: questa azione può essere applicata solo alle playlist di tua proprietà.</string>
     <string name="content_block_alt_server">Usa server alternativo</string>

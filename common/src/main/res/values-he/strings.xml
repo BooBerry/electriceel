@@ -948,6 +948,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="playlist_order_published_date_newer_first">תאריך פרסום (חדש יותר תחילה)</string>
     <string name="playlist_order_published_date_older_first">תאריך פרסום (ישן יותר תחילה)</string>
     <string name="playlist_order_popularity">פופולריות</string>
+    <string name="playlist_order_source">סדר הפלייליסט</string>
+    <string name="playlist_order_source_youtube">הסדר השמור ב-YouTube</string>
+    <string name="playlist_order_source_youtube_desc">שינויים שבוצעו באפליקציית YouTube אחרת נשמרים</string>
+    <string name="playlist_order_source_local">סדר מקומי</string>
+    <string name="playlist_order_source_local_desc">הסדר שנבחר במיון פלייליסט נשלח שוב ל-YouTube, גם אחרי שאפליקציה אחרת שינתה אותו</string>
     <string name="cant_do_this_for_foreign_playlist">לא ניתן לעשות זאת עבור פלייליסט זר</string>
     <string name="owned_playlist_warning">שגיאה: ניתן להחיל פעולה זו רק על פלייליסטים בבעלות</string>
     <string name="content_block_alt_server">שימוש בשרת חלופי</string>
