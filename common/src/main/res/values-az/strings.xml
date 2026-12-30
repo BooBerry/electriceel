@@ -828,6 +828,8 @@
     <string name="subtitle_scale">Subtitr miqyası</string>
     <string name="audio_sync_fix_desc">Audio və videonu sinxronizasiya etməyin alternativ yolu. Köhnəlmiş hesab olunur, lakin bəzi hallarda kömək edə bilər.</string>
     <string name="audio_sync_fix">Audio sinxronizasiya düzəlişi</string>
+    <string name="keep_audio_alive">Audionu aktiv saxla</string>
+    <string name="keep_audio_alive_desc">Tətbiq açıq olduqda səssizlik səsləndirir ki, saundbar və ya resiver gözləmə rejiminə keçməsin. Fasilədən sonra video davam etdikdə yaranan ilişmələri aradan qaldıra bilər.</string>
     <string name="ambilight_ratio_fix_desc">Çatışmayan fon işıqlandırmasını düzəldir. Yanlış tərəf nisbətini və ya video miqyasını düzəldir. Boş skrinşotları aradan qaldırır. Performansa təsir edir!</string>
     <string name="ambilight_ratio_fix">Ambilight / Tərəf nisbəti / Video miqyası / Skrinşot düzəlişi</string>
     <string name="force_legacy_codecs_desc">Zəif cihazlarda performansı əhəmiyyətli dərəcədə yaxşılaşdırır. Maksimum icazə verilən keyfiyyət 360p-dir.</string>

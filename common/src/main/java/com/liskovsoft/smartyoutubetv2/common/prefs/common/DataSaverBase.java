@@ -3,21 +3,35 @@ package com.liskovsoft.smartyoutubetv2.common.prefs.common;
 import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * The values are read and set on several threads (e.g. the filters of the cards), and read again on the main thread when the account or
+ * a sync changes them. What's saved and can't be read isn't taken for nothing saved: it's tried again till it can be (see readAgain).
+ */
 public abstract class DataSaverBase extends DataChangeBase {
+    private static final String TAG = DataSaverBase.class.getSimpleName();
+    /**
+     * A save waits this long for the values that couldn't be read (see persistStateInt)
+     */
+    private static final long SAVE_AGAIN_DELAY_MS = 10_000;
     private final AppPrefs mAppPrefs;
     private final boolean mPersistImmediately;
     private final boolean mIsProfileData;
     private final String mDataKey;
-    private final List<Object> mValues;
+    private final Object mLock = new Object();
+    private final List<Object> mValues; // guarded by mLock
+    // The saved values couldn't be read: the ones here are only those set since, the others give their defaults. Guarded by mLock.
+    private boolean mIsUnread;
+    private final Runnable mOnReadAgain = this::onDataChange;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
     private final ProfileChangeListener mOnProfileChanged = new ProfileChangeListener() {
         @Override
@@ -67,11 +81,14 @@ public abstract class DataSaverBase extends DataChangeBase {
         mIsProfileData = isProfileData;
         mDataKey = dataKey != null ? dataKey : this.getClass().getSimpleName();
         mValues = new ArrayList<>();
-        restoreState();
 
+        // Before the values are read: an account picked in between, on another thread, would be missed, and the values of the account
+        // before kept for the rest of the run
         if (isProfileData) {
             mAppPrefs.addListener(mOnProfileChanged);
         }
+
+        restoreState();
     }
 
     protected boolean getBoolean(int index) {
@@ -108,23 +125,32 @@ public abstract class DataSaverBase extends DataChangeBase {
 
     @SuppressWarnings("unchecked")
     private <T> T getValue(int index, T defaultValue, Converter converter) {
-        if (index >= mValues.size() || mValues.get(index) == null) {
-            return defaultValue;
-        }
+        // Together: the values read again in between (see onProfileChanged) would get the converted one of before
+        synchronized (mLock) {
+            readAgain();
 
-        Object rawValue = mValues.get(index);
-        if (rawValue instanceof String) {
-            Object value = converter.convert((String) rawValue);
-            mValues.set(index, value);
-            return (T) value;
-        } else {
-            return (T) rawValue;
+            if (index >= mValues.size() || mValues.get(index) == null) {
+                return defaultValue;
+            }
+
+            Object rawValue = mValues.get(index);
+            if (rawValue instanceof String) {
+                Object value = converter.convert((String) rawValue);
+                mValues.set(index, value);
+                return (T) value;
+            } else {
+                return (T) rawValue;
+            }
         }
     }
 
     private <T> void setValue(int index, T value) {
-        checkCapacity(index);
-        mValues.set(index, value);
+        synchronized (mLock) {
+            readAgain();
+            checkCapacity(index);
+            mValues.set(index, value);
+        }
+
         persistState();
     }
 
@@ -138,12 +164,56 @@ public abstract class DataSaverBase extends DataChangeBase {
     }
 
     private void restoreState() {
-        String data = mIsProfileData ? mAppPrefs.getProfileData(mDataKey) : mAppPrefs.getData(mDataKey);
+        synchronized (mLock) {
+            mValues.clear();
+            mIsUnread = false;
 
-        String[] split = Helpers.splitData(data);
+            try {
+                readSaved();
+            } catch (IOException e) {
+                Log.e(TAG, "Can't read %s, tried again when it's used: %s", mDataKey, e.getMessage());
+                mIsUnread = true;
+            }
+        }
+    }
 
-        if (split != null) {
-            mValues.addAll(Arrays.asList(split));
+    /**
+     * The saved values couldn't be read before: tried again at each use, so they're the ones used as soon as they can be read, not at
+     * the next start. Called with the lock held.
+     */
+    private void readAgain() {
+        if (!mIsUnread) {
+            return;
+        }
+
+        try {
+            readSaved();
+        } catch (IOException e) {
+            return; // said when it was read first
+        }
+
+        Log.d(TAG, "%s is read now", mDataKey);
+        mIsUnread = false;
+        // Not here: the lock is held, maybe off the main thread
+        Utils.post(mOnReadAgain);
+    }
+
+    /**
+     * Takes the saved values. The ones set here while they couldn't be read stay: they're newer. Called with the lock held.
+     */
+    private void readSaved() throws IOException {
+        String[] split = Helpers.splitData(mIsProfileData ? mAppPrefs.readProfileData(mDataKey) : mAppPrefs.readData(mDataKey));
+
+        if (split == null) {
+            return;
+        }
+
+        for (int i = 0; i < split.length; i++) {
+            if (i >= mValues.size()) {
+                mValues.add(split[i]);
+            } else if (mValues.get(i) == null) {
+                mValues.set(i, split[i]);
+            }
         }
     }
 
@@ -162,7 +232,19 @@ public abstract class DataSaverBase extends DataChangeBase {
     }
 
     private void persistStateInt() {
-        String data = Helpers.mergeData(mValues.toArray());
+        String data;
+
+        synchronized (mLock) {
+            readAgain();
+
+            if (mIsUnread) {
+                // The values that couldn't be read would be replaced with the defaults
+                mPersistStateInt.postDelayed(SAVE_AGAIN_DELAY_MS);
+                return;
+            }
+
+            data = Helpers.mergeData(mValues.toArray());
+        }
 
         if (mIsProfileData) {
             mAppPrefs.setProfileData(mDataKey, data);
@@ -177,7 +259,6 @@ public abstract class DataSaverBase extends DataChangeBase {
     private void onProfileChanged() {
         // Already the new account: a pending save would put the old values there
         mPersistStateInt.cancel();
-        mValues.clear();
         restoreState();
         onDataChange();
     }

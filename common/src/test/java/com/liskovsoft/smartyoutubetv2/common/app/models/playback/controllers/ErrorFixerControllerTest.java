@@ -49,6 +49,8 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAliveTest;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
@@ -3223,6 +3225,68 @@ public class ErrorFixerControllerTest {
             controller.checkRaise();
             assertEquals(2160, playing[0].getHeight());
             assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * An SDR video stays in SDR as it's lowered and goes back up: the HDR formats have the same codec name and more bits, so they come
+     * first. One in HDR stays in HDR.
+     */
+    @Test
+    public void aVideoKeepsItsDynamicRangeAsItsLoweredAndRaised() throws Exception {
+        List<FormatItem> formats = Arrays.asList(
+                videoFormat("vp9.2", "video/x-vnd.on2.vp9", 20_000_000, 3840, 2160), BITRATES.get(0),
+                videoFormat("vp9.2", "video/x-vnd.on2.vp9", 9_500_000, 2560, 1440), BITRATES.get(1),
+                videoFormat("vp9.2", "video/x-vnd.on2.vp9", 4_500_000, 1920, 1080), BITRATES.get(2),
+                videoFormat("vp9.2", "video/x-vnd.on2.vp9", 2_200_000, 1280, 720), BITRATES.get(3));
+
+        for (int range = 0; range < 2; range++) {
+            FormatItem[] playing = {formats.get(range)};
+            TestController controller = new TestController(video(range == 0 ? "0N4ujc0HJus" : "jNQXAC9IVRw"), null,
+                    playingPlayerStub(formats, playing));
+
+            try {
+                playingAt(18_000_000, 2_500);
+                controller.onPlay();
+                stallAgain(controller);
+                assertEquals(formats.get(6 + range), playing[0]);
+
+                for (int step = 2; step >= 0; step--) {
+                    org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+                    loadsLatelyAt(18_000_000, 40_000);
+                    controller.checkRaise();
+                    assertEquals(formats.get(step * 2 + range), playing[0]);
+                }
+            } finally {
+                getPlayerData().setTempVideoFormat(null);
+                FormatAttempts.end(RuntimeEnvironment.getApplication());
+            }
+        }
+    }
+
+    /**
+     * The last step is to the very format it was lowered from, not the first one of its size and codec
+     */
+    @Test
+    public void aLoweredVideoIsRaisedToTheFormatItWasLoweredFrom() throws Exception {
+        FormatItem best = videoFormat("vp09.00.51.08", "video/x-vnd.on2.vp9", 18_000_000, 3840, 2160, 60);
+        List<FormatItem> formats = Arrays.asList(videoFormat("vp09.00.51.08", "video/x-vnd.on2.vp9", 12_000_000, 3840, 2160, 30), best,
+                BITRATES.get(3));
+        FormatItem[] playing = {best};
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(formats, playing));
+
+        try {
+            playingAt(18_000_000, 2_500);
+            controller.onPlay();
+            stallAgain(controller);
+            assertEquals(720, playing[0].getHeight());
+
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(3));
+            loadsLatelyAt(18_000_000, 40_000);
+            controller.checkRaise();
+            assertEquals(best, playing[0]);
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
@@ -7307,6 +7371,39 @@ public class ErrorFixerControllerTest {
             assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_device_refuses_audio),
                     ShadowToast.getTextOfLatestToast());
         } finally {
+            audioTracksSinceBoot("resetForTesting");
+        }
+    }
+
+    /**
+     * The same with the app's own silence held (see AudioKeepAlive): it may be what there was no room beside. Reloaded without it
+     * first; refused again, it's the device's.
+     */
+    @Test
+    public void anAudioTrackRefusedBesideTheSilenceIsReloadedWithoutItFirst() throws Exception {
+        audioTracksSinceBoot("resetForTesting");
+        AudioTracksSinceBoot.init(RuntimeEnvironment.getApplication());
+        AudioKeepAliveTest.holdSilence();
+
+        try {
+            audioTracksSinceBoot("onFailed");
+            audioTracksSinceBoot("onFailed");
+            TestController controller = new TestController(video("QQQQmXXTm1g"));
+
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
+                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+
+            assertFalse(AudioKeepAlive.isPlaying());
+            assertEquals(Arrays.asList("audio_reload", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertEquals(0, ShadowToast.shownToastCount());
+
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
+                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+
+            assertTrue(getActions(mLog.readAll().get(1)).toString(), getActions(mLog.readAll().get(1)).contains("device_audio_refused"));
+            assertEquals(1, ShadowToast.shownToastCount());
+        } finally {
+            AudioKeepAliveTest.letGoSilence();
             audioTracksSinceBoot("resetForTesting");
         }
     }

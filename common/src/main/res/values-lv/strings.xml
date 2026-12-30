@@ -831,6 +831,8 @@
     <string name="subtitle_scale">Subtitru mērogs</string>
     <string name="audio_sync_fix_desc">Alternatīvs veids, kā sinhronizēt audio/video. Tiek uzskatīts par novecojušu, taču dažos gadījumos var palīdzēt.</string>
     <string name="audio_sync_fix">Audio sinhronizācijas labojums</string>
+    <string name="keep_audio_alive">Uzturēt audio aktīvu</string>
+    <string name="keep_audio_alive_desc">Kamēr lietotne ir atvērta, atskaņo klusumu, lai skaņas josla vai uztvērējs nepārietu gaidstāvē. Var novērst raustīšanos, kad video turpinās pēc pauzes.</string>
     <string name="ambilight_ratio_fix_desc">Novērš trūkstošo fona apgaismojumu. Novērš nepareizu malu attiecību vai video mērogu. Novērš tukšus ekrānuzņēmumus. Ietekmē veiktspēju!</string>
     <string name="ambilight_ratio_fix">Ambilight/malu attiecības/video mēroga/ekrānuzņēmumu labojums</string>
     <string name="force_legacy_codecs_desc">Ievērojami uzlabo veiktspēju vājās ierīcēs. Maksimālā izšķirtspēja ir 360p.</string>

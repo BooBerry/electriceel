@@ -836,6 +836,8 @@
     <string name="subtitle_scale">Velikost titulků</string>
     <string name="audio_sync_fix_desc">Jiný způsob synchronizace audia/videa. Pozažuje se za zastaralý, ale v některých případech může pomoci.</string>
     <string name="audio_sync_fix">Oprava synchronizace zvuku</string>
+    <string name="keep_audio_alive">Udržovat zvuk aktivní</string>
+    <string name="keep_audio_alive_desc">Při otevřené aplikaci přehrává ticho, aby soundbar nebo receiver neusnul. Může odstranit záseky, když video pokračuje po pauze.</string>
     <string name="ambilight_ratio_fix_desc">Opravuje chybějící bias osvětlení. Opravuje nesprávný poměr stran nebo měřítko videa. Opravuje prázdné screenshoty. Ovlivňuje výkon!</string>
     <string name="ambilight_ratio_fix">Oprava Ambilight/Poměru stran/Měřítka videa/Screenshotů</string>
     <string name="force_legacy_codecs_desc">Výrazně zlepšuje výkon na zařízeních nižší třídy. Maximální rozlišení je 360p.</string>
