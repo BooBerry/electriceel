@@ -410,15 +410,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * are saved: the ones changed meanwhile are kept, and saved with the others once they're read.
      */
     private void readAutoAgain() {
-        if (!mIsAutoUnread) {
-            return;
+        if (mIsAutoUnread) {
+            restoreKeepingAutoEdits(this::restoreAuto);
         }
+    }
 
+    /**
+     * @param restore reads them, of the same account
+     */
+    private void restoreKeepingAutoEdits(Runnable restore) {
         int codecOrder = mAutoCodecOrder;
         int hdrCodecOrder = mAutoHdrCodecOrder;
         int maxSize = mAutoMaxSize;
-        restoreAuto();
+        int edits = mAutoEdits;
+        restore.run();
 
+        mAutoEdits = edits;
         mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
         mAutoHdrCodecOrder = (mAutoEdits & AUTO_HDR_CODEC_ORDER) != 0 ? hdrCodecOrder : mAutoHdrCodecOrder;
         mAutoMaxSize = (mAutoEdits & AUTO_MAX_SIZE) != 0 ? maxSize : mAutoMaxSize;
@@ -1555,13 +1562,16 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     @Override
     public void persistPendingData() {
         mPersistStateInt.flush();
+        // FIX (fork): no save waits for the Auto preset's changed while they couldn't be read
+        readAutoAgain();
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
         if (keys.contains(VIDEO_PLAYER_DATA)) {
-            restoreStateAgain("settings synced");
+            // The same account's: its changes not saved yet stay
+            restoreKeepingAutoEdits(() -> restoreStateAgain("settings synced"));
             // The same profile, its unlock already read (and not synced, see SyncedSettings)
             replaceUnplayablePreset();
             onDataChange();

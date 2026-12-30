@@ -1483,14 +1483,23 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * Before a button is changed and before the buttons are saved. FIX (fork): the ones changed since they couldn't be read are kept.
      */
     private void retryButtonsMove() {
-        if (!mIsButtonsMovePutOff) {
-            return;
+        if (mIsButtonsMovePutOff) {
+            restoreKeepingEdits(this::restoreMovableButtons);
         }
+    }
 
+    /**
+     * @param restore reads the buttons, of the same account
+     */
+    private void restoreKeepingEdits(Runnable restore) {
         long buttons = getPlayerButtons();
         List<List<Long>> orders = new ArrayList<>(mPlayerButtonsOrder);
-        restoreMovableButtons();
+        long editedButtons = mEditedButtons;
+        Set<Integer> editedOrders = new HashSet<>(mEditedOrders);
+        restore.run();
 
+        mEditedButtons = editedButtons;
+        mEditedOrders.addAll(editedOrders);
         setPlayerButtons((getPlayerButtons() & ~mEditedButtons) | (buttons & mEditedButtons));
 
         for (int player : mEditedOrders) {
@@ -1513,7 +1522,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     private void noteEditedButtons(long changed) {
         if (mIsButtonsMovePutOff) {
-            mEditedButtons |= (changed & PLAYER_BUTTON_HYPE) != 0 ? changed | PLAYER_BUTTON_HYPE_OFF : changed;
+            // Not those of the first field: saved with the other settings
+            mEditedButtons |= ((changed & PLAYER_BUTTON_HYPE) != 0 ? changed | PLAYER_BUTTON_HYPE_OFF : changed) & ~0xFFFFFFFFL;
         }
     }
 
@@ -1583,6 +1593,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     @Override
     public void persistPendingData() {
         mPersistDataInt.flush();
+        // FIX (fork): the save of the buttons changed while they couldn't be read has run already
+        retryButtonsMove();
     }
 
     @Override
@@ -1590,7 +1602,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
                 || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
                 || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA)) {
-            onProfileChanged();
+            // The same account's: its changes not saved yet stay
+            restoreKeepingEdits(this::onProfileChanged);
         }
     }
 

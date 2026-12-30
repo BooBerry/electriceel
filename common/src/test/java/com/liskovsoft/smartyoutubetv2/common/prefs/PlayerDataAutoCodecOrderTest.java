@@ -12,6 +12,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.util.Collections;
+
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -157,6 +159,47 @@ public class PlayerDataAutoCodecOrderTest {
         assertEquals(Helpers.mergeData(2560, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
                 getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
         assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+    }
+
+    /**
+     * The storage sync reads the same account's settings again, with the Auto preset's readable by then or not yet
+     */
+    @Test
+    public void aSyncKeepsTheChangesWhileUnreadable() {
+        PlayerData data = getData();
+
+        for (boolean isReadableBefore : new boolean[] {true, false}) {
+            int maxSize = isReadableBefore ? 1920 : 2560; // the same value isn't written twice (see AppPrefs)
+            String saved = Helpers.mergeData(maxSize, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC);
+            getPrefs().onAccountChanged(null);
+            getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) new String[67]));
+            TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+            data.onProfileChanged();
+            data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+
+            if (isReadableBefore) {
+                TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+            }
+
+            data.persistPendingData();
+
+            if (isReadableBefore) {
+                assertEquals(Helpers.mergeData(maxSize, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
+                        getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+            }
+
+            data.onProfileDataSynced(Collections.singleton(PlayerData.VIDEO_PLAYER_DATA));
+            assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+
+            if (!isReadableBefore) {
+                TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+                TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+                data.persistPendingData();
+            }
+
+            assertEquals(Helpers.mergeData(maxSize, AutoQuality.ORDER_AVC_FIRST, AutoQuality.ORDER_VP9_AV1_AVC),
+                    getPrefs().getProfileData(PlayerData.AUTO_MAX_SIZE_DATA));
+        }
     }
 
     /**

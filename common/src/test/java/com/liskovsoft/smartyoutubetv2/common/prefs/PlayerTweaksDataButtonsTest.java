@@ -674,6 +674,47 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * The storage sync reads the same account's settings again, with the order readable by then or not yet. A button of the first field,
+     * saved already, is the synced one's.
+     */
+    @Test
+    public void aSyncKeepsTheChangesWhileUnreadable() {
+        for (boolean isReadableBefore : new boolean[] {true, false}) {
+            clearSaved();
+            getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, reversedOrder());
+            restart();
+            List<Long> saved = getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN);
+            String order = getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+            String settings = getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA);
+            TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+            getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS);
+            ShadowLooper.shadowMainLooper().idle(); // its save has run
+
+            if (isReadableBefore) {
+                TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, order);
+            }
+
+            getData().persistPendingData();
+            assertEquals(isReadableBefore, "true".equals(getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA)));
+            getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, settings);
+            getData().onProfileDataSynced(Collections.singleton(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA));
+            assertButtons(true, false);
+            assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS));
+
+            if (!isReadableBefore) {
+                TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, order);
+                getData().persistPendingData();
+            }
+
+            restart();
+            assertButtons(true, false);
+            assertEquals(saved, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+        }
+    }
+
+    /**
      * Not saved to another account
      */
     @Test
