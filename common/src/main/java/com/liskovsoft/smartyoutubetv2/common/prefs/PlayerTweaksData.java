@@ -8,11 +8,15 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.os.Build.VERSION;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.youtubeapi.websignin.WebSignInService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -78,6 +82,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * VideoLoaderController#pickStreamType). Not on by default.
      */
     public static final long PLAYER_BUTTON_STREAM_TYPE = 1L << 35;
+    /**
+     * Hypes the video playing (see HypePresenter). By default on with the web sign-in it needs, off without (see isHypeDefault): on here
+     * is one turned on without the sign-in.
+     */
+    public static final long PLAYER_BUTTON_HYPE = 1L << 36;
+    /**
+     * Not a button: {@link #PLAYER_BUTTON_HYPE} was turned off with the web sign-in
+     */
+    private static final long PLAYER_BUTTON_HYPE_OFF = 1L << 37;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
@@ -190,7 +203,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int DNS_PROTOCOL_DOH = GlobalPreferences.DNS_PROTOCOL_DOH;
     @SuppressLint("StaticFieldLeak")
     private static PlayerTweaksData sInstance;
+
+    interface WebSignInState {
+        /**
+         * @return the account in use has the web sign-in (see WebSignInService)
+         */
+        boolean isSignedIn();
+    }
+
     private final AppPrefs mPrefs;
+    private WebSignInState mWebSignIn = () -> WebSignInService.isSignedIn(MediaServiceManager.instance().getSelectedAccount());
     private boolean mIsAmlogicFixEnabled;
     private boolean mIsAmazonFrameDropFixEnabled;
     private boolean mIsSonyFrameDropFixEnabled;
@@ -461,17 +483,63 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     public boolean isPlayerButtonEnabled(long menuItems) {
-        return (getPlayerButtons() & menuItems) == menuItems;
+        long buttons = getPlayerButtons();
+
+        if ((menuItems & PLAYER_BUTTON_HYPE) != 0 && (buttons & (PLAYER_BUTTON_HYPE | PLAYER_BUTTON_HYPE_OFF)) == 0 && isHypeDefault()) {
+            buttons |= PLAYER_BUTTON_HYPE;
+        }
+
+        return (buttons & menuItems) == menuItems;
     }
 
     public void setPlayerButtonEnabled(long playerButtons) {
-        setPlayerButtons(getPlayerButtons() | playerButtons);
+        setPlayerButtons(withHype(getPlayerButtons() | playerButtons, playerButtons, true));
         persistData();
     }
 
     public void setPlayerButtonDisabled(long playerButtons) {
-        setPlayerButtons(getPlayerButtons() & ~playerButtons);
+        setPlayerButtons(withHype(getPlayerButtons() & ~playerButtons, playerButtons, false));
         persistData();
+    }
+
+    /**
+     * The buttons of a new user
+     */
+    public void setPlayerButtonsDefault() {
+        setPlayerButtons(PLAYER_BUTTON_DEFAULT);
+        persistData();
+    }
+
+    /**
+     * Hype turned on or off is saved only where it's not the default: the same as the default, it goes on following the web sign-in
+     *
+     * @param changed the buttons turned on or off, maybe without Hype
+     */
+    private long withHype(long buttons, long changed, boolean isEnabled) {
+        if ((changed & PLAYER_BUTTON_HYPE) == 0) {
+            return buttons;
+        }
+
+        buttons &= ~(PLAYER_BUTTON_HYPE | PLAYER_BUTTON_HYPE_OFF);
+
+        if (isEnabled == isHypeDefault()) {
+            return buttons;
+        }
+
+        return buttons | (isEnabled ? PLAYER_BUTTON_HYPE : PLAYER_BUTTON_HYPE_OFF);
+    }
+
+    /**
+     * With the web sign-in of the account in use, but not in the child mode: its buttons are the ones it has itself (see
+     * GeneralSettingsPresenter)
+     */
+    private boolean isHypeDefault() {
+        return mWebSignIn.isSignedIn() && !GeneralData.instance(mPrefs.getContext()).isChildModeEnabled();
+    }
+
+    @VisibleForTesting
+    void setWebSignIn(WebSignInState webSignIn) {
+        mWebSignIn = webSignIn;
     }
 
     /**

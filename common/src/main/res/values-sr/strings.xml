@@ -66,6 +66,16 @@
     <string name="dialog_account_none">ништа</string>
     <string name="dialog_remove_account">Одјави се</string>
     <string name="dialog_add_account">Пријави се</string>
+    <string name="web_sign_in">Пријава преко веба (за хајп)</string>
+    <string name="web_signed_in">%s (пријављено)</string>
+    <string name="web_sign_out">Одјави се са веба на овом уређају</string>
+    <string name="web_sign_in_no_webview">Инсталирајте или омогућите Android System WebView: потребан је за ову пријаву.</string>
+    <string name="web_sign_in_gone">Пријава је затворена: WebView је престао са радом</string>
+    <string name="hype">Хајпуј</string>
+    <string name="hype_needs_sign_in">Хајп захтева пријаву преко веба: Поставке &gt; Налози</string>
+    <string name="hype_confirm">Хајпуј (не може да се опозове): %s</string>
+    <string name="hype_sent">Хајповано: %s</string>
+    <string name="hype_unknown">Није познато да ли је хајп урачунат: %s</string>
     <string name="default_lang">Подразумевано</string>
     <string name="original_lang">Изворан</string>
     <string name="dialog_select_language">Језик</string>

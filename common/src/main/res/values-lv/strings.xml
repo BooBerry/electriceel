@@ -60,6 +60,16 @@
     <string name="dialog_account_none">Neviens</string>
     <string name="dialog_remove_account">Noņemt kontu</string>
     <string name="dialog_add_account">Pievienot kontu</string>
+    <string name="web_sign_in">Tīmekļa pierakstīšanās (popularizēšanai)</string>
+    <string name="web_signed_in">%s (pierakstījies)</string>
+    <string name="web_sign_out">Izrakstīties no tīmekļa šajā ierīcē</string>
+    <string name="web_sign_in_no_webview">Instalējiet vai iespējojiet Android System WebView: tas ir vajadzīgs, lai pierakstītos.</string>
+    <string name="web_sign_in_gone">Pierakstīšanās aizvērta: WebView apstājās</string>
+    <string name="hype">Popularizēt</string>
+    <string name="hype_needs_sign_in">Popularizēšanai nepieciešama tīmekļa pierakstīšanās: Iestatījumi &gt; Konti</string>
+    <string name="hype_confirm">Popularizēt (nevar atsaukt): %s</string>
+    <string name="hype_sent">Popularizēts: %s</string>
+    <string name="hype_unknown">Nav zināms, vai popularizēšana ieskaitīta: %s</string>
     <string name="default_lang">Noklusējums</string>
     <string name="dialog_select_language">App language</string>
     <string name="subtitle_default">Noklusējums</string>

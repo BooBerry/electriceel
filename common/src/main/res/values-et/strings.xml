@@ -60,6 +60,16 @@
   <string name="dialog_account_none">Külaline</string>
   <string name="dialog_remove_account">Logi välja</string>
   <string name="dialog_add_account">Logi sisse</string>
+  <string name="web_sign_in">Veebi sisselogimine (haipimiseks)</string>
+  <string name="web_signed_in">%s (sisse logitud)</string>
+  <string name="web_sign_out">Logi selles seadmes veebist välja</string>
+  <string name="web_sign_in_no_webview">Installi või luba Android System WebView: see sisselogimine vajab seda.</string>
+  <string name="web_sign_in_gone">Sisselogimine suleti: WebView peatus</string>
+  <string name="hype">Haibi</string>
+  <string name="hype_needs_sign_in">Haipimiseks on vaja veebi sisselogimist: Seaded &gt; Kontod</string>
+  <string name="hype_confirm">Haibi (ei saa tagasi võtta): %s</string>
+  <string name="hype_sent">Haibitud: %s</string>
+  <string name="hype_unknown">Pole teada, kas haip läks arvesse: %s</string>
   <string name="default_lang">Vaikimisi</string>
   <string name="dialog_select_language">Keel</string>
   <string name="header_channels">Kanalid</string>

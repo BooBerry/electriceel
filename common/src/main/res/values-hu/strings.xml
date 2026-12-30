@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Fiók nélkül</string>
   <string name="dialog_remove_account">Fiók törlése</string>
   <string name="dialog_add_account">Fiók hozzáadása</string>
+  <string name="web_sign_in">Webes bejelentkezés (a hájphoz)</string>
+  <string name="web_signed_in">%s (bejelentkezve)</string>
+  <string name="web_sign_out">Kijelentkezés a webes bejelentkezésből ezen az eszközön</string>
+  <string name="web_sign_in_no_webview">Telepítse vagy engedélyezze az Android System WebView-t: ehhez a bejelentkezéshez szükséges.</string>
+  <string name="web_sign_in_gone">A bejelentkezés bezárult: a WebView leállt</string>
+  <string name="hype">Hájp</string>
+  <string name="hype_needs_sign_in">A hájphoz webes bejelentkezés kell: Beállítások &gt; Fiókok</string>
+  <string name="hype_confirm">Hájp (nem vonható vissza): %s</string>
+  <string name="hype_sent">Hájpolva: %s</string>
+  <string name="hype_unknown">Nem tudni, beszámított-e a hájp: %s</string>
   <string name="default_lang">Rendszer</string>
   <string name="dialog_select_language">Alkalmazás nyelve</string>
   <string name="subtitle_default">Alap</string>

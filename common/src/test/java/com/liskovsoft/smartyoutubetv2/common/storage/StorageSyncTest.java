@@ -2,7 +2,10 @@ package com.liskovsoft.smartyoutubetv2.common.storage;
 
 import android.content.Context;
 
+import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -11,6 +14,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.ServiceProfileData;
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
+import com.liskovsoft.youtubeapi.service.internal.YouTubeAccountManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -34,12 +39,14 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
@@ -51,6 +58,13 @@ import static org.junit.Assert.fail;
 @Config(sdk = 28)
 public class StorageSyncTest {
     private static final String SCOPE = "account:" + AccountKeys.SIGNED_OUT;
+    /**
+     * The key of the account of signInInArabic, and the one older versions gave it (see AccountKeysTest)
+     */
+    private static final String ACCOUNT_KEY = "e69667e8d97e664654e4a53fa2ec2a5e";
+    private static final String OLD_ACCOUNT_KEY = "b0f797d6f345e2c9dfb604e453fc4dc5";
+    private static final String ACCOUNT_SCOPE = "account:" + ACCOUNT_KEY;
+    private static final String OLD_ACCOUNT_SCOPE = "account:" + OLD_ACCOUNT_KEY;
     private Context mContext;
     private FakeServer mServer;
 
@@ -376,6 +390,8 @@ public class StorageSyncTest {
     @After
     public void tearDown() {
         StorageSync.resetForTesting();
+        YouTubeSignInService.instance().getAccounts().clear();
+        AppPrefs.instance(mContext).onAccountChanged(null);
         mServer.stop();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -787,6 +803,105 @@ public class StorageSyncTest {
         await("the size read again", () -> Math.abs(player.getSubtitleScale() - 1.0f) < 0.001);
         sleepPumping(1_000);
         assertEquals("null", mServer.get(SCOPE, "player.subtitleScale"));
+    }
+
+    /**
+     * Synced by an older version in Arabic, whose key took the marks around the email and the name in: the tick and the group's
+     * settings move to the key every language has, and the device's own fill the gaps
+     */
+    @Test
+    public void whatWasSyncedUnderTheOldKeyIsCarriedOver() throws IOException {
+        signInInArabic();
+        PlayerData player = PlayerData.instance(mContext);
+        GeneralData general = GeneralData.instance(mContext);
+        player.setSubtitleScale(1.25f);
+        general.setScreensaverTimeoutMs(60_000);
+        saveSettings();
+        mServer.set(OLD_ACCOUNT_SCOPE, "player.subtitleScale", "2");
+        new StorageConfig(mContext).setAccountSynced(OLD_ACCOUNT_KEY, true);
+
+        connect();
+        await("the group's size taken", () -> Math.abs(player.getSubtitleScale() - 2.0f) < 0.001);
+        await("the group's size sent", () -> "2".equals(mServer.get(ACCOUNT_SCOPE, "player.subtitleScale")));
+        await("the timeout sent", () -> "60000".equals(mServer.get(ACCOUNT_SCOPE, "general.screensaverTimeoutMs")));
+        // The other devices may still be on the older version
+        assertEquals("2", mServer.get(OLD_ACCOUNT_SCOPE, "player.subtitleScale"));
+        assertNull(mServer.get(OLD_ACCOUNT_SCOPE, "general.screensaverTimeoutMs"));
+
+        StorageConfig config = new StorageConfig(mContext);
+        assertTrue(config.isAccountSynced(ACCOUNT_KEY));
+        assertFalse(config.isAccountSynced(OLD_ACCOUNT_KEY));
+
+        // Synced as any account from then on
+        mServer.set(ACCOUNT_SCOPE, "player.subtitleScale", "1.75");
+        await("the new size taken", () -> Math.abs(player.getSubtitleScale() - 1.75f) < 0.001);
+    }
+
+    /**
+     * Another device, in English or updated already, has synced the account under its key: joined as always, the old key not looked at
+     */
+    @Test
+    public void theGroupsSettingsBeatTheOnesUnderTheOldKey() throws IOException {
+        signInInArabic();
+        PlayerData player = PlayerData.instance(mContext);
+        player.setSubtitleScale(1.25f);
+        saveSettings();
+        mServer.set(OLD_ACCOUNT_SCOPE, "player.subtitleScale", "2");
+        mServer.set(ACCOUNT_SCOPE, "player.subtitleScale", "3");
+        new StorageConfig(mContext).setAccountSynced(OLD_ACCOUNT_KEY, true);
+
+        connect();
+        await("the group's size taken", () -> Math.abs(player.getSubtitleScale() - 3.0f) < 0.001);
+        assertEquals("3", mServer.get(ACCOUNT_SCOPE, "player.subtitleScale"));
+        assertEquals(-1, mServer.pulledTo(OLD_ACCOUNT_SCOPE));
+    }
+
+    /**
+     * Changed offline, then the app updated: the change isn't undone by the value under the old key
+     */
+    @Test
+    public void aChangeNotSentUnderTheOldKeyIsKept() throws Exception {
+        signInInArabic();
+        PlayerData player = PlayerData.instance(mContext);
+        GeneralData general = GeneralData.instance(mContext);
+        connect();
+        StorageSync.resetForTesting();
+
+        player.setSubtitleScale(1.75f);
+        general.setScreensaverTimeoutMs(60_000);
+        saveSettings();
+        mServer.set(OLD_ACCOUNT_SCOPE, "player.subtitleScale", "1.5");
+        mServer.set(OLD_ACCOUNT_SCOPE, "general.screensaverTimeoutMs", "45000");
+        new StorageConfig(mContext).setAccountSynced(OLD_ACCOUNT_KEY, true);
+        // The sync last had 1.5 and 60 s: the size was changed here since, the timeout by another device
+        JSONObject keys = new JSONObject()
+                .put("player.subtitleScale", new JSONObject().put("base", 1).put("value", "1.5"))
+                .put("general.screensaverTimeoutMs", new JSONObject().put("base", 1).put("value", "60000"));
+        JSONObject scope = new JSONObject().put("joined", true).put("cursor", 1).put("keys", keys);
+        JSONObject state = new JSONObject().put("version", 1).put("scopes", new JSONObject().put(OLD_ACCOUNT_SCOPE, scope));
+        FileHelpers.stringToFileAtomic(state.toString(), stateFile());
+
+        StorageSync.instance(mContext).start();
+        await("the change sent", () -> "1.75".equals(mServer.get(ACCOUNT_SCOPE, "player.subtitleScale")));
+        await("the other device's change taken", () -> general.getScreensaverTimeoutMs() == 45_000);
+        await("the other device's change sent", () -> "45000".equals(mServer.get(ACCOUNT_SCOPE, "general.screensaverTimeoutMs")));
+        assertEquals(1.75f, player.getSubtitleScale(), 0.001f);
+        StorageSync.instance(mContext).awaitWorker();
+        assertFalse(new JSONObject(FileHelpers.getFileContents(stateFile())).getJSONObject("scopes").has(OLD_ACCOUNT_SCOPE));
+    }
+
+    /**
+     * The account as it's stored on a device in Arabic, selected. Without its token: nothing is asked of YouTube.
+     */
+    private void signInInArabic() {
+        YouTubeAccountManager.instance(YouTubeSignInService.instance()).syncStorage(null); // done: YouTube isn't asked for the accounts
+        YouTubeAccount account = YouTubeAccount.from(Helpers.mergeData(1, AccountKeysTest.inArabic("John Doe"), null, true, "token",
+                AccountKeysTest.inArabic("john@example.com"), true, null, null, "John_Doe"));
+        account.setRefreshToken(null);
+        List<Account> accounts = YouTubeSignInService.instance().getAccounts();
+        accounts.clear();
+        accounts.add(account);
+        AppPrefs.instance(mContext).onAccountChanged(account);
     }
 
     private interface JsonEdit {

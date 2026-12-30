@@ -84,6 +84,18 @@
     <string name="vr_sign_in">VR client sign-in</string>
     <string name="vr_signed_in">%s (signed in)</string>
     <string name="vr_sign_out">Sign out of the VR client</string>
+    <!-- "Hype" is the name of YouTube's button, here and in the strings below. Translated: YouTube's own word, from its help page (answer/15333273) in that language -->
+    <string name="web_sign_in">Web login (for Hype)</string>
+    <string name="web_signed_in">%s (signed in)</string>
+    <string name="web_sign_out">Sign out of the Web login on this device</string>
+    <string name="web_sign_in_no_webview">Install or enable Android System WebView: this sign-in needs it.</string>
+    <string name="web_sign_in_gone">The sign-in closed: the WebView stopped</string>
+    <string name="hype">Hype</string>
+    <string name="hype_needs_sign_in">Hype needs the Web login: Settings &gt; Accounts</string>
+    <!-- The dialog has two lines for it: short, to have the video's title in them -->
+    <string name="hype_confirm">Hype (can\'t be undone): %s</string>
+    <string name="hype_sent">Hyped: %s</string>
+    <string name="hype_unknown">It isn\'t known whether the Hype counted: %s</string>
     <string name="drive_sign_in">Google Drive sign-in</string>
     <string name="drive_signed_in">%s (signed in)</string>
     <string name="drive_sign_out">Sign out of Google Drive</string>

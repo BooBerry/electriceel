@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.VRSignInPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.WebSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -27,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.GlideIconFetcher;
 import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.websignin.WebSignInService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,6 +75,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendSignInButton(settingsPresenter);
         appendSignOutSection(accounts, icons, settingsPresenter);
         appendVrSignInButton(settingsPresenter);
+        appendWebSignInButton(settingsPresenter);
         appendDriveSignInButton(getContext(), settingsPresenter);
         appendProtectAccountWithPassword(settingsPresenter);
         appendCopySettingsSection(accounts, icons, settingsPresenter);
@@ -177,6 +180,36 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
             } else {
                 settingsPresenter.closeDialog();
                 VRSignInPresenter.instance(getContext()).start(account, () -> MessageHelpers.showMessage(getContext(), R.string.msg_done));
+            }
+        });
+        item.setEnabled(account != null);
+
+        settingsPresenter.appendSingleButton(item);
+    }
+
+    /**
+     * The account in use signed in on YouTube's website, or not (see WebSignInService): Hype goes with that sign-in, as only the website and
+     * the phone apps have it. Greyed out with no account in use: there's none to sign in.
+     */
+    private void appendWebSignInButton(AppDialogPresenter settingsPresenter) {
+        Account account = getSignInService().getSelectedAccount();
+        boolean isSignedIn = WebSignInService.isSignedIn(account);
+        String title = getContext().getString(R.string.web_sign_in);
+
+        OptionItem item = UiOptionItem.from(isSignedIn ? getContext().getString(R.string.web_signed_in, title) : title, option -> {
+            if (account == null) {
+                return;
+            }
+
+            if (isSignedIn) {
+                AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.web_sign_out), () -> {
+                    WebSignInService.signOut(account);
+                    settingsPresenter.closeDialog();
+                    MessageHelpers.showMessage(getContext(), R.string.msg_done);
+                });
+            } else {
+                settingsPresenter.closeDialog();
+                WebSignInPresenter.instance(getContext()).start(account, () -> MessageHelpers.showMessage(getContext(), R.string.msg_done));
             }
         });
         item.setEnabled(account != null);

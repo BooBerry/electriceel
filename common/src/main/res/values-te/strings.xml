@@ -62,6 +62,16 @@
     <string name="dialog_account_none">ఏదీ లేదు</string>
     <string name="dialog_remove_account">ఖాతాను తొలగించండి</string>
     <string name="dialog_add_account">ఖాతా జోడించండి</string>
+    <string name="web_sign_in">వెబ్ లాగిన్ (హైప్ కోసం)</string>
+    <string name="web_signed_in">%s (సైన్ ఇన్ చేయబడింది)</string>
+    <string name="web_sign_out">ఈ పరికరంలో వెబ్ లాగిన్ నుండి సైన్ అవుట్ చేయండి</string>
+    <string name="web_sign_in_no_webview">Android System WebViewను ఇన్‌స్టాల్ చేయండి లేదా ఎనేబుల్ చేయండి: ఈ సైన్ ఇన్‌కు ఇది అవసరం.</string>
+    <string name="web_sign_in_gone">సైన్ ఇన్ మూసివేయబడింది: WebView ఆగిపోయింది</string>
+    <string name="hype">హైప్ చేయండి</string>
+    <string name="hype_needs_sign_in">హైప్‌కు వెబ్ లాగిన్ అవసరం: సెట్టింగులు &gt; ఖాతాలు</string>
+    <string name="hype_confirm">హైప్ చేయండి (రద్దు చేయలేరు): %s</string>
+    <string name="hype_sent">హైప్ చేయబడింది: %s</string>
+    <string name="hype_unknown">హైప్ లెక్కించబడిందో లేదో తెలియదు: %s</string>
     <string name="default_lang">డిఫాల్ట్</string>
     <string name="dialog_select_language">భాష</string>
     <string name="subtitle_default">డిఫాల్ట్</string>

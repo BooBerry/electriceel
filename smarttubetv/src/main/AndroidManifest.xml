@@ -320,6 +320,13 @@
             android:screenOrientation="unspecified"/>
 
         <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.websignin.WebSignInActivity"
+            android:launchMode="singleInstance"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"

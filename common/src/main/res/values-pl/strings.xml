@@ -63,6 +63,16 @@
   <string name="dialog_account_none">Brak</string>
   <string name="dialog_remove_account">Wyloguj się</string>
   <string name="dialog_add_account">Zaloguj się</string>
+  <string name="web_sign_in">Logowanie przez WWW (do podbijania)</string>
+  <string name="web_signed_in">%s (zalogowano)</string>
+  <string name="web_sign_out">Wyloguj się z WWW na tym urządzeniu</string>
+  <string name="web_sign_in_no_webview">Zainstaluj lub włącz Android System WebView: to logowanie go wymaga.</string>
+  <string name="web_sign_in_gone">Logowanie zostało zamknięte: WebView przestał działać</string>
+  <string name="hype">Podbij</string>
+  <string name="hype_needs_sign_in">Podbijanie wymaga logowania przez WWW: Ustawienia &gt; Konta</string>
+  <string name="hype_confirm">Podbij (nie można cofnąć): %s</string>
+  <string name="hype_sent">Podbito: %s</string>
+  <string name="hype_unknown">Nie wiadomo, czy podbicie zostało zaliczone: %s</string>
   <string name="default_lang">Domyślny</string>
   <string name="dialog_select_language">Język</string>
   <string name="subtitle_default">Domyślne</string>

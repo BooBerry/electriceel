@@ -1359,7 +1359,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         } else {
             // apply default tweaks
             mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT);
-            tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT);
+            tweaksData.setPlayerButtonsDefault();
             mMainUIData.setDefaultMenuItemsEnabled();
             BrowsePresenter.instance(getContext()).enableAllSections(true);
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order

@@ -65,6 +65,16 @@
   <string name="dialog_account_none">არ არის არჩეული</string>
   <string name="dialog_remove_account">ანგარიშიდან გასვლა</string>
   <string name="dialog_add_account">ანგარიშში შესვლა</string>
+  <string name="web_sign_in">ვებშესვლა (ცნობადობის გასაზრდელად)</string>
+  <string name="web_signed_in">%s (შესულია)</string>
+  <string name="web_sign_out">ამ მოწყობილობაზე ვებშესვლიდან გასვლა</string>
+  <string name="web_sign_in_no_webview">დააინსტალირეთ ან ჩართეთ Android System WebView: ეს შესვლა მას საჭიროებს.</string>
+  <string name="web_sign_in_gone">შესვლა დაიხურა: WebView შეჩერდა</string>
+  <string name="hype">ცნობადობის გაზრდა</string>
+  <string name="hype_needs_sign_in">ცნობადობის გასაზრდელად საჭიროა ვებშესვლა: პარამეტრები &gt; ანგარიშები</string>
+  <string name="hype_confirm">ცნობადობის გაზრდა (ვერ გააუქმებთ): %s</string>
+  <string name="hype_sent">ცნობადობა გაიზარდა: %s</string>
+  <string name="hype_unknown">უცნობია, ჩაითვალა თუ არა ცნობადობის გაზრდა: %s</string>
   <string name="default_lang">ნაგულისხმევი</string>
   <string name="original_lang">ორიგინალი</string>
   <string name="dialog_select_language">ენები</string>

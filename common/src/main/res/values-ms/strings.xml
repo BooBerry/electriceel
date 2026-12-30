@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Tiada</string>
     <string name="dialog_remove_account">Log keluar</string>
     <string name="dialog_add_account">Log masuk</string>
+    <string name="web_sign_in">Log masuk web (untuk Heboh)</string>
+    <string name="web_signed_in">%s (sudah log masuk)</string>
+    <string name="web_sign_out">Log keluar daripada log masuk web pada peranti ini</string>
+    <string name="web_sign_in_no_webview">Pasang atau dayakan Android System WebView: log masuk ini memerlukannya.</string>
+    <string name="web_sign_in_gone">Log masuk ditutup: WebView terhenti</string>
+    <string name="hype">Heboh</string>
+    <string name="hype_needs_sign_in">Heboh memerlukan log masuk web: Tetapan &gt; Akaun</string>
+    <string name="hype_confirm">Heboh (tidak boleh dibuat asal): %s</string>
+    <string name="hype_sent">Dihebohkan: %s</string>
+    <string name="hype_unknown">Tidak diketahui sama ada Heboh itu dikira: %s</string>
     <string name="default_lang">Lalai</string>
     <string name="original_lang">Asal</string>
     <string name="dialog_select_language">Bahasa</string>

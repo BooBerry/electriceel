@@ -2,12 +2,14 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.Looper;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -24,12 +26,18 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.subjects.PublishSubject;
+import io.reactivex.subjects.Subject;
 
 /**
  * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", without the channels,
  * so it's taken as one when X and Y are both channel names but "X and Y" itself isn't (e.g. "Dan and Phil").<br/>
  * A name is a channel name when a channel search finds a channel called exactly that. Each name is searched once,
- * signed out (it stays out of the search history), before the cards are shown, and the answer is cached on disk.<br/>
+ * signed out (it stays out of the search history), before the cards are shown or, when that takes long, after (see
+ * AiSListLookups), and the answer is cached on disk.<br/>
+ * YouTube refuses the signed-out searches of a network that sends many: none is sent for a while then (see {@link #REFUSED_PAUSE_MS}).<br/>
  * A "not a channel" is searched again once it's a few days old, in the background (see {@link #RECHECK_MS}): a channel
  * days old isn't found by its name yet (e.g. "Will Tenny", made 4 days before its first collaboration), weeks later it is.<br/>
  * Only the English "and" is known: in another app language no collaboration is found.
@@ -44,10 +52,23 @@ public class CollaborationManager {
     private static final long SAVE_DELAY_MS = 10_000;
     private static final int MAX_PARALLEL_SEARCHES = 4;
     /**
+     * Of every page together, as many as the pages held at once have. A page shown before its searches ended (see AiSListLookups) leaves
+     * them running while the next pages start theirs, and a refused one takes 6-17 s: they'd fill the pool the rows are loaded on (see
+     * RxHelper).
+     */
+    private static final int MAX_SEARCHES = HiddenVideoResolver.MAX_RESOLVING_EMISSIONS * MAX_PARALLEL_SEARCHES;
+    /**
      * A "not a channel" older than that is searched again. A collaboration is in the feeds for a week or two:
      * a channel missed at its first card still gets its mark on the later ones.
      */
     static final long RECHECK_MS = 3 * 24 * 60 * 60 * 1_000L;
+    /**
+     * No name is searched for that long after YouTube refused a search (HTTP 403 or 429): it refuses the network, not the name, so the
+     * others get the same. Each refusal came after 6-17 s: the names of a page of Subscriptions held it for over 29 s (2026-12-29). As long
+     * as a client at YouTube's bot check is left out (see VideoInfoService).
+     */
+    static final long REFUSED_PAUSE_MS = 10 * 60 * 1_000L;
+    private static final long NOT_REFUSED = -1;
     @SuppressLint("StaticFieldLeak")
     private static CollaborationManager sInstance;
     private final Context mContext;
@@ -61,9 +82,14 @@ public class CollaborationManager {
             return size() > MAX_NAMES;
         }
     });
+    // When YouTube refused a search the last time, in the clock's time (see REFUSED_PAUSE_MS)
+    private volatile long mRefusedMs = NOT_REFUSED;
     // The search failed, don't repeat it this session
     private final Set<String> mFailedNames = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final Map<String, Observable<Boolean>> mRunningSearches = new ConcurrentHashMap<>();
+    // The searches of every page, each as its turn comes (see searchInTurn)
+    private Subject<Observable<Boolean>> mTurns;
+    private Disposable mTurnsAction;
     // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mIsRechecking too.
     private final Map<String, String> mRecheckNames = new LinkedHashMap<>();
     private boolean mIsRechecking;
@@ -132,10 +158,14 @@ public class CollaborationManager {
         ContentService contentService = YouTubeServiceManager.instance().getContentService();
         mChannelSearch = contentService::getChannelNamesObserve;
         mNamesFile = new File(FileHelpers.getFilesDir(context), NAMES_FILE);
+        startTurns();
         RxHelper.runAsync(this::restoreNames);
     }
 
-    public static CollaborationManager instance(Context context) {
+    /**
+     * Synchronized: the groups are resolved off the main thread (see HiddenVideoResolver) and built on it (see VideoGroup)
+     */
+    public static synchronized CollaborationManager instance(Context context) {
         if (sInstance == null) {
             sInstance = new CollaborationManager(context.getApplicationContext());
         }
@@ -207,12 +237,13 @@ public class CollaborationManager {
     }
 
     /**
-     * Looks up the names the cards need, a few at a time, before they're shown (see HiddenVideoResolver).
+     * Looks up the names the cards need, a few at a time (see AiSListLookups).
      * Every name a card might need is searched at once, its whole name and each side of each "and", rather than one after
      * the other: a search takes about 0.4 s on a Shield. A name the answer doesn't need costs a search, kept like the others
      * (e.g. the sides of "Dan and Phil", one channel).<br/>
      * The stale answers a card's verdict read are searched again in the background, the card is shown with them (see {@link #recheck}).<br/>
-     * Completes once every card is answered or its search failed.
+     * Completes once every card is answered or its search failed. The names not searched yet when YouTube refuses one aren't: their
+     * cards stay unknown, as the ones that come during the pause (see {@link #REFUSED_PAUSE_MS}).
      */
     public Observable<Boolean> resolve(Collection<String> authors) {
         Map<String, String> names = new LinkedHashMap<>(); // key -> the name searched
@@ -225,19 +256,21 @@ public class CollaborationManager {
             }
 
             for (String name : getSearchNames(author)) {
-                String key = getKey(name);
-
-                if (getKnown(name) == null && !mFailedNames.contains(key)) {
-                    names.putIfAbsent(key, name);
+                if (!isSearched(name)) {
+                    names.putIfAbsent(getKey(name), name);
                 }
             }
         }
 
         Observable<Boolean> lookups = names.isEmpty() ? Observable.just(true) : Observable.fromIterable(names.values())
-                .flatMap(this::search, MAX_PARALLEL_SEARCHES)
+                .flatMap(this::searchInTurn, MAX_PARALLEL_SEARCHES)
                 .toList()
                 .map(results -> true)
-                .toObservable();
+                .toObservable()
+                // The last turn may have come on another page's thread (see searchInTurn): off the main one for the cards already shown
+                // (see HiddenVideoResolver.resolveShown), and a page is shown on the thread its lookups end on
+                .concatMap(known -> Looper.myLooper() == Looper.getMainLooper() ? Observable.just(known) :
+                        Observable.just(known).observeOn(AndroidSchedulers.mainThread()));
 
         // After the searches the cards wait for
         return lookups.doFinally(() -> recheck(staleNames));
@@ -271,6 +304,11 @@ public class CollaborationManager {
         String name = null;
 
         synchronized (mRecheckNames) {
+            // Their cards queue them again after the pause
+            if (isPaused()) {
+                mRecheckNames.clear();
+            }
+
             Iterator<Map.Entry<String, String>> iterator = mRecheckNames.entrySet().iterator();
 
             while (name == null && iterator.hasNext()) {
@@ -345,7 +383,25 @@ public class CollaborationManager {
     }
 
     /**
-     * One search per name at a time, shared by the cards that need it. A failed one isn't repeated this session.
+     * Searches for the name once fewer than {@link #MAX_SEARCHES} searches run. Not when its page is gone by then, a search before it
+     * was refused, or another page's told the name.
+     */
+    private Observable<Boolean> searchInTurn(String name) {
+        return Observable.create(emitter -> mTurns.onNext(
+                Observable.defer(() -> emitter.isDisposed() || isPaused() || isSearched(name) ? Observable.just(true) : search(name))
+                        .doOnNext(emitter::onNext)
+                        .doOnComplete(emitter::onComplete)));
+    }
+
+    private void startTurns() {
+        mTurns = PublishSubject.<Observable<Boolean>>create().toSerialized();
+        mTurnsAction = mTurns.flatMap(turn -> turn, MAX_SEARCHES)
+                .subscribe(done -> {}, error -> Log.e(TAG, "Can't search for the channels: %s", error.getMessage()));
+    }
+
+    /**
+     * One search per name at a time, shared by the cards that need it. A failed one isn't repeated this session, a refused one is after
+     * the pause.
      */
     private Observable<Boolean> search(String name) {
         String key = getKey(name);
@@ -358,11 +414,40 @@ public class CollaborationManager {
                 })
                 .onErrorReturn(error -> {
                     Log.e(TAG, "Can't search for the channel %s: %s", name, error.getMessage());
-                    mFailedNames.add(key); // a stale answer keeps its old one
+
+                    if (isRefusal(error)) {
+                        mRefusedMs = mClock.now();
+                    } else {
+                        mFailedNames.add(key); // a stale answer keeps its old one
+                    }
+
                     return true;
                 })
                 .doFinally(() -> mRunningSearches.remove(key))
                 .cache());
+    }
+
+    /**
+     * The server's answer, whatever the name: "HTTP 403 (www.youtube.com)" is Google's page on automated queries
+     */
+    private static boolean isRefusal(Throwable error) {
+        String reason = ErrorMessages.describe(error);
+
+        return reason != null && (reason.startsWith("HTTP 403") || reason.startsWith("HTTP 429"));
+    }
+
+    /**
+     * Not when the refusal is in the future: the clock was wrong then
+     */
+    private boolean isPaused() {
+        long refusedMs = mRefusedMs;
+        long passedMs = mClock.now() - refusedMs;
+
+        return refusedMs != NOT_REFUSED && passedMs >= 0 && passedMs < REFUSED_PAUSE_MS;
+    }
+
+    private boolean isSearched(String name) {
+        return getKnown(name) != null || mFailedNames.contains(getKey(name));
     }
 
     private Boolean getKnown(String name) {
@@ -476,6 +561,9 @@ public class CollaborationManager {
         mAnswers.clear();
         mFailedNames.clear();
         mRunningSearches.clear();
+        mRefusedMs = NOT_REFUSED;
+        mTurnsAction.dispose();
+        startTurns();
 
         synchronized (mRecheckNames) {
             mRecheckNames.clear();

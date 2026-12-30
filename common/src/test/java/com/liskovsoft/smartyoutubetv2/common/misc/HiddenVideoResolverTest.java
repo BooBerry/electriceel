@@ -96,9 +96,10 @@ public class HiddenVideoResolverTest {
     private int mMembershipReads;
     private PublishSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
     private int mSubscriptionReads;
-    // Times the longest wait of AiSList and the answers that come after it (see AiSListLookups)
+    // Times the longest wait of AiSList and the collaborations, and the answers that come after it (see AiSListLookups)
     private final TestScheduler mScheduler = new TestScheduler();
     private final Map<String, PublishSubject<Map<String, String>>> mPendingHandles = new LinkedHashMap<>(); // end when the test says
+    private final Map<String, PublishSubject<List<String>>> mPendingSearches = new LinkedHashMap<>(); // end when the test says
     private final List<VideoGroup> mShownGroups = new ArrayList<>(); // on the screens
     private int mApplies; // of the filters, to the cards shown
 
@@ -1223,6 +1224,101 @@ public class HiddenVideoResolverTest {
     }
 
     /**
+     * YouTube refused the channel searches after 6-17 s each: Subscriptions had only its spinner 29 s after its load
+     */
+    @Test
+    public void refusedCollaborationsDontHoldThePagePastTheLongestWait() {
+        setPendingSearches(COLLABORATION, "Sidemen", "Jesser");
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSubscriptions(null, createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen")).subscribe(shown::add);
+
+        mScheduler.advanceTimeBy(AiSListLookups.MAX_HOLD_MS - 1, TimeUnit.MILLISECONDS);
+        assertTrue(shown.isEmpty());
+        mScheduler.advanceTimeBy(1, TimeUnit.MILLISECONDS);
+        assertEquals(1, shown.size());
+        VideoGroup group = showSubscriptions(shown.get(0));
+        assertEquals(2, group.getSize());
+
+        for (PublishSubject<List<String>> search : mPendingSearches.values()) {
+            search.onError(new IllegalStateException("fromNullable result is null: HTTP 403 (www.youtube.com)"));
+        }
+
+        advanceToApply();
+        assertEquals(2, group.getSize());
+
+        // The next page isn't held at all: nothing is searched for a while
+        mSearches.clear();
+        shown.clear();
+        resolveSubscriptions(null, createVideo("collab2", COLLABORATION), createVideo("duo", DUO)).subscribe(shown::add);
+        assertEquals(1, shown.size());
+        assertTrue(mSearches.isEmpty());
+    }
+
+    @Test
+    public void collaborationFoundLateGoes() {
+        setPendingSearches(COLLABORATION);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSubscriptions(null, createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen")).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = showSubscriptions(shown.get(0));
+        assertEquals(2, group.getSize());
+
+        answerSearch(COLLABORATION);
+        advanceToApply();
+
+        assertEquals(1, group.getSize());
+        assertEquals("solo", group.get(0).videoId);
+        assertTrue(group.hasHiddenVideos());
+        // The end of the wait didn't search for them again
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser"), mSearches);
+    }
+
+    @Test
+    public void collaborationFoundLateIsMarked() {
+        setPendingSearches(COLLABORATION);
+        setMode(mCollaborationsData, CollaborationsData.MODE_MARK);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSubscriptions(null, createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen")).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = showSubscriptions(shown.get(0));
+        assertFalse(group.get(0).isCollaboration);
+
+        answerSearch(COLLABORATION);
+        advanceToApply();
+
+        assertEquals(2, group.getSize());
+        assertTrue(group.get(0).isCollaboration);
+        assertFalse(group.get(1).isCollaboration);
+    }
+
+    /**
+     * The section was left after its page was shown: its names not searched yet aren't
+     */
+    @Test
+    public void collaborationsOfAPageGoneAreNotSearchedAnyMore() {
+        setPendingSearches(COLLABORATION, "Sidemen", "Jesser", DUO);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        CompositeDisposable lateLookups = new CompositeDisposable();
+
+        resolveSubscriptions(lateLookups, createVideo("collab", COLLABORATION), createVideo("duo", DUO)).subscribe();
+        advanceToTheEndOfTheWait();
+        // "Dan" and "Phil" wait for their turn
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO), mSearches);
+
+        lateLookups.clear();
+        answerSearch(COLLABORATION);
+        advanceToApply();
+
+        assertEquals(4, mSearches.size());
+        assertEquals(0, mApplies);
+    }
+
+    /**
      * The first start: the lists are being downloaded
      */
     @Test
@@ -1305,6 +1401,17 @@ public class HiddenVideoResolverTest {
         return HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null, videos)), null, lateLookups);
     }
 
+    private Observable<MediaGroup> resolveSubscriptions(CompositeDisposable lateLookups, Video... videos) {
+        return HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUBSCRIPTIONS, null, videos)),
+                createSection(MediaGroup.TYPE_SUBSCRIPTIONS), lateLookups);
+    }
+
+    private VideoGroup showSubscriptions(MediaGroup page) {
+        VideoGroup group = VideoGroup.from(page, createSection(MediaGroup.TYPE_SUBSCRIPTIONS));
+        mShownGroups.add(group);
+        return group;
+    }
+
     private VideoGroup show(MediaGroup page) {
         VideoGroup group = VideoGroup.from(page);
         mShownGroups.add(group);
@@ -1324,6 +1431,21 @@ public class HiddenVideoResolverTest {
         PublishSubject<Map<String, String>> pending = mPendingHandles.get(videoId);
         Map<String, String> handles = HANDLES.get(videoId);
         pending.onNext(handles != null ? handles : Collections.singletonMap("@" + videoId, null));
+        pending.onComplete();
+    }
+
+    /**
+     * The channel searches of these names end when the test says
+     */
+    private void setPendingSearches(String... names) {
+        for (String name : names) {
+            mPendingSearches.put(name, PublishSubject.create());
+        }
+    }
+
+    private void answerSearch(String name) {
+        PublishSubject<List<String>> pending = mPendingSearches.get(name);
+        pending.onNext(SEARCH_RESULTS.get(name));
         pending.onComplete();
     }
 
@@ -1354,6 +1476,10 @@ public class HiddenVideoResolverTest {
 
         if (mIsNetworkDown) {
             return Observable.error(new IllegalStateException("No network"));
+        }
+
+        if (mPendingSearches.containsKey(query)) {
+            return mPendingSearches.get(query);
         }
 
         List<String> names = SEARCH_RESULTS.get(query);

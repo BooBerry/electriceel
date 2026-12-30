@@ -63,6 +63,16 @@
   <string name="dialog_account_none">없음</string>
   <string name="dialog_remove_account">로그아웃</string>
   <string name="dialog_add_account">로그인</string>
+  <string name="web_sign_in">웹 로그인(하이프용)</string>
+  <string name="web_signed_in">%s(로그인됨)</string>
+  <string name="web_sign_out">이 기기의 웹 로그인에서 로그아웃</string>
+  <string name="web_sign_in_no_webview">Android System WebView를 설치하거나 사용 설정하세요. 이 로그인에 필요합니다.</string>
+  <string name="web_sign_in_gone">로그인이 닫혔습니다: WebView가 중지되었습니다</string>
+  <string name="hype">하이프</string>
+  <string name="hype_needs_sign_in">하이프에는 웹 로그인이 필요합니다: 설정 &gt; 계정</string>
+  <string name="hype_confirm">하이프(취소할 수 없음): %s</string>
+  <string name="hype_sent">하이프 완료: %s</string>
+  <string name="hype_unknown">하이프가 반영되었는지 알 수 없습니다: %s</string>
   <string name="default_lang">기본</string>
   <string name="dialog_select_language">언어</string>
   <string name="subtitle_default">기본</string>

@@ -61,6 +61,16 @@
     <string name="dialog_account_none">Nici unul</string>
     <string name="dialog_remove_account">Remove account</string>
     <string name="dialog_add_account">Add account</string>
+    <string name="web_sign_in">Conectare web (pentru susținere)</string>
+    <string name="web_signed_in">%s (conectat)</string>
+    <string name="web_sign_out">Deconectează-te de la conectarea web pe acest dispozitiv</string>
+    <string name="web_sign_in_no_webview">Instalează sau activează Android System WebView: această conectare are nevoie de el.</string>
+    <string name="web_sign_in_gone">Conectarea s-a închis: WebView s-a oprit</string>
+    <string name="hype">Susține</string>
+    <string name="hype_needs_sign_in">Susținerea necesită conectarea web: Setări &gt; Conturi</string>
+    <string name="hype_confirm">Susține (nu se poate anula): %s</string>
+    <string name="hype_sent">Susținut: %s</string>
+    <string name="hype_unknown">Nu se știe dacă susținerea a fost luată în calcul: %s</string>
     <string name="default_lang">Mod implicit</string>
     <string name="dialog_select_language">App language</string>
     <string name="subtitle_default">Mod implicit</string>

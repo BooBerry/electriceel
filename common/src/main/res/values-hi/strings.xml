@@ -61,6 +61,16 @@
   <string name="dialog_account_none">कोई नहीं</string>
   <string name="dialog_remove_account">खाता हटाएं</string>
   <string name="dialog_add_account">खाता जोड़ें</string>
+  <string name="web_sign_in">वेब लॉगिन (हाइप के लिए)</string>
+  <string name="web_signed_in">%s (साइन इन है)</string>
+  <string name="web_sign_out">इस डिवाइस पर वेब लॉगिन से साइन आउट करें</string>
+  <string name="web_sign_in_no_webview">Android System WebView इंस्टॉल या चालू करें: इस साइन-इन के लिए यह ज़रूरी है.</string>
+  <string name="web_sign_in_gone">साइन-इन बंद हो गया: WebView रुक गया</string>
+  <string name="hype">हाइप करें</string>
+  <string name="hype_needs_sign_in">हाइप के लिए वेब लॉगिन ज़रूरी है: सेटिंग &gt; खाता</string>
+  <string name="hype_confirm">हाइप करें (वापस नहीं हो सकता): %s</string>
+  <string name="hype_sent">हाइप किया गया: %s</string>
+  <string name="hype_unknown">पता नहीं कि हाइप गिना गया या नहीं: %s</string>
   <string name="default_lang">डिफ़ॉल्ट</string>
   <string name="dialog_select_language">भाषा</string>
   <string name="subtitle_default">डिफ़ॉल्ट</string>

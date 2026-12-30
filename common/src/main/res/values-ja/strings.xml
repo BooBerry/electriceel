@@ -66,6 +66,16 @@
     <string name="dialog_account_none">なし</string>
     <string name="dialog_remove_account">ログアウト</string>
     <string name="dialog_add_account">ログイン</string>
+    <string name="web_sign_in">ウェブログイン（ハイプ用）</string>
+    <string name="web_signed_in">%s（ログイン済み）</string>
+    <string name="web_sign_out">このデバイスのウェブログインからログアウト</string>
+    <string name="web_sign_in_no_webview">Android System WebView をインストールするか有効にしてください。このログインに必要です。</string>
+    <string name="web_sign_in_gone">ログインが閉じました: WebView が停止しました</string>
+    <string name="hype">ハイプ</string>
+    <string name="hype_needs_sign_in">ハイプにはウェブログインが必要です: 設定 &gt; アカウント</string>
+    <string name="hype_confirm">ハイプ（取り消せません）: %s</string>
+    <string name="hype_sent">ハイプしました: %s</string>
+    <string name="hype_unknown">ハイプが反映されたかどうかは不明です: %s</string>
     <string name="default_lang">デフォルト</string>
     <string name="original_lang">オリジナル</string>
     <string name="dialog_select_language">言語</string>

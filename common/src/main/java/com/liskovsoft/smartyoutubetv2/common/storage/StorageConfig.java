@@ -7,6 +7,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
@@ -309,6 +310,20 @@ public final class StorageConfig {
 
     public synchronized boolean isAccountSynced(String accountKey) {
         return mIsAllAccounts || mAccounts.contains(accountKey);
+    }
+
+    /**
+     * An account ticked under one of its old keys stays ticked, under its key now (see AccountKeys.oldOf)
+     */
+    public synchronized boolean isAccountSynced(Account account) {
+        String key = AccountKeys.of(account);
+
+        if (mAccounts.removeAll(AccountKeys.oldOf(account))) {
+            mAccounts.add(key);
+            save();
+        }
+
+        return isAccountSynced(key);
     }
 
     public synchronized boolean isGlobalSynced() {

@@ -1474,7 +1474,7 @@ public class AppDialogUtil {
 
         List<OptionItem> options = new ArrayList<>();
 
-        options.add(UiOptionItem.from(context.getString(R.string.cancel),
+        options.add(UiOptionItem.from(context.getString(R.string.cancel_dialog),
                 option -> {
                     settingsPresenter.goBack();
                     onCancel.run();

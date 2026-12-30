@@ -61,6 +61,16 @@
   <string name="dialog_account_none">Κανένα</string>
   <string name="dialog_remove_account">Αφαίρεση λογαριασμού</string>
   <string name="dialog_add_account">Προσθήκη λογαριασμού</string>
+  <string name="web_sign_in">Σύνδεση μέσω ιστού (για Hype)</string>
+  <string name="web_signed_in">%s (έγινε σύνδεση)</string>
+  <string name="web_sign_out">Αποσύνδεση από τη σύνδεση μέσω ιστού σε αυτήν τη συσκευή</string>
+  <string name="web_sign_in_no_webview">Εγκαταστήστε ή ενεργοποιήστε το Android System WebView: απαιτείται για αυτήν τη σύνδεση.</string>
+  <string name="web_sign_in_gone">Η σύνδεση έκλεισε: το WebView σταμάτησε</string>
+  <string name="hype">Hype</string>
+  <string name="hype_needs_sign_in">Το Hype χρειάζεται σύνδεση μέσω ιστού: Ρυθμίσεις &gt; Λογαριασμοί</string>
+  <string name="hype_confirm">Hype (δεν αναιρείται): %s</string>
+  <string name="hype_sent">Έγινε Hype: %s</string>
+  <string name="hype_unknown">Δεν είναι γνωστό αν μέτρησε το Hype: %s</string>
   <string name="default_lang">Προεπιλογή</string>
   <string name="dialog_select_language">Γλώσσα</string>
   <string name="subtitle_default">Προεπιλογή</string>

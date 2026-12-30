@@ -822,6 +822,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
                 PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
                 PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
+                PlayerTweaksData.PLAYER_BUTTON_HYPE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP,
                 PlayerTweaksData.PLAYER_BUTTON_CHAT,

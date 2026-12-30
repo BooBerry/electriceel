@@ -60,6 +60,16 @@
   <string name="dialog_account_none">بدون</string>
   <string name="dialog_remove_account">تسجيل الخروج</string>
   <string name="dialog_add_account">تسجيل الدخول</string>
+  <string name="web_sign_in">تسجيل الدخول عبر الويب (للتشجيع)</string>
+  <string name="web_signed_in">%s (تم تسجيل الدخول)</string>
+  <string name="web_sign_out">تسجيل الخروج من الويب على هذا الجهاز</string>
+  <string name="web_sign_in_no_webview">ثبِّت Android System WebView أو فعِّله: تسجيل الدخول هذا يحتاج إليه.</string>
+  <string name="web_sign_in_gone">تم إغلاق تسجيل الدخول: توقَّف WebView</string>
+  <string name="hype">التشجيع</string>
+  <string name="hype_needs_sign_in">يتطلب التشجيع تسجيل الدخول عبر الويب: الإعدادات &gt; الحسابات</string>
+  <string name="hype_confirm">تشجيع (لا يمكن التراجع): %s</string>
+  <string name="hype_sent">تم التشجيع: %s</string>
+  <string name="hype_unknown">لا يُعرف ما إذا احتُسب التشجيع: %s</string>
   <string name="default_lang">الافتراضي</string>
   <string name="dialog_select_language">اللغة</string>
   <string name="header_channels">القنوات</string>

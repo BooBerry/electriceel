@@ -66,6 +66,16 @@
     <string name="dialog_account_none">Nenhuma</string>
     <string name="dialog_remove_account">Terminar sessão</string>
     <string name="dialog_add_account">Iniciar sessão</string>
+    <string name="web_sign_in">Início de sessão na Web (para hypar)</string>
+    <string name="web_signed_in">%s (sessão iniciada)</string>
+    <string name="web_sign_out">Terminar a sessão na Web neste dispositivo</string>
+    <string name="web_sign_in_no_webview">Instale ou ative o Android System WebView: este início de sessão precisa dele.</string>
+    <string name="web_sign_in_gone">O início de sessão foi fechado: o WebView parou</string>
+    <string name="hype">Hypar</string>
+    <string name="hype_needs_sign_in">Para hypar, é necessário o início de sessão na Web: Definições &gt; Contas</string>
+    <string name="hype_confirm">Hypar (não pode ser anulado): %s</string>
+    <string name="hype_sent">Hypado: %s</string>
+    <string name="hype_unknown">Não se sabe se o hype foi contabilizado: %s</string>
     <string name="default_lang">Padrão</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Idioma</string>

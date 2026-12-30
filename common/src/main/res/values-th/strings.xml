@@ -62,6 +62,16 @@
     <string name="dialog_account_none">ไม่ได้เลือก</string>
     <string name="dialog_remove_account">ออกจากระบบ</string>
     <string name="dialog_add_account">ลงชื่อเข้าใช้</string>
+    <string name="web_sign_in">ลงชื่อเข้าใช้ผ่านเว็บ (สำหรับ Hype)</string>
+    <string name="web_signed_in">%s (ลงชื่อเข้าใช้แล้ว)</string>
+    <string name="web_sign_out">ออกจากระบบเว็บในอุปกรณ์นี้</string>
+    <string name="web_sign_in_no_webview">ติดตั้งหรือเปิดใช้ Android System WebView: จำเป็นสำหรับการลงชื่อเข้าใช้นี้</string>
+    <string name="web_sign_in_gone">การลงชื่อเข้าใช้ปิดลง: WebView หยุดทำงาน</string>
+    <string name="hype">Hype</string>
+    <string name="hype_needs_sign_in">Hype ต้องลงชื่อเข้าใช้ผ่านเว็บ: การตั้งค่า &gt; บัญชี</string>
+    <string name="hype_confirm">Hype (เลิกทำไม่ได้): %s</string>
+    <string name="hype_sent">Hype แล้ว: %s</string>
+    <string name="hype_unknown">ไม่ทราบว่า Hype ถูกนับหรือไม่: %s</string>
     <string name="default_lang">ค่าเริ่มต้น</string>
     <string name="dialog_select_language">ภาษา</string>
     <string name="subtitle_default">ค่าเริ่มต้น</string>

@@ -65,6 +65,16 @@
     <string name="dialog_account_none">Не выбран</string>
     <string name="dialog_remove_account">Выйти из аккаунта</string>
     <string name="dialog_add_account">Войти в аккаунт</string>
+    <string name="web_sign_in">Вход через веб (для хайпа)</string>
+    <string name="web_signed_in">%s (вход выполнен)</string>
+    <string name="web_sign_out">Выйти из входа через веб на этом устройстве</string>
+    <string name="web_sign_in_no_webview">Установите или включите Android System WebView: он нужен для этого входа.</string>
+    <string name="web_sign_in_gone">Вход закрыт: WebView остановился</string>
+    <string name="hype">Захайпить</string>
+    <string name="hype_needs_sign_in">Для хайпа нужен вход через веб: Настройки &gt; Аккаунты</string>
+    <string name="hype_confirm">Захайпить (нельзя отменить): %s</string>
+    <string name="hype_sent">Захайплено: %s</string>
+    <string name="hype_unknown">Неизвестно, засчитан ли хайп: %s</string>
     <string name="default_lang">По умолчанию</string>
     <string name="original_lang">Оригинальный</string>
     <string name="dialog_select_language">Язык</string>

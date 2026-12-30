@@ -9,6 +9,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -580,11 +581,32 @@ public final class StorageSync {
      */
     void onScopeDropped(String scope) {
         mWorker.execute(() -> {
-            mState.reset(scope);
+            forget(scope);
             mState.save();
         });
         mNeedsReport = true;
         wake();
+    }
+
+    /**
+     * On the worker: what's known of the scope, and of an account not joined since its key changed, under its old keys too (see
+     * reconcile). Else what's changed until it joins would be sent as changed before.
+     */
+    private void forget(String scope) {
+        mState.reset(scope);
+        List<Account> accounts = MediaServiceManager.instance().getAccounts();
+
+        if (accounts == null) {
+            return;
+        }
+
+        for (Account account : accounts) {
+            if (scope.equals("account:" + AccountKeys.of(account))) {
+                for (String oldKey : AccountKeys.oldOf(account)) {
+                    mState.reset("account:" + oldKey);
+                }
+            }
+        }
     }
 
     /**
@@ -669,11 +691,10 @@ public final class StorageSync {
 
         if (accounts != null) {
             for (Account account : accounts) {
-                String key = AccountKeys.of(account);
-
-                if (AccountKeys.isAccount(account) && mConfig.isAccountSynced(key)) {
+                if (AccountKeys.isAccount(account) && mConfig.isAccountSynced(account)) {
+                    String scope = "account:" + AccountKeys.of(account);
                     String name = account.getName() != null ? account.getName() : "";
-                    targets.put("account:" + key, new Target("account:" + key, false, account, name));
+                    targets.put(scope, new Target(scope, false, account, name));
                 }
             }
         }
@@ -827,7 +848,7 @@ public final class StorageSync {
 
         if (!mState.scope(target.scope).paused) {
             Log.i(TAG, "Child mode: %s isn't synced until it ends", target.name);
-            mState.reset(target.scope);
+            forget(target.scope);
             mState.scope(target.scope).paused = true;
             mState.save();
         }
@@ -836,24 +857,22 @@ public final class StorageSync {
     }
 
     /**
-     * Joins a scope: its whole state is pulled, the server's values taken; the settings the server hasn't got are sent next
-     * (see pushLocal)
+     * The scope's whole state on the server, put in settings. Returns the cursor to pull from next.
      */
-    private void reconcile(StorageClient client, Target target, SyncState.Scope scope) throws IOException {
-        Map<String, Change> server = new HashMap<>();
+    private long pullWhole(StorageClient client, String scope, Map<String, Change> settings) throws IOException {
         long cursor = 0;
         PullResult result;
 
         do {
             Map<String, Long> cursors = new HashMap<>();
-            cursors.put(target.scope, cursor);
+            cursors.put(scope, cursor);
             result = client.pull(cursors, 0);
 
             for (Change change : result.changes) {
-                server.put(change.key, change);
+                settings.put(change.key, change);
             }
 
-            Long next = result.cursors.get(target.scope);
+            Long next = result.cursors.get(scope);
             cursor = next != null ? next : cursor;
 
             if (mState.getDatabaseId() == null) {
@@ -861,6 +880,30 @@ public final class StorageSync {
                 mState.setDatabaseId(result.databaseId);
             }
         } while (result.more);
+
+        return cursor;
+    }
+
+    /**
+     * Joins a scope: its whole state is pulled, the server's values taken; the settings the server hasn't got are sent next
+     * (see pushLocal). An account the server has nothing of may have been synced under an old key (see AccountKeys.oldOf): its
+     * values there are taken the same way, and sent under the key of now.
+     */
+    private void reconcile(StorageClient client, Target target, SyncState.Scope scope) throws IOException {
+        Map<String, Change> server = new HashMap<>();
+        long cursor = pullWhole(client, target.scope, server);
+        Set<String> oldKeys = AccountKeys.oldOf(target.account);
+        // Null: the values are the scope's own
+        SyncState.Scope old = null;
+
+        for (String oldKey : oldKeys) {
+            if (!server.isEmpty()) {
+                break;
+            }
+
+            pullWhole(client, "account:" + oldKey, server);
+            old = server.isEmpty() ? null : mState.scope("account:" + oldKey);
+        }
 
         Map<String, String> cache = new HashMap<>();
         List<Write> writes = new ArrayList<>();
@@ -875,6 +918,11 @@ public final class StorageSync {
             SyncState.Key key = scope.key(field.key);
             String json = SyncValues.canonical(field, change.json);
             String current = SyncValues.read(field, readData(target, field, cache));
+            SyncState.Key known = old != null ? old.keys.get(field.key) : null;
+
+            if (known != null && known.value != null && current != null && !current.equals(known.value)) {
+                continue; // changed here, and not sent under the old key yet: sent next
+            }
 
             if (json == null) {
                 Log.w(TAG, "%s: the server's value doesn't fit this version, kept the own", field.key);
@@ -891,10 +939,21 @@ public final class StorageSync {
         }
 
         applyWrites(writes, scope);
+
+        if (old != null) {
+            // The revisions are the old key's: the scope itself has nothing on the server, so all of it is sent
+            scope.keys.clear();
+        }
+
+        for (String oldKey : oldKeys) {
+            mState.reset("account:" + oldKey);
+        }
+
         scope.cursor = cursor;
         scope.joined = true;
         mState.save();
-        Log.i(TAG, "Joined %s: %d settings on the server, %d taken", target.scope, server.size(), writes.size());
+        Log.i(TAG, "Joined %s: %d settings on the server%s, %d taken", target.scope, server.size(), old != null ? " under an old key" : "",
+                writes.size());
     }
 
     /**
@@ -1340,7 +1399,7 @@ public final class StorageSync {
                     String key = AccountKeys.of(account);
                     JSONObject item = new JSONObject();
                     item.put("key", key);
-                    item.put("name", account.getName() != null ? account.getName() : "");
+                    item.put("name", account.getName() != null ? ServiceHelper.removeDirectionMarks(account.getName()) : "");
                     item.put("synced", targets.containsKey("account:" + key));
                     accounts.put(item);
                 }

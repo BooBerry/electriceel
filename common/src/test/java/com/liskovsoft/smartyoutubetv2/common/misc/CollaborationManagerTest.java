@@ -251,6 +251,118 @@ public class CollaborationManagerTest {
         assertNull(mManager.getCachedResult(COLLABORATION));
     }
 
+    /**
+     * YouTube refuses the network, not the name: the names left would only be refused too, each after seconds
+     */
+    @Test
+    public void namesLeftAreNotSearchedOnceOneIsRefused() {
+        PublishSubject<List<String>> whole = hold(COLLABORATION);
+        PublishSubject<List<String>> sidemen = hold("Sidemen");
+        PublishSubject<List<String>> jesser = hold("Jesser");
+        PublishSubject<List<String>> duo = hold(DUO);
+        List<Boolean> done = new ArrayList<>();
+        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe(done::add);
+
+        // "Dan" and "Phil" wait for their turn
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO), mSearches);
+
+        refuse(whole, 403);
+        // The ones running may still answer
+        assertTrue(done.isEmpty());
+        end(sidemen, "Sidemen");
+        end(jesser, "Jesser");
+        refuse(duo, 429);
+
+        assertEquals(4, mSearches.size());
+        assertEquals(Collections.singletonList(true), done);
+
+        // The answers that came are kept
+        mHeldSearches.clear();
+        mSearches.clear();
+        mNowMs += CollaborationManager.REFUSED_PAUSE_MS;
+        assertTrue(resolve(COLLABORATION));
+        assertEquals(Collections.singletonList(COLLABORATION), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    @Test
+    public void namesAreSearchedAgainAfterTheRefusalsPause() {
+        PublishSubject<List<String>> refused = hold(COLLABORATION);
+        resolve(COLLABORATION);
+        refuse(refused, 403);
+        mHeldSearches.clear();
+        mSearches.clear();
+
+        // Shown at once, unknown: neither the refused name nor new ones are searched
+        mNowMs += CollaborationManager.REFUSED_PAUSE_MS - 1;
+        assertTrue(resolve(COLLABORATION, DUO));
+        assertTrue(mSearches.isEmpty());
+        assertNull(mManager.getCachedResult(COLLABORATION));
+
+        mNowMs += 1;
+        assertTrue(resolve(COLLABORATION));
+        assertEquals(Collections.singletonList(COLLABORATION), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    /**
+     * The clock was wrong when YouTube refused: not paused until then
+     */
+    @Test
+    public void refusalFromTheFutureDoesNotPause() {
+        PublishSubject<List<String>> refused = hold(COLLABORATION);
+        resolve(COLLABORATION);
+        refuse(refused, 403);
+        mHeldSearches.clear();
+
+        mNowMs -= 1;
+        assertTrue(resolve(COLLABORATION));
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
+    /**
+     * A search that failed on its way says nothing of the others
+     */
+    @Test
+    public void namesLeftAreSearchedAfterAnotherFailure() {
+        PublishSubject<List<String>> whole = hold(COLLABORATION);
+        hold("Sidemen");
+        hold("Jesser");
+        hold(DUO);
+        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe();
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO), mSearches);
+
+        whole.onError(new IllegalStateException("fromNullable result is null: timed out (www.youtube.com)"));
+
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO, "Dan", "Phil"), mSearches);
+    }
+
+    /**
+     * Two pages with the same name: the second one's turn for it comes after the first one's answer
+     */
+    @Test
+    public void nameAnotherPageLearnedIsNotSearchedAgain() {
+        PublishSubject<List<String>> whole = hold(COLLABORATION);
+        PublishSubject<List<String>> sidemen = hold("Sidemen");
+        PublishSubject<List<String>> jesser = hold("Jesser");
+        PublishSubject<List<String>> duo = hold(DUO);
+        PublishSubject<List<String>> dan = hold("Dan");
+        List<Boolean> done = new ArrayList<>();
+        mManager.resolve(Arrays.asList(COLLABORATION, DUO)).subscribe(done::add);
+        mManager.resolve(Collections.singletonList(DUO)).subscribe();
+        // "Phil" is the second page's: it doesn't wait for its turn there
+        assertEquals(Arrays.asList(COLLABORATION, "Sidemen", "Jesser", DUO, "Dan", "Phil"), mSearches);
+
+        end(whole, COLLABORATION);
+        end(sidemen, "Sidemen");
+        end(jesser, "Jesser");
+        end(duo, DUO);
+        end(dan, "Dan");
+
+        assertEquals(6, mSearches.size());
+        assertEquals(Collections.singletonList(true), done);
+    }
+
     @Test
     public void runningSearchIsShared() {
         PublishSubject<List<String>> firstSearch = PublishSubject.create(); // ends when the test says
@@ -424,6 +536,30 @@ public class CollaborationManagerTest {
         assertEquals(Boolean.FALSE, mManager.getCachedResult(COLLABORATION));
     }
 
+    /**
+     * The stale answers left aren't sent into the same refusal: the cards that have them queue them again
+     */
+    @Test
+    public void staleAnswersAreNotSearchedAgainDuringTheRefusalsPause() {
+        mResults.put("Jesser", Collections.singletonList("Jesser Gaming"));
+        learn(COLLABORATION);
+        mResults.put("Jesser", SEARCH_RESULTS.get("Jesser"));
+        mNowMs += CollaborationManager.RECHECK_MS;
+        PublishSubject<List<String>> wholeSearch = hold(COLLABORATION);
+        assertTrue(resolve(COLLABORATION));
+
+        refuse(wholeSearch, 403);
+        mHeldSearches.clear();
+        assertTrue(resolve(COLLABORATION));
+        assertEquals(Collections.singletonList(COLLABORATION), mSearches);
+        assertEquals(Boolean.FALSE, mManager.getCachedResult(COLLABORATION));
+
+        mNowMs += CollaborationManager.REFUSED_PAUSE_MS;
+        assertTrue(resolve(COLLABORATION));
+        assertEquals(Arrays.asList(COLLABORATION, COLLABORATION, "Jesser"), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(COLLABORATION));
+    }
+
     @Test
     public void answersAreSavedWithTheirTime() {
         Map<String, Answer> answers = new LinkedHashMap<>();
@@ -472,6 +608,18 @@ public class CollaborationManagerTest {
         PublishSubject<List<String>> search = PublishSubject.create();
         mHeldSearches.put(query, search);
         return search;
+    }
+
+    private static void end(PublishSubject<List<String>> search, String query) {
+        search.onNext(SEARCH_RESULTS.get(query));
+        search.onComplete();
+    }
+
+    /**
+     * As a search the server refused fails (see RxHelper.NULL_RESULT)
+     */
+    private static void refuse(PublishSubject<List<String>> search, int httpCode) {
+        search.onError(new IllegalStateException("fromNullable result is null: HTTP " + httpCode + " (www.youtube.com)"));
     }
 
     private Observable<List<String>> search(String query) {

@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogLook;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernPlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernSearchActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.signin.ModernSignInActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.websignin.WebSignInActivity;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +59,7 @@ public class ModernSkin implements Skin {
         ROOTS.put(BrowseActivity.class, ModernBrowseActivity.class);
         CLASSIC_SCREENS.add(QrCodeActivity.class);
         CLASSIC_SCREENS.add(ReleaseNotesActivity.class);
+        CLASSIC_SCREENS.add(WebSignInActivity.class);
         CLASSIC_SCREENS.add(KeywordWordsActivity.class);
         CLASSIC_SCREENS.add(KeyTesterActivity.class);
     }

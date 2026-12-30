@@ -63,6 +63,16 @@
   <string name="dialog_account_none">Asnjë</string>
   <string name="dialog_remove_account">Dil</string>
   <string name="dialog_add_account">Identifikohu</string>
+  <string name="web_sign_in">Identifikimi në ueb (për popullarizim)</string>
+  <string name="web_signed_in">%s (i identifikuar)</string>
+  <string name="web_sign_out">Dil nga identifikimi në ueb në këtë pajisje</string>
+  <string name="web_sign_in_no_webview">Instalo ose aktivizo Android System WebView: ky identifikim ka nevojë për të.</string>
+  <string name="web_sign_in_gone">Identifikimi u mbyll: WebView u ndalua</string>
+  <string name="hype">Popullarizo</string>
+  <string name="hype_needs_sign_in">Popullarizimi kërkon identifikimin në ueb: Cilësimet &gt; Llogaritë</string>
+  <string name="hype_confirm">Popullarizo (nuk mund të zhbëhet): %s</string>
+  <string name="hype_sent">U popullarizua: %s</string>
+  <string name="hype_unknown">Nuk dihet nëse popullarizimi u llogarit: %s</string>
   <string name="default_lang">E paracaktuar</string>
   <string name="dialog_select_language">Gjuha</string>
   <string name="subtitle_default">Të paracaktuar</string>

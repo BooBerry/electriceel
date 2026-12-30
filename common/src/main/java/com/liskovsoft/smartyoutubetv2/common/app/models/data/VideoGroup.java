@@ -94,7 +94,7 @@ public class VideoGroup {
     private int mServiceHiddenCount;
     // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
     private int mLookups = -1;
-    // What AiSList looked up late was applied this many times when the group was made or filtered again (see refilterIfMissed)
+    // What was looked up late was applied this many times when the group was made or filtered again (see refilterIfMissed)
     private int mLateApplyCount = HiddenVideoResolver.getLateApplyCount();
     // The first row of the section's load: VideoCategoryManager keeps its single video (see isCategoryRowHidden)
     private boolean mIsTopRow;
@@ -731,7 +731,7 @@ public class VideoGroup {
     }
 
     /**
-     * Before the group is shown: what AiSList looked up late (see HiddenVideoResolver) was applied to the cards shown after the group was
+     * Before the group is shown: what was looked up late (see AiSListLookups) was applied to the cards shown after the group was
      * made (e.g. the rows of Home, held while they're filled, see GroupFiller), so not to its cards. Nothing would look at them again.
      */
     public void refilterIfMissed() {

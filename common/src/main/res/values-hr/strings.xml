@@ -63,6 +63,16 @@
     <string name="dialog_account_none">Nedostupno</string>
     <string name="dialog_remove_account">Odjava</string>
     <string name="dialog_add_account">Prijava</string>
+    <string name="web_sign_in">Web-prijava (za razglašavanje)</string>
+    <string name="web_signed_in">%s (prijavljeno)</string>
+    <string name="web_sign_out">Odjava iz web-prijave na ovom uređaju</string>
+    <string name="web_sign_in_no_webview">Instalirajte ili omogućite Android System WebView: potreban je za ovu prijavu.</string>
+    <string name="web_sign_in_gone">Prijava je zatvorena: WebView je prestao raditi</string>
+    <string name="hype">Razglašavanje</string>
+    <string name="hype_needs_sign_in">Za razglašavanje je potrebna web-prijava: Postavke &gt; Računi</string>
+    <string name="hype_confirm">Razglašavanje (ne može se poništiti): %s</string>
+    <string name="hype_sent">Razglašeno: %s</string>
+    <string name="hype_unknown">Nije poznato je li razglašavanje uračunato: %s</string>
     <string name="default_lang">Zadani</string>
     <string name="dialog_select_language">Jezik</string>
     <string name="subtitle_default">Zadani</string>
