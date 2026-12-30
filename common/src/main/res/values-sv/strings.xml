@@ -938,6 +938,11 @@
   <string name="playlist_order_published_date_newer_first">Publiceringsdatum (nyare först)</string>
   <string name="playlist_order_published_date_older_first">Publiceringsdatum (äldre först)</string>
   <string name="playlist_order_popularity">Popularitet</string>
+  <string name="playlist_order_source">Spellistans ordning</string>
+  <string name="playlist_order_source_youtube">Ordningen sparad på YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Ändringar som görs i en annan YouTube-app behålls</string>
+  <string name="playlist_order_source_local">Lokal ordning</string>
+  <string name="playlist_order_source_local_desc">Ordningen som valts med Sortera spellistan skickas till YouTube igen, även efter att en annan app har ändrat den</string>
   <string name="cant_do_this_for_foreign_playlist">Det går inte att göra detta för en spellista som du inte äger</string>
   <string name="owned_playlist_warning">Fel: Den här åtgärden kan endast tillämpas för spellistor som du äger</string>
   <string name="content_block_alt_server">Använd en alternativ server</string>

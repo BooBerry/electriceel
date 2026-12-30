@@ -940,6 +940,11 @@
     <string name="playlist_order_published_date_newer_first">Publiseringsdato (nyeste først)</string>
     <string name="playlist_order_published_date_older_first">Publiseringsdato (eldste først)</string>
     <string name="playlist_order_popularity">Popularitet</string>
+    <string name="playlist_order_source">Rekkefølge for spilleliste</string>
+    <string name="playlist_order_source_youtube">Rekkefølgen lagret på YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Endringer gjort i en annen YouTube-app beholdes</string>
+    <string name="playlist_order_source_local">Lokal rekkefølge</string>
+    <string name="playlist_order_source_local_desc">Rekkefølgen valgt med Sorter spilleliste sendes til YouTube på nytt, også etter at en annen app har endret den</string>
     <string name="cant_do_this_for_foreign_playlist">Kan ikke gjøre dette for en fremmed spilleliste</string>
     <string name="owned_playlist_warning">Feil: Denne handlingen kan kun brukes på egne spillelister</string>
     <string name="content_block_alt_server">Bruk alternativ server</string>

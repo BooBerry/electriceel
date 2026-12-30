@@ -123,6 +123,7 @@ public class SyncedSettingsTest {
         SearchData.instance(mContext).setSearchOptions(5);
         MainUIData.instance(mContext).setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
         MainUIData.instance(mContext).setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        MainUIData.instance(mContext).setPlaylistOrderSource(MainUIData.PLAYLIST_ORDER_LOCAL);
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(true);
         clocks.setDateEnabled(true);
@@ -138,6 +139,7 @@ public class SyncedSettingsTest {
         assertEquals("5", read("search.options"));
         assertEquals(String.valueOf(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED), read("ui.addToPlaylistSorting"));
         assertEquals(String.valueOf(MainUIData.PLAYLISTS_SORTING_LAST_EDITED), read("ui.playlistsSorting"));
+        assertEquals(String.valueOf(MainUIData.PLAYLIST_ORDER_LOCAL), read("ui.playlistOrderSource"));
         assertEquals("true", read("player.clocksAutoHide"));
         assertEquals("true", read("player.clockDate"));
         assertEquals("true", read("ui.cardHdrBadge"));

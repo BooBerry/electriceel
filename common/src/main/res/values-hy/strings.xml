@@ -937,6 +937,11 @@
     <string name="playlist_order_published_date_newer_first">Հրապարակման ամսաթիվ (նորերը սկզբում)</string>
     <string name="playlist_order_published_date_older_first">Հրապարակման ամսաթիվ (հները սկզբում)</string>
     <string name="playlist_order_popularity">Հանրաճանաչություն</string>
+    <string name="playlist_order_source">Նվագացանկի դասավորություն</string>
+    <string name="playlist_order_source_youtube">YouTube-ում պահված դասավորությունը</string>
+    <string name="playlist_order_source_youtube_desc">YouTube-ի այլ հավելվածում արված փոփոխությունները պահպանվում են</string>
+    <string name="playlist_order_source_local">Տեղային դասավորություն</string>
+    <string name="playlist_order_source_local_desc">«Դասավորել նվագացանկը»-ով ընտրված դասավորությունը կրկին ուղարկվում է YouTube, նույնիսկ եթե այլ հավելված այն փոխել է</string>
     <string name="cant_do_this_for_foreign_playlist">Սա հնարավոր չէ անել օտար նվագացանկի համար</string>
     <string name="owned_playlist_warning">Սխալ. այս գործողությունը կարելի է կիրառել միայն սեփական նվագացանկերի համար</string>
     <string name="content_block_alt_server">Օգտագործել այլընտրանքային սերվեր</string>

@@ -80,8 +80,8 @@ public class BadgeSettingsTest {
         tweaks().setPlayerBadgesEnabled(false);
         ShadowLooper.shadowMainLooper().idle(); // saved
 
-        // Their last values are the custom theme (36, see SyncedSettings) and SmartTube's 63 (see PlayerTweaksData#restoreData)
-        assertEquals(37, Helpers.splitData(getPrefs().getProfileData(MainUIData.MAIN_UI_DATA)).length);
+        // Their last values are the playlist order (37, see SyncedSettings) and SmartTube's 63 (see PlayerTweaksData#restoreData)
+        assertEquals(38, Helpers.splitData(getPrefs().getProfileData(MainUIData.MAIN_UI_DATA)).length);
         assertEquals(64, Helpers.splitData(getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA)).length);
     }
 

@@ -938,6 +938,11 @@
     <string name="playlist_order_published_date_newer_first">Tarikh diterbitkan (terbaharu dahulu)</string>
     <string name="playlist_order_published_date_older_first">Tarikh diterbitkan (terlama dahulu)</string>
     <string name="playlist_order_popularity">Populariti</string>
+    <string name="playlist_order_source">Susunan senarai main</string>
+    <string name="playlist_order_source_youtube">Susunan yang disimpan di YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Perubahan yang dibuat dalam apl YouTube lain dikekalkan</string>
+    <string name="playlist_order_source_local">Susunan setempat</string>
+    <string name="playlist_order_source_local_desc">Susunan yang dipilih dengan Isih senarai main dihantar semula ke YouTube, juga selepas apl lain mengubahnya</string>
     <string name="cant_do_this_for_foreign_playlist">Tidak boleh melakukan ini untuk senarai main asing</string>
     <string name="owned_playlist_warning">Ralat: Tindakan ini hanya boleh digunakan untuk senarai main yang dimiliki</string>
     <string name="content_block_alt_server">Guna pelayan alternatif</string>

@@ -889,6 +889,11 @@
   <string name="playlist_order_published_date_newer_first">تاریخ انتشار (جدیدترین اول)</string>
   <string name="playlist_order_published_date_older_first">تاریخ انتشار (قدیمی‌ترین اول)</string>
   <string name="playlist_order_popularity">محبوبیت</string>
+  <string name="playlist_order_source">ترتیب فهرست پخش</string>
+  <string name="playlist_order_source_youtube">ترتیب ذخیره‌شده در YouTube</string>
+  <string name="playlist_order_source_youtube_desc">تغییرات انجام‌شده در برنامه دیگر YouTube حفظ می‌شوند</string>
+  <string name="playlist_order_source_local">ترتیب محلی</string>
+  <string name="playlist_order_source_local_desc">ترتیبی که با مرتب‌سازی فهرست پخش انتخاب شده دوباره به YouTube فرستاده می‌شود، حتی پس از تغییر آن در برنامه دیگر</string>
   <string name="cant_do_this_for_foreign_playlist">امکان انجام این کار برای فهرست پخش دیگران وجود ندارد</string>
   <string name="owned_playlist_warning">خطا: این عمل فقط برای فهرست‌های پخش متعلق به شما قابل اعمال است</string>
   <string name="content_block_alt_server">استفاده از سرور جایگزین</string>

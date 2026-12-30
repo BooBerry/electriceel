@@ -762,6 +762,11 @@
     <string name="playlist_order_published_date_newer_first">Датум објављивања (новије прво)</string>
     <string name="playlist_order_published_date_older_first">Датум објављивања (старије прво)</string>
     <string name="playlist_order_popularity">Популарност</string>
+    <string name="playlist_order_source">Редослед листе</string>
+    <string name="playlist_order_source_youtube">Редослед сачуван на YouTube-у</string>
+    <string name="playlist_order_source_youtube_desc">Промене направљене у другој YouTube апликацији остају</string>
+    <string name="playlist_order_source_local">Локални редослед</string>
+    <string name="playlist_order_source_local_desc">Редослед изабран са „Сложи листу“ поново се шаље YouTube-у, и након што га је друга апликација променила</string>
     <string name="cant_do_this_for_foreign_playlist">Не могу ово да радим туђим листама</string>
     <string name="action_playlist_remove">Уклони са листе</string>
     <string name="signin_view_action_text">Завршено</string>

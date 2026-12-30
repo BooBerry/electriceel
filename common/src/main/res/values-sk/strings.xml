@@ -951,6 +951,11 @@
     <string name="playlist_order_published_date_newer_first">Dátum publikácie (novšie prvé)</string>
     <string name="playlist_order_published_date_older_first">Dátum publikácie (staršie prvé)</string>
     <string name="playlist_order_popularity">Popularita</string>
+    <string name="playlist_order_source">Poradie playlistu</string>
+    <string name="playlist_order_source_youtube">Poradie uložené na YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Zmeny urobené v inej aplikácii YouTube zostanú</string>
+    <string name="playlist_order_source_local">Miestne poradie</string>
+    <string name="playlist_order_source_local_desc">Poradie zvolené cez Zoradiť playlist sa znova odošle na YouTube, aj keď ho iná aplikácia zmenila</string>
     <string name="cant_do_this_for_foreign_playlist">Nemožno spraviť pre cudzí playlist</string>
     <string name="owned_playlist_warning">Chyba: Táto akcia je dostupná iba pre vlastné playlisty</string>
     <string name="content_block_alt_server">Použiť alternatívny server</string>

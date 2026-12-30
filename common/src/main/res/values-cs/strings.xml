@@ -952,6 +952,11 @@
     <string name="playlist_order_published_date_newer_first">Podle data vydání (nejprve novejší)</string>
     <string name="playlist_order_published_date_older_first">Podle data vydání (nejprve starší)</string>
     <string name="playlist_order_popularity">Podle popularity</string>
+    <string name="playlist_order_source">Pořadí playlistu</string>
+    <string name="playlist_order_source_youtube">Pořadí uložené na YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Změny provedené v jiné aplikaci YouTube zůstanou</string>
+    <string name="playlist_order_source_local">Místní pořadí</string>
+    <string name="playlist_order_source_local_desc">Pořadí zvolené přes Seřadit playlist se znovu odešle na YouTube, i když ho jiná aplikace změnila</string>
     <string name="cant_do_this_for_foreign_playlist">Nelze provést pro cizí playlist</string>
     <string name="owned_playlist_warning">Chyba: Tuto akci lze provést pouze pro vlastněné playlisty</string>
     <string name="content_block_alt_server">Použít alternativní server</string>

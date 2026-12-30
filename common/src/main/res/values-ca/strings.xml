@@ -890,6 +890,11 @@
   <string name="playlist_order_published_date_newer_first">Data de publicació (el més nou primer)</string>
   <string name="playlist_order_published_date_older_first">Data de publicació (antiga primer)</string>
   <string name="playlist_order_popularity">Popularitat</string>
+  <string name="playlist_order_source">Ordre de la llista de reproducció</string>
+  <string name="playlist_order_source_youtube">Ordre desat a YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Es mantenen els canvis fets en una altra aplicació de YouTube</string>
+  <string name="playlist_order_source_local">Ordre local</string>
+  <string name="playlist_order_source_local_desc">L\'ordre triat amb Ordena la llista de reproducció s\'envia de nou a YouTube, fins i tot després que una altra aplicació el canviï</string>
   <string name="cant_do_this_for_foreign_playlist">No es pot fer això per a la llista de reproducció estrangera</string>
   <string name="owned_playlist_warning">Error. Aquesta acció només es pot aplicar a les llistes de reproducció pròpies</string>
   <string name="content_block_alt_server">Utilitzeu un servidor alternatiu</string>

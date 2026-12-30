@@ -54,6 +54,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * The Playlists section as YouTube gives it, the latest edited first
      */
     public static final int PLAYLISTS_SORTING_LAST_EDITED = 1;
+    /**
+     * A playlist's videos in the order YouTube saved for it: the one picked with Sort playlist is sent once, and a change made in another
+     * app stays (see PlaylistOrderKeeper)
+     */
+    public static final int PLAYLIST_ORDER_YOUTUBE = 0;
+    /**
+     * A playlist's videos in the order last picked for it with Sort playlist, sent to YouTube again also after YouTube lost it or
+     * another app changed it (see PlaylistOrderKeeper)
+     */
+    public static final int PLAYLIST_ORDER_LOCAL = 1;
     public static final int PLAYLISTS_STYLE_GRID = 0;
     public static final int PLAYLISTS_STYLE_ROWS = 1;
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
@@ -210,6 +220,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
     private int mPlaylistsSorting;
+    private int mPlaylistOrderSource;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
@@ -395,6 +406,18 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setPlaylistsSorting(int type) {
         mPlaylistsSorting = type;
+        persistState();
+    }
+
+    /**
+     * @return whose order a playlist's videos are in: {@link #PLAYLIST_ORDER_YOUTUBE} or {@link #PLAYLIST_ORDER_LOCAL}
+     */
+    public int getPlaylistOrderSource() {
+        return mPlaylistOrderSource;
+    }
+
+    public void setPlaylistOrderSource(int source) {
+        mPlaylistOrderSource = source;
         persistState();
     }
 
@@ -808,6 +831,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
         mHasCustomTheme = decodedCustomTheme != null;
         mCustomTheme = decodedCustomTheme != null ? decodedCustomTheme : CustomTheme.defaultTheme();
+        // YouTube's, also in settings saved before there was a choice: a change made in another app stays (#290)
+        mPlaylistOrderSource = Helpers.parseInt(split, 37, PLAYLIST_ORDER_YOUTUBE);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -1032,7 +1057,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mSkinId,
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
-                mHasCustomTheme ? mCustomTheme.encode() : null));
+                mHasCustomTheme ? mCustomTheme.encode() : null,
+                mPlaylistOrderSource));
         mPrefs.setProfileData(CARD_BADGES_DATA, Helpers.mergeData(mIsCardBadgesEnabled, mIsCardHdrBadgeEnabled));
     }
 
