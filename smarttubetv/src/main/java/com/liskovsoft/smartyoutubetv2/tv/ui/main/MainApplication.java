@@ -40,6 +40,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
+import com.liskovsoft.smartyoutubetv2.common.misc.AppOpenTracker;
 import com.liskovsoft.smartyoutubetv2.common.misc.GlobalSearchHistory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
@@ -129,6 +130,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         AudioTracksSinceBoot.init(this);
         // Silence while the app is open, with its setting on: the audio output and a receiver after it kept awake (see AudioKeepAlive)
         AudioKeepAlive.init(this);
+        // Whether Home is shown as the app is opened, or gone back to from the player (see HomeFreshness)
+        AppOpenTracker.init(this);
         // When each server's name was looked up before, told on a slow lookup (see Connections)
         HostRecency.init(this);
         // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
