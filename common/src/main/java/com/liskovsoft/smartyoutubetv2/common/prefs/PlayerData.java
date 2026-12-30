@@ -359,7 +359,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private void persistAuto() {
-        mIsAutoUnread = false;
+        // FIX (fork): still not read: the others would be saved as the defaults
+        if (mIsAutoUnread) {
+            return;
+        }
+
         mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder, mAutoHdrCodecOrder));
     }
 

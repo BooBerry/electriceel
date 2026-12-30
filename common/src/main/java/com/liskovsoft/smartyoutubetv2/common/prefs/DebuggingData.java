@@ -137,15 +137,33 @@ public class DebuggingData extends DataSaverBase {
         AppPrefs.instance(mContext).setData(SETTINGS_LOG_DATA, String.valueOf(enable));
     }
 
+    /**
+     * FIX (fork): taken from the old place once, saved in its own then, the default too: upstream's next value there would be taken for it
+     * and cleared. Not while either is there and can't be read: the default would replace the one set.
+     */
     private void restoreSettingsLog() {
         AppPrefs prefs = AppPrefs.instance(mContext);
-        String data = prefs.getData(SETTINGS_LOG_DATA);
+        String data = prefs.getDataIfReadable(SETTINGS_LOG_DATA);
 
-        if (data != null && !data.isEmpty()) {
+        if (data == null) {
+            return;
+        }
+
+        if (!data.isEmpty()) {
             mIsSettingsLogEnabled = Helpers.parseBoolean(data);
-        } else if (getString(OLD_SETTINGS_LOG, null) != null) {
-            mIsSettingsLogEnabled = Helpers.parseBoolean(getString(OLD_SETTINGS_LOG, null));
-            prefs.setData(SETTINGS_LOG_DATA, String.valueOf(mIsSettingsLogEnabled));
+            return;
+        }
+
+        if (prefs.getDataIfReadable(DebuggingData.class.getSimpleName()) == null) {
+            return;
+        }
+
+        String old = getString(OLD_SETTINGS_LOG, null);
+        boolean isOld = "true".equals(old) || "false".equals(old);
+        mIsSettingsLogEnabled = isOld && Helpers.parseBoolean(old);
+        prefs.setData(SETTINGS_LOG_DATA, String.valueOf(mIsSettingsLogEnabled));
+
+        if (isOld) {
             setString(OLD_SETTINGS_LOG, null);
         }
     }

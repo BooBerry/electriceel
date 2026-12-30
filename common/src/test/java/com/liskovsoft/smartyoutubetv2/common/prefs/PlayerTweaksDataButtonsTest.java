@@ -565,6 +565,34 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Moved already: the defaults aren't saved over the ones that couldn't be read, nor over the others
+     */
+    @Test
+    public void unreadableButtonsAreKept() {
+        for (String key : new String[] {PlayerTweaksData.PLAYER_BUTTONS2_DATA, PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA}) {
+            clearSaved();
+            getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+            getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+            List<Long> order = new ArrayList<>(getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+            Collections.reverse(order);
+            getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, order);
+            restart();
+            String data = getPrefs().getProfileData(key);
+
+            TestAccounts.makeUnreadable(getPrefs(), key);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData().setLongSpeedListEnabled(!getData().isLongSpeedListEnabled());
+            restart();
+            TestAccounts.assertNotSaved(getPrefs(), key);
+            TestAccounts.makeReadable(getPrefs(), key, data);
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertButtons(true, true);
+            assertEquals(order, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+        }
+    }
+
+    /**
      * Read again before a button is changed, so the change is kept too
      */
     @Test

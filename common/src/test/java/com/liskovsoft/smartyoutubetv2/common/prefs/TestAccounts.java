@@ -6,6 +6,7 @@ import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 
 import java.io.File;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -53,6 +54,16 @@ final class TestAccounts {
         File file = prefs.getDataFile("anonymous_" + key);
         assertTrue(!file.exists() || file.delete());
         assertTrue(file.mkdirs());
+        File temp = prefs.getDataFile("anonymous_" + key + ".tmp");
+        assertTrue(!temp.exists() || temp.delete());
+    }
+
+    /**
+     * Since makeUnreadable: a save that can't replace the directory leaves its temporary file
+     */
+    static void assertNotSaved(AppPrefs prefs, String key) {
+        SharedPreferencesBase.awaitWrites();
+        assertFalse(key, prefs.getDataFile("anonymous_" + key + ".tmp").exists());
     }
 
     /**

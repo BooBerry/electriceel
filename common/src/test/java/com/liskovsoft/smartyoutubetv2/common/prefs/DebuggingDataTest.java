@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import android.text.TextUtils;
+
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -11,6 +14,8 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+
+import java.io.File;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -107,6 +112,61 @@ public class DebuggingDataTest {
         getPrefs().setData(key, Helpers.mergeData(null, null, null, null, null, null, null, null, null, null, null, null, true));
         DebuggingData.resetInstanceForTesting();
         assertFalse(getData().isSettingsLogEnabled());
+    }
+
+    /**
+     * Never turned on: upstream's next value isn't taken for it either, and stays
+     */
+    @Test
+    public void theSettingsLogLeavesUpstreamsNextValue() {
+        String key = DebuggingData.class.getSimpleName();
+        assertFalse(getData().isSettingsLogEnabled());
+        ShadowLooper.shadowMainLooper().idle();
+
+        getPrefs().setData(key, Helpers.mergeData(null, null, null, null, null, null, null, null, null, null, null, null, true));
+        DebuggingData.resetInstanceForTesting();
+
+        assertFalse(getData().isSettingsLogEnabled());
+        ShadowLooper.shadowMainLooper().idle();
+        assertEquals("true", Helpers.splitData(getPrefs().getData(key))[12]);
+    }
+
+    /**
+     * Either there but not to be read: nothing is taken or saved, the one set is back once it can be
+     */
+    @Test
+    public void theUnreadableSettingsLogIsKept() {
+        String key = DebuggingData.class.getSimpleName();
+        String old = Helpers.mergeData(null, null, null, null, null, null, null, null, null, null, null, null, true);
+
+        // Its own
+        getPrefs().setData(key, old);
+        makeUnreadable(DebuggingData.SETTINGS_LOG_DATA);
+        DebuggingData.resetInstanceForTesting();
+        assertFalse(getData().isSettingsLogEnabled());
+        ShadowLooper.shadowMainLooper().idle();
+        assertEquals(old, getPrefs().getData(key));
+        makeReadable(DebuggingData.SETTINGS_LOG_DATA);
+
+        // The old place
+        clearSaved();
+        makeUnreadable(key);
+        DebuggingData.resetInstanceForTesting();
+        assertFalse(getData().isSettingsLogEnabled());
+        assertTrue(TextUtils.isEmpty(getPrefs().getData(DebuggingData.SETTINGS_LOG_DATA)));
+        makeReadable(key);
+    }
+
+    private static void makeUnreadable(String key) {
+        SharedPreferencesBase.awaitWrites();
+        File file = getPrefs().getDataFile(key);
+        assertTrue(!file.exists() || file.delete());
+        assertTrue(file.mkdirs());
+    }
+
+    private static void makeReadable(String key) {
+        SharedPreferencesBase.awaitWrites();
+        assertTrue(getPrefs().getDataFile(key).delete());
     }
 
     @Test

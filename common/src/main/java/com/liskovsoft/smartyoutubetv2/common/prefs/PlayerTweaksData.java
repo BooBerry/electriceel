@@ -225,7 +225,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsLiveButtonEnabled;
     /**
-     * The old buttons aren't moved yet, a file they need couldn't be read (see restoreMovableButtons): none of theirs is saved till then
+     * A file of the buttons couldn't be read (see restoreMovableButtons), the old ones may not be moved yet: none is saved till it can be
      */
     private boolean mIsButtonsMovePutOff;
     private boolean mIsKeepAudioAliveEnabled;
@@ -1403,7 +1403,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
                 null, mIsQuickSkipChaptersEnabled
                 ));
-        // FIX (fork): saved before they're moved, they'd be taken for moved ones
+        // FIX (fork): not the defaults over the ones that couldn't be read, nor the old ones, they'd be taken for moved
         if (!mIsButtonsMovePutOff) {
             persistMovableButtons();
         }
@@ -1423,7 +1423,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * <p>
      * FIX (fork): what they become is saved first, in one file with the mark that they're moved: cut short in between, it's finished from
      * that next time, the bits moved already not moved again. Only their own files are saved, not the other settings, which may not have
-     * been read. While one of the files is there and can't be read the move is put off (see mIsButtonsMovePutOff).
+     * been read. While one of the files is there and can't be read none is saved, moved already or not (see mIsButtonsMovePutOff): the
+     * defaults would replace the user's.
      */
     private void restoreMovableButtons() {
         String buttons2 = mPrefs.getProfileDataIfReadable(PLAYER_BUTTONS2_DATA);
@@ -1445,7 +1446,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
             moveOldButtonBits();
         }
 
-        mIsButtonsMovePutOff = isUnknown || ((isOld || isCutShort) && (buttons2 == null || order == null));
+        mIsButtonsMovePutOff = isUnknown || buttons2 == null || order == null;
 
         if ((isOld || isCutShort) && !mIsButtonsMovePutOff) {
             mPrefs.setProfileData(LIVE_BUTTON_DATA, Helpers.mergeData(mIsLiveButtonEnabled, mPlayerButtons2));

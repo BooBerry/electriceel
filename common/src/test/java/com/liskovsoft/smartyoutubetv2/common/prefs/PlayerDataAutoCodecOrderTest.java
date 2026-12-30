@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -13,11 +12,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
-import java.io.File;
-
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 /**
  * The Auto preset's codec order: moved out of the player's string, where SmartTube's next setting goes to its index
@@ -103,12 +98,13 @@ public class PlayerDataAutoCodecOrderTest {
         String saved = Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_VP9_AV1_AVC);
 
         TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
-        File temp = getPrefs().getDataFile("anonymous_" + PlayerData.AUTO_MAX_SIZE_DATA + ".tmp");
-        assertTrue(!temp.exists() || temp.delete());
         data.onProfileChanged();
-        SharedPreferencesBase.awaitWrites();
-        // What a save that can't replace it leaves
-        assertFalse(temp.exists());
+        TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+
+        // Still unreadable when one is changed
+        data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+        TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
 
         TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
         data.setAutoCodecOrder(AutoQuality.ORDER_AVC_FIRST);
