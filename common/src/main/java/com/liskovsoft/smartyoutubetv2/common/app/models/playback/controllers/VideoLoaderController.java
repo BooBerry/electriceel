@@ -1602,7 +1602,7 @@ public class VideoLoaderController extends BasePlayerController {
      */
     /**
      * FIX (fork): not when the DASH formats carry YouTube's own Premium ones (see TrackSelectorUtil#isHighBitrateITag): nothing for the
-     * HLS merge to add then
+     * HLS merge to add then. Only one the device plays: an AV1 one without its decoder left it with no Premium at all.
      */
     @VisibleForTesting
     static boolean isHlsMergeWanted(boolean isHighBitrateEnabled, boolean hasExtendedHls, boolean isMergeAllowed,
@@ -1611,12 +1611,8 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     private static boolean hasNativePremiumFormats(@Nullable List<MediaFormat> adaptiveFormats) {
-        if (adaptiveFormats == null) {
-            return false;
-        }
-
-        for (MediaFormat format : adaptiveFormats) {
-            if (format != null && TrackSelectorUtil.isHighBitrateITag(format.getITag())) {
+        for (MediaTrack track : getPlayableVideoTracks(adaptiveFormats)) {
+            if (TrackSelectorUtil.isHighBitrateITag(track.format.id)) {
                 return true;
             }
         }

@@ -60,6 +60,30 @@ public class LiveBehindTimeTest {
         assertEquals("Behind live: 0:05 •", text());
     }
 
+    /**
+     * How far behind isn't how long it takes to play it
+     */
+    @Test
+    public void live_atAnotherSpeed_theSameTime() {
+        open(false, true);
+        PlayerData playerData = PlayerData.instance(mHolder.view.getContext());
+        float speed = playerData.getSpeed();
+        playerData.setSpeed(1.5f);
+
+        try {
+            mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
+            play(600_000, 420_000);
+
+            assertEquals("Behind live: 3:00 •", text());
+
+            mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_NONE);
+
+            assertEquals("Remaining: 2:00 •", text());
+        } finally {
+            playerData.setSpeed(speed);
+        }
+    }
+
     @Test
     public void liveToldLate_theLabelChanges() {
         open(true, false);

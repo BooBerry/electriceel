@@ -1083,6 +1083,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         protected void onSetEndingTimeLabel(long remainingTimeMs) {
+            // FIX (fork): how far behind live doesn't depend on the speed
+            long behindLiveMs = Math.max(remainingTimeMs, 0);
             remainingTimeMs = applySpeedCorrection(remainingTimeMs);
 
             if (mEndingTime != null) {
@@ -1090,7 +1092,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
                 // A live stream has no end: how far behind live it plays, whichever is shown
                 if (mLiveState != LIVE_NONE && (mPlayerData.isRemainingTimeEnabled() || mPlayerData.isEndingTimeEnabled())) {
-                    formatTime(Math.max(remainingTimeMs, 0), mTempBuilder);
+                    formatTime(behindLiveMs, mTempBuilder);
                     setEndingTimeText(String.format(mLiveBehindFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);
                 } else if (mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()) {

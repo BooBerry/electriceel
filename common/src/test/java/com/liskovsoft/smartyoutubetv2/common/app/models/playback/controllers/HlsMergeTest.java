@@ -32,8 +32,26 @@ public class HlsMergeTest {
 
     @Test
     public void skipped_withNativePremium() {
-        assertFalse(VideoLoaderController.isHlsMergeWanted(true, true, true, formats("248", "356")));
-        assertFalse(VideoLoaderController.isHlsMergeWanted(true, true, true, formats("712-drc")));
+        assertFalse(VideoLoaderController.isHlsMergeWanted(true, true, true, Arrays.asList(playable("248"), playable("356"))));
+        assertFalse(VideoLoaderController.isHlsMergeWanted(true, true, true, Arrays.asList(playable("712-drc"))));
+    }
+
+    /**
+     * E.g. AV1 on a box without its decoder (none here has one): the HLS Premium is the only one it plays
+     */
+    @Test
+    public void merged_whenTheNativePremiumDoesntPlay() {
+        MediaFormat av1 = format("721", "video/mp4; codecs=\"av01.0.09M.08\"", 1920, 1080, "60", false);
+
+        assertTrue(VideoLoaderController.isHlsMergeWanted(true, true, true, Arrays.asList(playable("299"), av1)));
+        assertFalse(VideoLoaderController.isHlsMergeWanted(true, true, true, Arrays.asList(av1, playable("356"))));
+    }
+
+    /**
+     * With a codec that plays here
+     */
+    private static MediaFormat playable(String iTag) {
+        return format(iTag, "video/mp4; codecs=\"avc1.64002a\"", 1920, 1080, "60", false);
     }
 
     @Test

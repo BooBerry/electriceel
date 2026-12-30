@@ -542,6 +542,76 @@ public class PlayerTweaksDataButtonsTest {
         assertButtons(true, true);
     }
 
+    /**
+     * Any setting saved meanwhile doesn't mark them as moved
+     */
+    @Test
+    public void aSaveBeforeTheMoveKeepsItPutOff() {
+        for (String key : new String[] {PlayerTweaksData.PLAYER_BUTTONS2_DATA, PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA,
+                PlayerTweaksData.LIVE_BUTTON_DATA, PlayerTweaksData.SHORTS_POSITION_DATA}) {
+            clearSaved();
+            saveOldLiveAndStreamType();
+            String data = getPrefs().getProfileData(key);
+
+            TestAccounts.makeUnreadable(getPrefs(), key);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData().setLongSpeedListEnabled(!getData().isLongSpeedListEnabled());
+            restart();
+            TestAccounts.makeReadable(getPrefs(), key, data);
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertButtons(true, true);
+        }
+    }
+
+    /**
+     * Read again before a button is changed, so the change is kept too
+     */
+    @Test
+    public void aButtonChangedBeforeTheMoveIsKept() {
+        saveOldLiveAndStreamType();
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+        getData();
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(1 | 3 << 3));
+
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+
+        assertButtons(true, false);
+        restart();
+        assertButtons(true, false);
+    }
+
+    /**
+     * Only the buttons' files are saved, from the start or finished: the other settings may not have been read, they'd be the defaults
+     */
+    @Test
+    public void theMoveDoesntSaveTheOtherSettings() {
+        for (String live : new String[] {"", Helpers.mergeData(true, 9)}) {
+            clearSaved();
+            saveOldLiveAndStreamType();
+            getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, live);
+            String settings = getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA);
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertButtons(true, true);
+            assertEquals("true", getPrefs().getProfileData(PlayerTweaksData.LIVE_BUTTON_DATA));
+            assertEquals(settings, getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA));
+        }
+    }
+
+    /**
+     * Both on, as this app saved them before they were moved
+     */
+    private static void saveOldLiveAndStreamType() {
+        saveButtons(OLD_BUTTONS);
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, String.valueOf(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS));
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(1 | 3 << 3));
+        getPrefs().setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, Helpers.mergeData(" ", " "));
+        getPrefs().setProfileData(PlayerTweaksData.SHORTS_POSITION_DATA, "false");
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "");
+    }
+
     private static void assertButtons(boolean isLive, boolean isStreamType) {
         assertEquals(isLive, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
         assertEquals(isStreamType, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
