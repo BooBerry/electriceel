@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Mengikut abjad</string>
     <string name="sorting_most_relevant">Paling relevan</string>
     <string name="add_to_playlist_sorting">Pengisihan Tambah/Alih keluar dari senarai main</string>
-    <string name="playlists_section_sorting">Pengisihan bahagian Senarai main</string>
+    <string name="playlists_section_sorting">Susunan senarai main</string>
     <string name="sorting_last_edited">Terakhir disunting (seperti di YouTube)</string>
     <string name="player_pause_when_seek">Jeda apabila melangkau</string>
     <string name="playlists_style">Gaya bahagian Senarai main</string>
@@ -833,6 +833,8 @@
     <string name="subtitle_scale">Skala sari kata</string>
     <string name="audio_sync_fix_desc">Cara alternatif untuk menyegerakkan audio/video. Dianggap lapuk, tetapi dalam sesetengah kes, mungkin membantu.</string>
     <string name="audio_sync_fix">Pembetulan segerak audio</string>
+    <string name="keep_audio_alive">Kekalkan audio aktif</string>
+    <string name="keep_audio_alive_desc">Memainkan senyap semasa aplikasi dibuka supaya bar bunyi atau penerima tidak melahu. Boleh membetulkan video tersekat apabila disambung selepas jeda.</string>
     <string name="ambilight_ratio_fix_desc">Membetulkan ketiadaan lampu bias. Membetulkan nisbah aspek atau skala video yang salah. Membetulkan tangkapan skrin kosong. Menjejaskan prestasi!</string>
     <string name="ambilight_ratio_fix">Pembetulan Ambilight/Nisbah aspek/Skala video/Tangkapan skrin</string>
     <string name="force_legacy_codecs_desc">Meningkatkan prestasi dengan ketara pada peranti rendah. Resolusi maksimum ialah 360p.</string>
@@ -938,6 +940,11 @@
     <string name="playlist_order_published_date_newer_first">Tarikh diterbitkan (terbaharu dahulu)</string>
     <string name="playlist_order_published_date_older_first">Tarikh diterbitkan (terlama dahulu)</string>
     <string name="playlist_order_popularity">Populariti</string>
+    <string name="playlist_order_source">Susunan kandungan senarai main</string>
+    <string name="playlist_order_source_youtube">Susunan yang disimpan di YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Perubahan yang dibuat dalam apl YouTube lain dikekalkan</string>
+    <string name="playlist_order_source_local">Susunan setempat</string>
+    <string name="playlist_order_source_local_desc">Susunan yang dipilih dengan Isih senarai main dihantar semula ke YouTube, juga selepas apl lain mengubahnya</string>
     <string name="cant_do_this_for_foreign_playlist">Tidak boleh melakukan ini untuk senarai main asing</string>
     <string name="owned_playlist_warning">Ralat: Tindakan ini hanya boleh digunakan untuk senarai main yang dimiliki</string>
     <string name="content_block_alt_server">Guna pelayan alternatif</string>

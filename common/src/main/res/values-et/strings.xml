@@ -149,7 +149,7 @@
   <string name="sorting_alphabetically">Tähestiku järgi</string>
   <string name="sorting_most_relevant">Kõige asjakohasemad</string>
   <string name="add_to_playlist_sorting">Esitusloendisse lisamise sorteerimine</string>
-  <string name="playlists_section_sorting">Esitusloendite jaotise sorteerimine</string>
+  <string name="playlists_section_sorting">Esitusloendite järjestus</string>
   <string name="sorting_last_edited">Viimati muudetud (nagu YouTube\'is)</string>
   <string name="player_pause_when_seek">Peata taasesitus kerimisel</string>
   <string name="playlists_style">Esitusloendi stiil</string>
@@ -810,6 +810,8 @@
   <string name="subtitle_scale">Subtiitrite skaala</string>
   <string name="audio_sync_fix_desc">Alternatiivne viis heli/video sünkroonimiseks.</string>
   <string name="audio_sync_fix">Heli sünkroonimise parandus</string>
+  <string name="keep_audio_alive">Hoia heli aktiivsena</string>
+  <string name="keep_audio_alive_desc">Esitab vaikust, kui rakendus on avatud, et heliriba või ressiiver ei läheks jõudeolekusse. Võib parandada hakkimist, kui video pärast pausi jätkub.</string>
   <string name="ambilight_ratio_fix_desc">Mõjutab jõudlust!</string>
   <string name="ambilight_ratio_fix">Ambilighti/Kuvasuhte/Video skaala/Kuvatõmmiste parandus</string>
   <string name="force_legacy_codecs_desc">Parandab märkimisväärselt jõudlust madalama jõudlusega seadmetes. Maksimaalne eraldusvõime on 720p.</string>
@@ -913,6 +915,11 @@
   <string name="playlist_order_published_date_newer_first">Avaldamise kuupäev (uuem enne)</string>
   <string name="playlist_order_published_date_older_first">Avaldamise kuupäev (vanem enne)</string>
   <string name="playlist_order_popularity">Populaarsus</string>
+  <string name="playlist_order_source">Esitusloendi sisu järjestus</string>
+  <string name="playlist_order_source_youtube">YouTube\'i salvestatud järjestus</string>
+  <string name="playlist_order_source_youtube_desc">Teises YouTube\'i rakenduses tehtud muudatused jäävad alles</string>
+  <string name="playlist_order_source_local">Kohalik järjestus</string>
+  <string name="playlist_order_source_local_desc">Sorteeri esitusloendit abil valitud järjestus saadetakse YouTube\'i uuesti, ka pärast seda, kui mõni teine rakendus seda muutis</string>
   <string name="cant_do_this_for_foreign_playlist">Seda ei saa teha võõraste esitusloenditega</string>
   <string name="owned_playlist_warning">Viga. Seda toimingut saab teostada ainult esitusloenditega, mis kuuluvad sulle</string>
   <string name="content_block_alt_server">Kasuta alternatiivset serverit</string>

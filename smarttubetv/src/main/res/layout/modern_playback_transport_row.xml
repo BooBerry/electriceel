@@ -105,8 +105,9 @@
             android:focusable="true"
             android:orientation="horizontal" />
 
-        <!-- Current time start, total time end. clipChildren: the focus of the live indicator is drawn past its label (see
-             LiveFocusDrawable) -->
+        <!-- Current time start, total time end, all on the baseline of the current time: its digits are never taller, while the
+             letters of some languages (Hebrew, Arabic) make a label taller and its text lower. clipChildren: the focus of the
+             live indicator is drawn past its label (see LiveFocusDrawable) -->
         <RelativeLayout
             android:id="@+id/time_info"
             android:layout_width="match_parent"
@@ -129,6 +130,7 @@
                 style="@style/Modern.Player.Time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignBaseline="@id/current_time"
                 android:layout_toLeftOf="@+id/total_time"
                 android:layout_toRightOf="@id/current_time"
                 android:layout_marginEnd="@dimen/modern_player_group_gap"
@@ -142,6 +144,7 @@
                 style="@style/Modern.Player.Time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignBaseline="@id/current_time"
                 android:layout_alignParentRight="true"
                 android:background="@drawable/modern_player_live_focus"
                 android:textColor="@color/modern_player_live_text" />
@@ -155,14 +158,14 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
-        <!-- Both docks share one parent: left/right navigation searches inside it -->
+        <!-- Both docks share one parent: left/right navigation searches inside it. The side buttons are mirrored in a
+             right-to-left language (see ModernControlBar), previous, play/pause and next aren't -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/modern_player_controls_height"
             android:layout_marginTop="@dimen/modern_player_seek_bottom"
             android:clipChildren="false"
-            android:clipToPadding="false"
-            android:layoutDirection="ltr">
+            android:clipToPadding="false">
 
             <FrameLayout
                 android:id="@+id/secondary_controls_dock"
@@ -175,7 +178,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_gravity="center_horizontal"
-                android:clipChildren="false" />
+                android:clipChildren="false"
+                android:layoutDirection="ltr" />
         </FrameLayout>
     </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
 </com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernTransportRowLayout>

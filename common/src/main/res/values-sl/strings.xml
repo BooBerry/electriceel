@@ -148,7 +148,7 @@
   <string name="sorting_alphabetically">Po abecedi</string>
   <string name="sorting_most_relevant">Najustreznejši</string>
   <string name="add_to_playlist_sorting">Razvrščanje v »Dodaj na seznam predvajanja«</string>
-  <string name="playlists_section_sorting">Sortiranje seznamov predvajanja</string>
+  <string name="playlists_section_sorting">Vrstni red seznamov predvajanja</string>
   <string name="sorting_last_edited">Nazadnje urejeno (kot na YouTubu)</string>
   <string name="player_pause_when_seek">Pavziraj med previjanjem</string>
   <string name="playlists_style">Stil seznama predvajanja</string>
@@ -531,6 +531,11 @@
   <string name="playlist_order_published_date_newer_first">Datum objave (najnovejši)</string>
   <string name="playlist_order_published_date_older_first">Datum objave (najstarejši)</string>
   <string name="playlist_order_popularity">Najbolj priljubljeni</string>
+  <string name="playlist_order_source">Vrstni red vsebine seznama predvajanja</string>
+  <string name="playlist_order_source_youtube">Vrstni red, shranjen v YouTubu</string>
+  <string name="playlist_order_source_youtube_desc">Spremembe, narejene v drugi aplikaciji YouTube, ostanejo</string>
+  <string name="playlist_order_source_local">Lokalni vrstni red</string>
+  <string name="playlist_order_source_local_desc">Vrstni red, izbran z Razvrsti, se znova pošlje v YouTube, tudi ko ga je spremenila druga aplikacija</string>
   <string name="playlist_order">Razvrsti</string>
   <string name="proxy_credentials_invalid">Napačno uporabniško ime ali geslo</string>
   <string name="card_text_scroll_factor">Hitrost pomikanja besedila na karticah</string>
@@ -890,6 +895,8 @@
   <string name="subtitle_scale">Merilo podnapisov</string>
   <string name="audio_sync_fix_desc">Alternativni način sinhronizacije zvoka/videa. Velja za zastarelega, a v nekaterih primerih lahko pomaga.</string>
   <string name="audio_sync_fix">Popravek sinhronizacije zvoka</string>
+  <string name="keep_audio_alive">Ohrani zvok aktiven</string>
+  <string name="keep_audio_alive_desc">Predvaja tišino, dokler je aplikacija odprta, da zvočna letev ali sprejemnik ne preide v mirovanje. Lahko odpravi zatikanje, ko se video nadaljuje po premoru.</string>
   <string name="ambilight_ratio_fix_desc">Popravi manjkajočo osvetlitev ozadja. Popravi napačno razmerje stranic ali merilo videa. Popravi prazne posnetke zaslona. Vpliva na zmogljivost!</string>
   <string name="ambilight_ratio_fix">Popravek za Ambilight/razmerje stranic/merilo videa/posnetke zaslona</string>
   <string name="force_legacy_codecs_desc">Bistveno izboljša zmogljivost na šibkih napravah. Največja ločljivost je 360p.</string>

@@ -12,12 +12,12 @@ import java.util.Map;
  * Placement and icons of the player actions in the modern controls row.
  */
 public final class ModernActionStyle {
-    /** Left side, in the start pill (see PlayerButtons#MODERN_LEFT). */
+    /** Left side (right in a right-to-left language), in the start pill (see PlayerButtons#MODERN_LEFT). */
     public static final int GROUP_LEFT = 0;
     /** Social actions, in the pill of the side that keeps the two pills closest in width: after the left group or before
      * the other group (see PlayerButtons#MODERN_SOCIAL). */
     public static final int GROUP_SOCIAL = 1;
-    /** Right side, in the end pill (everything else, see PlayerButtons#MODERN_RIGHT). */
+    /** Right side (left in a right-to-left language), in the end pill (everything else, see PlayerButtons#MODERN_RIGHT). */
     public static final int GROUP_OTHER = 2;
     /** Center (previous, play/pause, next). */
     public static final int GROUP_TRANSPORT = 3;

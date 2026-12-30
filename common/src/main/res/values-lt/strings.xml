@@ -158,7 +158,7 @@
     <string name="sorting_alphabetically">Abėcėlės tvarka</string>
     <string name="sorting_most_relevant">Aktualiausi</string>
     <string name="add_to_playlist_sorting">Pridėjimo prie grojaraščio rūšiavimas</string>
-    <string name="playlists_section_sorting">Grojaraščių skyriaus rūšiavimas</string>
+    <string name="playlists_section_sorting">Grojaraščių tvarka</string>
     <string name="sorting_last_edited">Paskutiniai redaguoti (kaip YouTube)</string>
     <string name="player_pause_when_seek">Pristabdyti atkūrimą prasukant vaizdo įrašą</string>
     <string name="playlists_style">Grojaraščių stilius</string>
@@ -795,6 +795,8 @@
     <string name="subtitle_scale">Subtitrų mastelis</string>
     <string name="audio_sync_fix_desc">Alternatyvus būdas sinchronizuoti garsą su vaizdu. Jis laikytinas nebenaudojamu, bet kai kuriais atvejais gali padėti.</string>
     <string name="audio_sync_fix">Garso sinchronizacijos ištaisymas</string>
+    <string name="keep_audio_alive">Palaikyti garsą aktyvų</string>
+    <string name="keep_audio_alive_desc">Kol programa atidaryta, leidžia tylą, kad garso juosta ar imtuvas neužmigtų. Gali pašalinti strigimą, kai vaizdo įrašas tęsiamas po pauzės.</string>
     <string name="ambilight_ratio_fix_desc">Ištaiso nesamą foninį apšvietimą. Ištaiso neteisingą kraštinių santykį. Ištaiso tuščias ekrano kopijas. Veikia lėčiau!</string>
     <string name="ambilight_ratio_fix">Ambilight foninio apšvietimo/kraštinių santykio/ekrano kopijų ištaisymas</string>
     <string name="force_legacy_codecs_desc">Ženkliai pagerina veikimą žemesnės klasės įrenginiuose. Didžiausia vaizdo raiška 720p.</string>
@@ -951,6 +953,11 @@
     <string name="playlist_order_published_date_newer_first">Paskelbimo data (naujesni pirmi)</string>
     <string name="playlist_order_published_date_older_first">Paskelbimo data (senesni pirmi)</string>
     <string name="playlist_order_popularity">Populiarumas</string>
+    <string name="playlist_order_source">Grojaraščio turinio tvarka</string>
+    <string name="playlist_order_source_youtube">YouTube išsaugota tvarka</string>
+    <string name="playlist_order_source_youtube_desc">Kitoje YouTube programėlėje atlikti pakeitimai išlieka</string>
+    <string name="playlist_order_source_local">Vietinė tvarka</string>
+    <string name="playlist_order_source_local_desc">Su „Rūšiuoti grojaraštį“ pasirinkta tvarka vėl siunčiama į YouTube, net jei kita programėlė ją pakeitė</string>
     <string name="cant_do_this_for_foreign_playlist">Šio veiksmo negalima atlikti svetimam grojaraščiui</string>
     <string name="owned_playlist_warning">Klaida: šį veiksmą galima taikyti tik savo grojaraščiams</string>
     <string name="content_block_alt_server">Naudoti alternatyvų serverį</string>

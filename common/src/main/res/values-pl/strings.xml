@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Alfabetycznie</string>
   <string name="sorting_most_relevant">Najtrafniejsze</string>
   <string name="add_to_playlist_sorting">Sortowanie w „Dodaj/Usuń z listy odtwarzania”</string>
-  <string name="playlists_section_sorting">Sortowanie sekcji Playlisty</string>
+  <string name="playlists_section_sorting">Kolejność list odtwarzania</string>
   <string name="sorting_last_edited">Ostatnio edytowane (jak w YouTube)</string>
   <string name="player_pause_when_seek">Wstrzymaj podczas przewijania</string>
   <string name="playlists_style">Styl sekcji list odtwarzania</string>
@@ -822,6 +822,8 @@
   <string name="subtitle_scale">Skalowanie napisów</string>
   <string name="audio_sync_fix_desc">Alternatywny sposób synchronizacji audio/wideo. Uważany za przestarzały, ale w niektórych przypadkach może pomóc</string>
   <string name="audio_sync_fix">Poprawka synchronizacji dźwięku</string>
+  <string name="keep_audio_alive">Utrzymuj dźwięk aktywny</string>
+  <string name="keep_audio_alive_desc">Odtwarza ciszę, gdy aplikacja jest otwarta, aby soundbar lub amplituner nie przechodził w stan czuwania. Może usunąć przycięcia, gdy film jest wznawiany po pauzie.</string>
   <string name="ambilight_ratio_fix_desc">Naprawia brakujące oświetlenie bias (np. Ambilight). Naprawia nieprawidłowe proporcje lub skalowanie. Naprawia puste zrzuty ekranu. Wpływa na wydajność!</string>
   <string name="ambilight_ratio_fix">Poprawka Ambilight/Proporcje/Skalowanie/Zrzuty ekranu</string>
   <string name="force_legacy_codecs_desc">Znacząco poprawia wydajność na słabszych urządzeniach. Maksymalna rozdzielczość to 720p</string>
@@ -935,6 +937,11 @@
   <string name="playlist_order_published_date_newer_first">Data publikacji (najpierw nowsze)</string>
   <string name="playlist_order_published_date_older_first">Data publikacji (najpierw starsze)</string>
   <string name="playlist_order_popularity">Popularność</string>
+  <string name="playlist_order_source">Kolejność zawartości listy odtwarzania</string>
+  <string name="playlist_order_source_youtube">Kolejność zapisana w YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Zmiany wprowadzone w innej aplikacji YouTube zostają zachowane</string>
+  <string name="playlist_order_source_local">Lokalna kolejność</string>
+  <string name="playlist_order_source_local_desc">Kolejność wybrana w Sortowaniu listy odtwarzania jest ponownie wysyłana do YouTube, także po zmianie w innej aplikacji</string>
   <string name="cant_do_this_for_foreign_playlist">Niedostępne dla zewnętrznej listy odtwarzania</string>
   <string name="owned_playlist_warning">Błąd. Tę czynność można zastosować tylko do własnych list odtwarzania</string>
   <string name="content_block_alt_server">Użyj alternatywnego serwera</string>

@@ -11,6 +11,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
@@ -18,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -60,7 +62,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String[] PROFILE_DATA_KEYS = {
             MainUIData.MAIN_UI_DATA, GeneralData.GENERAL_DATA, PlayerData.VIDEO_PLAYER_DATA, PlayerData.AFR_KEEP_MODE_DATA, PlayerData.AFR_SKIP_RATES_DATA, PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA,
             PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, PlayerTweaksData.PLAYER_BUTTONS2_DATA, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA,
-            PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, PlayerTweaksData.PLAYER_ENGINE_DATA,
+            PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, PlayerTweaksData.PLAYER_ENGINE_DATA, PlayerTweaksData.PLAYER_PLACES_DATA,
+            PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA,
             PlayerClockData.class.getSimpleName(), MostReplayedData.class.getSimpleName(), AutoChaptersData.class.getSimpleName(),
             LocaleData.LOCALE_DATA, BlockedChannelData.BLOCKED_CHANNEL_DATA, KeywordFilterData.KEYWORD_FILTER_DATA, FilterExclusionData.FILTER_EXCLUSION_DATA,
             CollaborationsData.class.getSimpleName(), TopChannelsData.class.getSimpleName(), ExploreTopicsData.class.getSimpleName(),
@@ -633,14 +636,42 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     /**
      * An account without its own settings starts from the defaults, not from the shared ones: they're the first account's, so
      * every account added after it got that account's theme and the rest.<br/>
-     * The account the shared settings were made with keeps them (see initSharedSettingsProfile): copied to its own when first read.
+     * The account the shared settings were made with keeps them (see initSharedSettingsProfile): copied to its own when first read.<br/>
+     * Null too when what's saved can't be read (see readProfileData)
      */
     public String getProfileData(String key) {
         String profileKey = getProfileKey(key);
         String data = getData(profileKey);
 
+        // The account's own ones that can't be read now aren't replaced with the shared ones
+        if (data == null && getDataFile(profileKey).length() > 0) {
+            return null;
+        }
+
+        try {
+            return withSharedData(key, profileKey, data);
+        } catch (IOException e) {
+            Log.e(TAG, "Can't read the shared %s: %s", key, e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * As getProfileData, but settings that are there and can't be read are an error, not the defaults (see SharedPreferencesBase.readData)
+     */
+    @Nullable
+    public String readProfileData(String key) throws IOException {
+        String profileKey = getProfileKey(key);
+
+        return withSharedData(key, profileKey, readData(profileKey));
+    }
+
+    /**
+     * @param data the account's own, the shared ones are taken when it has none (see getProfileData)
+     */
+    private String withSharedData(String key, String profileKey, @Nullable String data) throws IOException {
         if (TextUtils.isEmpty(data) && !profileKey.equals(key) && isSharedSettingsProfile()) {
-            data = getData(key);
+            data = readData(key);
 
             if (!TextUtils.isEmpty(data)) {
                 setData(profileKey, data);

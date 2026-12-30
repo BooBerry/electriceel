@@ -165,7 +165,7 @@
     <string name="sorting_alphabetically">Абецедно</string>
     <string name="sorting_most_relevant">Најрелевантнији</string>
     <string name="add_to_playlist_sorting">Ређање у „Додај/уклони са листе”</string>
-    <string name="playlists_section_sorting">Ређање у одељку листе пуштања</string>
+    <string name="playlists_section_sorting">Редослед листа пуштања</string>
     <string name="sorting_last_edited">Последње уређено (као на YouTube-у)</string>
     <string name="player_pause_when_seek">Пауза при премотавању</string>
     <string name="playlists_style">Стил одељка листе пуштања</string>
@@ -764,6 +764,11 @@
     <string name="playlist_order_published_date_newer_first">Датум објављивања (новије прво)</string>
     <string name="playlist_order_published_date_older_first">Датум објављивања (старије прво)</string>
     <string name="playlist_order_popularity">Популарност</string>
+    <string name="playlist_order_source">Редослед садржаја листе пуштања</string>
+    <string name="playlist_order_source_youtube">Редослед сачуван на YouTube-у</string>
+    <string name="playlist_order_source_youtube_desc">Промене направљене у другој YouTube апликацији остају</string>
+    <string name="playlist_order_source_local">Локални редослед</string>
+    <string name="playlist_order_source_local_desc">Редослед изабран са „Сложи листу“ поново се шаље YouTube-у, и након што га је друга апликација променила</string>
     <string name="cant_do_this_for_foreign_playlist">Не могу ово да радим туђим листама</string>
     <string name="action_playlist_remove">Уклони са листе</string>
     <string name="signin_view_action_text">Завршено</string>
@@ -930,6 +935,8 @@
     <string name="openvpn_address_invalid">Адреса подешавања за ОпенВПН није постављена</string>
     <string name="audio_sync_fix_desc">Алтернативни начин синхронизације. Сматра се застарелим али некада може да помогне</string>
     <string name="audio_sync_fix">Сређивање аудио синх.</string>
+    <string name="keep_audio_alive">Одржавај звук активним</string>
+    <string name="keep_audio_alive_desc">Репродукује тишину док је апликација отворена да саундбар или рисивер не би прешао у мировање. Може да уклони застајкивање када се видео настави после паузе.</string>
     <string name="ambilight_ratio_fix_desc">Сређује недостајући ниво осветљења, размеру, празне снимке екрана. Утиче на перформансе!</string>
     <string name="ambilight_ratio_fix">Среди амби-светло/размеру/снимке екрана</string>
     <string name="force_legacy_codecs_desc">Значајно побољшава рад на слабијим уређајима. Највећа резолуција је 720п</string>

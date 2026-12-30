@@ -164,7 +164,7 @@
   <string name="sorting_alphabetically">Alfabetisch</string>
   <string name="sorting_most_relevant">Meest relevant</string>
   <string name="add_to_playlist_sorting">Sortering van Voeg toe/Verwijder uit afspeellijst</string>
-  <string name="playlists_section_sorting">Afspeellijsten sorteren</string>
+  <string name="playlists_section_sorting">Volgorde van afspeellijsten</string>
   <string name="sorting_last_edited">Laatst bewerkt (zoals op YouTube)</string>
   <string name="player_pause_when_seek">Pauzeren tijdens snelzoeken</string>
   <string name="playlists_style">Afspeellijstindeling</string>
@@ -817,6 +817,8 @@
   <string name="subtitle_scale">Ondertitel schaal</string>
   <string name="audio_sync_fix_desc">Een alternatieve manier om audio/video te synchroniseren. Het wordt als achterhaald beschouwd, maar kan in sommige gevallen helpen.</string>
   <string name="audio_sync_fix">Audiosynchronisatie oplossing</string>
+  <string name="keep_audio_alive">Audio actief houden</string>
+  <string name="keep_audio_alive_desc">Speelt stilte af zolang de app open is, zodat een soundbar of receiver niet in slaapstand gaat. Kan haperingen verhelpen wanneer een video na een pauze verdergaat.</string>
   <string name="ambilight_ratio_fix_desc">Corrigeert afwezige biasverlichting. Corrigeert onjuiste beeldverhouding. Lost lege schermafbeeldingen op. Beïnvloedt de prestaties!</string>
   <string name="ambilight_ratio_fix">Ambilight/beeldverhouding/screenshots opgelost</string>
   <string name="force_legacy_codecs_desc">Verbetert de prestaties op low-end apparaten aanzienlijk. Maximale resolutie is 720p.</string>
@@ -922,6 +924,11 @@
   <string name="playlist_order_published_date_newer_first">Publicatiedatum (nieuwere eerst)</string>
   <string name="playlist_order_published_date_older_first">Publicatiedatum (ouder eerst)</string>
   <string name="playlist_order_popularity">Populariteit</string>
+  <string name="playlist_order_source">Volgorde van de inhoud van afspeellijsten</string>
+  <string name="playlist_order_source_youtube">Op YouTube opgeslagen volgorde</string>
+  <string name="playlist_order_source_youtube_desc">Wijzigingen in een andere YouTube-app blijven behouden</string>
+  <string name="playlist_order_source_local">Lokale volgorde</string>
+  <string name="playlist_order_source_local_desc">De volgorde gekozen met Sorteer afspeellijst wordt opnieuw naar YouTube gestuurd, ook nadat een andere app hem heeft gewijzigd</string>
   <string name="cant_do_this_for_foreign_playlist">Kan dit niet doen voor buitenlandse afspeellijsten</string>
   <string name="owned_playlist_warning">Fout. Deze actie kan alleen worden toegepast op afspeellijsten die eigendom zijn van jou</string>
   <string name="content_block_alt_server">Gebruik alternatieve server</string>

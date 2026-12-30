@@ -149,7 +149,7 @@
   <string name="sorting_alphabetically">Азбучен ред</string>
   <string name="sorting_most_relevant">Най-подходящи</string>
   <string name="add_to_playlist_sorting">Сортиране в „Добави към плейлист“</string>
-  <string name="playlists_section_sorting">Сортиране на плейлистите</string>
+  <string name="playlists_section_sorting">Ред на списъците за изпълнение</string>
   <string name="sorting_last_edited">Последно редактирани (както в YouTube)</string>
   <string name="player_pause_when_seek">Пауза при търсене</string>
   <string name="playlists_style">Стил на плейлиста</string>
@@ -803,6 +803,8 @@
   <string name="subtitle_scale">Мащаб на субтитрите</string>
   <string name="audio_sync_fix_desc">Алтернативен начин за синхронизиране на аудио/видео. Смята се за остарял, но в някои случаи може да помогне.</string>
   <string name="audio_sync_fix">Поправка на аудио синхронизацията.</string>
+  <string name="keep_audio_alive">Поддържане на аудиото активно</string>
+  <string name="keep_audio_alive_desc">Възпроизвежда тишина, докато приложението е отворено, за да не заспива саундбарът или ресийвърът. Може да премахне насичането, когато видеото продължи след пауза.</string>
   <string name="ambilight_ratio_fix_desc">Коригира липсващото пристрастно осветление. Поправя неправилно съотношение на страните или мащаб на видеото. Поправя празни снимки на екрана. Влияе на производителността!</string>
   <string name="force_legacy_codecs_desc">Значително подобрява производителността на устройства от нисък клас. Максималната разделителна способност е 720p.</string>
   <string name="ambilight_ratio_fix">Поправка на Ambilight/Aspect ratio/Video scale/Screenshots</string>
@@ -906,6 +908,11 @@
   <string name="playlist_order_published_date_newer_first">Дата на публикуване (по-новата първа)</string>
   <string name="playlist_order_published_date_older_first">Дата на публикуване (първо по-старата)</string>
   <string name="playlist_order_popularity">Популярност</string>
+  <string name="playlist_order_source">Ред на съдържанието на списъка за изпълнение</string>
+  <string name="playlist_order_source_youtube">Редът, запазен в YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Промените, направени в друго приложение на YouTube, се запазват</string>
+  <string name="playlist_order_source_local">Локален ред</string>
+  <string name="playlist_order_source_local_desc">Редът, избран със „Сортиране на списъка за изпълнение“, се изпраща отново към YouTube, дори след като друго приложение го е променило</string>
   <string name="cant_do_this_for_foreign_playlist">Не моге да се направи за чужд плейлист</string>
   <string name="owned_playlist_warning">Грешка. Това действие може да се прилага само за собствени списъци за възпроизвеждане</string>
   <string name="content_block_alt_server">Използване на алтернативен сървър</string>

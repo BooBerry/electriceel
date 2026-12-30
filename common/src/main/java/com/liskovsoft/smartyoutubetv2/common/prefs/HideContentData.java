@@ -40,10 +40,11 @@ public class HideContentData extends DataChangeBase implements ProfileChangeList
             mPrefs.onProfileDataSynced(migrated);
         }
 
+        // Before the values are read: an account picked in between, on another thread, would be missed
+        mPrefs.addListener(this);
+
         // E.g. copied from the profile the account shared since the last start (see AppPrefs.copySharedProfiles)
         restoreState();
-
-        mPrefs.addListener(this);
     }
 
     public static HideContentData instance(Context context) {

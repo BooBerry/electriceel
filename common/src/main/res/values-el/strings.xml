@@ -148,7 +148,7 @@
   <string name="sorting_alphabetically">Αλφαβητικά</string>
   <string name="sorting_most_relevant">Πιο σχετικά</string>
   <string name="add_to_playlist_sorting">Ταξινόμηση Προσθήκης/Αφαίρεσης από λίστα αναπαραγωγής</string>
-  <string name="playlists_section_sorting">Ταξινόμηση ενότητας λιστών αναπαραγωγής</string>
+  <string name="playlists_section_sorting">Σειρά λιστών αναπαραγωγής</string>
   <string name="sorting_last_edited">Τελευταία επεξεργασία (όπως στο YouTube)</string>
   <string name="player_pause_when_seek">Παύση κατά την αναζήτηση</string>
   <string name="playlists_style">Στυλ λίστας αναπαραγωγής</string>
@@ -778,6 +778,8 @@
   <string name="subtitle_scale">Κλίμακα υπότιτλου</string>
   <string name="audio_sync_fix_desc">Ένας εναλλακτικός τρόπος συγχρονισμού ήχου/εικόνας. Θεωρείται απαρχαιωμένος, μπορεί σε κάποιες περιπτώσεις να βοηθήσει.</string>
   <string name="audio_sync_fix">Διόρθωση συγχρονισμού ήχου</string>
+  <string name="keep_audio_alive">Διατήρηση ήχου ενεργού</string>
+  <string name="keep_audio_alive_desc">Αναπαράγει σιωπή όσο η εφαρμογή είναι ανοιχτή, ώστε το soundbar ή ο δέκτης να μην αδρανεί. Μπορεί να διορθώσει κολλήματα όταν ένα βίντεο συνεχίζεται μετά από παύση.</string>
   <string name="playback_queue_category_title">Ουρά αναπαραγωγής</string>
   <string name="open_playlist">Άνοιγμα λίστας αναπαραγωγής</string>
   <string name="search_in_playlist">Αναζήτηση στη λίστα αναπαραγωγής</string>
@@ -937,6 +939,11 @@
   <string name="owned_playlist_warning">Σφάλμα. Αυτή η ενέργεια είναι δυνατή μόνο στις δικές σας λίστες αναπαραγωγής</string>
   <string name="cant_do_this_for_foreign_playlist">Δεν είναι δυνατό αυτό σε ξένη λίστα αναπαραγωγής</string>
   <string name="playlist_order_popularity">Δημοτικότητα</string>
+  <string name="playlist_order_source">Σειρά περιεχομένων λίστας αναπαραγωγής</string>
+  <string name="playlist_order_source_youtube">Σειρά αποθηκευμένη στο YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Οι αλλαγές από άλλη εφαρμογή YouTube διατηρούνται</string>
+  <string name="playlist_order_source_local">Τοπική σειρά</string>
+  <string name="playlist_order_source_local_desc">Η σειρά που επιλέχθηκε με την Ταξινόμηση λίστας αναπαραγωγής στέλνεται ξανά στο YouTube, ακόμη κι αν την άλλαξε άλλη εφαρμογή</string>
   <string name="playlist_order_published_date_older_first">Ημερομηνία δημοσίευσης (πρώτα τα παλαιότερα)</string>
   <string name="playlist_order_published_date_newer_first">Ημερομηνία δημοσίευσης (πρώτα τα νεότερα)</string>
   <string name="playlist_order_added_date_older_first">Ημερομηνία προσθήκης (πρώτα τα παλαιότερα)</string>

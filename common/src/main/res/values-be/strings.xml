@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">У алфавітным парадку</string>
     <string name="sorting_most_relevant">Найбольш адпаведныя</string>
     <string name="add_to_playlist_sorting">Сартаванне ў «Дадаць у плэй-ліст / выдаліць з плэй-ліста»</string>
-    <string name="playlists_section_sorting">Сартаванне раздзела плэй-лістоў</string>
+    <string name="playlists_section_sorting">Парадак плэй-лістоў</string>
     <string name="sorting_last_edited">Па часе апошняга змянення (як на YouTube)</string>
     <string name="player_pause_when_seek">Прыпыняць падчас перамоткі</string>
     <string name="playlists_style">Стыль раздзела плэй-лістоў</string>
@@ -845,6 +845,8 @@
     <string name="subtitle_scale">Маштаб субцітраў</string>
     <string name="audio_sync_fix_desc">Альтэрнатыўны спосаб сінхранізацыі аўдыя і відэа. Ён лічыцца састарэлым, але ў некаторых выпадках можа дапамагчы.</string>
     <string name="audio_sync_fix">Выпраўленне сінхранізацыі аўдыя</string>
+    <string name="keep_audio_alive">Падтрымліваць аўдыя актыўным</string>
+    <string name="keep_audio_alive_desc">Прайгравае цішыню, пакуль праграма адкрыта, каб саўндбар або рэсівер не засынаў. Можа выправіць затрымкі, калі відэа працягваецца пасля паўзы.</string>
     <string name="ambilight_ratio_fix_desc">Выпраўляе адсутнасць фонавай падсветкі. Выпраўляе няправільныя суадносіны бакоў або маштаб відэа. Выпраўляе пустыя здымкі экрана. Уплывае на прадукцыйнасць!</string>
     <string name="ambilight_ratio_fix">Выпраўленне Ambilight/суадносін бакоў/маштабу відэа/здымкаў экрана</string>
     <string name="force_legacy_codecs_desc">Істотна паляпшае прадукцыйнасць на слабых прыладах. Максімальная раздзяляльнасць — 360p.</string>
@@ -959,6 +961,11 @@
     <string name="playlist_order_published_date_newer_first">Дата публікацыі (спачатку навейшыя)</string>
     <string name="playlist_order_published_date_older_first">Дата публікацыі (спачатку старэйшыя)</string>
     <string name="playlist_order_popularity">Папулярнасць</string>
+    <string name="playlist_order_source">Парадак змесціва плэй-ліста</string>
+    <string name="playlist_order_source_youtube">Парадак, захаваны ў YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Змены, зробленыя ў іншай праграме YouTube, захоўваюцца</string>
+    <string name="playlist_order_source_local">Лакальны парадак</string>
+    <string name="playlist_order_source_local_desc">Парадак, выбраны ў «Сартаваць плэй-ліст», зноў адпраўляецца ў YouTube, нават калі іншая праграма яго змяніла</string>
     <string name="cant_do_this_for_foreign_playlist">Не ўдалося зрабіць гэта з чужым плэй-лістам</string>
     <string name="owned_playlist_warning">Памылка: гэта дзеянне можна выканаць толькі для ўласных плэй-лістоў</string>
     <string name="content_block_alt_server">Выкарыстоўваць альтэрнатыўны сервер</string>

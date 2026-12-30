@@ -75,6 +75,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.RestartableDataSource;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DecoderErrorFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DisplaySizeDrops;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
@@ -5879,8 +5880,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         FormatItem playing = getPlayer().getVideoFormat();
-        // Not from a real 720p to a 1080p upscaled from it, unless it was lowered from an upscaled one
-        List<FormatItem> videoFormats = withoutUnwantedSr(getPlayer().getVideoFormats(), raiseTo);
+        // Not from a real 720p to a 1080p upscaled from it, unless it was lowered from an upscaled one. Nor from SDR to HDR, or back.
+        List<FormatItem> videoFormats = ofSameRange(withoutUnwantedSr(getPlayer().getVideoFormats(), raiseTo), raiseTo);
 
         if (playing == null || videoFormats == null) {
             return;
@@ -5902,7 +5903,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         long keptUpKbps = FormatAttempts.getKeptUpKbps();
         int upSize = findNextSizeUp(videoFormats, size, toSize);
-        FormatItem up = upSize > 0 ? findOfSize(videoFormats, upSize, getCodecName(raiseTo)) : null;
+        // FIX: the last step is to the very one it was lowered from, not the first of its size and codec (e.g. at a lower frame rate)
+        int toIndex = upSize >= toSize ? videoFormats.indexOf(raiseTo) : -1;
+        FormatItem up = toIndex >= 0 ? videoFormats.get(toIndex)
+                : upSize > 0 ? findOfSize(videoFormats, upSize, raiseTo) : null;
         // What it ran at in this video when that's more than it says (see FormatAttempts#getShownKbps): PEXQ65WF #12-#14, a live
         // stream's 1080p60 declared at 2056 kbps had run 11.2 Mbps, was raised to on a line keeping up with 7.5 Mbps, and stalled at once
         int bitrate = up != null ? Math.max(getBitrate(up), FormatAttempts.getShownKbps(up) * 1_000) : -1;
@@ -5961,6 +5965,31 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return result;
+    }
+
+    /**
+     * The formats in the dynamic range of the one asked for, all of them when none is. FIX: an SDR video lowered for the line went back
+     * up in HDR, which has the same codec name (see #getCodecName) and more bits, so it comes first.
+     */
+    @Nullable
+    private static List<FormatItem> ofSameRange(@Nullable List<FormatItem> videoFormats, FormatItem asked) {
+        if (videoFormats == null) {
+            return null;
+        }
+
+        List<FormatItem> result = new ArrayList<>();
+
+        for (FormatItem format : videoFormats) {
+            if (isHdr(format) == isHdr(asked)) {
+                result.add(format);
+            }
+        }
+
+        return result.isEmpty() ? videoFormats : result;
+    }
+
+    private static boolean isHdr(FormatItem format) {
+        return format.getTrack() != null && TrackSelectorUtil.isHdrFormat(format.getTrack().format);
     }
 
     /**
@@ -7297,15 +7326,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             AudioSink.InitializationException refusal = (AudioSink.InitializationException) error;
             JSONObject audioOutput = AudioOutputProbe.probe(getContext(), refusal.sampleRate, refusal.channelConfig, refusal.bufferSize);
             failure.detail("audioOutput", audioOutput);
+            // The silence's track let go (see AudioKeepAlive), which isn't one of AudioTrackCounts: it may be what the device had no room
+            // beside. The probe above was made with it held, so it says nothing of the device: a reload without it first.
+            boolean isSilenceHeld = AudioKeepAlive.onPlayerTrackRefused();
             // Told the device's at its first refusal (see getDeviceRefusalSign), null when it may be the app's own
-            String deviceRefusal = !mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0 ? getDeviceRefusalSign(audioOutput) : null;
+            String deviceRefusal = !isSilenceHeld && !mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0
+                    ? getDeviceRefusalSign(audioOutput) : null;
             failure.detail("deviceAudioRefusal", deviceRefusal);
 
             // The device refused a new AudioTrack even after DefaultAudioSink retried (see AudioTrackInitRetry). Once, it can be the
             // app's own: a seek briefly holds two tracks. The format plays fine, so don't save another one. A reload frees the old
             // track; if this video keeps failing, restart the engine to free everything the player holds. Refused by the device
             // already (see applyDeviceAudioRefusal), a reload is no use.
-            if (++mAudioInitErrorCount == 1 && !mIsAudioRefusedByDevice && deviceRefusal == null) {
+            if (++mAudioInitErrorCount == 1 && !mIsAudioRefusedByDevice && deviceRefusal == null || isSilenceHeld) {
                 failure.action("audio_reload");
                 restartEngine = false;
                 showMessage = false;
@@ -8810,7 +8843,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 return null;
             }
 
-            lower = findOfSize(videoFormats, lowerSize, playingCodec);
+            lower = findOfSize(videoFormats, lowerSize, videoFormat);
 
             // Below the user's minimum (e.g. the display's size is, see applyDisplaySizeLowering)
             if (lower == null || getQualityHeight(lower) < minHeight) {
@@ -8836,7 +8869,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
 
             int nextSize = findNextSizeDown(videoFormats, lowerSize);
-            FormatItem next = nextSize > 0 ? findOfSize(videoFormats, nextSize, playingCodec) : null;
+            FormatItem next = nextSize > 0 ? findOfSize(videoFormats, nextSize, videoFormat) : null;
 
             if (next == null || getQualityHeight(next) < minHeight) {
                 break;
@@ -9010,10 +9043,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     /**
      * Of the formats of that size (the longest side), the codec playing's, else the one of the fewest bits a second: the smaller is the
      * point on a connection too slow for the format (Z6R2NPPX #6: AV1 1080p was lowered to VP9 720p at 1213k, AV1 720p offered, usually
-     * the smaller). The list's first when none says its bitrate. Null for none.
+     * the smaller). The list's first when none says its bitrate. Null for none. FIX: of the codec's, the one in the dynamic range playing:
+     * an SDR video was lowered to HDR, which has the same codec name and more bits, so it comes first.
      */
     @Nullable
-    private static FormatItem findOfSize(List<FormatItem> videoFormats, int size, @Nullable String playingCodec) {
+    private static FormatItem findOfSize(List<FormatItem> videoFormats, int size, FormatItem playing) {
+        String playingCodec = getCodecName(playing);
+        FormatItem ofCodec = null;
         FormatItem result = null;
 
         for (FormatItem format : videoFormats) {
@@ -9022,7 +9058,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
 
             if (playingCodec != null && playingCodec.equals(getCodecName(format))) {
-                return format;
+                if (isHdr(format) == isHdr(playing)) {
+                    return format;
+                }
+
+                ofCodec = ofCodec != null ? ofCodec : format;
             }
 
             if (result == null || isLowerBitrate(format, result)) {
@@ -9030,7 +9070,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
         }
 
-        return result;
+        return ofCodec != null ? ofCodec : result;
     }
 
     /**

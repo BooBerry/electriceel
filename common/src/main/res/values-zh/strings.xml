@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">字母顺序</string>
   <string name="sorting_most_relevant">最相关</string>
   <string name="add_to_playlist_sorting">添加至播放列表或从中移除的排序</string>
-  <string name="playlists_section_sorting">播放列表分区排序</string>
+  <string name="playlists_section_sorting">播放列表顺序</string>
   <string name="sorting_last_edited">最近编辑（与 YouTube 相同）</string>
   <string name="player_pause_when_seek">快进时暂停</string>
   <string name="playlists_style">播放列表分区样式</string>
@@ -810,6 +810,8 @@
   <string name="subtitle_scale">字幕缩放</string>
   <string name="audio_sync_fix_desc">另一种同步音频/视频的方法。虽然已被视为过时，但在某些情况下可能有所帮助。</string>
   <string name="audio_sync_fix">音频同步修复</string>
+  <string name="keep_audio_alive">保持音频活动</string>
+  <string name="keep_audio_alive_desc">应用打开时播放静音，避免回音壁或功放进入待机状态。可改善视频暂停后继续播放时的卡顿。</string>
   <string name="ambilight_ratio_fix_desc">修复背光失效。修复不正确的画面比例或视频缩放。修复空白截图。将影响性能!</string>
   <string name="ambilight_ratio_fix">Ambilight/画面比例/视频缩放/截图修复</string>
   <string name="force_legacy_codecs_desc">显著提升低端设备的性能。最高分辨率为720p。</string>
@@ -914,6 +916,11 @@
   <string name="playlist_order_published_date_newer_first">发布日期（新近先显示）</string>
   <string name="playlist_order_published_date_older_first">发布日期（久远先显示）</string>
   <string name="playlist_order_popularity">人气</string>
+  <string name="playlist_order_source">播放列表内容顺序</string>
+  <string name="playlist_order_source_youtube">YouTube 保存的顺序</string>
+  <string name="playlist_order_source_youtube_desc">保留在其他 YouTube 应用中所做的更改</string>
+  <string name="playlist_order_source_local">本地顺序</string>
+  <string name="playlist_order_source_local_desc">将“播放列表排序”中选择的顺序再次发送给 YouTube，即使其他应用已更改它</string>
   <string name="cant_do_this_for_foreign_playlist">无法对国外播放列表执行此操作</string>
   <string name="owned_playlist_warning">错误：此操作仅适用于已拥有的播放列表</string>
   <string name="content_block_alt_server">使用备用服务器</string>

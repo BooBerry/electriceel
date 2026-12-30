@@ -18,6 +18,7 @@
         android:id="@+id/modern_rail_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:layout_gravity="center_vertical|start"
         android:layout_marginStart="@dimen/modern_rail_label_start"
         android:layout_marginEnd="@dimen/modern_rail_icon_start"

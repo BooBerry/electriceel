@@ -66,6 +66,7 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_subs_title_size));
         titleView.setTypeface(titleView.getTypeface(), Typeface.BOLD);
         titleView.setIncludeFontPadding(false);
+        titleView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         LayoutParams titleParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         titleParams.setMarginStart(res.getDimensionPixelSize(R.dimen.modern_subs_title_left));
         titleParams.topMargin = offsetTop + res.getDimensionPixelSize(R.dimen.modern_subs_title_top);
