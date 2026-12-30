@@ -1580,6 +1580,10 @@
         <item quantity="other">%s years</item>
     </plurals>
     <string name="card_shorts_date">Dates on shorts</string>
+    <string name="sidebar_settings_movable">Allow moving Settings</string>
+    <string name="sidebar_settings_movable_desc">Settings can be put anywhere in the sidebar, in the order of the sidebar or from its menu. Off: it\'s always last</string>
+    <string name="sidebar_icons_kept">Keep the icons in place</string>
+    <string name="sidebar_icons_kept_desc">The icons don\'t move up when the sidebar opens</string>
     <string name="section_search">Search inside the page you\'re on</string>
     <string name="section_search_desc">In History, Subscriptions, Watch later and My videos, search only finds videos on that page. Off: it searches YouTube there too, and the search in a video\'s menu still finds the ones on the page</string>
     <string name="card_badges">Badges on videos</string>

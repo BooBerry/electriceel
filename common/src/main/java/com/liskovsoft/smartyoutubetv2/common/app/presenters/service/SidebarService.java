@@ -32,6 +32,8 @@ public class SidebarService implements ProfileChangeListener {
     private final AppPrefs mPrefs;
     private boolean mIsSettingsSectionEnabled;
     private int mBootSectionId;
+    private boolean mIsSettingsMovable;
+    private boolean mIsIconsKept;
     private final static int RESERVED_ID = 100;
     /**
      * Boot to the section at the top of the sidebar, whichever it is. Below RESERVED_ID, so no pinned item has it (see
@@ -72,6 +74,7 @@ public class SidebarService implements ProfileChangeListener {
             return -1;
         }
 
+        boolean isSettingsLast = isSettingsLast();
         int idx = Helpers.indexOfFirst(mPinnedItems, obj -> obj.getId() > RESERVED_ID);
 
         if (idx != -1) {
@@ -79,6 +82,11 @@ public class SidebarService implements ProfileChangeListener {
         } else {
             mPinnedItems.add(item);
         }
+
+        if (isSettingsLast) {
+            moveSettingsLast(); // not moved by the user: not by this either
+        }
+
         persistState();
 
         // Not idx: appended, it's moved before Settings (see keepSettingsLast)
@@ -112,7 +120,8 @@ public class SidebarService implements ProfileChangeListener {
             Video item = new Video();
             item.sectionId = sectionId;
 
-            mPinnedItems.add(getInsertIndex(sectionId), item);
+            // Settings: last, past the pinned items too
+            mPinnedItems.add(sectionId == MediaGroup.TYPE_SETTINGS ? mPinnedItems.size() : getInsertIndex(sectionId), item);
         } else {
             Helpers.removeIf(mPinnedItems, item -> item == null || item.sectionId == sectionId);
         }
@@ -196,7 +205,7 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     /**
-     * The ones not in it (e.g. Settings) come after them, Settings last (see keepSettingsLast)
+     * The ones not in it (e.g. Settings) come after them, Settings last unless it can be moved (see keepSettingsLast)
      */
     public void setPinnedItemsOrder(List<Video> items) {
         List<Video> result = new ArrayList<>();
@@ -240,6 +249,7 @@ public class SidebarService implements ProfileChangeListener {
     public void sortSectionsByDefault() {
         // Stable: the pinned items keep their order
         Collections.sort(mPinnedItems, (o1, o2) -> Integer.compare(getDefaultOrder(o1), getDefaultOrder(o2)));
+        moveSettingsLast();
         persistState();
     }
 
@@ -305,6 +315,30 @@ public class SidebarService implements ProfileChangeListener {
 
     public boolean isSettingsSectionEnabled() {
         return mIsSettingsSectionEnabled;
+    }
+
+    /**
+     * Settings can be moved in the sidebar, as the other sections. Else it's always last.
+     */
+    public boolean isSettingsMovable() {
+        return mIsSettingsMovable;
+    }
+
+    public void setSettingsMovable(boolean movable) {
+        mIsSettingsMovable = movable;
+        persistState(); // last again when it's off
+    }
+
+    /**
+     * The icons stay at their height while the sidebar expands, in the skins that move them (see SkinTraits.hasSidebarRail)
+     */
+    public boolean isIconsKept() {
+        return mIsIconsKept;
+    }
+
+    public void setIconsKept(boolean kept) {
+        mIsIconsKept = kept;
+        persistState();
     }
 
     private int getSectionId(Video item) {
@@ -382,6 +416,11 @@ public class SidebarService implements ProfileChangeListener {
      * @param isSynced the data was changed by another device (see onProfileDataSynced)
      */
     private void restoreState(boolean isSynced) {
+        // Before the sections are put in order
+        String[] options = Helpers.splitData(mPrefs.getProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA));
+        mIsSettingsMovable = Helpers.parseBoolean(options, 0, false);
+        mIsIconsKept = Helpers.parseBoolean(options, 1, false);
+
         String data = mPrefs.getSidebarData();
 
         String[] split = Helpers.splitData(data);
@@ -441,9 +480,19 @@ public class SidebarService implements ProfileChangeListener {
 
     /**
      * Settings is always the last section: the sections and pinned items are added at the end, e.g. all of them again when
-     * Child mode is turned off, and a sidebar saved before kept it first.
+     * Child mode is turned off, and a sidebar saved before kept it first. Not once it can be moved: where it was put.
      */
     private void keepSettingsLast() {
+        if (!mIsSettingsMovable) {
+            moveSettingsLast();
+        }
+    }
+
+    private boolean isSettingsLast() {
+        return !mPinnedItems.isEmpty() && findPinnedItemIndex(MediaGroup.TYPE_SETTINGS) == mPinnedItems.size() - 1;
+    }
+
+    private void moveSettingsLast() {
         int index = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
 
         if (index != -1 && index != mPinnedItems.size() - 1) {
@@ -454,6 +503,7 @@ public class SidebarService implements ProfileChangeListener {
     public void persistState() {
         keepSettingsLast();
         mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
+        mPrefs.setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, Helpers.mergeData(mIsSettingsMovable, mIsIconsKept));
     }
 
     /**
@@ -508,7 +558,7 @@ public class SidebarService implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(AppPrefs.SIDEBAR_DATA)) {
+        if (keys.contains(AppPrefs.SIDEBAR_DATA) || keys.contains(AppPrefs.SIDEBAR_OPTIONS_DATA)) {
             restoreState(true);
         }
     }

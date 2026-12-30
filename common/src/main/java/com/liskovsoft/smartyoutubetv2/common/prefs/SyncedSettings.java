@@ -380,6 +380,10 @@ public final class SyncedSettings {
         add("sidebar.pinnedItems", 0, Type.RAW, "Sections and pinned items");
         add("sidebar.bootSection", 1, Type.INT, "Section at start");
         add("sidebar.settingsSection", 2, Type.BOOL, "Settings in the sidebar");
+        // Electric Eel's
+        section("Sidebar", AppPrefs.SIDEBAR_OPTIONS_DATA, true);
+        add("sidebar.settingsMovable", 0, Type.BOOL, "Settings can be moved");
+        add("sidebar.iconsKept", 1, Type.BOOL, "Icons stay in place");
 
         // Small settings groups, each synced as a whole
         section("Content filters", null, true);

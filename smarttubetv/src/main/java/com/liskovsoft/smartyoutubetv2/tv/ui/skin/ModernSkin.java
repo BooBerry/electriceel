@@ -140,6 +140,11 @@ public class ModernSkin implements Skin {
     }
 
     @Override
+    public boolean hasSidebarRail() {
+        return true;
+    }
+
+    @Override
     public boolean hasCardBadges() {
         // ModernVideoCard
         return true;

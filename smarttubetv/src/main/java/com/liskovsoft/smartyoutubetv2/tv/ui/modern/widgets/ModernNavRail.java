@@ -67,6 +67,7 @@ public class ModernNavRail extends FrameLayout {
     private final ScrollView mScroll;
     private final View mAccountItem;
     private final int mListShiftCollapsed;
+    private boolean mIsIconsKept;
     private final int mCollapsedWidth;
     private final int mPrimaryColor;
     private final int mInactiveColor;
@@ -223,6 +224,23 @@ public class ModernNavRail extends FrameLayout {
      */
     public void setAccountVisible(boolean visible) {
         mAccountItem.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * The icons stay where they are collapsed while the rail expands (setting). The list is shorter then, not moved: it ends as high
+     * above the bottom as it does expanded.
+     */
+    public void setIconsKept(boolean kept) {
+        if (mIsIconsKept == kept) {
+            return;
+        }
+
+        mIsIconsKept = kept;
+        LayoutParams params = (LayoutParams) mScroll.getLayoutParams();
+        params.topMargin = getResources().getDimensionPixelSize(
+                kept ? R.dimen.modern_rail_first_item_y_collapsed : R.dimen.modern_rail_first_item_y_expanded);
+        mScroll.setLayoutParams(params);
+        applyExpand();
     }
 
     private int firstVisibleIndex() {
@@ -541,7 +559,7 @@ public class ModernNavRail extends FrameLayout {
         if (mEdge != null) {
             mEdge.setAlpha(mExpandFraction);
         }
-        mScroll.setTranslationY(mListShiftCollapsed * collapse);
+        mScroll.setTranslationY(mIsIconsKept ? 0 : mListShiftCollapsed * collapse);
 
         for (View item : mItems) {
             item.findViewById(R.id.modern_rail_label).setAlpha(mExpandFraction);

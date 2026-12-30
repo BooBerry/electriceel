@@ -365,6 +365,17 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         bootTo.setMenu(true);
         bootTo.setPanel(this::appendBootToSection);
         dialog.appendSingleButton(bootTo);
+        dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.sidebar_settings_movable),
+                getContext().getString(R.string.sidebar_settings_movable_desc),
+                option -> BrowsePresenter.instance(getContext()).setSettingsMovable(option.isSelected()),
+                mSidebarService.isSettingsMovable()));
+
+        if (Skins.getTraits().hasSidebarRail()) {
+            dialog.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.sidebar_icons_kept),
+                    getContext().getString(R.string.sidebar_icons_kept_desc),
+                    option -> mSidebarService.setIconsKept(option.isSelected()),
+                    mSidebarService.isIconsKept()));
+        }
     }
 
     private void showBootToSection() {
@@ -377,7 +388,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
     /**
      * The sections and pinned items of the sidebar put in order with the remote (see OptionCategory.reorderList). Read again
-     * each time it's opened. Not Settings: it's always last (see SidebarService.keepSettingsLast).
+     * each time it's opened. Not Settings, unless it can be moved: it's last (see
+     * SidebarService.keepSettingsLast).
      */
     private void showSidebarOrder() {
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
@@ -392,7 +404,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         for (Video item : mSidebarService.getPinnedItems()) {
             String title = getSectionTitle(item);
 
-            if (title != null && item.sectionId != MediaGroup.TYPE_SETTINGS) {
+            if (title != null && (item.sectionId != MediaGroup.TYPE_SETTINGS || mSidebarService.isSettingsMovable())) {
                 options.add(UiOptionItem.from(title, null, false, item));
             }
         }

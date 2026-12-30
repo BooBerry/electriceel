@@ -530,7 +530,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             }
         }
 
-        // Child mode: Channels, then Subscriptions first. Settings is last (see SidebarService.keepSettingsLast).
+        // Child mode: Channels, then Subscriptions first. Settings is last, or where it was put (see SidebarService.keepSettingsLast).
         if (getGeneralData().isChildModeEnabled()) {
             moveSection(MediaGroup.TYPE_SUBSCRIPTIONS);
             moveSection(MediaGroup.TYPE_CHANNEL_UPLOADS);
@@ -1222,6 +1222,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     public void sortSectionsByDefault() {
         getSidebarService().sortSectionsByDefault();
+        updateSections();
+    }
+
+    /**
+     * Turned off, Settings goes back to the end
+     */
+    public void setSettingsMovable(boolean movable) {
+        getSidebarService().setSettingsMovable(movable);
         updateSections();
     }
 

@@ -41,6 +41,10 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String STATE_UPDATER_DATA = "state_updater_data";
     private static final String CHANNEL_GROUP_DATA = "channel_group_data";
     public static final String SIDEBAR_DATA = "sidebar_data";
+    /**
+     * Electric Eel's settings of the sidebar (see SidebarService): kept apart from {@link #SIDEBAR_DATA}, where SmartTube adds its own
+     */
+    public static final String SIDEBAR_OPTIONS_DATA = "sidebar_options_data";
     static final String HOME_SCREEN_PLAYLISTS_DATA = "home_screen_playlists_data";
     static final String HOME_SCREEN_CHANNELS_DATA = "home_screen_channels_data";
     private static final String VIEW_MANAGER_DATA = "view_manager_data";
@@ -74,7 +78,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             MembersData.class.getSimpleName(),
             OldVideosData.class.getSimpleName(), DurationData.class.getSimpleName(), ViewsData.class.getSimpleName(),
             AiSListFilterData.class.getSimpleName(), SponsorBlockData.SPONSOR_BLOCK_DATA,
-            HideContentData.HIDE_CONTENT_DATA, DeArrowData.class.getSimpleName(), SearchData.SEARCH_DATA, SearchData.SECTION_SEARCH_DATA,
+            HideContentData.HIDE_CONTENT_DATA, DeArrowData.class.getSimpleName(), SearchData.SEARCH_DATA, SearchData.SECTION_SEARCH_DATA, SIDEBAR_OPTIONS_DATA,
             DuplicatesData.class.getSimpleName(), CensoredWordsData.class.getSimpleName(), SentenceSubtitlesData.class.getSimpleName(),
             SecondSubtitlesData.class.getSimpleName(),
             CaptionStylesData.class.getSimpleName(), ChannelGroupFilterData.class.getSimpleName(),

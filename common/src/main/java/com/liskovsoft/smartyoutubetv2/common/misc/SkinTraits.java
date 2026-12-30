@@ -101,6 +101,13 @@ public interface SkinTraits {
     boolean hasPlayerBadges();
 
     /**
+     * The sidebar is a rail of icons that expands while it's focused: Sidebar > Keep the icons in place
+     */
+    default boolean hasSidebarRail() {
+        return false;
+    }
+
+    /**
      * The look of the app's own dialogs (SimpleEditDialog, WebProxyDialog), as the skin's screens. Null for AppDialog's.
      */
     DialogLook getDialogLook(Context context);

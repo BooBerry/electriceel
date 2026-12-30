@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -184,10 +185,11 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
     }
 
     /**
-     * Settings is always last (see SidebarService.keepSettingsLast)
+     * Settings is always last, unless it can be moved (see SidebarService.isSettingsMovable)
      */
     private boolean canMoveSection() {
-        return mSection != null && mSection.getId() != MediaGroup.TYPE_SETTINGS;
+        return mSection != null && (mSection.getId() != MediaGroup.TYPE_SETTINGS
+                || SidebarService.instance(getContext()).isSettingsMovable());
     }
 
     private void appendRenameSectionButton() {

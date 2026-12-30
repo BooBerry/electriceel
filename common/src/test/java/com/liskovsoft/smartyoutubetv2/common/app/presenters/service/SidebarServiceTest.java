@@ -1,7 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.service;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -22,6 +26,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -37,6 +42,7 @@ public class SidebarServiceTest {
         Utils.sHandler.removeCallbacksAndMessages(null);
         SidebarService.resetInstanceForTesting();
         AppPrefs.instance(RuntimeEnvironment.getApplication()).setSidebarData("");
+        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, "");
     }
 
     /**
@@ -249,6 +255,117 @@ public class SidebarServiceTest {
         SidebarService.resetInstanceForTesting();
         assertTrue(getService().isSettingsSectionEnabled());
         assertTrue(prefs.getSidebarData().endsWith("%OB%true"));
+    }
+
+    /**
+     * Settings moved, as the other sections, and kept there: by a restart, a section turned on, an item pinned, and a sync of either
+     * data. Turned off: last again.
+     */
+    @Test
+    public void movableSettingsStaysWhereItsPut() {
+        getService().setSettingsMovable(true);
+        assertSettingsLast(); // till it's moved
+        getService().addPinnedItem(group("group1", "Climbing"));
+        getService().enableSection(MediaGroup.TYPE_PLAYBACK_QUEUE, true);
+        assertSettingsLast();
+
+        getService().setPinnedItemsOrder(Arrays.asList(section(MediaGroup.TYPE_HOME), section(MediaGroup.TYPE_SETTINGS)));
+        assertEquals(1, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+        getService().moveSectionDown(MediaGroup.TYPE_SETTINGS);
+        assertEquals(2, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+
+        getService().addPinnedItem(group("group2", "Cooking"));
+        getService().enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true);
+        assertEquals(2, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+
+        SidebarService.resetInstanceForTesting();
+        assertTrue(getService().isSettingsMovable());
+        assertEquals(2, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+
+        // The default order
+        getService().sortSectionsByDefault();
+        assertSettingsLast();
+
+        getService().moveSectionUp(MediaGroup.TYPE_SETTINGS);
+        assertEquals(getSectionIds().size() - 2, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+        getService().setSettingsMovable(false);
+        assertSettingsLast();
+        getService().onProfileChanged(); // read again
+        assertSettingsLast();
+    }
+
+    /**
+     * The order and the option from another device, together: the order isn't undone
+     */
+    @Test
+    public void syncedMovedSettingsIsKept() {
+        AppPrefs prefs = AppPrefs.instance(RuntimeEnvironment.getApplication());
+        getService().setSettingsMovable(true);
+        getService().setPinnedItemsOrder(Arrays.asList(section(MediaGroup.TYPE_SETTINGS)));
+        String moved = prefs.getSidebarData();
+        String options = prefs.getProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA);
+        getService().setSettingsMovable(false);
+        assertSettingsLast();
+
+        prefs.setSidebarData(moved);
+        prefs.setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, options);
+        getService().onProfileDataSynced(new java.util.HashSet<>(Arrays.asList(AppPrefs.SIDEBAR_DATA, AppPrefs.SIDEBAR_OPTIONS_DATA)));
+
+        assertTrue(getService().isSettingsMovable());
+        assertEquals(0, getSectionIds().indexOf(MediaGroup.TYPE_SETTINGS));
+
+        // The option alone, off
+        prefs.setProfileData(AppPrefs.SIDEBAR_OPTIONS_DATA, "");
+        getService().onProfileDataSynced(Collections.singleton(AppPrefs.SIDEBAR_OPTIONS_DATA));
+        assertSettingsLast();
+    }
+
+    @Test
+    public void iconsMoveByDefault_keptOverARestart() {
+        assertFalse(getService().isIconsKept());
+        assertFalse(getService().isSettingsMovable());
+        getService().setIconsKept(true);
+        SidebarService.resetInstanceForTesting();
+        assertTrue(getService().isIconsKept());
+        assertFalse(getService().isSettingsMovable());
+    }
+
+    /**
+     * In the order of the sidebar once it can be moved, and the icons' switch only in a skin with a rail
+     */
+    @Test
+    public void theSettingsOfTheSidebar() {
+        List<OptionCategory> rows = new ArrayList<>();
+        MainUISettingsPresenter presenter = MainUISettingsPresenter.instance(RuntimeEnvironment.getApplication());
+        presenter.appendSidebarRows(rows::add);
+        assertNull(option(rows, R.string.sidebar_icons_kept)); // the classic look
+
+        for (boolean isMovable : new boolean[] {true, false}) {
+            option(rows, R.string.sidebar_settings_movable).onSelect(isMovable);
+            assertEquals(isMovable, getService().isSettingsMovable());
+            List<OptionCategory> order = new ArrayList<>();
+            option(rows, R.string.sidebar_order).getPanel().appendRows(order::add);
+            assertEquals(isMovable, option(order, R.string.header_settings) != null);
+        }
+    }
+
+    private static OptionItem option(List<OptionCategory> rows, int titleResId) {
+        String title = RuntimeEnvironment.getApplication().getString(titleResId);
+
+        for (OptionCategory row : rows) {
+            for (OptionItem item : row.options) {
+                if (title.contentEquals(item.getTitle())) {
+                    return item;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static void assertSettingsLast() {
+        List<Integer> ids = getSectionIds();
+        assertEquals(MediaGroup.TYPE_SETTINGS, (int) ids.get(ids.size() - 1));
     }
 
     private static SidebarService getService() {

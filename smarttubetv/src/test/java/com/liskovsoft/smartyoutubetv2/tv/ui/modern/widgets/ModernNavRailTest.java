@@ -248,6 +248,38 @@ public class ModernNavRailTest {
         assertEquals(Arrays.asList("section" + HOME), mClicks);
     }
 
+    /**
+     * Expanded, the icons move up, unless they're kept in place (setting): where they are collapsed
+     */
+    @Test
+    public void expanded_iconsMoveUp_orStay() {
+        show(HOME, SUBSCRIPTIONS, HISTORY);
+        int collapsedY = rowCenterY(HOME);
+        int accountY = mRail.getChildAt(1).getTop();
+
+        for (boolean isKept : new boolean[] {true, false}) {
+            mRail.setIconsKept(isKept);
+            idle();
+            assertEquals(collapsedY, rowCenterY(HOME));
+
+            assertTrue(mRail.focusSelected());
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+            assertTrue(mRail.isExpanded());
+            assertEquals(isKept, rowCenterY(HOME) == collapsedY);
+            assertTrue(rowCenterY(HOME) <= collapsedY);
+            assertEquals(accountY, mRail.getChildAt(1).getTop());
+
+            mRail.findFocus().clearFocus();
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+
+            if (mRail.isExpanded()) { // the focus came back to it: nothing else takes it here
+                mRail.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+                mRail.findFocus().clearFocus();
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+            }
+        }
+    }
+
     @Test
     public void collapsed_wheelPastTheIcons_scrollsTheContent() {
         // More sections than fit: the list of the rail can scroll
