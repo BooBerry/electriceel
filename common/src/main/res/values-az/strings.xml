@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Əlifba sırası ilə</string>
     <string name="sorting_most_relevant">Ən uyğun</string>
     <string name="add_to_playlist_sorting">Pleylistə əlavə et / sil çeşidlənməsi</string>
-    <string name="playlists_section_sorting">Pleylistlər bölməsinin çeşidlənməsi</string>
+    <string name="playlists_section_sorting">Pleylistlərin sırası</string>
     <string name="sorting_last_edited">Son redaktə edilən (YouTube-dakı kimi)</string>
     <string name="player_pause_when_seek">İrəli/geri çəkərkən dayandır</string>
     <string name="playlists_style">Pleylistlər bölməsinin üslubu</string>
@@ -938,6 +938,11 @@
     <string name="playlist_order_published_date_newer_first">Yayımlanma tarixi (əvvəl yenilər)</string>
     <string name="playlist_order_published_date_older_first">Yayımlanma tarixi (əvvəl köhnələr)</string>
     <string name="playlist_order_popularity">Populyarlıq</string>
+    <string name="playlist_order_source">Pleylistin məzmununun sırası</string>
+    <string name="playlist_order_source_youtube">YouTube-da saxlanmış sıra</string>
+    <string name="playlist_order_source_youtube_desc">Başqa YouTube tətbiqində edilən dəyişikliklər saxlanılır</string>
+    <string name="playlist_order_source_local">Yerli sıra</string>
+    <string name="playlist_order_source_local_desc">Pleylisti çeşidlə ilə seçilmiş sıra YouTube-a yenidən göndərilir, hətta başqa tətbiq onu dəyişdikdən sonra da</string>
     <string name="cant_do_this_for_foreign_playlist">Bunu başqasının pleylisti üçün etmək olmaz</string>
     <string name="owned_playlist_warning">Xəta: Bu əməliyyat yalnız öz pleylistlərinizə tətbiq oluna bilər</string>
     <string name="content_block_alt_server">Alternativ serverdən istifadə et</string>

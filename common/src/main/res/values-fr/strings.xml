@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Ordre alphabétique</string>
   <string name="sorting_most_relevant">Les plus pertinentes</string>
   <string name="add_to_playlist_sorting">Tri dans Ajouter/Retirer d\'une playlist</string>
-  <string name="playlists_section_sorting">Tri de la section des playlists</string>
+  <string name="playlists_section_sorting">Ordre des playlists</string>
   <string name="sorting_last_edited">Dernière modification (comme sur YouTube)</string>
   <string name="player_pause_when_seek">Mettre en pause pendant la navigation vidéo</string>
   <string name="playlists_style">Style des playlists</string>
@@ -903,6 +903,11 @@
   <string name="playlist_order_published_date_newer_first">Date de publication (plus récentes)</string>
   <string name="playlist_order_published_date_older_first">Date de publication (plus anciennes)</string>
   <string name="playlist_order_popularity">Les plus populaires</string>
+  <string name="playlist_order_source">Ordre du contenu des playlists</string>
+  <string name="playlist_order_source_youtube">Ordre enregistré sur YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Les modifications faites dans une autre application YouTube sont conservées</string>
+  <string name="playlist_order_source_local">Ordre local</string>
+  <string name="playlist_order_source_local_desc">L\'ordre choisi avec Trier la playlist est renvoyé à YouTube, même après une modification dans une autre application</string>
   <string name="cant_do_this_for_foreign_playlist">Impossible de faire cela pour une playlist étrangère	</string>
   <string name="owned_playlist_warning">Erreur : cette action est possible uniquement pour vos propres playlists</string>
   <string name="content_block_alt_server">Utiliser un serveur alternatif</string>

@@ -148,7 +148,7 @@
   <string name="sorting_alphabetically">वर्णक्रमानुसार</string>
   <string name="sorting_most_relevant">सबसे प्रासंगिक</string>
   <string name="add_to_playlist_sorting">प्लेलिस्ट में जोड़ें/हटाएँ की छँटाई</string>
-  <string name="playlists_section_sorting">प्लेलिस्ट अनुभाग छँटाई</string>
+  <string name="playlists_section_sorting">प्लेलिस्टों का क्रम</string>
   <string name="sorting_last_edited">अंतिम बार संपादित (YouTube की तरह)</string>
   <string name="player_pause_when_seek">आगे बढ़ाने पर रोकें</string>
   <string name="playlists_style">प्लेलिस्ट शैली</string>
@@ -929,6 +929,11 @@
   <string name="playlist_order_published_date_newer_first">प्रकाशित दिनांक अनुसार (नया पहले)</string>
   <string name="playlist_order_published_date_older_first">प्रकाशित दिनांक अनुसार (पुराना पहले)</string>
   <string name="playlist_order_popularity">लोकप्रिय</string>
+  <string name="playlist_order_source">प्लेलिस्ट की सामग्री का क्रम</string>
+  <string name="playlist_order_source_youtube">YouTube पर सहेजा गया क्रम</string>
+  <string name="playlist_order_source_youtube_desc">दूसरे YouTube ऐप में किए गए बदलाव बने रहते हैं</string>
+  <string name="playlist_order_source_local">स्थानीय क्रम</string>
+  <string name="playlist_order_source_local_desc">प्लेलिस्ट क्रमबद्ध से चुना गया क्रम YouTube को फिर से भेजा जाता है, दूसरे ऐप द्वारा बदले जाने के बाद भी</string>
   <string name="cant_do_this_for_foreign_playlist">अन्य की प्लेलिस्ट के लिए नहीं कर सकते</string>
   <string name="playback_controls_repeat_pause">पॉज़ दोहराएं</string>
   <string name="releases">ऐप रिलीज़</string>

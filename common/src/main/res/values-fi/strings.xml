@@ -149,7 +149,7 @@
   <string name="sorting_alphabetically">Aakkosittain</string>
   <string name="sorting_most_relevant">Osuvimmat</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
-  <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
+  <string name="playlists_section_sorting">Soittolistojen järjestys</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
   <string name="player_pause_when_seek">Pysäytä selauksen ajaksi</string>
   <string name="playlists_style">Soittolistan tyyli</string>
@@ -879,6 +879,11 @@
   <string name="playlist_order_published_date_newer_first">Julkaisupäivä (uusin ensin)</string>
   <string name="playlist_order_published_date_older_first">Julkaisupäivä (vanhin ensin)</string>
   <string name="playlist_order_popularity">Katselukertoja</string>
+  <string name="playlist_order_source">Soittolistan sisällön järjestys</string>
+  <string name="playlist_order_source_youtube">YouTubeen tallennettu järjestys</string>
+  <string name="playlist_order_source_youtube_desc">Toisessa YouTube-sovelluksessa tehdyt muutokset säilyvät</string>
+  <string name="playlist_order_source_local">Paikallinen järjestys</string>
+  <string name="playlist_order_source_local_desc">Järjestä soittolista -valinnalla valittu järjestys lähetetään YouTubeen uudelleen, myös kun toinen sovellus on muuttanut sitä</string>
   <string name="cant_do_this_for_foreign_playlist">Tätä ei voi tehdä ulkomaisille soittolistoille</string>
   <string name="owned_playlist_warning">Tätä toimintoa voidaan soveltaa vain omistamiisi soittolistoihin.</string>
   <string name="content_block_alt_server">Käytä vaihtoehtoista palvelinta</string>

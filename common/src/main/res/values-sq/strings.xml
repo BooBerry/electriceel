@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Sipas rendit alfabetik</string>
   <string name="sorting_most_relevant">Më të rëndësishmit</string>
   <string name="add_to_playlist_sorting">Renditja e Shto/Hiq nga lista e luajtjes</string>
-  <string name="playlists_section_sorting">Renditja e kategorisë të listave të luajtjes</string>
+  <string name="playlists_section_sorting">Renditja e listave të luajtjes</string>
   <string name="sorting_last_edited">Redaktuar së fundmi (si në YouTube)</string>
   <string name="player_pause_when_seek">Pezullo gjatë kërkimit</string>
   <string name="playlists_style">Stili i kategorisë të listës së luajtjes</string>
@@ -921,6 +921,11 @@
   <string name="playlist_order_published_date_newer_first">Data e publikimit (më e reja në fillim)</string>
   <string name="playlist_order_published_date_older_first">Data e publikimit (më e vjetra në fillim)</string>
   <string name="playlist_order_popularity">Popullariteti</string>
+  <string name="playlist_order_source">Renditja e përmbajtjes së listës së luajtjes</string>
+  <string name="playlist_order_source_youtube">Renditja e ruajtur në YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Ndryshimet e bëra në një aplikacion tjetër YouTube ruhen</string>
+  <string name="playlist_order_source_local">Renditje lokale</string>
+  <string name="playlist_order_source_local_desc">Renditja e zgjedhur me Rendit listën e luajtjes dërgohet sërish në YouTube, edhe pasi një aplikacion tjetër e ka ndryshuar</string>
   <string name="cant_do_this_for_foreign_playlist">Nuk mund ta bëj këtë për listat e luajtjes të jashtme</string>
   <string name="owned_playlist_warning">Gabim: Ky veprim mund të zbatohet vetëm për listat e luajtjes që zotëron.</string>
   <string name="content_block_alt_server">Përdor shërbyes tjetër</string>

@@ -167,7 +167,7 @@
   <string name="sorting_alphabetically">ანბანის მიხედვით</string>
   <string name="sorting_most_relevant">ყველაზე შესაბამისი</string>
   <string name="add_to_playlist_sorting">დასაკრავ სიაში დამატება/წაშლის დახარისხება</string>
-  <string name="playlists_section_sorting">ფლეილისტების განყოფილების დახარისხება</string>
+  <string name="playlists_section_sorting">ფლეილისტების რიგი</string>
   <string name="sorting_last_edited">ბოლოს რედაქტირებული (როგორც YouTube-ზე)</string>
   <string name="player_pause_when_seek">პაუზა გადახვევისას</string>
   <string name="playlists_style">ფლეილისტების განყოფილების სტილი</string>
@@ -941,6 +941,11 @@
   <string name="playlist_order_published_date_newer_first">გამოქვეყნების თარიღი (ჯერ უფრო ახლები)</string>
   <string name="playlist_order_published_date_older_first">გამოქვეყნების თარიღი (ჯერ უფრო ძველები)</string>
   <string name="playlist_order_popularity">პოპულარობის მიხედვით</string>
+  <string name="playlist_order_source">ფლეილისტის შიგთავსის რიგი</string>
+  <string name="playlist_order_source_youtube">YouTube-ზე შენახული რიგი</string>
+  <string name="playlist_order_source_youtube_desc">სხვა YouTube აპში შეტანილი ცვლილებები ინახება</string>
+  <string name="playlist_order_source_local">ლოკალური რიგი</string>
+  <string name="playlist_order_source_local_desc">ფლეილისტის დახარისხებით არჩეული რიგი ხელახლა იგზავნება YouTube-ზე, მაშინაც კი, თუ სხვა აპმა შეცვალა</string>
   <string name="cant_do_this_for_foreign_playlist">სხვისი ფლეილისტისთვის ამის გაკეთება შეუძლებელია</string>
   <string name="owned_playlist_warning">შეცდომა. ეს მოქმედება ვრცელდება მხოლოდ საკუთარ ფლეილისტებზე.</string>
   <string name="content_block_alt_server">ალტერნატიული სერვერის გამოყენება</string>

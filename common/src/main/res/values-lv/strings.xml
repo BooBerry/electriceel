@@ -147,7 +147,7 @@
     <string name="sorting_alphabetically">Alfabētiski</string>
     <string name="sorting_most_relevant">Visatbilstošākie</string>
     <string name="add_to_playlist_sorting">Pievienošanas atskaņošanas sarakstam šķirošana</string>
-    <string name="playlists_section_sorting">Atskaņošanas sarakstu sadaļas šķirošana</string>
+    <string name="playlists_section_sorting">Atskaņošanas sarakstu secība</string>
     <string name="sorting_last_edited">Pēdējie rediģētie (kā YouTube)</string>
     <string name="playback_queue_category_title">Atskaņošanas rinda</string>
     <string name="not_supported_by_device">Ierīce neatbalsta šo funkciju</string>
@@ -944,6 +944,11 @@
     <string name="playlist_order_published_date_newer_first">Publicēšanas datums (jaunākie vispirms)</string>
     <string name="playlist_order_published_date_older_first">Publicēšanas datums (vecākie vispirms)</string>
     <string name="playlist_order_popularity">Popularitāte</string>
+    <string name="playlist_order_source">Atskaņošanas saraksta satura secība</string>
+    <string name="playlist_order_source_youtube">YouTube saglabātā secība</string>
+    <string name="playlist_order_source_youtube_desc">Citā YouTube lietotnē veiktās izmaiņas tiek saglabātas</string>
+    <string name="playlist_order_source_local">Lokāla secība</string>
+    <string name="playlist_order_source_local_desc">Ar “Kārtot atskaņošanas sarakstu” izvēlētā secība tiek vēlreiz nosūtīta uz YouTube, arī pēc tam, kad cita lietotne to mainījusi</string>
     <string name="cant_do_this_for_foreign_playlist">To nevar izdarīt ar svešu atskaņošanas sarakstu</string>
     <string name="owned_playlist_warning">Kļūda: šo darbību var piemērot tikai savām atskaņošanas sarakstiem</string>
     <string name="content_block_alt_server">Izmantot alternatīvo serveri</string>

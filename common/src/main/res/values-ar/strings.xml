@@ -157,7 +157,7 @@
   <string name="sorting_alphabetically">أبجديًا</string>
   <string name="sorting_most_relevant">الأكثر صلة</string>
   <string name="add_to_playlist_sorting">فرز إضافة/إزالة من قائمة التشغيل</string>
-  <string name="playlists_section_sorting">فرز قسم قوائم التشغيل</string>
+  <string name="playlists_section_sorting">ترتيب قوائم التشغيل</string>
   <string name="sorting_last_edited">آخر تعديل (كما في YouTube)</string>
   <string name="player_pause_when_seek">إيقاف أثناء التنقل في الفيديو</string>
   <string name="playlists_style">نمط قسم قوائم التشغيل</string>
@@ -918,6 +918,11 @@
   <string name="playlist_order_published_date_newer_first">تاريخ النشر (الأحدث أولًا)</string>
   <string name="playlist_order_published_date_older_first">تاريخ النشر (الأقدم أولًا)</string>
   <string name="playlist_order_popularity">شعبية</string>
+  <string name="playlist_order_source">ترتيب محتويات قائمة التشغيل</string>
+  <string name="playlist_order_source_youtube">الترتيب المحفوظ في YouTube</string>
+  <string name="playlist_order_source_youtube_desc">تُحفظ التغييرات التي تُجرى في تطبيق YouTube آخر</string>
+  <string name="playlist_order_source_local">ترتيب محلي</string>
+  <string name="playlist_order_source_local_desc">يُرسل الترتيب المختار من فرز قائمة التشغيل إلى YouTube مرة أخرى، حتى بعد تغييره في تطبيق آخر</string>
   <string name="cant_do_this_for_foreign_playlist">لا يمكن القيام بذلك لقائمة تشغيل خاصة بشخص آخر</string>
   <string name="owned_playlist_warning">خطأ: لا يمكن تطبيق هذا الإجراء إلا على قوائم التشغيل المملوكة</string>
   <string name="content_block_alt_server">استخدام خادم بديل</string>

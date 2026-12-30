@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">字母顺序</string>
   <string name="sorting_most_relevant">最相关</string>
   <string name="add_to_playlist_sorting">添加至播放列表或从中移除的排序</string>
-  <string name="playlists_section_sorting">播放列表分区排序</string>
+  <string name="playlists_section_sorting">播放列表顺序</string>
   <string name="sorting_last_edited">最近编辑（与 YouTube 相同）</string>
   <string name="player_pause_when_seek">快进时暂停</string>
   <string name="playlists_style">播放列表分区样式</string>
@@ -914,6 +914,11 @@
   <string name="playlist_order_published_date_newer_first">发布日期（新近先显示）</string>
   <string name="playlist_order_published_date_older_first">发布日期（久远先显示）</string>
   <string name="playlist_order_popularity">人气</string>
+  <string name="playlist_order_source">播放列表内容顺序</string>
+  <string name="playlist_order_source_youtube">YouTube 保存的顺序</string>
+  <string name="playlist_order_source_youtube_desc">保留在其他 YouTube 应用中所做的更改</string>
+  <string name="playlist_order_source_local">本地顺序</string>
+  <string name="playlist_order_source_local_desc">将“播放列表排序”中选择的顺序再次发送给 YouTube，即使其他应用已更改它</string>
   <string name="cant_do_this_for_foreign_playlist">无法对国外播放列表执行此操作</string>
   <string name="owned_playlist_warning">错误：此操作仅适用于已拥有的播放列表</string>
   <string name="content_block_alt_server">使用备用服务器</string>

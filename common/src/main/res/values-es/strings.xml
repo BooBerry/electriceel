@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Alfabéticamente</string>
   <string name="sorting_most_relevant">Más relevantes</string>
   <string name="add_to_playlist_sorting">Orden de Añadir/eliminar de la lista de reproducción</string>
-  <string name="playlists_section_sorting">Orden de la sección listas de reproducción</string>
+  <string name="playlists_section_sorting">Orden de las listas de reproducción</string>
   <string name="sorting_last_edited">Última edición (como en YouTube)</string>
   <string name="player_pause_when_seek">Pausar al buscar</string>
   <string name="playlists_style">Estilo listas de reproducción</string>
@@ -896,6 +896,11 @@
   <string name="playlist_order_published_date_newer_first">Fecha de publicación (más nuevos primero)</string>
   <string name="playlist_order_published_date_older_first">Fecha de publicación (más viejos primero)</string>
   <string name="playlist_order_popularity">Popularidad</string>
+  <string name="playlist_order_source">Orden del contenido de las listas de reproducción</string>
+  <string name="playlist_order_source_youtube">Orden guardado en YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Se mantienen los cambios hechos en otra aplicación de YouTube</string>
+  <string name="playlist_order_source_local">Orden local</string>
+  <string name="playlist_order_source_local_desc">El orden elegido con Orden lista se envía de nuevo a YouTube, incluso después de que otra aplicación lo cambie</string>
   <string name="cant_do_this_for_foreign_playlist">No puede hacerse para una lista de reproducción extranjera</string>
   <string name="owned_playlist_warning">Error. Esta acción solo se puede aplicar a listas propias</string>
   <string name="content_block_alt_server">Usar servidor alternativo</string>

@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 
 import java.util.Map;
@@ -15,12 +16,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.reactivex.Observable;
 
 /**
- * Sends YouTube the order picked for a playlist in the Playlist order menu (see AppDialogUtil.showPlaylistOrderDialog) again:
+ * With the local order of each playlist (see MainUIData#PLAYLIST_ORDER_LOCAL, in Settings - Sort options - Order of playlist contents),
+ * sends YouTube the order picked for a playlist in the Playlist order menu (see AppDialogUtil.showPlaylistOrderDialog) again:
  * before the playlist is read, and after a video is added to it in the app. YouTube doesn't keep it: a Watch later set to newest
  * added first on 2026-11-22 was back to oldest added first by 2026-12-07, with the videos added since at the bottom.<br/>
  * The order is a sort that YouTube applies whenever the playlist is read, so sending it again puts every video in place, also the
  * ones added while it was lost.<br/>
- * At most once per {@link #RESEND_PERIOD_MS} for each account and playlist, so reopening or refreshing a playlist costs nothing.
+ * At most once per {@link #RESEND_PERIOD_MS} for each account and playlist, so reopening or refreshing a playlist costs nothing.<br/>
+ * It also undoes a change made in another app, which YouTube's saved order (MainUIData#PLAYLIST_ORDER_YOUTUBE) keeps: nothing is sent
+ * again then (#290).
  */
 public final class PlaylistOrderKeeper {
     private static final String TAG = PlaylistOrderKeeper.class.getSimpleName();
@@ -81,6 +85,10 @@ public final class PlaylistOrderKeeper {
     private static Observable<Void> sendIfDue(@Nullable Context context, @Nullable String playlistId) {
         // No context before the app is initialized (GlobalPreferences)
         if (context == null || playlistId == null) {
+            return null;
+        }
+
+        if (MainUIData.instance(context).getPlaylistOrderSource() != MainUIData.PLAYLIST_ORDER_LOCAL) {
             return null;
         }
 

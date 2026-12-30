@@ -148,7 +148,7 @@
   <string name="sorting_alphabetically">Po abecedi</string>
   <string name="sorting_most_relevant">Najustreznejši</string>
   <string name="add_to_playlist_sorting">Razvrščanje v »Dodaj na seznam predvajanja«</string>
-  <string name="playlists_section_sorting">Sortiranje seznamov predvajanja</string>
+  <string name="playlists_section_sorting">Vrstni red seznamov predvajanja</string>
   <string name="sorting_last_edited">Nazadnje urejeno (kot na YouTubu)</string>
   <string name="player_pause_when_seek">Pavziraj med previjanjem</string>
   <string name="playlists_style">Stil seznama predvajanja</string>
@@ -531,6 +531,11 @@
   <string name="playlist_order_published_date_newer_first">Datum objave (najnovejši)</string>
   <string name="playlist_order_published_date_older_first">Datum objave (najstarejši)</string>
   <string name="playlist_order_popularity">Najbolj priljubljeni</string>
+  <string name="playlist_order_source">Vrstni red vsebine seznama predvajanja</string>
+  <string name="playlist_order_source_youtube">Vrstni red, shranjen v YouTubu</string>
+  <string name="playlist_order_source_youtube_desc">Spremembe, narejene v drugi aplikaciji YouTube, ostanejo</string>
+  <string name="playlist_order_source_local">Lokalni vrstni red</string>
+  <string name="playlist_order_source_local_desc">Vrstni red, izbran z Razvrsti, se znova pošlje v YouTube, tudi ko ga je spremenila druga aplikacija</string>
   <string name="playlist_order">Razvrsti</string>
   <string name="proxy_credentials_invalid">Napačno uporabniško ime ali geslo</string>
   <string name="card_text_scroll_factor">Hitrost pomikanja besedila na karticah</string>

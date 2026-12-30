@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Abecedne</string>
     <string name="sorting_most_relevant">Najrelevantnejšie</string>
     <string name="add_to_playlist_sorting">Zoradenie v „Uložiť do zoznamu“</string>
-    <string name="playlists_section_sorting">Zoradenie sekcie Knižnica</string>
+    <string name="playlists_section_sorting">Poradie playlistov</string>
     <string name="sorting_last_edited">Naposledy upravené (ako na YouTube)</string>
     <string name="player_pause_when_seek">Pozastaviť video pri preskakovaní</string>
     <string name="playlists_style">Štýl sekcie Knižnica</string>
@@ -951,6 +951,11 @@
     <string name="playlist_order_published_date_newer_first">Dátum publikácie (novšie prvé)</string>
     <string name="playlist_order_published_date_older_first">Dátum publikácie (staršie prvé)</string>
     <string name="playlist_order_popularity">Popularita</string>
+    <string name="playlist_order_source">Poradie obsahu playlistu</string>
+    <string name="playlist_order_source_youtube">Poradie uložené na YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Zmeny urobené v inej aplikácii YouTube zostanú</string>
+    <string name="playlist_order_source_local">Miestne poradie</string>
+    <string name="playlist_order_source_local_desc">Poradie zvolené cez Zoradiť playlist sa znova odošle na YouTube, aj keď ho iná aplikácia zmenila</string>
     <string name="cant_do_this_for_foreign_playlist">Nemožno spraviť pre cudzí playlist</string>
     <string name="owned_playlist_warning">Chyba: Táto akcia je dostupná iba pre vlastné playlisty</string>
     <string name="content_block_alt_server">Použiť alternatívny server</string>
