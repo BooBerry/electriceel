@@ -221,8 +221,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
             if (control != null) {
                 mLastControl = new WeakReference<>(control);
-                Object actionId = control.getTag(R.id.modern_action_id);
-                sLastControlId = onProgress ? PROGRESS_ID : actionId instanceof Integer ? (int) actionId : NO_ID;
+                sLastControlId = getControlId(control);
             }
         }
 
@@ -377,7 +376,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     private View getLastControl() {
         View last = mLastControl != null ? mLastControl.get() : null;
 
-        if (isShownControl(last)) {
+        // FIX (fork): not once it's another action's: a button added to the row (e.g. audio only) moves the ones after it a view on
+        if (isShownControl(last) && getControlId(last) == sLastControlId) {
             return last;
         }
 
@@ -388,6 +388,15 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         View found = sLastControlId == PROGRESS_ID ? getView().findViewById(R.id.playback_progress) : findAction(getView(), sLastControlId);
 
         return isShownControl(found) ? found : null;
+    }
+
+    /**
+     * As sLastControlId has it: the progress bar's, the action a button has now, NO_ID for none
+     */
+    private static int getControlId(View control) {
+        Object actionId = control.getTag(R.id.modern_action_id);
+
+        return control.getId() == R.id.playback_progress ? PROGRESS_ID : actionId instanceof Integer ? (int) actionId : NO_ID;
     }
 
     /**

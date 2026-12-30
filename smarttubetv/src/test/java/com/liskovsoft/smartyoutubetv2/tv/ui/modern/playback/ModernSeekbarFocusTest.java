@@ -178,6 +178,23 @@ public class ModernSeekbarFocusTest {
     }
 
     /**
+     * A button added before it (e.g. audio only): the row binds its views by position, so its view is another action's now
+     */
+    @Test
+    public void lastFocused_itsViewIsAnotherActionsNow() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        mSubtitlesItem.setTag(R.id.modern_action_id, SUBTITLES_ID + 1);
+        FrameLayout moved = item(mRoot.getContext());
+        mRoot.addView(moved);
+
+        show();
+
+        assertTrue(moved.getChildAt(0).isFocused());
+    }
+
+    /**
      * The player closed and opened again (a new fragment): still the button
      */
     @Test
