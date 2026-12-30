@@ -381,6 +381,8 @@
   <string name="msg_drops_at_minimum">A(z) %1$s %2$s sebességnél képkockákat ejt ki ezen az eszközön. A(z) %3$s akadásmentesen menne, de a minimális felbontás (%4$s) alatt van: csökkentse a lejátszó videóbeállításaiban, vagy csökkentse a sebességet.</string>
   <string name="msg_drops_at_pick">A választott minőség képkockákat dob el ezen az eszközön (%s): helyette alacsonyabb játszódik le. Válassza ki újra a megtartásához.</string>
   <string name="msg_server_unreachable">A videó szervere nem érhető el: %s. Maga a YouTube válaszol, így talán a hálózata, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
+  <string name="msg_video_servers_blocked">A YouTube egyik videószervere sem érhető el erről a hálózatról: %s. Maga a YouTube válaszol, így a googlevideo.com címet valószínűleg a hálózata, a szolgáltatója, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
+  <string name="msg_video_server_fails">A videó szervere jelenleg nem működik: %s. Újrapróbálkozás…</string>
   <string name="msg_attestation_wall">Próbálja újra később a videót: a YouTube ellenőrzi, nem robot-e.</string>
   <string name="open_playlist">Videólista megnyitása</string>
   <string name="search_in_playlist">Keresés a videólistában</string>

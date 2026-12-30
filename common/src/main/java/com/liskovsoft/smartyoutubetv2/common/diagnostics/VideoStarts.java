@@ -18,6 +18,7 @@ import com.google.android.exoplayer2.StartPlaybackCheck;
 import com.google.android.exoplayer2.mediacodec.CodecInitTimes;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -344,6 +345,21 @@ public final class VideoStarts {
      * start: buffered 0.00 s" for 5.8 s with 110 s of video in, most likely for them, and no row said so.
      */
     static final String STAGE_SUBTITLES_LOADING = "subtitles loading";
+    /**
+     * Each subtitle file's load, from its request till it came or was cancelled, e.g. "12 KB (www.youtube.com)", "still loading",
+     * "cancelled, 0 KB (www.youtube.com)"; one that failed is a load error's row (see LoadErrors). RR8299Q4: four starts waited 4.8-6.4 s
+     * with their picture up for the subtitles, and nothing told how that request ended, nor whether another was made.
+     */
+    static final String STAGE_SUBTITLE_FILE = "subtitle file";
+    /**
+     * A manifest's load, with how long it waited for its bytes and how long it took to parse, e.g. "4812 KB, read 9.1 s, parsed 3.2 s
+     * (manifest.googlevideo.com)" (TSXEVZD3, see LoadsInFlight#describe)
+     */
+    static final String STAGE_MANIFEST = "manifest";
+    /**
+     * Of a start, rows of each of the two: a live stream's playlists are loaded again and again
+     */
+    static final int MAX_FILE_LOADS = 6;
     /**
      * While a start waits after its first frame, the player's check is looked at this often (see #pollStartCheck)
      */
@@ -904,6 +920,12 @@ public final class VideoStarts {
         long subtitlesFirstSeenMs = -1;
         long subtitlesLastSeenMs = -1;
         /**
+         * When the subtitle file being loaded was asked for (see STAGE_SUBTITLE_FILE), -1 for none
+         */
+        long subtitleLoadMs = -1;
+        int subtitleLoads;
+        int manifestLoads;
+        /**
          * Of its first frame (see FirstFrame)
          */
         long positionMs = -1;
@@ -1081,7 +1103,17 @@ public final class VideoStarts {
         }
 
         SabrStream.setBackoffListener(ServerBackoffs::onBackoff);
-        DefaultSabrChunkSource.setLiveHeadWaitListener(LiveHeadWaits::onWait);
+        DefaultSabrChunkSource.setLiveHeadWaitListener(new DefaultSabrChunkSource.LiveHeadWaitListener() {
+            @Override
+            public void onLiveHeadWait(int trackType, long waitMs) {
+                LiveHeadWaits.onWait(trackType, waitMs);
+            }
+
+            @Override
+            public void onLiveHead(long positionMs) {
+                LiveHeadWaits.onHead(positionMs);
+            }
+        });
         // Whether each track was told its end, with a stall while the loading is held
         DefaultSabrChunkSource.setTrackEndListener(TrackEnds::onTrackEnd);
         SabrStream.setProtectionStatusListener(ProtectionStatuses::onStatus);
@@ -2030,6 +2062,66 @@ public final class VideoStarts {
     }
 
     /**
+     * A subtitle file is asked for, in the clock's time (see STAGE_SUBTITLE_FILE)
+     */
+    public static void onSubtitleLoadStarted(long startMs) {
+        Timer timer = getTimer();
+
+        if (timer != null && timer.prepareMs >= 0 && startMs >= timer.prepareMs) {
+            timer.subtitleLoadMs = startMs;
+        }
+    }
+
+    /**
+     * It ended: came, cancelled, or failed (told by LoadErrors)
+     *
+     * @param host its server's, null when not known
+     */
+    public static void onSubtitleLoadEnded(long startMs, long endMs, long bytes, @Nullable String host, boolean isCancelled,
+                                           boolean isFailed) {
+        Timer timer = getTimer();
+
+        if (timer == null || timer.prepareMs < 0 || startMs < timer.prepareMs) {
+            return;
+        }
+
+        timer.subtitleLoadMs = -1;
+
+        if (!isFailed && timer.subtitleLoads++ < MAX_FILE_LOADS) {
+            String detail = (isCancelled ? "cancelled, " : "") + formatBytes(bytes);
+            addToBuffering(timer, STAGE_SUBTITLE_FILE, withHost(detail, host), startMs, endMs);
+        }
+    }
+
+    /**
+     * A manifest came and was parsed, in the clock's time (see STAGE_MANIFEST)
+     *
+     * @param host its server's, null when not known
+     */
+    public static void onManifestLoaded(long startMs, long endMs, long bytes, @Nullable String host) {
+        // Taken whatever the start: the next one's isn't told with it
+        long readMs = LoadsInFlight.takeManifestReadMs(bytes);
+        Timer timer = getTimer();
+
+        if (timer == null || timer.prepareMs < 0 || startMs < timer.prepareMs || timer.manifestLoads++ >= MAX_FILE_LOADS) {
+            return;
+        }
+
+        String detail = formatBytes(bytes);
+
+        if (readMs >= 0) {
+            detail += String.format(Locale.US, ", read %.1f s, parsed %.1f s", readMs / 1_000f,
+                    Math.max(0, endMs - startMs - readMs) / 1_000f);
+        }
+
+        addToBuffering(timer, STAGE_MANIFEST, withHost(detail, host), startMs, endMs);
+    }
+
+    private static String withHost(String detail, @Nullable String host) {
+        return host != null ? RetrofitHelper.withHost(detail, host) : detail;
+    }
+
+    /**
      * A media segment's load after the first one of its track (see MORE_CHUNK_STAGES)
      *
      * @param track of the segment, in MORE_CHUNK_STAGES
@@ -2070,6 +2162,14 @@ public final class VideoStarts {
     public static boolean isOneTrackStuck() {
         return isTrackStuck(true) && sIsChunkDone[chunkOf(false, false, true)]
                 || isTrackStuck(false) && sIsChunkDone[chunkOf(false, true, false)];
+    }
+
+    /**
+     * Of one track stuck while the other's first segment came (see #isOneTrackStuck): whether it's the video, null for none
+     */
+    @Nullable
+    public static Boolean isVideoStuck() {
+        return !isOneTrackStuck() ? null : isTrackStuck(true) && sIsChunkDone[chunkOf(false, false, true)];
     }
 
     /**
@@ -3248,8 +3348,10 @@ public final class VideoStarts {
 
             long groupEndMs = isOpen ? endMs : group.endMs;
             // Not played, it hadn't ended
-            String detail = isOpen && !isReady ? (group.detail != null ? group.detail + ", " + DETAIL_GOING : DETAIL_GOING)
-                    : group.detail;
+            // Of the player's screen still being made, what held the main thread so far: TSXEVZD3's wasn't there after 61 s, and nothing
+            // told why
+            String groupDetail = isOpen && STAGE_PLAYER_SCREEN.equals(group.name) ? MainThreadHolds.getScreenHold() : group.detail;
+            String detail = isOpen && !isReady ? (groupDetail != null ? groupDetail + ", " + DETAIL_GOING : DETAIL_GOING) : groupDetail;
             stages.add(new VideoStart.Stage(group.name, detail, 0, group.startMs - timer.t0, groupEndMs - timer.t0));
             List<VideoStart.Stage> children = new ArrayList<>(group.children);
 
@@ -3415,6 +3517,10 @@ public final class VideoStarts {
                 result.add(new VideoStart.Stage(INIT_AGAIN_STAGES[chunk], detail, 1, timer.initAgainStartMs[chunk],
                         Math.min(timer.initAgainEndMs[chunk], endMs)));
             }
+        }
+
+        if (timer.subtitleLoadMs >= 0) {
+            result.add(new VideoStart.Stage(STAGE_SUBTITLE_FILE, DETAIL_LOADING, 1, timer.subtitleLoadMs, endMs));
         }
 
         if (timer.modeSwitchMs >= 0) {

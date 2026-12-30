@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s bei %2$s verliert auf diesem Gerät Bilder. %3$s würde flüssig laufen, liegt aber unter der Mindestauflösung (%4$s): Senken Sie sie in den Videoeinstellungen des Players oder senken Sie die Geschwindigkeit.</string>
     <string name="msg_drops_at_pick">Die gewählte Qualität verliert auf diesem Gerät Bilder (%s): Stattdessen wird eine niedrigere abgespielt. Wählen Sie sie erneut, um sie beizubehalten.</string>
     <string name="msg_server_unreachable">Der Videoserver ist nicht erreichbar: %s. YouTube selbst antwortet, also blockiert ihn vielleicht Ihr Netzwerk, ein Proxy oder ein VPN. Neuer Versuch…</string>
+    <string name="msg_video_servers_blocked">Keiner der Videoserver von YouTube ist aus diesem Netzwerk erreichbar: %s. YouTube selbst antwortet, also blockiert höchstwahrscheinlich Ihr Netzwerk, Ihr Anbieter, ein Proxy oder ein VPN googlevideo.com. Neuer Versuch…</string>
+    <string name="msg_video_server_fails">Der Videoserver funktioniert gerade nicht: %s. Neuer Versuch…</string>
     <string name="msg_attestation_wall">Später erneut versuchen: YouTube prüft, dass Sie kein Bot sind.</string>
     <string name="video_preset_disabled">Keine Voreinstellung</string>
     <string name="video_preset_enabled">Format des nächsten Videos wird gemäß der Video-Voreinstellung festgelegt</string>

@@ -401,6 +401,8 @@
     <string name="msg_drops_at_minimum">%1$s pada %2$s menggugurkan bingkai pada peranti ini. %3$s akan dimainkan dengan lancar, tetapi ia di bawah resolusi minimum (%4$s): rendahkannya dalam tetapan video pemain, atau rendahkan kelajuan.</string>
     <string name="msg_drops_at_pick">Kualiti yang dipilih menggugurkan bingkai pada peranti ini (%s): kualiti yang lebih rendah dimainkan sebaliknya. Pilihnya sekali lagi untuk mengekalkannya.</string>
     <string name="msg_server_unreachable">Pelayan video tidak dapat dicapai: %s. YouTube sendiri menjawab, jadi rangkaian anda, proksi atau VPN mungkin menyekatnya. Mencuba lagi…</string>
+    <string name="msg_video_servers_blocked">Tiada satu pun pelayan video YouTube dapat dicapai dari rangkaian ini: %s. YouTube sendiri menjawab, jadi kemungkinan besar rangkaian anda, pembekalnya, proksi atau VPN menyekat googlevideo.com. Mencuba lagi…</string>
+    <string name="msg_video_server_fails">Pelayan video tidak berfungsi buat masa ini: %s. Mencuba lagi…</string>
     <string name="msg_attestation_wall">Cuba video ini lagi kemudian: YouTube menyemak bahawa anda bukan bot.</string>
     <string name="video_preset_disabled">Tanpa pratetap</string>
     <string name="video_preset_enabled">Format video seterusnya akan ditetapkan mengikut pratetap</string>

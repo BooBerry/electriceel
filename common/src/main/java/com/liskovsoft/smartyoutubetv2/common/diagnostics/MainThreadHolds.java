@@ -82,7 +82,7 @@ public final class MainThreadHolds {
      * first video, and nothing told what held it
      */
     @VisibleForTesting
-    static final long SCREEN_WATCH_MS = 60_000;
+    static final long SCREEN_WATCH_MS = VideoStarts.MAX_RECORDED_MS + 15_000; // a start given up with the screen still being made has it
     private static final Runnable sStopScreen = MainThreadHolds::stopScreen;
     private static boolean sIsScreenWatching;
     private static long sScreenLongestMs;
@@ -92,6 +92,11 @@ public final class MainThreadHolds {
     private static long sScreenFromMs = -1;
     @Nullable
     private static String sScreenLongest;
+    /**
+     * Where the main thread was in it (see MainThreadSampler), null for not sampled
+     */
+    @Nullable
+    private static String sScreenLongestAt;
     /**
      * From the player's engine up to the formats reaching it (see #onFormatsWaiting): every message counts, held long or not. ZDE2XT95's
      * cached opens had their formats 185-245 ms after the click, 54-121 ms after the screen was up, and BPK85E69's 91-112 ms, with nothing
@@ -425,6 +430,7 @@ public final class MainThreadHolds {
     public static void onScreenOpening() {
         sScreenLongestMs = 0;
         sScreenLongest = null;
+        sScreenLongestAt = null;
         sScreenFromMs = sClock.now();
 
         try {
@@ -454,24 +460,38 @@ public final class MainThreadHolds {
 
     /**
      * The player screen opened: the longest message while it did, e.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null:
-     * 159". The one going on now counts (the screen is told from inside it). Null under MIN_HOLD_MS, or when not watched.
+     * 159". The one going on now counts (the screen is told from inside it). One of MainThreadSampler#LONG_HOLD_MS or more says where the
+     * main thread was in it, too. Null under MIN_HOLD_MS, or when not watched.
      */
     @Nullable
     public static String takeScreenHold() {
+        String hold = getScreenHold();
+        stopScreen();
+
+        return hold;
+    }
+
+    /**
+     * As #takeScreenHold, of a screen still being made: the watch goes on
+     */
+    @Nullable
+    public static String getScreenHold() {
         if (!sIsScreenWatching) {
             return null;
         }
 
         long goingMs = sDispatchMs >= 0 && sDispatchMs >= sScreenFromMs ? sClock.now() - sDispatchMs : 0;
         long heldMs = Math.max(sScreenLongestMs, goingMs);
-        String heldBy = heldMs == sScreenLongestMs ? sScreenLongest : sDispatching;
-        stopScreen();
+        boolean isEnded = heldMs == sScreenLongestMs;
 
         if (heldMs < MIN_HOLD_MS) {
             return null;
         }
 
-        return String.format(java.util.Locale.US, "held %.1f s by %s", heldMs / 1_000f, shorten(heldBy));
+        String heldAt = heldMs < MainThreadSampler.LONG_HOLD_MS ? null : isEnded ? sScreenLongestAt : MainThreadSampler.getSampled();
+
+        return String.format(java.util.Locale.US, "held %.1f s by %s%s", heldMs / 1_000f, shorten(isEnded ? sScreenLongest : sDispatching),
+                heldAt != null ? ", in " + heldAt : "");
     }
 
     /**
@@ -625,6 +645,7 @@ public final class MainThreadHolds {
         sIsScreenWatching = false;
         sScreenLongestMs = 0;
         sScreenLongest = null;
+        sScreenLongestAt = null;
 
         if (sHandler != null) {
             sHandler.removeCallbacks(sStopScreen);
@@ -704,6 +725,7 @@ public final class MainThreadHolds {
             if (sIsScreenWatching && sDispatchMs >= sScreenFromMs && heldMs > sScreenLongestMs) {
                 sScreenLongestMs = heldMs;
                 sScreenLongest = sDispatching;
+                sScreenLongestAt = heldAt;
             }
 
             if (isFormatsMessage) {
@@ -789,7 +811,7 @@ public final class MainThreadHolds {
         failure.detail("mainThreadHoldAgoMs", isGoing ? 0 : sLongestAtMs >= 0 ? sClock.now() - sLongestAtMs : null);
         failure.detail("mainThreadHoldUi", isGoing ? describeUi() : sLongestUi);
         // Where the main thread was in it, the app's frames (see MainThreadSampler): its message names a lambda's class, not its code
-        failure.detail("mainThreadHeldAt", isGoing ? null : sLongestAt);
+        failure.detail("mainThreadHeldAt", isGoing ? MainThreadSampler.getSampled() : sLongestAt);
         // A Choreographer frame's: what the frame did, e.g. "input 0 ms, animation 12 ms, layout 1412 ms, draw 230 ms, sync 4 ms"
         String frame = describeHoldFrame(heldBy, isGoing ? sClock.now() : sLongestAtMs);
 

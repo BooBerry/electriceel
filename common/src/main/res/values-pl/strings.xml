@@ -401,6 +401,8 @@
   <string name="msg_drops_at_minimum">%1$s przy %2$s gubi klatki na tym urządzeniu. %3$s odtwarzałby się płynnie, ale jest poniżej minimalnej rozdzielczości (%4$s): obniż ją w ustawieniach wideo odtwarzacza albo zmniejsz prędkość.</string>
   <string name="msg_drops_at_pick">Wybrana jakość gubi klatki na tym urządzeniu (%s): zamiast niej odtwarzana jest niższa. Wybierz ją ponownie, aby ją zachować.</string>
   <string name="msg_server_unreachable">Serwer filmu jest nieosiągalny: %s. Sam YouTube odpowiada, więc może go blokować Twoja sieć, serwer proxy lub VPN. Ponowna próba…</string>
+  <string name="msg_video_servers_blocked">Żaden z serwerów wideo YouTube nie jest osiągalny z tej sieci: %s. Sam YouTube odpowiada, więc googlevideo.com najpewniej blokuje Twoja sieć, jej dostawca, serwer proxy lub VPN. Ponowna próba…</string>
+  <string name="msg_video_server_fails">Serwer filmu w tej chwili nie działa: %s. Ponowna próba…</string>
   <string name="msg_attestation_wall">Spróbuj ponownie później: YouTube sprawdza, czy nie jesteś botem.</string>
   <string name="video_preset_disabled">Bez ustawień wstępnych</string>
   <string name="video_preset_enabled">Format następnego wideo zostanie ustawiony zgodnie z ustawieniami wstępnymi</string>

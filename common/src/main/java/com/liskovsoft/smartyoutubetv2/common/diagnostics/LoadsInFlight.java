@@ -16,7 +16,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +45,10 @@ public final class LoadsInFlight {
     @VisibleForTesting
     static final long READ_RATE_MIN_MS = 2_000;
     private static final List<Load> sLoads = new ArrayList<>();
+    /**
+     * The manifests read lately, the oldest first (see #takeManifestReadMs)
+     */
+    private static final ArrayDeque<Load> sEndedManifests = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -56,6 +62,10 @@ public final class LoadsInFlight {
         volatile long openedMs = -1;
         volatile long bytes;
         volatile long lastByteMs = -1;
+        /**
+         * How long its reads waited for bytes: the rest since its headers came is what's done with them, a manifest's parsing
+         */
+        volatile long readMs;
 
         Load(long startMs, @Nullable String load) {
             this.startMs = startMs;
@@ -76,7 +86,9 @@ public final class LoadsInFlight {
     /**
      * For a stall (see FormatAttempts#addStallDetails): each request loaded now, oldest first, as {load (e.g. "video chunk"), ms (since it
      * was made), openedMs (when its answer's headers came, after it was made; null till they do), bytes (read of its body), byteAgoMs
-     * (since the last of them came; null for none)}. Null for none.
+     * (since the last of them came; null for none)}, and a manifest's readMs, how long its reads waited for bytes: the rest since its
+     * headers came is its parsing (TSXEVZD3 #28-#46: playlists of 4.6-5.0 MB, 10-13 s each on a slow box, and nothing told whether the
+     * line or the box took them). Null for none.
      */
     @Nullable
     public static synchronized JSONArray describe() {
@@ -94,6 +106,11 @@ public final class LoadsInFlight {
                 item.put("openedMs", openedMs >= 0 ? Math.max(0, openedMs - load.startMs) : JSONObject.NULL);
                 item.put("bytes", load.bytes);
                 item.put("byteAgoMs", lastByteMs >= 0 ? Math.max(0, now - lastByteMs) : JSONObject.NULL);
+
+                if (Connections.LOAD_MANIFEST.equals(load.load)) {
+                    item.put("readMs", load.readMs);
+                }
+
                 result.put(item);
             }
         } catch (JSONException e) {
@@ -204,9 +221,36 @@ public final class LoadsInFlight {
         return 0;
     }
 
+    private static synchronized void keepManifest(Load load) {
+        sEndedManifests.addLast(load);
+
+        if (sEndedManifests.size() > MAX_KEPT) {
+            sEndedManifests.removeFirst();
+        }
+    }
+
+    /**
+     * Of the manifest whose load ended at the time (see Loader, which tells it with its first request's start): how long it waited for its
+     * headers and its bytes, the rest being its parsing. Taken once; -1 when it isn't known. Two may load at once, the video's and the
+     * audio's: told by their bytes.
+     */
+    static synchronized long takeManifestReadMs(long bytes) {
+        for (Iterator<Load> loads = sEndedManifests.descendingIterator(); loads.hasNext(); ) {
+            Load load = loads.next();
+
+            if (load.bytes == bytes) {
+                loads.remove();
+                return load.openedMs - load.startMs + load.readMs;
+            }
+        }
+
+        return -1;
+    }
+
     @VisibleForTesting
     static synchronized void reset() {
         sLoads.clear();
+        sEndedManifests.clear();
     }
 
     private static synchronized void add(Load load) {
@@ -266,12 +310,18 @@ public final class LoadsInFlight {
 
         @Override
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
-            int read = mDataSource.read(buffer, offset, readLength);
             Load load = mLoad;
+            long startMs = load != null ? sClock.now() : -1;
+            int read = mDataSource.read(buffer, offset, readLength);
 
-            if (load != null && read > 0) {
-                load.bytes += read;
-                load.lastByteMs = sClock.now();
+            if (load != null) {
+                long nowMs = sClock.now();
+                load.readMs += nowMs - startMs;
+
+                if (read > 0) {
+                    load.bytes += read;
+                    load.lastByteMs = nowMs;
+                }
             }
 
             return read;
@@ -303,6 +353,10 @@ public final class LoadsInFlight {
 
             if (load != null) {
                 remove(load);
+
+                if (Connections.LOAD_MANIFEST.equals(load.load) && load.openedMs >= 0) {
+                    keepManifest(load);
+                }
             }
         }
 

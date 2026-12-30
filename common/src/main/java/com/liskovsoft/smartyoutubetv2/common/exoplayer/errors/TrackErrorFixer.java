@@ -62,7 +62,7 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
          * A segment of a track failed with the HTTP code
          *
          * @param track audio, video, text (subtitles) or other (see #trackOf)
-         * @param host the server's domain (see PlayerFailure#describeHost), null when not known
+         * @param host a media server's name, another server's domain (see #describeServer), null when not known
          * @param failed the format of the track in use, when it's audio or video
          * @param uri the failed request's, null when not known: of a subtitle file, its languages (see SubtitleLoads#describe)
          * @param switched another codec is selected instead
@@ -418,8 +418,22 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
             return;
         }
 
-        mOnHttpError.onHttpError(ex.responseCode, track, PlayerFailure.describeHost(ex.dataSpec.uri.getHost()),
+        mOnHttpError.onHttpError(ex.responseCode, track, describeServer(ex),
                 failed != null ? failed.format : null, ex.dataSpec.uri, switched);
+    }
+
+    /**
+     * The server that answered, after any redirect: a media server by its name, as the loads' own errors tell it (see LoadErrors),
+     * another by its domain only. 1PN0ZWJH #3-#5, CYF8RXR1 #3, #4: "googlevideo.com" didn't tell the redirector's own refusal from a
+     * media server's.
+     */
+    @Nullable
+    private static String describeServer(InvalidResponseCodeException error) {
+        Uri uri = error.answeredUri != null ? error.answeredUri : error.dataSpec.uri;
+        String host = uri != null ? uri.getHost() : null;
+        String domain = PlayerFailure.describeHost(host);
+
+        return PlayerFailure.DOMAIN_MEDIA.equals(domain) ? host : domain;
     }
 
     /**
