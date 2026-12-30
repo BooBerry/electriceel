@@ -164,7 +164,7 @@
   <string name="sorting_alphabetically">Alfabetisch</string>
   <string name="sorting_most_relevant">Meest relevant</string>
   <string name="add_to_playlist_sorting">Sortering van Voeg toe/Verwijder uit afspeellijst</string>
-  <string name="playlists_section_sorting">Afspeellijsten sorteren</string>
+  <string name="playlists_section_sorting">Volgorde van afspeellijsten</string>
   <string name="sorting_last_edited">Laatst bewerkt (zoals op YouTube)</string>
   <string name="player_pause_when_seek">Pauzeren tijdens snelzoeken</string>
   <string name="playlists_style">Afspeellijstindeling</string>
@@ -922,7 +922,7 @@
   <string name="playlist_order_published_date_newer_first">Publicatiedatum (nieuwere eerst)</string>
   <string name="playlist_order_published_date_older_first">Publicatiedatum (ouder eerst)</string>
   <string name="playlist_order_popularity">Populariteit</string>
-  <string name="playlist_order_source">Volgorde van afspeellijst</string>
+  <string name="playlist_order_source">Volgorde van de inhoud van afspeellijsten</string>
   <string name="playlist_order_source_youtube">Op YouTube opgeslagen volgorde</string>
   <string name="playlist_order_source_youtube_desc">Wijzigingen in een andere YouTube-app blijven behouden</string>
   <string name="playlist_order_source_local">Lokale volgorde</string>

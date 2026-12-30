@@ -148,7 +148,7 @@
     <string name="sorting_alphabetically">Alfabetic</string>
     <string name="sorting_most_relevant">Cele mai relevante</string>
     <string name="add_to_playlist_sorting">Sortarea pentru „Adaugă în lista de redare”</string>
-    <string name="playlists_section_sorting">Sortarea secțiunii Liste de redare</string>
+    <string name="playlists_section_sorting">Ordinea listelor de redare</string>
     <string name="sorting_last_edited">Editate ultima dată (ca pe YouTube)</string>
     <string name="player_pause_when_seek">Pauză când căutați</string>
     <string name="playlists_style">Playlists style</string>
@@ -952,7 +952,7 @@
     <string name="playlist_order_published_date_newer_first">Data publicării (mai întâi mai nouă)</string>
     <string name="playlist_order_published_date_older_first">Data publicării (mai întâi mai veche)</string>
     <string name="playlist_order_popularity">Popularitate</string>
-    <string name="playlist_order_source">Ordinea listei de redare</string>
+    <string name="playlist_order_source">Ordinea conținutului listelor de redare</string>
     <string name="playlist_order_source_youtube">Ordinea salvată pe YouTube</string>
     <string name="playlist_order_source_youtube_desc">Modificările făcute în altă aplicație YouTube se păstrează</string>
     <string name="playlist_order_source_local">Ordine locală</string>

@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">アルファベット順</string>
     <string name="sorting_most_relevant">関連度順</string>
     <string name="add_to_playlist_sorting">再生リストへの追加または削除の並べ替え</string>
-    <string name="playlists_section_sorting">再生リストセクションの並べ替え</string>
+    <string name="playlists_section_sorting">再生リストの並び順</string>
     <string name="sorting_last_edited">最終編集順（YouTube と同じ）</string>
     <string name="player_pause_when_seek">シーク中は一時停止</string>
     <string name="playlists_style">再生リストセクションのスタイル</string>
@@ -931,7 +931,7 @@
     <string name="playlist_order_published_date_newer_first">投稿日時 (新しい順)</string>
     <string name="playlist_order_published_date_older_first">投稿日時 (古い順)</string>
     <string name="playlist_order_popularity">人気順</string>
-    <string name="playlist_order_source">再生リストの並び順</string>
+    <string name="playlist_order_source">再生リスト内の並び順</string>
     <string name="playlist_order_source_youtube">YouTube に保存された並び順</string>
     <string name="playlist_order_source_youtube_desc">他の YouTube アプリでの変更が維持されます</string>
     <string name="playlist_order_source_local">ローカルの並び順</string>

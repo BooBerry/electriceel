@@ -147,7 +147,7 @@
   <string name="sorting_alphabetically">Alfabetisk</string>
   <string name="sorting_most_relevant">Mest relevante</string>
   <string name="add_to_playlist_sorting">Sortering i Tilføj/fjern fra playliste</string>
-  <string name="playlists_section_sorting">Sortering i Playlister-sektionen</string>
+  <string name="playlists_section_sorting">Rækkefølge af playlister</string>
   <string name="sorting_last_edited">Senest redigeret (som på YouTube)</string>
   <string name="playback_queue_category_title">Afspilningskø</string>
   <string name="open_playlist">Åbn playliste</string>
@@ -955,7 +955,7 @@
   <string name="playlist_order_published_date_newer_first">Udgivelsesdato (nyeste først)</string>
   <string name="playlist_order_published_date_older_first">Udgivelsesdato (ældste først)</string>
   <string name="playlist_order_popularity">Popularitet</string>
-  <string name="playlist_order_source">Rækkefølge for playliste</string>
+  <string name="playlist_order_source">Rækkefølge af playlistens indhold</string>
   <string name="playlist_order_source_youtube">Rækkefølgen gemt på YouTube</string>
   <string name="playlist_order_source_youtube_desc">Ændringer foretaget i en anden YouTube-app bevares</string>
   <string name="playlist_order_source_local">Lokal rækkefølge</string>

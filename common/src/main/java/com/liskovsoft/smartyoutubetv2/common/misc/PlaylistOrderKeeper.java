@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.reactivex.Observable;
 
 /**
- * With the local order of each playlist (see MainUIData#PLAYLIST_ORDER_LOCAL, in Settings - Sort options - Playlists section sorting),
+ * With the local order of each playlist (see MainUIData#PLAYLIST_ORDER_LOCAL, in Settings - Sort options - Order of playlist contents),
  * sends YouTube the order picked for a playlist in the Playlist order menu (see AppDialogUtil.showPlaylistOrderDialog) again:
  * before the playlist is read, and after a video is added to it in the app. YouTube doesn't keep it: a Watch later set to newest
  * added first on 2026-11-22 was back to oldest added first by 2026-12-07, with the videos added since at the bottom.<br/>

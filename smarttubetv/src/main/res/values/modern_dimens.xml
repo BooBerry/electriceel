@@ -226,6 +226,8 @@
     <dimen name="modern_channel_rows_focused_top">105dp</dimen>
     <dimen name="modern_channel_rows_height">435dp</dimen>
     <dimen name="modern_channel_pill_icon_gap">9dp</dimen>
+    <!-- Of the fade over the channel artwork, dark on the side of the name: the other way in values-ldrtl -->
+    <item name="modern_channel_scrim_angle" format="float" type="dimen">0</item>
 
     <!-- Side panel (dialogs) -->
     <dimen name="modern_panel_padding">18dp</dimen>

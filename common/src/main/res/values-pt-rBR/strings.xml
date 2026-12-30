@@ -167,7 +167,7 @@
   <string name="sorting_alphabetically">Por ordem alfabética</string>
   <string name="sorting_most_relevant">Mais relevantes</string>
   <string name="add_to_playlist_sorting">Ordenação de \"Adicionar/Remover da playlist\"</string>
-  <string name="playlists_section_sorting">Ordenação da seção \"Playlists\"</string>
+  <string name="playlists_section_sorting">Ordem das playlists</string>
   <string name="sorting_last_edited">Editadas recentemente (como no YouTube)</string>
   <string name="player_pause_when_seek">Pausar enquanto avança/retrocede</string>
   <string name="playlists_style">Estilo da seção \"Playlists\"</string>
@@ -937,7 +937,7 @@
   <string name="playlist_order_published_date_newer_first">Data de publicação (mais novo primeiro)</string>
   <string name="playlist_order_published_date_older_first">Data de publicação (mais velho primeiro)</string>
   <string name="playlist_order_popularity">Popularidade</string>
-  <string name="playlist_order_source">Ordem da playlist</string>
+  <string name="playlist_order_source">Ordem do conteúdo das playlists</string>
   <string name="playlist_order_source_youtube">Ordem salva no YouTube</string>
   <string name="playlist_order_source_youtube_desc">As alterações feitas em outro app do YouTube são mantidas</string>
   <string name="playlist_order_source_local">Ordem local</string>

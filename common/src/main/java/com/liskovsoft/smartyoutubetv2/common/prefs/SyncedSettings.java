@@ -349,9 +349,9 @@ public final class SyncedSettings {
         add("ui.menuOrderPlaylists", 29, Type.RAW, "Playlists menu order");
         add("ui.menuOrderSidebar", 30, Type.RAW, "Sidebar menu order");
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
-        add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
+        add("ui.playlistsSorting", 35, Type.INT, "Order of playlists");
         add("ui.customTheme", 36, Type.RAW, "Custom theme");
-        add("ui.playlistOrderSource", 37, Type.INT, "Playlist order");
+        add("ui.playlistOrderSource", 37, Type.INT, "Order of playlist contents");
         // Electric Eel's
         section("Interface", MainUIData.CARD_BADGES_DATA, true);
         add("ui.cardBadges", 0, Type.BOOL, "Badges on the cards");

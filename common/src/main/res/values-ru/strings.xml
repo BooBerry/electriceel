@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">По алфавиту</string>
     <string name="sorting_most_relevant">Наиболее релевантные</string>
     <string name="add_to_playlist_sorting">Сортировка в «Добавить/Удалить из плейлиста»</string>
-    <string name="playlists_section_sorting">Сортировка раздела Плейлисты</string>
+    <string name="playlists_section_sorting">Порядок плейлистов</string>
     <string name="sorting_last_edited">Последние изменённые (как на YouTube)</string>
     <string name="player_pause_when_seek">Пауза при перемотке</string>
     <string name="playlists_style">Стиль раздела Плейлисты</string>
@@ -948,7 +948,7 @@
     <string name="playlist_order_published_date_newer_first">Дата публикации (сначала более новые)</string>
     <string name="playlist_order_published_date_older_first">Дата публикации (сначала более старые)</string>
     <string name="playlist_order_popularity">По популярности</string>
-    <string name="playlist_order_source">Порядок плейлиста</string>
+    <string name="playlist_order_source">Порядок содержимого плейлиста</string>
     <string name="playlist_order_source_youtube">Порядок, сохранённый в YouTube</string>
     <string name="playlist_order_source_youtube_desc">Изменения, сделанные в другом приложении YouTube, сохраняются</string>
     <string name="playlist_order_source_local">Локальный порядок</string>

@@ -641,9 +641,7 @@ public class AppPreferenceManager {
                             showValue(preference, selectedTitles(category));
                         }
 
-                        // MOD: the callback kept the row as it was (e.g. a radio row of a group that always has one checked): the list
-                        // backs the change out
-                        return item.isSelected() == isSelected;
+                        return true;
                     }
                 }
             }

@@ -160,7 +160,7 @@
   <string name="sorting_alphabetically">字母排序</string>
   <string name="sorting_most_relevant">最相關</string>
   <string name="add_to_playlist_sorting">新增/刪除播放清單排序</string>
-  <string name="playlists_section_sorting">播放清單區塊排序</string>
+  <string name="playlists_section_sorting">播放清單順序</string>
   <string name="sorting_last_edited">最近編輯（同 YouTube）</string>
   <string name="player_pause_when_seek">跳轉時暫停</string>
   <string name="playlists_style">播放清單區塊樣式</string>
@@ -868,7 +868,7 @@
   <string name="playlist_order_published_date_newer_first">發布日期（新的優先）</string>
   <string name="playlist_order_published_date_older_first">發布日期（舊的優先）</string>
   <string name="playlist_order_popularity">觀看次數</string>
-  <string name="playlist_order_source">播放清單順序</string>
+  <string name="playlist_order_source">播放清單內容順序</string>
   <string name="playlist_order_source_youtube">YouTube 儲存的順序</string>
   <string name="playlist_order_source_youtube_desc">保留在其他 YouTube 應用程式中所做的變更</string>
   <string name="playlist_order_source_local">本機順序</string>

@@ -160,7 +160,7 @@
     <string name="sorting_alphabetically">Abecedno</string>
     <string name="sorting_most_relevant">Najrelevantnije</string>
     <string name="add_to_playlist_sorting">Razvrstavanje za „Dodaj/Ukloni iz popisa izvođenja”</string>
-    <string name="playlists_section_sorting">Razvrstavanje odjeljka popisa izvođenja</string>
+    <string name="playlists_section_sorting">Redoslijed popisa izvođenja</string>
     <string name="sorting_last_edited">Posljednje uređeno (kao na YouTubeu)</string>
     <string name="player_pause_when_seek">Pauziraj pri premotavanju</string>
     <string name="playlists_style">Izgled odjeljka popisa izvođenja</string>
@@ -897,7 +897,7 @@
     <string name="playlist_order_published_date_newer_first">Datum objavljivanja (prvo noviji)</string>
     <string name="playlist_order_published_date_older_first">Datum objavljivanja (prvo stariji)</string>
     <string name="playlist_order_popularity">Popularnost</string>
-    <string name="playlist_order_source">Redoslijed popisa izvođenja</string>
+    <string name="playlist_order_source">Redoslijed sadržaja popisa izvođenja</string>
     <string name="playlist_order_source_youtube">Redoslijed spremljen na YouTubeu</string>
     <string name="playlist_order_source_youtube_desc">Promjene napravljene u drugoj YouTube aplikaciji ostaju</string>
     <string name="playlist_order_source_local">Lokalni redoslijed</string>

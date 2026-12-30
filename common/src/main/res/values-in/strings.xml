@@ -164,7 +164,7 @@
   <string name="sorting_alphabetically">Menurut abjad</string>
   <string name="sorting_most_relevant">Paling relevan</string>
   <string name="add_to_playlist_sorting">Penyortiran Tambah/Hapus dari playlist</string>
-  <string name="playlists_section_sorting">Penyortiran playlist</string>
+  <string name="playlists_section_sorting">Urutan playlist</string>
   <string name="sorting_last_edited">Terakhir diedit (seperti di YouTube)</string>
   <string name="player_pause_when_seek">Jeda saat mencari</string>
   <string name="playlists_style">Gaya playlist</string>
@@ -917,7 +917,7 @@
   <string name="playlist_order_published_date_newer_first">Tanggal dipublikasi (lebih baru dulu)</string>
   <string name="playlist_order_published_date_older_first">Tanggal dipublikasi (lebih lama dulu)</string>
   <string name="playlist_order_popularity">Popularitas</string>
-  <string name="playlist_order_source">Urutan playlist</string>
+  <string name="playlist_order_source">Urutan isi playlist</string>
   <string name="playlist_order_source_youtube">Urutan yang disimpan di YouTube</string>
   <string name="playlist_order_source_youtube_desc">Perubahan yang dibuat di aplikasi YouTube lain tetap dipertahankan</string>
   <string name="playlist_order_source_local">Urutan lokal</string>

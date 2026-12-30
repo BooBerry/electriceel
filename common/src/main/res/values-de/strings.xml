@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Alphabetisch</string>
     <string name="sorting_most_relevant">Relevanteste</string>
     <string name="add_to_playlist_sorting">Hinzufügen/Entfernen aus Wiedergabeliste sortieren</string>
-    <string name="playlists_section_sorting">Wiedergabelisten-Kategorie sortieren</string>
+    <string name="playlists_section_sorting">Reihenfolge der Wiedergabelisten</string>
     <string name="sorting_last_edited">Zuletzt bearbeitet (wie auf YouTube)</string>
     <string name="player_pause_when_seek">Pause beim Spulen</string>
     <string name="playlists_style">Wiedergabelisten-Stil</string>
@@ -937,7 +937,7 @@
     <string name="playlist_order_published_date_newer_first">Veröffentlichungsdatum (neue zuerst)</string>
     <string name="playlist_order_published_date_older_first">Veröffentlichungsdatum (ältere zuerst)</string>
     <string name="playlist_order_popularity">Beliebtheit</string>
-    <string name="playlist_order_source">Reihenfolge der Wiedergabeliste</string>
+    <string name="playlist_order_source">Reihenfolge des Wiedergabelisten-Inhalts</string>
     <string name="playlist_order_source_youtube">Auf YouTube gespeicherte Reihenfolge</string>
     <string name="playlist_order_source_youtube_desc">Änderungen in einer anderen YouTube-App bleiben erhalten</string>
     <string name="playlist_order_source_local">Lokale Reihenfolge</string>
