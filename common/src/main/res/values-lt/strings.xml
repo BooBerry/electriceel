@@ -793,6 +793,8 @@
     <string name="subtitle_scale">Subtitrų mastelis</string>
     <string name="audio_sync_fix_desc">Alternatyvus būdas sinchronizuoti garsą su vaizdu. Jis laikytinas nebenaudojamu, bet kai kuriais atvejais gali padėti.</string>
     <string name="audio_sync_fix">Garso sinchronizacijos ištaisymas</string>
+    <string name="keep_audio_alive">Palaikyti garsą aktyvų</string>
+    <string name="keep_audio_alive_desc">Kol programa atidaryta, leidžia tylą, kad garso juosta ar imtuvas neužmigtų. Gali pašalinti strigimą, kai vaizdo įrašas tęsiamas po pauzės.</string>
     <string name="ambilight_ratio_fix_desc">Ištaiso nesamą foninį apšvietimą. Ištaiso neteisingą kraštinių santykį. Ištaiso tuščias ekrano kopijas. Veikia lėčiau!</string>
     <string name="ambilight_ratio_fix">Ambilight foninio apšvietimo/kraštinių santykio/ekrano kopijų ištaisymas</string>
     <string name="force_legacy_codecs_desc">Ženkliai pagerina veikimą žemesnės klasės įrenginiuose. Didžiausia vaizdo raiška 720p.</string>

@@ -86,6 +86,43 @@ public class HomeScreenCardResumeTest {
     }
 
     /**
+     * The history is paused (see setUp): left at 20:00, a list loaded after that still has YouTube's place from before
+     */
+    @Test
+    public void thePlaceYouTubeStillHasDoesNotWinWithTheHistoryPaused() {
+        mController.open(card(600_000, System.currentTimeMillis()));
+        mController.mHasMedia = true;
+        mController.mPositionMs = 1_200_000;
+        mController.onEngineReleased();
+
+        mController.open(card(600_000, System.currentTimeMillis() + 60_000));
+        assertEquals(1_200_000, mController.mPositionMs);
+
+        // Watched on another device since
+        mController.open(card(1_600_000, System.currentTimeMillis() + 60_000));
+        assertEquals(1_600_000, mController.mPositionMs);
+    }
+
+    /**
+     * The same, watched to its end and again from its start
+     */
+    @Test
+    public void thePlaceYouTubeStillHasDoesNotWinAfterTheEndEither() {
+        mController.open(card(600_000, System.currentTimeMillis()));
+        mController.mHasMedia = true;
+        mController.mPositionMs = DURATION_MS;
+        mController.onEngineReleased();
+
+        mController.open(card(600_000, System.currentTimeMillis() + 60_000));
+        assertEquals(0, mController.mPositionMs);
+        mController.mPositionMs = 1_200_000;
+        mController.onEngineReleased();
+
+        mController.open(card(600_000, System.currentTimeMillis() + 60_000));
+        assertEquals(1_200_000, mController.mPositionMs);
+    }
+
+    /**
      * YouTube tells no place, e.g. with the history paused
      */
     @Test

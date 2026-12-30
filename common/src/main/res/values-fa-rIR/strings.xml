@@ -786,6 +786,8 @@
   <string name="subtitle_scale">مقیاس زیرنویس</string>
   <string name="audio_sync_fix_desc">روش جایگزین برای همگام‌سازی صدا/ویدیو. قدیمی است، اما در برخی موارد ممکن است کمک کند.</string>
   <string name="audio_sync_fix">رفع همگام‌سازی صدا</string>
+  <string name="keep_audio_alive">فعال نگه داشتن صدا</string>
+  <string name="keep_audio_alive_desc">تا وقتی برنامه باز است سکوت پخش می‌کند تا ساندبار یا رسیور به حالت بی‌کار نرود. ممکن است گیر کردن ویدیو هنگام ادامه پس از مکث را رفع کند.</string>
   <string name="ambilight_ratio_fix_desc">رفع نور پس‌زمینه از دست رفته. نسبت تصویر نادرست را اصلاح می‌کند. صحنه‌های خالی را اصلاح می‌کند. بر عملکرد تأثیر می‌گذارد!</string>
   <string name="ambilight_ratio_fix">رفع Ambilight / نسبت تصویر / صحنه‌های خالی</string>
   <string name="force_legacy_codecs_desc">عملکرد را به شدت در دستگاه‌های کم‌قدرت بهبود می‌بخشد. حداکثر رزولوشن ۷۲۰ پیکسل.</string>

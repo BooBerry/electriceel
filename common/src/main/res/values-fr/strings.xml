@@ -798,6 +798,8 @@
   <string name="subtitle_scale">Échelle des sous-titres</string>
   <string name="audio_sync_fix_desc">Un moyen alternatif de synchroniser l\'audio/vidéo considéré comme obsolète mais pouvant aider dans certains cas.</string>
   <string name="audio_sync_fix">Correction de la synchronisation audio</string>
+  <string name="keep_audio_alive">Garder l\'audio actif</string>
+  <string name="keep_audio_alive_desc">Diffuse du silence tant que l\'application est ouverte pour que la barre de son ou l\'ampli reste actif. Peut corriger les saccades à la reprise après une pause.</string>
   <string name="ambilight_ratio_fix_desc">Corrige l\'absence de l\'éclairage de biais, les problèmes de ratio d\'image incorrect et des captures d\'écran vides. Affecte les performances !</string>
   <string name="ambilight_ratio_fix">Correction Ambilight/Ratio d\'image/Captures d\'écran</string>
   <string name="force_legacy_codecs_desc">Améliore significativement les performances sur les appareils bas de gamme mais limite la résolution maximale à 720p.</string>

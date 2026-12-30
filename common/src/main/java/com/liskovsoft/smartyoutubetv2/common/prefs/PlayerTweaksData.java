@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -118,6 +119,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * device's own engine): no telling which, so that one isn't read anymore.
      */
     static final String PLAYER_ENGINE_DATA = "player_engine_data";
+    /**
+     * The audio kept awake (see #isKeepAudioAliveEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where
+     * SmartTube adds its values at the end. The account's, as the other settings (see AppPrefs#PROFILE_DATA_KEYS), but not synced to its
+     * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
+     */
+    static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -148,6 +155,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsTextureViewEnabled;
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
+    private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
@@ -303,6 +311,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setAudioSyncFixEnabled(boolean enable) {
         mIsAudioSyncFixEnabled = enable;
+        persistData();
+    }
+
+    /**
+     * Silence plays while the app is open and no video plays sound, so the audio output, and a soundbar or receiver after it, doesn't go
+     * idle (see AudioKeepAlive)
+     */
+    public boolean isKeepAudioAliveEnabled() {
+        return mIsKeepAudioAliveEnabled;
+    }
+
+    public void setKeepAudioAliveEnabled(boolean enable) {
+        mIsKeepAudioAliveEnabled = enable;
         persistData();
     }
 
@@ -1147,6 +1168,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
 
+        mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
         // Before anything is saved (addNewDefaultButtons): saving saves it too
@@ -1183,6 +1205,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsQuickSkipChaptersEnabled
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
+        mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
 
@@ -1230,6 +1253,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileChanged() {
         mPersistDataInt.cancel();
         restoreData();
+        // Another account's setting is applied at once, not once an activity or a player changed
+        AudioKeepAlive.onSettingChanged();
     }
 
     @Override

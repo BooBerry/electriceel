@@ -824,6 +824,8 @@
     <string name="subtitle_scale">ขนาดคำบรรยาย</string>
     <string name="audio_sync_fix_desc">วิธีทางเลือกในการซิงโครไนซ์เสียง/วิดีโอ ถือว่าล้าสมัยแล้ว แต่ในบางกรณีอาจช่วยได้</string>
     <string name="audio_sync_fix">แก้ไขการซิงค์เสียง</string>
+    <string name="keep_audio_alive">รักษาเสียงให้ทำงานอยู่</string>
+    <string name="keep_audio_alive_desc">เล่นความเงียบขณะเปิดแอปเพื่อไม่ให้ซาวด์บาร์หรือรีซีฟเวอร์เข้าสู่โหมดสแตนด์บาย อาจช่วยแก้อาการสะดุดเมื่อวิดีโอเล่นต่อหลังจากหยุดชั่วคราว</string>
     <string name="ambilight_ratio_fix_desc">แก้ไขแสงไฟพื้นหลังที่หายไป แก้ไขอัตราส่วนภาพหรือมาตราส่วนวิดีโอที่ไม่ถูกต้อง แก้ไขภาพหน้าจอที่เป็นภาพว่าง ส่งผลต่อประสิทธิภาพ!</string>
     <string name="ambilight_ratio_fix">แก้ไข Ambilight/อัตราส่วนภาพ/มาตราส่วนวิดีโอ/ภาพหน้าจอ</string>
     <string name="force_legacy_codecs_desc">ปรับปรุงประสิทธิภาพอย่างมากบนอุปกรณ์ระดับล่าง ความละเอียดสูงสุดคือ 360p</string>

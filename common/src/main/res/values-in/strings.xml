@@ -812,6 +812,8 @@
   <string name="subtitle_scale">Ukuran subtitle</string>
   <string name="audio_sync_fix_desc">Cara alternatif untuk menyinkronkan suara/video. Ini dianggap usang, tetapi dalam beberapa kasus, dapat membantu.</string>
   <string name="audio_sync_fix">Perbaikan sinkronisasi suara</string>
+  <string name="keep_audio_alive">Jaga suara tetap aktif</string>
+  <string name="keep_audio_alive_desc">Memutar keheningan selama aplikasi terbuka agar soundbar atau receiver tidak siaga. Dapat mengatasi video tersendat saat dilanjutkan setelah jeda.</string>
   <string name="ambilight_ratio_fix_desc">Memperbaiki pencahayaan bias yang tidak ada. Memperbaiki rasio aspek/ukuran video yang salah. Memperbaiki tangkapan layar kosong. Mempengaruhi kinerja!</string>
   <string name="ambilight_ratio_fix">Perbaikan ambilight/rasio aspek/ukuran video/tangkapan layar</string>
   <string name="force_legacy_codecs_desc">Secara signifikan meningkatkan kinerja pada perangkat kelas bawah. Resolusi maksimum adalah 720p.</string>

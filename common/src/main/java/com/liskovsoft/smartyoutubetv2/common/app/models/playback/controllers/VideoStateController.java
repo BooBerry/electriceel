@@ -544,7 +544,7 @@ public class VideoStateController extends BasePlayerController {
         State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
         if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
             lastSpeed = !Helpers.floatEquals(1.0f, state.speed) ? state.speed : lastSpeed;
-            getStateService().save(new State(state.video, state.positionMs, state.durationMs, enabled ? 1.0f : lastSpeed));
+            getStateService().save(state.withSpeed(enabled ? 1.0f : lastSpeed));
         }
 
         if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled()) {
@@ -566,7 +566,7 @@ public class VideoStateController extends BasePlayerController {
         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
             if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
-                getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId)));
+                getStateService().save(state.withSpeed(getPlayerData().getSpeed(getVideo().channelId)));
             }
         });
     }
@@ -634,11 +634,16 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        video.markNotViewed();
         State state = getStateService().getByVideoId(video.videoId);
+        // YouTube isn't told: where it has the video is kept with the start (see State#servicePercent), read before it's marked below
+        State untold = state != null && !video.isLive && !isHistoryUpdated(video)
+                ? getStateService().createUntoldState(video, 0, state.durationMs, state.speed) : null;
+        video.markNotViewed();
 
         if (state != null) {
-            if (getPlayerData().isSpeedPerVideoEnabled()) {
+            if (untold != null) {
+                getStateService().save(untold);
+            } else if (getPlayerData().isSpeedPerVideoEnabled()) {
                 getStateService().save(new State(video, 0, state.durationMs, state.speed));
             } else {
                 getStateService().removeByVideoId(video.videoId);
@@ -810,19 +815,31 @@ public class VideoStateController extends BasePlayerController {
         boolean isPositionActual = remainsMs > 1_000;
         boolean isLiveBroken = video.isLive && durationMs <= 30_000; // live without a history
         if (isPositionActual && !isLiveBroken) { // partially viewed
-            State state = new State(video, positionMs, durationMs, getPlayer().getSpeed());
+            State state = createState(video, positionMs, durationMs);
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
             addToHomeScreen(video, positionMs, durationMs);
         } else { // fully viewed
             // Mark video as fully viewed. This could help to restore proper progress marker on the video card later.
-            getStateService().save(new State(video, durationMs, durationMs, getPlayer().getSpeed()));
+            getStateService().save(createState(video, durationMs, durationMs));
             video.markFullyViewed();
             addToHomeScreen(video, durationMs, durationMs);
         }
 
         Playlist.instance().sync(video);
+    }
+
+    /**
+     * Where the video is, told to YouTube (see updateHistory) or not
+     */
+    private State createState(Video video, long positionMs, long durationMs) {
+        float speed = getPlayer().getSpeed();
+        // YouTube's place of a live stream isn't used (see State#isOutdated)
+        boolean isTold = video.isLive || (isHistoryUpdated(video) && !isBeginEmbed());
+
+        return isTold ? new State(video, positionMs, durationMs, speed)
+                : getStateService().createUntoldState(video, positionMs, durationMs, speed);
     }
 
     /**
@@ -886,7 +903,7 @@ public class VideoStateController extends BasePlayerController {
     private State getStateToRestore(Video item, long durationMs) {
         State state = getStateService().getByVideoId(item.videoId);
 
-        boolean stateIsOutdated = isStateOutdated(state, item);
+        boolean stateIsOutdated = state == null || state.isOutdated(item);
         if (stateIsOutdated) { // check that the user logged in
             // Web state is buggy on short videos (e.g. video clips)
             boolean isLongVideo = durationMs > MUSIC_VIDEO_MAX_DURATION_MS;
@@ -1045,13 +1062,18 @@ public class VideoStateController extends BasePlayerController {
     private void updateHistory() {
         Video video = getVideo();
 
-        if (video == null || mIncognito || getPlayer() == null || !getPlayer().containsMedia()
-                || (video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
-                || getGeneralData().isHistoryPaused()) {
+        if (video == null || getPlayer() == null || !getPlayer().containsMedia() || !isHistoryUpdated(video)) {
             return;
         }
 
         MediaServiceManager.instance().updateHistory(video, Math.max(getPlayer().getPositionMs(), 3_000)); // 0 == fully watched
+    }
+
+    /**
+     * YouTube is told where the video is
+     */
+    private boolean isHistoryUpdated(Video video) {
+        return !mIncognito && !(video.isRemote && getRemoteControlData().isRemoteHistoryDisabled()) && !getGeneralData().isHistoryPaused();
     }
 
     /**
@@ -1255,22 +1277,6 @@ public class VideoStateController extends BasePlayerController {
     //        getPlayer().setPositionMs(positionMs);
     //    }
     //}
-
-    private boolean isStateOutdated(State state, Video item) {
-        if (state == null) {
-            return true;
-        }
-
-        // Web live position is broken. Ignore it.
-        if (item.isLive || item.getPositionMs() <= 0) {
-            return false;
-        }
-
-        float posPercents1 = state.positionMs * 100f / state.durationMs;
-        float posPercents2 = item.getPositionMs() * 100f / item.getDurationMs();
-
-        return (posPercents2 != 0 && Math.abs(posPercents1 - posPercents2) > 3) && state.timestamp < item.getPositionTimeMs();
-    }
 
     private void syncWithNotifications() {
         Video video = getVideo();

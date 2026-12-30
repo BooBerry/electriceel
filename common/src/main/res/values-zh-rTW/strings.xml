@@ -1167,6 +1167,8 @@
   <string name="app_restore">還原應用程式資料</string>
   <string name="applying_fix">正在套用修正，請勿關閉播放器…</string>
   <string name="audio_sync_fix">音訊同步修正</string>
+  <string name="keep_audio_alive">保持音訊活動</string>
+  <string name="keep_audio_alive_desc">應用程式開啟時播放靜音，避免聲霸或擴大機進入待機。可改善影片暫停後繼續播放時的卡頓。</string>
   <string name="audio_sync_fix_desc">用替代方式同步影音內容。通常已經不使用本方式，但某些情況下可能會有幫助。</string>
   <string name="auto_backup">自動備份（每日一次）</string>
   <string name="auto_frame_rate_desc">此選項可消除相機快速移動場景（例如體育串流）中的抖動</string>

@@ -802,6 +802,8 @@
   <string name="subtitle_scale">مقياس الترجمة</string>
   <string name="audio_sync_fix_desc">طريقة بديلة لمزامنة الصوت والفيديو. تعتبر قديمة، لكنها قد تساعد في بعض الحالات.</string>
   <string name="audio_sync_fix">إصلاح مزامنة الصوت</string>
+  <string name="keep_audio_alive">إبقاء الصوت نشطًا</string>
+  <string name="keep_audio_alive_desc">يشغّل صمتًا أثناء فتح التطبيق حتى لا يدخل مكبر الصوت أو جهاز الاستقبال في وضع الخمول. قد يعالج التقطّع عند استئناف الفيديو بعد إيقافه مؤقتًا.</string>
   <string name="ambilight_ratio_fix_desc">يعمل على إصلاح الإضاءة الخلفية المفقودة. يصلح نسبة العرض إلى الارتفاع أو مقياس الصورة غير الصحيح. يصلح لقطات الشاشة الفارغة. قد يؤثر على الأداء!</string>
   <string name="ambilight_ratio_fix">إصلاح Ambilight / نسبة العرض إلى الارتفاع / مقياس الفيديو / لقطات الشاشة</string>
   <string name="force_legacy_codecs_desc">يحسن الأداء بشكل كبير على الأجهزة منخفضة المواصفات. الدقة القصوى 720p.</string>

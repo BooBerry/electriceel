@@ -976,8 +976,15 @@ public class VideoGroup {
     private static void syncWithApp(Video video) {
         VideoStateService stateService = VideoStateService.instance(null);
 
-        if (stateService != null && video.percentWatched == -1) {
-            State state = stateService.getByVideoId(video.videoId);
+        if (stateService == null) {
+            return;
+        }
+
+        State state = stateService.getByVideoId(video.videoId);
+
+        // FIX: YouTube's place too when it's the one from before the app's, which YouTube wasn't told (e.g. with the history paused): the
+        // bar shows where the video resumes from
+        if (state != null && (video.percentWatched == -1 || (video.percentWatched < 100 && state.isServicePlace(video)))) {
             video.sync(state);
         }
     }

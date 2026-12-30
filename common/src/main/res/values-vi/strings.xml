@@ -569,6 +569,8 @@
   <string name="playback_notifications_fix_desc">Ẩn thông báo thay đổi bộ phát. Có thể hữu ích cho các phiên bản hệ điều hành dựa trên AOSP.</string>
   <string name="live_stream_fix">Sửa lỗi phát video trực tiếp (1080p)</string>
   <string name="audio_sync_fix">Sửa đồng bộ âm thanh</string>
+  <string name="keep_audio_alive">Giữ âm thanh hoạt động</string>
+  <string name="keep_audio_alive_desc">Phát khoảng lặng khi ứng dụng đang mở để loa thanh hoặc đầu thu không chuyển sang chế độ chờ. Có thể khắc phục hiện tượng khựng khi video tiếp tục sau khi tạm dừng.</string>
   <string name="force_legacy_codecs_desc">Cải thiện đáng kể hiệu suất trên các thiết bị cấu hình thấp. Độ phân giải tối đa là 720p.</string>
   <string name="live_stream_fix_desc">Vô hiệu hoá việc tua lùi video phát trực tiếp. Cải thiện đáng kể hiệu suất trên các thiết bị cấu hình thấp. Độ phân giải tối đa là 1080p.</string>
   <string name="simple_edit_value_hint">Giá trị mới</string>

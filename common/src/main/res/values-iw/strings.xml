@@ -835,6 +835,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="subtitle_scale">קנה מידה של כתוביות</string>
     <string name="audio_sync_fix_desc">דרך חלופית לסנכרן שמע/סרטון. זו נחשבת למיושנת, אבל במקרים מסוימים, עשויה לעזור.</string>
     <string name="audio_sync_fix">תיקון סנכרון שמע</string>
+    <string name="keep_audio_alive">שמירה על שמע פעיל</string>
+    <string name="keep_audio_alive_desc">מנגן שקט כל עוד היישום פתוח, כדי שמקרן קול או רסיבר לא ייכנסו למצב המתנה. עשוי לתקן קפיצות כשסרטון ממשיך אחרי השהיה.</string>
     <string name="ambilight_ratio_fix_desc">תיקון תאורת הטיה נעדרת. תיקון יחס גובה-רוחב או קנה מידת סרטון שגויים. תיקון צילומי מסך ריקים. קיימת השפעה על הביצועים!</string>
     <string name="ambilight_ratio_fix">תיקון תאורת אווירה/יחס גובה-רוחב/קנה מידת סרטון/צילומי מסך</string>
     <string name="force_legacy_codecs_desc">תיקון זה משפר באופן משמעותי את הביצועים במכשירים ברמה נמוכה. הרזולוציה המרבית היא 720p.</string>
