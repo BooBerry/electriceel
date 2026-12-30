@@ -57,9 +57,13 @@ public final class PlayerFailure {
      */
     public static final String TRACK_OTHER = "other";
     /**
+     * Of the media servers (see #describeHost)
+     */
+    public static final String DOMAIN_MEDIA = "googlevideo.com";
+    /**
      * The domains a server's name is told by (see #describeHost)
      */
-    private static final String[] KNOWN_DOMAINS = {"googlevideo.com", "youtube.com"};
+    private static final String[] KNOWN_DOMAINS = {DOMAIN_MEDIA, "youtube.com"};
     private static final String HOST_OTHER = "other";
     private static final int MAX_STACK_FRAMES = 20;
     /**
@@ -387,14 +391,14 @@ public final class PlayerFailure {
     }
 
     /**
-     * @param host of the server's name, only its domain (see #describeHost): null when not known
+     * @param host a media server's name, of another's only its domain (see #describeHost): null when not known
      */
     public PlayerFailure http(int code, String track, @Nullable String host, @Nullable Format failed) {
         return http(code, track, host, failed, null);
     }
 
     /**
-     * @param host of the server's name, only its domain (see #describeHost): null when not known
+     * @param host a media server's name, of another's only its domain (see #describeHost): null when not known
      * @param subtitles of a text track's failure, the file's languages (see SubtitleLoads#describe), e.g. "en asr to sk": which
      *                  subtitles failed, and whether they were YouTube's translation. Null for another track or when not known.
      */
@@ -428,12 +432,13 @@ public final class PlayerFailure {
 
     /**
      * bufferedMs: what the player has past the position, the least of its tracks. Null when it isn't known: with no media (idle, or
-     * its source just changed) the player's buffer ends at 0, wherever the video is (Q7VV14QQ #4: -86538164).
+     * its source just changed) the player's buffer ends at 0, wherever the video is (Q7VV14QQ #4: -86538164). 0 for one that ends just
+     * behind the position: the two are read one after the other.
      */
     public PlayerFailure buffered(long bufferedPositionMs, long positionMs) {
         long aheadMs = bufferedPositionMs - positionMs;
 
-        return detail("bufferedMs", bufferedPositionMs >= 0 && aheadMs > -MAX_BUFFERED_BEHIND_MS ? aheadMs : null);
+        return detail("bufferedMs", bufferedPositionMs >= 0 && aheadMs > -MAX_BUFFERED_BEHIND_MS ? Math.max(0, aheadMs) : null);
     }
 
     /**

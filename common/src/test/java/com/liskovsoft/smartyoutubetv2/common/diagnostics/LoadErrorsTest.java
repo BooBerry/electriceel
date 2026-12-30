@@ -61,7 +61,7 @@ public class LoadErrorsTest {
         assertEquals("video chunk, timed out", stages.get(0).detail);
         assertEquals(1_000, stages.get(0).startMs);
         assertEquals(5_000, stages.get(0).endMs);
-        assertEquals("audio init chunk, response code 403", stages.get(1).detail);
+        assertEquals("audio init chunk, response code 403 (rr1---sn-test.googlevideo.com)", stages.get(1).detail);
         assertEquals(0, stages.get(1).getDurationMs());
     }
 

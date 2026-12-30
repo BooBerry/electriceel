@@ -397,6 +397,8 @@
   <string name="msg_drops_at_minimum">%1$s pada %2$s melewatkan frame di perangkat ini. %3$s akan diputar dengan lancar, tetapi di bawah resolusi minimum (%4$s): turunkan di setelan video pemutar, atau turunkan kecepatannya.</string>
   <string name="msg_drops_at_pick">Kualitas yang dipilih menjatuhkan bingkai di perangkat ini (%s): kualitas yang lebih rendah diputar sebagai gantinya. Pilih lagi untuk mempertahankannya.</string>
   <string name="msg_server_unreachable">Server video tidak dapat dijangkau: %s. YouTube sendiri menjawab, jadi jaringan Anda, proxy, atau VPN mungkin memblokirnya. Mencoba lagi…</string>
+  <string name="msg_video_servers_blocked">Tidak satu pun server video YouTube dapat dijangkau dari jaringan ini: %s. YouTube sendiri menjawab, jadi kemungkinan besar jaringan Anda, penyedianya, proxy, atau VPN memblokir googlevideo.com. Mencoba lagi…</string>
+  <string name="msg_video_server_fails">Server video sedang tidak berfungsi: %s. Mencoba lagi…</string>
   <string name="msg_attestation_wall">Coba lagi video ini nanti: YouTube memeriksa bahwa Anda bukan bot.</string>
   <string name="video_preset_disabled">Tanpa preset</string>
   <string name="video_preset_enabled">Format video selanjutnya akan diatur sesuai preset</string>

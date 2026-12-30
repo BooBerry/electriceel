@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s %2$s sürətlə bu cihazda kadrları atlayır. %3$s rəvan oynayardı, lakin minimum görüntü imkanından (%4$s) aşağıdır: onu oynadıcının video ayarlarında azaldın və ya sürəti azaldın.</string>
     <string name="msg_drops_at_pick">Seçilmiş keyfiyyət bu cihazda kadrlar itirir (%s): əvəzinə daha aşağısı oynadılır. Saxlamaq üçün onu yenidən seçin.</string>
     <string name="msg_server_unreachable">Video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də şəbəkəniz, proksi və ya VPN onu bloklaya bilər. Yenidən cəhd edilir…</string>
+    <string name="msg_video_servers_blocked">Bu şəbəkədən YouTube-un heç bir video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də çox güman ki, googlevideo.com-u şəbəkəniz, onun provayderi, proksi və ya VPN bloklayır. Yenidən cəhd edilir…</string>
+    <string name="msg_video_server_fails">Video serveri hazırda işləmir: %s. Yenidən cəhd edilir…</string>
     <string name="msg_attestation_wall">Bu videonu sonra yenidən sınayın: YouTube bot olmadığınızı yoxlayır.</string>
     <string name="video_preset_disabled">Şablonsuz</string>
     <string name="video_preset_enabled">Növbəti videonun formatı şablona uyğun təyin ediləcək</string>

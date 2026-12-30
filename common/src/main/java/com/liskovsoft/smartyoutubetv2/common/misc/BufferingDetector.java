@@ -20,7 +20,8 @@ public class BufferingDetector {
     private static final long HUNG_START_CHECK_MS = 2_000;
     /**
      * A start whose servers don't answer (see OnLongBuffering#onStartUnanswered) is looked at from this far into its loading, every
-     * SILENT_START_CHECK_MS, till it's looked at as a hung one: the first tries are waited for 2.5 s, the ones sent again 1.5 s
+     * SILENT_START_CHECK_MS, till it's looked at as a hung one: the first tries are waited for 1.2 s, the ones sent again 1.5 s
+     * each (see SabrInitRetryDataSource)
      */
     @VisibleForTesting
     static final long SILENT_START_MS = 4_000;

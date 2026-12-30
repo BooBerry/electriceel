@@ -2,17 +2,20 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.net.Uri;
 import android.os.SystemClock;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
@@ -29,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The player's loads that failed (see AnalyticsListener#onLoadError), whatever its engine. Shown in a start's buffering (see
@@ -45,6 +49,10 @@ public final class LoadErrors {
      * The longest a refused answer's header value is kept (see #describeRefusal)
      */
     private static final int MAX_REFUSAL_VALUE = 60;
+    /**
+     * Before the code in the message of an error made for a server's answer, e.g. "HTTP 404"
+     */
+    private static final String HTTP_CODE = "HTTP ";
     private static final ArrayDeque<LoadError> sErrors = new ArrayDeque<>();
     /**
      * Of the last one (see #getHost)
@@ -67,6 +75,15 @@ public final class LoadErrors {
      * When the video last played (see #onPlay), in the clock's time, -1 for not yet
      */
     private static long sPlayedMs = -1;
+    /**
+     * When a load from a video server last finished (see #onLoadCompleted), any video's, in the clock's time, -1 for not yet
+     */
+    private static long sLoadedMs = -1;
+    /**
+     * When a load from a server with media (rr1---sn-..., not the manifests') last finished, any video's, in the clock's time, -1 for
+     * not yet
+     */
+    private static long sMediaLoadedMs = -1;
 
     private static final class LoadError {
         final long startMs;
@@ -75,6 +92,10 @@ public final class LoadErrors {
         final String load;
         final String error;
         final boolean isConnection;
+        /**
+         * The server answered that it failed (HTTP 5xx, e.g. 503)
+         */
+        boolean isServerFault;
         /**
          * What the user is told of it, with its server's host, e.g. "timed out (rr1---sn-a.googlevideo.com)" (see ErrorMessages#describe)
          */
@@ -90,6 +111,12 @@ public final class LoadErrors {
          */
         @Nullable
         String refusal;
+        /**
+         * The media networks its URL names, e.g. "sn-a,sn-b" (see GoogleVideoHosts#getNetworks), null for none or one: with two, another
+         * server has it. 8SZW6VFJ: a live stream's segments hung on one server, and whether their URL named a second wasn't told.
+         */
+        @Nullable
+        String networks;
 
         LoadError(long startMs, long endMs, @Nullable String load, String error, boolean isConnection) {
             this.startMs = startMs;
@@ -120,12 +147,15 @@ public final class LoadErrors {
     public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error,
                                                 @Nullable Uri uri) {
         LoadError loadError = new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error));
-        loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
+        loadError.isServerFault = isServerFault(error);
+        loadError.told = loadError.isConnection || loadError.isServerFault ? ErrorMessages.describe(error) : null;
         String host = serverOf(error);
         host = host != null ? host : hostOf(loadError.told);
         loadError.host = host != null || uri == null ? host : uri.getHost();
         sLastError = new WeakReference<>(error);
         loadError.refusal = describeRefusal(error);
+        Set<String> networks = GoogleVideoHosts.getNetworks(uri != null ? uri.toString() : null);
+        loadError.networks = networks.size() > 1 ? TextUtils.join(",", new TreeSet<>(networks)) : null;
         sErrors.addLast(loadError);
 
         if (sErrors.size() > MAX_ERRORS) {
@@ -193,6 +223,10 @@ public final class LoadErrors {
                     item.put("refusal", error.refusal);
                 }
 
+                if (error.networks != null) {
+                    item.put("networks", error.networks);
+                }
+
                 if (error.host != null) {
                     int server = FormatAttempts.getHostNumber(error.host);
                     item.put("host", error.host);
@@ -225,6 +259,114 @@ public final class LoadErrors {
         }
 
         return false;
+    }
+
+    /**
+     * A load of the player finished
+     *
+     * @param uri of its last request: a video server's (googlevideo.com), else it says nothing of those
+     */
+    public static synchronized void onLoadCompleted(@Nullable Uri uri) {
+        String host = uri != null ? uri.getHost() : null;
+
+        if (getMediaNetwork(host) != null) {
+            sLoadedMs = sClock.now();
+        }
+
+        if (GoogleVideoHosts.getNetwork(host) != null) {
+            sMediaLoadedMs = sClock.now();
+        }
+    }
+
+    /**
+     * How many loads of the video the player has failed for their server, on its connection or with an HTTP 5xx, with none finished
+     * from a server with media since: a start that gets nothing (see ErrorFixerController#checkLiveStart)
+     */
+    public static synchronized int countServerFailures() {
+        long sinceMs = Math.max(sPreparedMs, sMediaLoadedMs);
+        int result = 0;
+
+        for (LoadError error : sErrors) {
+            if ((error.isConnection || error.isServerFault) && error.endMs >= sinceMs) {
+                result++;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * The player was last prepared with a source of the video, and its loads failed for their server with none finished (see
+     * #countServerFailures): opened again on the same formats, it's sent to the same server
+     */
+    public static synchronized boolean isServerFailing(@Nullable String videoId) {
+        return videoId != null && videoId.equals(sVideoId) && countServerFailures() > 0;
+    }
+
+    /**
+     * Of the video's last load that failed for its server this recently, when that server answered with an HTTP 5xx: what the user is
+     * told, e.g. "HTTP 503 (rr1---sn-a.googlevideo.com)". Null for none, or one that failed on its connection.
+     */
+    @Nullable
+    public static synchronized String describeLastServerFault(long windowMs) {
+        long sinceMs = Math.max(sClock.now() - windowMs, sPreparedMs);
+        String result = null;
+
+        for (LoadError error : sErrors) {
+            if ((error.isConnection || error.isServerFault) && error.endMs >= sinceMs) {
+                result = error.isServerFault ? error.told : null;
+            }
+        }
+
+        return result;
+    }
+
+    private static boolean isServerFault(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidResponseCodeException) {
+                return ((InvalidResponseCodeException) cause).responseCode >= 500;
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * How many of YouTube's media networks (e.g. sn-4gxb5u-qo3l, or its redirector) the loads failed to reach this recently, any
+     * video's, with none finished from any of them since: two or more, with YouTube itself answering, and it's the way to all of them
+     * that's blocked (see ErrorFixerController#tellServerUnreachable), not a server that's down.
+     */
+    public static synchronized int countNetworksUnreachableWithin(long windowMs) {
+        long sinceMs = Math.max(sClock.now() - windowMs, sLoadedMs);
+        Set<String> networks = new HashSet<>();
+
+        for (LoadError error : sErrors) {
+            String network = error.isConnection && error.endMs >= sinceMs ? getMediaNetwork(error.host) : null;
+
+            if (network != null) {
+                networks.add(network);
+            }
+        }
+
+        return networks.size();
+    }
+
+    /**
+     * The media network of a googlevideo.com host, the host itself for one with none (the redirector), null for another's
+     */
+    @Nullable
+    private static String getMediaNetwork(@Nullable String host) {
+        if (host == null || !host.toLowerCase(Locale.US).endsWith(".googlevideo.com")) {
+            return null;
+        }
+
+        String network = GoogleVideoHosts.getNetwork(host);
+
+        return network != null ? network : host.toLowerCase(Locale.US);
     }
 
     /**
@@ -346,6 +488,8 @@ public final class LoadErrors {
             }
 
             String detail = error.load != null ? error.load + ", " + error.error : error.error;
+            // One ended for crawling says it already
+            detail = error.host != null && !detail.contains(error.host) ? RetrofitHelper.withHost(detail, error.host) : detail;
             result.add(new VideoStart.Stage(VideoStarts.STAGE_LOAD_ERROR, detail, 1, Math.max(error.startMs, fromMs), error.endMs));
         }
 
@@ -409,7 +553,15 @@ public final class LoadErrors {
 
         String connection = ConnectionErrors.describe(error);
 
-        return connection != null ? connection : last.getClass().getSimpleName();
+        if (connection != null) {
+            return connection;
+        }
+
+        // A 404 asked again of the next host has its code in its message only (see GoogleVideoFallbackDataSource#isNotFound)
+        String message = last instanceof HttpDataSourceException ? last.getMessage() : null;
+
+        return message != null && message.startsWith(HTTP_CODE) ? "response code " + message.substring(HTTP_CODE.length())
+                : last.getClass().getSimpleName();
     }
 
     /**

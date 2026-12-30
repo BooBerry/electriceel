@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s на хуткасці %2$s губляе кадры на гэтай прыладзе. %3$s прайграваўся б плаўна, але ён ніжэй за мінімальную раздзяляльнасць (%4$s): панізьце яе ў наладах відэа прайгравальніка або панізьце хуткасць.</string>
     <string name="msg_drops_at_pick">Выбраная якасць губляе кадры на гэтай прыладзе (%s): замест яе прайграецца ніжэйшая. Выберыце яе зноў, каб пакінуць.</string>
     <string name="msg_server_unreachable">Сервер відэа недаступны: %s. Сам YouTube адказвае, таму яго можа блакіраваць ваша сетка, проксі або VPN. Паўторная спроба…</string>
+    <string name="msg_video_servers_blocked">Ніводзін відэасервер YouTube недаступны з гэтай сеткі: %s. Сам YouTube адказвае, таму googlevideo.com, хутчэй за ўсё, блакіруе ваша сетка, яе правайдар, проксі або VPN. Паўторная спроба…</string>
+    <string name="msg_video_server_fails">Сервер відэа зараз не працуе: %s. Паўторная спроба…</string>
     <string name="msg_attestation_wall">Паспрабуйце гэта відэа пазней: YouTube правярае, што вы не бот.</string>
     <string name="video_preset_disabled">Без набору налад</string>
     <string name="video_preset_enabled">Фармат наступнага відэа будзе зададзены паводле набору налад</string>

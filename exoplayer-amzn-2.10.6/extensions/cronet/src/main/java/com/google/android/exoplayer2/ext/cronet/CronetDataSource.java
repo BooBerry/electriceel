@@ -355,6 +355,7 @@ public class CronetDataSource extends BaseDataSource implements HttpDataSource {
               responseInfo.getHttpStatusText(),
               responseInfo.getAllHeaders(),
               currentDataSpec);
+      exception.answeredUri = Uri.parse(responseInfo.getUrl()); // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }

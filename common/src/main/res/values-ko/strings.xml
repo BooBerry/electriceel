@@ -395,6 +395,8 @@
   <string name="msg_drops_at_minimum">%2$s에서 %1$s은(는) 이 기기에서 프레임이 끊깁니다. %3$s은(는) 부드럽게 재생되지만 최소 해상도(%4$s)보다 낮습니다. 플레이어의 동영상 설정에서 최소 해상도를 낮추거나 속도를 낮추세요.</string>
   <string name="msg_drops_at_pick">선택한 화질은 이 기기에서 프레임이 끊깁니다(%s). 대신 더 낮은 화질로 재생합니다. 유지하려면 다시 선택하세요.</string>
   <string name="msg_server_unreachable">동영상 서버에 연결할 수 없습니다: %s. YouTube 자체는 응답하므로 네트워크, 프록시 또는 VPN이 차단하고 있을 수 있습니다. 다시 시도하는 중…</string>
+  <string name="msg_video_servers_blocked">이 네트워크에서는 YouTube의 동영상 서버에 하나도 연결할 수 없습니다: %s. YouTube 자체는 응답하므로 네트워크, 통신사, 프록시 또는 VPN이 googlevideo.com을 차단하고 있을 가능성이 큽니다. 다시 시도하는 중…</string>
+  <string name="msg_video_server_fails">동영상 서버가 지금 작동하지 않습니다: %s. 다시 시도하는 중…</string>
   <string name="msg_attestation_wall">나중에 이 동영상을 다시 시도하세요. YouTube가 봇이 아닌지 확인합니다.</string>
   <string name="video_preset_disabled">사전 설정 없음</string>
   <string name="video_preset_enabled">다음 동영상 포맷은 프리셋에 따라 설정됩니다.</string>

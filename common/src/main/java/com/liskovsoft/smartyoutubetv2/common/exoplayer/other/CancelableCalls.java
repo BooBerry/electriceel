@@ -21,13 +21,17 @@ import okhttp3.Request;
  */
 public final class CancelableCalls implements Call.Factory {
     /**
-     * The newest two calls of each loader's thread, the newest first, kept until the thread is gone. Two: a request sent again goes on
-     * beside its first try, each on a thread of its own for the load (see SabrInitRetryDataSource, HedgedDataSource), and the one that
-     * answers first is the one the load reads, which may be the older. With the newest alone, a seek while the first try's answer was
-     * read canceled the try sent again, and the load's read stayed blocked on its socket. Canceling the one before too is harmless
-     * when it's an earlier request's: it's over.
+     * The newest MAX_CALLS calls of each loader's thread, the newest first, kept until the thread is gone. As many as a request's tries:
+     * one sent again goes on beside its first try, each on a thread of its own for the load (see SabrInitRetryDataSource,
+     * HedgedDataSource), and the one that answers first is the one the load reads, which may be the oldest. With the newest alone, a seek
+     * while the first try's answer was read canceled the try sent again, and the load's read stayed blocked on its socket. Canceling the
+     * ones before too is harmless when they're an earlier request's: they're over.
      */
     private static final Map<Thread, Call[]> sCalls = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * The tries of one request at most (see SabrInitRetryDataSource#MAX_TRIES)
+     */
+    private static final int MAX_CALLS = 5;
     private final Call.Factory mDelegate;
 
     public CancelableCalls(Call.Factory delegate) {
@@ -52,10 +56,17 @@ public final class CancelableCalls implements Call.Factory {
             Thread loadThread = Loader.getCurrentLoadThread();
             Thread key = loadThread != null ? loadThread : Thread.currentThread();
 
-            // A load's two tries are made on two threads: one after the other all the same
+            // A load's tries are made on threads of their own: one after the other all the same
             synchronized (sCalls) {
                 Call[] before = sCalls.get(key);
-                sCalls.put(key, new Call[] {call, before != null ? before[0] : null});
+                Call[] calls = new Call[MAX_CALLS];
+                calls[0] = call;
+
+                if (before != null) {
+                    System.arraycopy(before, 0, calls, 1, MAX_CALLS - 1);
+                }
+
+                sCalls.put(key, calls);
             }
         }
 

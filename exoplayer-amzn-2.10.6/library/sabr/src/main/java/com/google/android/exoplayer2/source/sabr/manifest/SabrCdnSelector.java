@@ -61,8 +61,33 @@ final class SabrCdnSelector {
             candidateUrls.add(fallbackUrl);
         }
 
-        preferRedirectEnd();
+        // Sent there anyway by its first host's redirect: left or not
+        if (!preferRedirectEnd()) {
+            avoidLeftNetwork();
+        }
+
         skipFailedNetworks();
+    }
+
+    /**
+     * The first host's network was left lately, for a crawl, for having none of the stream's formats or for HTTP 404 (see
+     * GoogleVideoHosts#isNetworkLeft): the other host is asked first, and this one is what it falls back to. Not when the other was left
+     * too, or failed. HY7WB9M2 #2: a session asked anew went back to the server that had just said it had no formats, and the client was
+     * given up; CYF8RXR1 WBFYzrLWjs8, hnqb3PiTX0g: two starts asked a server left for a crawl first, and it hung.
+     */
+    private void avoidLeftNetwork() {
+        if (candidateUrls.size() != 2) {
+            return;
+        }
+
+        String firstUrl = candidateUrls.get(0);
+        String otherUrl = candidateUrls.get(1);
+
+        if (GoogleVideoHosts.isNetworkLeft(firstUrl) && !GoogleVideoHosts.isNetworkLeft(otherUrl)
+                && !GoogleVideoHosts.isNetworkFailed(otherUrl)) {
+            candidateUrls.set(0, otherUrl);
+            candidateUrls.set(1, firstUrl);
+        }
     }
 
     /**
@@ -71,10 +96,12 @@ final class SabrCdnSelector {
      * WE0VWJ64: 35 of 72 starts had each init request answered with a redirect, one to three in a row, a median 0.77 s more a start,
      * and the next video asked the network that had just redirected again ("network redirected 2 s ago"). Only a host the signed URL
      * names can be asked ahead of a redirect: where the streams ended up on another network, nothing changes.
+     *
+     * @return whether the other host is asked first
      */
-    private void preferRedirectEnd() {
+    private boolean preferRedirectEnd() {
         if (candidateUrls.size() != 2) {
-            return;
+            return false;
         }
 
         String firstUrl = candidateUrls.get(0);
@@ -84,13 +111,15 @@ final class SabrCdnSelector {
         // Nor onto a network a stall's reload just left for its crawl (see GoogleVideoHosts#markNetworkAvoided): PEXQ65WF #18, #19
         if (redirected == null || !redirected.network.equals(GoogleVideoHosts.getNetwork(GoogleVideoHosts.getHost(otherUrl)))
                 || GoogleVideoHosts.isNetworkFailed(otherUrl) || GoogleVideoHosts.isNetworkAvoided(otherUrl)) {
-            return;
+            return false;
         }
 
         candidateUrls.set(0, otherUrl);
         candidateUrls.set(1, firstUrl);
         // Told with the stream's first request (e.g. the app's record of a video start)
         GoogleVideoHosts.onRedirectFollowed(otherUrl, redirected);
+
+        return true;
     }
 
     public synchronized @Nullable String getCurrentUrl() {

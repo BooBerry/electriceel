@@ -79,6 +79,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -145,6 +146,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      */
     private boolean mIsViewPaused;
     private final Runnable mRefreshSection = this::refresh;
+    /**
+     * A section that failed waits for the network's return (see #handleLoadError)
+     */
+    private final NetworkReturn.Listener mNetworkReturnListener = this::onNetworkReturned;
     /**
      * Waits for the device's clock to be set after a section failed on its date (see #waitForClock), null when none waits
      */
@@ -2377,6 +2382,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // The section's cards go with them
         mLateLookups.clear();
         Utils.removeCallbacks(mRefreshSection);
+        NetworkReturn.removeListener(mNetworkReturnListener);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();
     }
@@ -2814,8 +2820,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 waitForClock();
             }
 
+            // As soon as the network is back too (see NetworkReturn). H5AW12PV #1, E4BHS0RP #8, #9: Home asked for before the Ethernet or
+            // the VPN of a TV just woken up was, and shown 30 s later.
+            if (error != null && !ErrorMessages.isEmptyResult(error) && getContext() != null) {
+                NetworkReturn.addListener(getContext(), mNetworkReturnListener);
+            }
+
             Utils.postDelayed(mRefreshSection, 30_000);
         }
+    }
+
+    /**
+     * Once a failed load: it's let go as the section loads again (see #disposeActions)
+     */
+    private void onNetworkReturned() {
+        refresh(false);
     }
 
     /**
