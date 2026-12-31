@@ -954,7 +954,9 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+        // FIX (fork): one or two groups may have several languages too: the dub with the higher bitrate played over the language chosen, or
+        // over the original. A list in one language stays whole below. So does a short one for a track picked without a language.
+        if (!(originTrack instanceof AudioTrack) || (trackGroupList.length <= 2 && isPickedWithoutLanguage(originTrack))) {
             return trackGroupList;
         }
 
@@ -1097,6 +1099,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return trackGroupList;
     }
 
+    private static boolean isPickedWithoutLanguage(MediaTrack originTrack) {
+        return !originTrack.isSaved && originTrack.format != null && originTrack.format.id != null
+                && TextUtils.isEmpty(originTrack.format.language);
+    }
+
     /**
      * Drops the tracks whose language label contains any of the given audio contents, e.g. "de (dubbed-auto)"
      */
@@ -1234,10 +1241,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
+        // FIX (fork): so is DRC (stable volume)
+        String drcTag = TrackSelectorUtil.isDrc(format) ? "drc" : "";
         // Nor an upscaled video the real one
         String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + srTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + drcTag + srTag + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

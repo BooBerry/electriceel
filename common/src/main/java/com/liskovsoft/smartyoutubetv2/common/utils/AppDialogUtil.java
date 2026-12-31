@@ -469,10 +469,10 @@ public class AppDialogUtil {
                             items[other].setDescription(items[other].getDescription()); // its row is shown again
                         }
 
-                        playerData.setAudioVariant(option.isSelected() ? own : AutoAudio.VARIANT_NONE);
-
-                        if (!isActive) {
-                            playerData.setSurroundSoundEnabled(items[2].isSelected());
+                        if (isActive) {
+                            playerData.setAudioVariant(option.isSelected() ? own : AutoAudio.VARIANT_NONE);
+                        } else {
+                            saveAudioSwitches(context, Arrays.asList(items));
                         }
 
                         onSet.run();
@@ -481,17 +481,28 @@ public class AppDialogUtil {
 
         items[2] = UiOptionItem.from(context.getString(R.string.audio_surround), context.getString(R.string.audio_surround_desc),
                 option -> {
-                    playerData.setSurroundSoundEnabled(option.isSelected());
-
-                    if (!isActive) {
-                        playerData.setAudioVariant(items[0].isSelected() ? AutoAudio.VARIANT_VOICE_BOOST
-                                : items[1].isSelected() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE);
+                    if (isActive) {
+                        playerData.setSurroundSoundEnabled(option.isSelected());
+                    } else {
+                        saveAudioSwitches(context, Arrays.asList(items));
                     }
 
                     onSet.run();
                 }, isSurround);
 
         return Arrays.asList(items);
+    }
+
+    /**
+     * All of them as they're shown, as Automatic takes over from another format: the ones saved before may differ
+     *
+     * @param switches of #createAudioSwitches
+     */
+    public static void saveAudioSwitches(Context context, List<OptionItem> switches) {
+        PlayerData playerData = PlayerData.instance(context);
+        playerData.setAudioVariant(switches.get(0).isSelected() ? AutoAudio.VARIANT_VOICE_BOOST
+                : switches.get(1).isSelected() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE);
+        playerData.setSurroundSoundEnabled(switches.get(2).isSelected());
     }
 
     /**

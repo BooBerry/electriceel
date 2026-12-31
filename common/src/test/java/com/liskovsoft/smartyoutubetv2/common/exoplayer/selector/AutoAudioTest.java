@@ -170,6 +170,86 @@ public class AutoAudioTest {
         assertSame(german, select(french, german, originalLow, original));
     }
 
+    /**
+     * Whatever the groups: all in one, by codec, or one each
+     */
+    @Test
+    public void theLanguageComesFirst_inFewGroups() {
+        Format original = opus("251", 140_000, "en (original)", false, false);
+        Format low = opus("249", 50_000, "de (dubbed)", false, false);
+        Format high = opus("251", 160_000, "de (dubbed)", false, false);
+        Format highVb = opus("251", 160_000, "de (dubbed)", false, true);
+
+        for (Format german : new Format[] {low, high}) {
+            for (Format[][] groups : new Format[][][] {{{original, german}}, {{german, original}}, {{original}, {german}}, {{german}, {original}},
+                    {{original}, {german}, {opus("250", 70_000, "fr (dubbed)", false, false)}}}) {
+                getData().setAudioLanguage("");
+                assertSame(original, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+                getData().setAudioLanguage("de");
+                assertSame(german, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+                getData().setAudioLanguage("ja"); // the video has none
+                assertSame(original, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+            }
+        }
+
+        // A fixed format too
+        getData().setAudioLanguage("");
+        assertSame(original, select(false, FormatItem.AUDIO_HQ_MP4A, new Format[][] {{highVb, high, original}}));
+
+        // The copy chosen, in another language only
+        getData().setAudioVariant(AutoAudio.VARIANT_VOICE_BOOST);
+        assertSame(original, select(false, FormatItem.AUDIO_AUTO_QUALITY, new Format[][] {{highVb, original}}));
+
+        // No labels: as before
+        Format unlabelled = opus("251", 140_000, null, false, false);
+        assertSame(unlabelled, select(false, FormatItem.AUDIO_AUTO_QUALITY, new Format[][] {{opus("249", 50_000, null, false, false), unlabelled}}));
+    }
+
+    /**
+     * A track without a language picked in the player, beside one labelled original
+     */
+    @Test
+    public void aTrackPickedWithoutALanguageStays() {
+        Format original = opus("251", 140_000, "en (original)", false, false);
+        Format unlabelled = opus("249", 50_000, null, false, false);
+        TrackSelectorManager manager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
+        MediaTrack picked = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
+        picked.format = unlabelled;
+        manager.selectTrack(picked);
+
+        assertSame(unlabelled, manager.onSelectAudioTrack(new TrackGroupArray(new TrackGroup(original, unlabelled)),
+                DefaultTrackSelector.Parameters.DEFAULT).second.format);
+    }
+
+    /**
+     * Merged sources drop doubles: the normal track and its DRC copy aren't
+     */
+    @Test
+    public void mergedSource_keepsBothCopies() {
+        Format normal = opus("251", 140_000, "en", false, false);
+
+        for (int bitrate : new int[] {140_000, 133_000, 147_000}) {
+            Format drc = opus("251", bitrate, "en", true, false);
+
+            for (Format[] group : new Format[][] {{normal, drc}, {drc, normal}}) {
+                getData().setAudioVariant(AutoAudio.VARIANT_NONE);
+                assertSame(normal, select(true, FormatItem.AUDIO_AUTO_QUALITY, group));
+                getData().setAudioVariant(AutoAudio.VARIANT_STABLE_VOLUME);
+                assertSame(drc, select(true, FormatItem.AUDIO_AUTO_QUALITY, group));
+            }
+        }
+
+        // A real double is dropped still
+        for (boolean isDrc : new boolean[] {false, true}) {
+            TrackSelectorManager manager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
+            manager.setMergedSource(true);
+            manager.selectTrack(FormatItem.AUDIO_AUTO_QUALITY.getTrack());
+            manager.onSelectAudioTrack(new TrackGroupArray(new TrackGroup(opus("251", 140_000, "en", isDrc, false),
+                    opus("251-1", 140_000, "en", isDrc, false))), DefaultTrackSelector.Parameters.DEFAULT);
+            assertEquals("and the no audio one", 2, manager.getAudioTracks().size());
+        }
+    }
+
     @Test
     public void noTracks() {
         assertNull(AutoAudio.pick(null, AutoAudio.VARIANT_NONE, false, AutoAudio.ORDER_OPUS_AAC));
@@ -199,6 +279,16 @@ public class AutoAudioTest {
     }
 
     private static Format select(Format... formats) {
+        Format[][] groups = new Format[formats.length][];
+
+        for (int i = 0; i < formats.length; i++) {
+            groups[i] = new Format[] {formats[i]};
+        }
+
+        return select(false, FormatItem.AUDIO_AUTO_QUALITY, groups);
+    }
+
+    private static Format select(boolean isMerged, FormatItem saved, Format[]... formats) {
         TrackGroup[] groups = new TrackGroup[formats.length];
 
         for (int i = 0; i < formats.length; i++) {
@@ -206,7 +296,8 @@ public class AutoAudioTest {
         }
 
         TrackSelectorManager manager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
-        getData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
+        manager.setMergedSource(isMerged);
+        getData().setFormat(saved);
 
         try {
             manager.selectTrack(FormatItem.toMediaTrack(getData().getFormat(FormatItem.TYPE_AUDIO)));

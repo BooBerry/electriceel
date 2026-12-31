@@ -166,6 +166,29 @@ public class AudioMenuTest {
         assertTrue(open().get(CODEC_ORDER).options.get(1).isSelected());
     }
 
+    /**
+     * From another format: with the switches as shown, not as saved before
+     */
+    @Test
+    public void codecPicked_takesTheSwitchesShown() {
+        getData().setAudioVariant(AutoAudio.VARIANT_VOICE_BOOST);
+        getData().setSurroundSoundEnabled(true);
+        mPlaying = OPUS_DRC;
+        List<OptionCategory> menu = open();
+        assertTrue(item(menu, STABLE_VOLUME).isSelected());
+        assertFalse(item(menu, SURROUND).isSelected());
+
+        menu.get(CODEC_ORDER).options.get(1).onSelect(true);
+
+        assertEquals(AutoAudio.ORDER_AAC_OPUS, getData().getAudioCodecOrder());
+        assertEquals(AutoAudio.VARIANT_STABLE_VOLUME, getData().getAudioVariant());
+        assertFalse(getData().isSurroundSoundEnabled());
+        menu = open();
+        assertFalse(item(menu, VOICE_BOOST).isSelected());
+        assertTrue(item(menu, STABLE_VOLUME).isSelected());
+        assertFalse(item(menu, SURROUND).isSelected());
+    }
+
     private List<OptionCategory> open() {
         HQDialogController controller = new HQDialogController() {
             private final PlaybackView mView = createPlayer();

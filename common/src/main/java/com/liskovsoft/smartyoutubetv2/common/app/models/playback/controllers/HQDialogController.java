@@ -101,7 +101,14 @@ public class HQDialogController extends BasePlayerController {
             mAppDialogPresenter.appendSingleSwitch(option);
         }
 
-        mAppDialogPresenter.appendCategory(AppDialogUtil.createAudioCodecOrderCategory(getContext(), isActive, this::applyAutoAudio));
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createAudioCodecOrderCategory(getContext(), isActive, () -> {
+            // FIX (fork): the codec alone changed: the switches as shown, not as saved before
+            if (!isActive) {
+                AppDialogUtil.saveAudioSwitches(getContext(), switches);
+            }
+
+            applyAutoAudio();
+        }));
         mAppDialogPresenter.appendCategory(createAudioLanguageCategory());
         mAppDialogPresenter.showDialog(getContext().getString(R.string.settings_audio));
     }
