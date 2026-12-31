@@ -234,7 +234,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     private boolean mIsButtonsMovePutOff;
     /**
-     * Changed meanwhile, kept over the ones read then (see retryButtonsMove): the buttons, and the players whose order was
+     * Changed and not saved yet, kept over the ones read again (see restoreKeepingEdits): the buttons, and the players whose order was
      */
     private long mEditedButtons;
     private final Set<Integer> mEditedOrders = new HashSet<>();
@@ -664,10 +664,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mPlayerButtonsOrder.set(player, result);
 
-        if (mIsButtonsMovePutOff) {
-            mEditedOrders.add(player);
-        }
-
+        mEditedOrders.add(player);
         persistData();
     }
 
@@ -1554,6 +1551,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
         mPrefs.setProfileData(LIVE_BUTTON_DATA, Helpers.mergeData(mIsLiveButtonEnabled));
+        mEditedButtons = 0;
+        mEditedOrders.clear();
     }
 
     /**
@@ -1596,14 +1595,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
             mPlayerButtonsOrder.set(player, orders.get(player));
         }
 
-        if (!mIsButtonsMovePutOff) {
-            boolean isEdited = mEditedButtons != 0 || !mEditedOrders.isEmpty();
-            mEditedButtons = 0;
-            mEditedOrders.clear();
-
-            if (isEdited) {
-                persistMovableButtons();
-            }
+        if (!mIsButtonsMovePutOff && (mEditedButtons != 0 || !mEditedOrders.isEmpty())) {
+            persistMovableButtons();
         }
 
         saveRecordEdits();
@@ -1613,10 +1606,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * @param changed the buttons turned on or off
      */
     private void noteEditedButtons(long changed) {
-        if (mIsButtonsMovePutOff) {
-            // Not those of the first field: saved with the other settings
-            mEditedButtons |= ((changed & PLAYER_BUTTON_HYPE) != 0 ? changed | PLAYER_BUTTON_HYPE_OFF : changed) & ~0xFFFFFFFFL;
-        }
+        // Not those of the first field: saved with the other settings
+        mEditedButtons |= ((changed & PLAYER_BUTTON_HYPE) != 0 ? changed | PLAYER_BUTTON_HYPE_OFF : changed) & ~0xFFFFFFFFL;
     }
 
     private void moveOldButtonBits() {

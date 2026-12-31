@@ -15,7 +15,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -154,6 +156,101 @@ public class PlayerTweaksDataButtonsTest {
                 assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
             }
         }
+    }
+
+    /**
+     * The main file can't be read, the ones of the buttons can: reading it again reads them too, before what's changed is saved
+     */
+    @Test
+    public void changedWhileOnlyTheMainFileIsUnreadable_kept() {
+        int[] players = {PlayerButtons.PLAYER_CLASSIC, PlayerButtons.PLAYER_MODERN};
+
+        // Read again by: the save, once it's readable before it, the next save, the time, a sync, the account picked again
+        for (int way = 0; way < 5; way++) {
+            // Live, stream type, the order of each player, one of the main file
+            for (int change = 0; change < 5; change++) {
+                String name = way + " " + change;
+                clearSaved();
+                PlayerTweaksData.resetInstanceForTesting();
+                getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_LIVE | PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+                getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PIP);
+                getData().setSonyFrameDropFixEnabled(true);
+                restart();
+                String main = getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA);
+                TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA);
+                PlayerTweaksData.resetInstanceForTesting();
+                PlayerTweaksData data = getData();
+                List<List<Long>> orders = new ArrayList<>();
+
+                for (int player : players) {
+                    orders.add(new ArrayList<>(data.getPlayerButtonsOrder(player)));
+                }
+
+                if (way == 0) {
+                    TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, main);
+                }
+
+                if (change == 0) {
+                    data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+                } else if (change == 1) {
+                    data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+                } else if (change == 4) {
+                    data.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_LIKE);
+                } else {
+                    List<Long> order = orders.get(change - 2);
+                    data.setPlayerButtonsOrder(players[change - 2], Arrays.asList(order.get(1), order.get(0)));
+                    Collections.swap(order, 0, 1);
+                }
+
+                if (way != 3) {
+                    ShadowLooper.shadowMainLooper().idle();
+                }
+
+                if (way != 0) {
+                    TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, main);
+                }
+
+                if (way == 1) {
+                    data.persistNow();
+                } else if (way == 2) {
+                    ShadowLooper.shadowMainLooper().idleFor(Duration.ofSeconds(11));
+                } else if (way == 3) {
+                    // Before its save has run
+                    data.onProfileDataSynced(Collections.singleton(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+                } else if (way == 4) {
+                    getPrefs().onAccountChanged(null);
+                }
+
+                ShadowLooper.shadowMainLooper().idle();
+
+                // Another account doesn't get it
+                getPrefs().onAccountChanged(FIRST_ACCOUNT);
+                assertFalse(name, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+                assertFalse(name, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+                getPrefs().onAccountChanged(null);
+                PlayerTweaksData.resetInstanceForTesting();
+
+                assertEquals(name, change == 0, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+                assertEquals(name, change == 1, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+                assertEquals(name, change != 4, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIKE));
+                assertEquals(name, orders.get(0), getData().getPlayerButtonsOrder(players[0]));
+                assertEquals(name, orders.get(1), getData().getPlayerButtonsOrder(players[1]));
+                assertTrue(name, getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PIP));
+                assertTrue(name, getData().isSonyFrameDropFixEnabled());
+            }
+        }
+    }
+
+    /**
+     * Saved: a layout synced afterwards isn't replaced with it
+     */
+    @Test
+    public void savedChangeIsNotKeptOverALaterSync() {
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        ShadowLooper.shadowMainLooper().idle();
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUTTON_DATA, "false");
+        getData().onProfileDataSynced(Collections.singleton(PlayerTweaksData.LIVE_BUTTON_DATA));
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
     }
 
     /**
