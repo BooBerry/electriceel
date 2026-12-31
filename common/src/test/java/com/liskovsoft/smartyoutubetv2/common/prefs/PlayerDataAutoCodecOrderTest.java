@@ -336,6 +336,50 @@ public class PlayerDataAutoCodecOrderTest {
         assertEquals(3840, data.getAutoMaxSize());
     }
 
+    /**
+     * The codec order still in the player's string, the max size saved alone and not to be read: the player saved meanwhile keeps the
+     * order there till it's moved. One in the new file goes before it.
+     */
+    @Test
+    public void thePlayerSavedBeforeTheMove_keepsTheOldOne() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+
+        for (boolean isRestarted : new boolean[] {false, true}) {
+            for (boolean isMovedAlready : new boolean[] {false, true}) {
+                TestAccounts.clearSaved(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+                setPlayersIndex67(AutoQuality.ORDER_AVC_FIRST);
+                TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+                data.onProfileChanged();
+                assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+
+                for (int i = 0; i < 2; i++) {
+                    data.setClockEnabled(!data.isClockEnabled());
+                    ShadowLooper.shadowMainLooper().idle();
+
+                    if (isRestarted) {
+                        data.onProfileChanged(); // read as at a start
+                    }
+                }
+
+                TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, isMovedAlready
+                        ? Helpers.mergeData(3840, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.HDR_ORDER_SAME) : Helpers.mergeData(3840));
+                data.persistPendingData();
+
+                int order = isMovedAlready ? AutoQuality.ORDER_VP9_AV1_AVC : AutoQuality.ORDER_AVC_FIRST;
+                assertEquals(order, data.getAutoCodecOrder());
+                assertEquals(3840, data.getAutoMaxSize());
+
+                // Moved: gone from there with the next save, which leaves the index to SmartTube
+                data.setClockEnabled(!data.isClockEnabled());
+                ShadowLooper.shadowMainLooper().idle();
+                assertEquals(67, Helpers.splitData(getPrefs().getProfileData(PlayerData.VIDEO_PLAYER_DATA)).length);
+                data.onProfileChanged();
+                assertEquals(order, data.getAutoCodecOrder());
+            }
+        }
+    }
+
     private void setPlayersIndex67(int value) {
         String[] player = new String[68];
         player[67] = String.valueOf(value);

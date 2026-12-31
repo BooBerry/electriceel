@@ -106,6 +106,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public static final int SEEK_PREVIEW_SINGLE = 1;
     public static final int SEEK_PREVIEW_CAROUSEL_SLOW = 2;
     public static final int SEEK_PREVIEW_CAROUSEL_FAST = 3;
+    private static final int OLD_AUTO_CODEC_ORDER_INDEX = 67;
     private static final int AUTO_CODEC_ORDER = 1;
     private static final int AUTO_HDR_CODEC_ORDER = 1 << 1;
     private static final int AUTO_MAX_SIZE = 1 << 2;
@@ -118,6 +119,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mMinVideoHeight;
     private int mAutoCodecOrder;
     private boolean mIsAutoUnread;
+    /**
+     * The codec order where it was before AUTO_MAX_SIZE_DATA (see restoreAuto), null for none
+     */
+    private String mOldAutoCodecOrder;
     /**
      * Of the Auto preset's settings, the ones changed while they couldn't be read (see readAutoAgain): AUTO_ ones
      */
@@ -401,7 +406,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         if (mAutoCodecOrder == -1) {
             String playerData = mPrefs.getProfileDataIfReadable(VIDEO_PLAYER_DATA);
-            int order = Helpers.parseInt(Helpers.splitData(playerData), 67, AutoQuality.ORDER_AV1_VP9_AVC);
+            int order = Helpers.parseInt(Helpers.splitData(playerData), OLD_AUTO_CODEC_ORDER_INDEX, AutoQuality.ORDER_AV1_VP9_AVC);
             mAutoCodecOrder = order == AutoQuality.ORDER_VP9_AV1_AVC || order == AutoQuality.ORDER_AVC_FIRST ? order : AutoQuality.ORDER_AV1_VP9_AVC;
             mIsAutoUnread |= playerData == null;
 
@@ -1519,6 +1524,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
+        mOldAutoCodecOrder = split != null && split.length > OLD_AUTO_CODEC_ORDER_INDEX ? split[OLD_AUTO_CODEC_ORDER_INDEX] : null;
         mAutoEdits = 0; // another account's
         restoreAuto();
         mAfrKeepMode.read(mIsSameAccount);
@@ -1553,7 +1559,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         readAutoAgain();
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
-        mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
+        String data = Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
                 mIsAfrEnabled, mIsAfrFpsCorrectionEnabled, mIsAfrResSwitchEnabled, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
@@ -1564,7 +1570,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
                 mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
-        ));
+        );
+
+        // FIX (fork): not moved yet, its new file can't be read: dropped from here, it'd be lost
+        if (mIsAutoUnread && mOldAutoCodecOrder != null) {
+            data = Helpers.mergeData(data, mOldAutoCodecOrder);
+        }
+
+        mPrefs.setProfileData(VIDEO_PLAYER_DATA, data);
     }
 
     @Override
