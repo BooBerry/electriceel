@@ -966,6 +966,8 @@ public class VideoLoaderController extends BasePlayerController {
                 mPlaylist.setCurrent(item);
             }
 
+            // Before the player picks its format by them
+            getPlayerData().readAutoIfReadable();
             // Before the player shows it: e.g. YouTube's next video, a link or a cast has no card that had it looked up
             UnlocalizedTitleManager.addKnownTitle(item);
             getPlayer().setVideo(item);

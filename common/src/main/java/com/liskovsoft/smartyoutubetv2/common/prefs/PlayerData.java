@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Build.VERSION;
@@ -329,6 +330,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * The codecs the Auto preset prefers, of the same size and frame rate (see AutoQuality): one of AutoQuality's ORDER_ ones
      */
     public int getAutoCodecOrder() {
+        readAutoIfReadable();
         return mAutoCodecOrder;
     }
 
@@ -343,6 +345,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * HDR_ORDER_SAME for the order of the others. E.g. a Homatics Box R 4K Plus plays VP9 HDR well, and struggles with AV1 HDR.
      */
     public int getAutoHdrCodecOrder() {
+        readAutoIfReadable();
         return mAutoHdrCodecOrder;
     }
 
@@ -356,6 +359,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * The largest the Auto preset plays, the longest side: one of AutoQuality's MAX_SIZES, MAX_SIZE_DISPLAY for the display's
      */
     public int getAutoMaxSize() {
+        readAutoIfReadable();
         return mAutoMaxSize;
     }
 
@@ -413,6 +417,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         if (mIsAutoUnread) {
             restoreKeepingAutoEdits(this::restoreAuto);
         }
+    }
+
+    /**
+     * FIX (fork): at each use, and before a video is opened: the player picks its format on its own thread, where they aren't read
+     */
+    public void readAutoIfReadable() {
+        if (mIsAutoUnread && Looper.myLooper() == Looper.getMainLooper() && isAutoReadable()) {
+            readAutoAgain();
+        }
+    }
+
+    private boolean isAutoReadable() {
+        // The player's too while the codec order is still there (see restoreAuto)
+        return mPrefs.isProfileDataReadable(AUTO_MAX_SIZE_DATA)
+                && (Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA)), 1, -1) != -1
+                || mPrefs.isProfileDataReadable(VIDEO_PLAYER_DATA));
     }
 
     /**

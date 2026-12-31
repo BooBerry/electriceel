@@ -336,10 +336,7 @@ public class SidebarService implements ProfileChangeListener {
      * Settings can be moved in the sidebar, as the other sections. Else it's always last. Read again first when it couldn't be.
      */
     public boolean isSettingsMovable() {
-        if (mIsOptionsUnread) {
-            restoreOptions();
-        }
-
+        readOptionsIfReadable();
         return mIsSettingsMovable;
     }
 
@@ -350,9 +347,11 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     /**
-     * The icons stay at their height while the sidebar expands, in the skins that move them (see SkinTraits.hasSidebarRail)
+     * The icons stay at their height while the sidebar expands, in the skins that move them (see SkinTraits.hasSidebarRail).
+     * Read again first when it couldn't be.
      */
     public boolean isIconsKept() {
+        readOptionsIfReadable();
         return mIsIconsKept;
     }
 
@@ -376,6 +375,12 @@ public class SidebarService implements ProfileChangeListener {
 
         if (!mIsIconsKeptEdited) {
             mIsIconsKept = Helpers.parseBoolean(options, 1, false);
+        }
+    }
+
+    private void readOptionsIfReadable() {
+        if (mIsOptionsUnread && mPrefs.isProfileDataReadable(AppPrefs.SIDEBAR_OPTIONS_DATA)) {
+            restoreOptions();
         }
     }
 

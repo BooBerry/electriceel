@@ -90,6 +90,36 @@ public class SidebarOptionsUnreadableTest {
     }
 
     /**
+     * Each of them as the first one used
+     */
+    @Test
+    public void readAgain_usedAsSaved() {
+        assertFalse(service().isIconsKept());
+        makeReadable();
+        assertTrue(service().isIconsKept());
+        assertTrue(service().isSettingsMovable());
+
+        SidebarServiceTesting.reset();
+        TestAccounts.makeUnreadable(mPrefs, OPTIONS);
+        assertFalse(service().isSettingsMovable());
+        makeReadable();
+        assertTrue(service().isSettingsMovable());
+        assertTrue(service().isIconsKept());
+    }
+
+    @Test
+    public void readAgain_theChangedOneIsUsedAsChanged() {
+        service().setIconsKept(true);
+        service().setIconsKept(false);
+        makeReadable();
+
+        assertFalse(service().isIconsKept());
+        assertTrue(service().isSettingsMovable());
+        mPrefs.persistPendingData();
+        assertRestarted(true, false, mOrder);
+    }
+
+    /**
      * One changed meanwhile: kept over a sync and the account picked again, and saved with the other one as it was
      */
     @Test

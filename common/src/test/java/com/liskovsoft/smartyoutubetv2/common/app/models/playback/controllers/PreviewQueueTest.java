@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -20,6 +21,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowToast;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -32,6 +34,7 @@ import java.util.List;
 import io.reactivex.Observable;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -111,6 +114,20 @@ public class PreviewQueueTest {
         assertEquals(Collections.singletonList(opened), controller.mLoaded);
         assertEquals(Arrays.asList(mWatched, mFirst, mSecond, opened), mPlaylist.getAll());
         assertSame(opened, mPlaylist.getCurrent());
+    }
+
+    /**
+     * The Auto preset's settings that couldn't be read: read before the player picks its format by them, on its own thread
+     */
+    @Test
+    public void anOpenedVideoReadsTheAutoPresetAgain() {
+        PlayerData data = PlayerData.instance(getContext());
+        ReflectionHelpers.setField(data, "mIsAutoUnread", true);
+        Video opened = video("opened");
+
+        new QueueController(opened, false).onNewVideo(opened);
+
+        assertFalse(ReflectionHelpers.getField(data, "mIsAutoUnread"));
     }
 
     /**

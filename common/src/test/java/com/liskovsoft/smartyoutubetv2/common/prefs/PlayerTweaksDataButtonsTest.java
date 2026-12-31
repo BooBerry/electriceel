@@ -593,6 +593,37 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * No save, no other account, no restart: the buttons and their order are there at their next use
+     */
+    @Test
+    public void unreadableButtonsAreUsedOnceReadable() {
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        List<Long> order = new ArrayList<>(getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+        Collections.reverse(order);
+        getData().setPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN, order);
+        restart();
+
+        for (String key : new String[] {PlayerTweaksData.PLAYER_BUTTONS2_DATA, PlayerTweaksData.LIVE_BUTTON_DATA,
+                PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA}) {
+            for (boolean isOrderFirst : new boolean[] {false, true}) {
+                String data = getPrefs().getProfileData(key);
+                TestAccounts.makeUnreadable(getPrefs(), key);
+                PlayerTweaksData.resetInstanceForTesting();
+                getData();
+                TestAccounts.makeReadable(getPrefs(), key, data);
+
+                if (isOrderFirst) {
+                    assertEquals(order, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+                }
+
+                assertButtons(true, true);
+                assertEquals(order, getData().getPlayerButtonsOrder(PlayerButtons.PLAYER_MODERN));
+            }
+        }
+    }
+
+    /**
      * Read again before a button is changed, so the change is kept too
      */
     @Test

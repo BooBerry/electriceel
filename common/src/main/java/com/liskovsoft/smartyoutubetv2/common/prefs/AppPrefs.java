@@ -692,7 +692,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
      * For what's moved once from old settings, and for every new setting of the fork with a file of its own. Null isn't "nothing saved":
      * the file isn't written then, or the next save of another setting makes the defaults permanent. It's read again before each save
      * and in persistPendingData, and what the user changed meanwhile is kept over it: in onProfileSelectedAgain and
-     * onProfileDataSynced too, not in onProfileChanged. As SearchData.persistSectionSearch, tested with TestAccounts.makeUnreadable.
+     * onProfileDataSynced too, not in onProfileChanged. As SearchData.persistSectionSearch, tested with TestAccounts.makeUnreadable.<br/>
+     * And at each use (its getter), so the user's value is there as soon as it can be read: with isProfileDataReadable before.
      */
     @Nullable
     public String getProfileDataIfReadable(String key) {
@@ -707,6 +708,22 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             return data != null ? data : "";
         } catch (IOException e) {
             return null;
+        }
+    }
+
+    /**
+     * FIX (fork): tried once. For the getters of settings that couldn't be read: getProfileDataIfReadable waits between its tries, a
+     * getter called for each button would hold the UI.
+     */
+    public boolean isProfileDataReadable(String... keys) {
+        try {
+            for (String key : keys) {
+                readProfileData(key);
+            }
+
+            return true;
+        } catch (IOException e) {
+            return false;
         }
     }
 

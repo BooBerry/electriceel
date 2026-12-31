@@ -280,6 +280,62 @@ public class PlayerDataAutoCodecOrderTest {
         assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
     }
 
+    /**
+     * Each of them as the first one used, and before a video is opened. Not off the main thread, where the player picks its format.
+     */
+    @Test
+    public void usedOnceReadable() throws InterruptedException {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        String saved = Helpers.mergeData(1920, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_AV1_VP9_AVC);
+
+        for (int i = 0; i < 4; i++) {
+            TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA);
+            data.onProfileChanged();
+            assertEquals(AutoQuality.MAX_SIZE_DISPLAY, data.getAutoMaxSize());
+            TestAccounts.makeReadable(getPrefs(), PlayerData.AUTO_MAX_SIZE_DATA, saved);
+
+            if (i == 0) {
+                assertEquals(1920, data.getAutoMaxSize());
+            } else if (i == 1) {
+                assertEquals(AutoQuality.ORDER_VP9_AV1_AVC, data.getAutoCodecOrder());
+            } else if (i == 2) {
+                assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoHdrCodecOrder());
+            }
+
+            for (boolean isOpened : new boolean[] {false, true}) {
+                if (isOpened) {
+                    data.readAutoIfReadable();
+                }
+
+                int[] maxSize = new int[1];
+                Thread player = new Thread(() -> maxSize[0] = data.getAutoMaxSize());
+                player.start();
+                player.join();
+                assertEquals(i < 3 || isOpened ? 1920 : AutoQuality.MAX_SIZE_DISPLAY, maxSize[0]);
+            }
+        }
+    }
+
+    /**
+     * The codec order still in the player's string, which can't be read: taken over once it can be
+     */
+    @Test
+    public void theOldOneUnreadable_usedOnceReadable() {
+        PlayerData data = getData();
+        getPrefs().onAccountChanged(null);
+        getPrefs().setProfileData(PlayerData.AUTO_MAX_SIZE_DATA, Helpers.mergeData(3840));
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.VIDEO_PLAYER_DATA);
+        data.onProfileChanged();
+        assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoCodecOrder());
+
+        String[] player = new String[68];
+        player[67] = String.valueOf(AutoQuality.ORDER_AVC_FIRST);
+        TestAccounts.makeReadable(getPrefs(), PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) player));
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+        assertEquals(3840, data.getAutoMaxSize());
+    }
+
     private void setPlayersIndex67(int value) {
         String[] player = new String[68];
         player[67] = String.valueOf(value);

@@ -495,6 +495,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     public boolean isPlayerButtonEnabled(long menuItems) {
+        readButtonsIfReadable();
         long buttons = getPlayerButtons();
 
         if ((menuItems & PLAYER_BUTTON_HYPE) != 0 && (buttons & (PLAYER_BUTTON_HYPE | PLAYER_BUTTON_HYPE_OFF)) == 0 && isHypeDefault()) {
@@ -584,6 +585,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * @param player {@link PlayerButtons#PLAYER_CLASSIC} or {@link PlayerButtons#PLAYER_MODERN}
      */
     public List<Long> getPlayerButtonsOrder(int player) {
+        readButtonsIfReadable();
         List<Long> order = mPlayerButtonsOrder.get(player);
         return Collections.unmodifiableList(order.isEmpty() ? PlayerButtons.getButtons(player) : order);
     }
@@ -1505,6 +1507,17 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private void retryButtonsMove() {
         if (mIsButtonsMovePutOff) {
             restoreKeepingEdits(this::restoreMovableButtons);
+        }
+    }
+
+    /**
+     * FIX (fork): at each use, so the user's buttons are there as soon as they can be read
+     */
+    private void readButtonsIfReadable() {
+        // The Shorts' only for the old ones (see restoreMovableButtons)
+        if (mIsButtonsMovePutOff && mPrefs.isProfileDataReadable(PLAYER_BUTTONS2_DATA, LIVE_BUTTON_DATA, PLAYER_BUTTONS_ORDER_DATA)
+                && (!TextUtils.isEmpty(mPrefs.getProfileData(LIVE_BUTTON_DATA)) || mPrefs.isProfileDataReadable(SHORTS_POSITION_DATA))) {
+            retryButtonsMove();
         }
     }
 

@@ -114,6 +114,26 @@ public class SectionSearchSettingTest {
     }
 
     /**
+     * The first search after: as saved, or as changed meanwhile
+     */
+    @Test
+    public void unreadable_usedOnceReadable() {
+        signIn();
+        BrowsePresenter browse = BrowsePresenter.instance(context());
+        startUnreadable();
+        assertTrue(browse.isSearchedFromTop(MediaGroup.TYPE_HISTORY));
+        TestAccounts.makeReadable(getPrefs(), SearchData.SECTION_SEARCH_DATA, Helpers.mergeData(false));
+        assertFalse(browse.isSearchedFromTop(MediaGroup.TYPE_HISTORY));
+
+        startUnreadable();
+        getData().setSectionSearchEnabled(false);
+        TestAccounts.makeReadable(getPrefs(), SearchData.SECTION_SEARCH_DATA, Helpers.mergeData(true));
+        assertFalse(browse.isSearchedFromTop(MediaGroup.TYPE_HISTORY));
+        getPrefs().persistPendingData();
+        assertRestarted(false);
+    }
+
+    /**
      * Changed while it can't be read: kept over a sync and the account picked again, saved once it can be. Not another account's.
      */
     @Test

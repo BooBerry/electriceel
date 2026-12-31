@@ -165,8 +165,13 @@ public class SearchData implements ProfileChangeListener {
     /**
      * The search button, box and mic search inside History, Subscriptions, Watch later and My videos while one of them is shown (see
      * BrowsePresenter.isSearchedFromTop). Off: YouTube, as on the other pages. Their cards' menu searches them either way.
+     * Read again first when it couldn't be.
      */
     public boolean isSectionSearchEnabled() {
+        if (mIsSectionSearchUnread && mAppPrefs.isProfileDataReadable(SECTION_SEARCH_DATA)) {
+            restoreSectionSearch();
+        }
+
         return mIsSectionSearchEnabled;
     }
 
