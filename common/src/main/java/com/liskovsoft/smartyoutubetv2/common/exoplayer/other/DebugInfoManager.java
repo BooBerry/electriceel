@@ -28,11 +28,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.decoder.DecoderCounters;
@@ -347,6 +349,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         mVideoInfo.add(new Pair<>("Video resolution", video != null ? getVideoResolution(video) : NOT_AVAILABLE));
         mVideoInfo.add(new Pair<>("Video / Audio codecs", describeCodec(video) + " / " + describeCodec(audio)));
+        mVideoInfo.add(new Pair<>("Video / Audio container",
+                describeContainer(mPlayer, C.TRACK_TYPE_VIDEO) + " / " + describeContainer(mPlayer, C.TRACK_TYPE_AUDIO)));
         mVideoInfo.add(new Pair<>("Video / Audio bitrate", String.format(
                 "%s / %s",
                 video != null ? toHumanReadable(video.bitrate) : NOT_AVAILABLE,
@@ -391,6 +395,30 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     private String describeCodec(@Nullable Format format) {
         return format != null ? getFormatMimeType(format) + "(" + getFormatId(format) + ")" : NOT_AVAILABLE;
+    }
+
+    /**
+     * E.g. "webm", "mp4", "hls": the track selected tells it, and its reader is chosen by it. The format playing doesn't have it.
+     */
+    @VisibleForTesting
+    static String describeContainer(Player player, int trackType) {
+        TrackSelectionArray selections = player.getCurrentTrackSelections();
+
+        for (int i = 0; i < selections.length && i < player.getRendererCount(); i++) {
+            TrackSelection selection = selections.get(i);
+
+            if (selection == null || player.getRendererType(i) != trackType) {
+                continue;
+            }
+
+            String mimeType = selection.getSelectedFormat().containerMimeType;
+
+            if (mimeType != null) {
+                return MimeTypes.APPLICATION_M3U8.equals(mimeType) ? "hls" : mimeType.substring(mimeType.indexOf('/') + 1);
+            }
+        }
+
+        return NOT_AVAILABLE;
     }
 
     /**

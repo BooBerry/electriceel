@@ -24,6 +24,7 @@
 - Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
 - Reset progress in the menu of a video with progress on it: no progress bar, and it plays from the start, without leaving your history (can be turned off with the other context menu items)
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
+- The stats overlay shows the container of the video and the audio, e.g. "mp4 / webm"
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
 - Settings logging: records which settings change and what changed them, to find out why one doesn't stay as set. Kept on the device, never sent (Settings > Debugging, off by default)

@@ -10,8 +10,15 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.source.TrackGroup;
+import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
+import com.google.android.exoplayer2.trackselection.TrackSelection;
+import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
@@ -24,6 +31,7 @@ import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -66,6 +74,7 @@ public class DebugInfoManagerRowsTest {
         assertEquals("none", valueOf("Video id"));
         assertEquals("none", valueOf("Video resolution"));
         assertEquals("none / none", valueOf("Video / Audio codecs"));
+        assertEquals("none / none", valueOf("Video / Audio container"));
         assertEquals("none / none", valueOf("Video / Audio bitrate"));
         assertEquals("none", valueOf("Video decoder name"));
         assertEquals("none / none", valueOf("Audio sample rate / channels"));
@@ -73,6 +82,33 @@ public class DebugInfoManagerRowsTest {
         assertEquals("none", valueOf("Dropped / Rendered frames"));
         assertTrue(column("column1").contains("Buffer size (seconds)"));
         assertTrue(column("column1").contains("Web player (Version / Type)"));
+    }
+
+    /**
+     * Of the tracks selected, by their type: Opus in WebM beside a video in MP4
+     */
+    @Test
+    public void theContainers() {
+        Player player = playing("video/mp4", "audio/webm");
+        assertEquals("mp4", DebugInfoManager.describeContainer(player, C.TRACK_TYPE_VIDEO));
+        assertEquals("webm", DebugInfoManager.describeContainer(player, C.TRACK_TYPE_AUDIO));
+
+        player = playing(null, "application/x-mpegURL");
+        assertEquals("none", DebugInfoManager.describeContainer(player, C.TRACK_TYPE_VIDEO));
+        assertEquals("hls", DebugInfoManager.describeContainer(player, C.TRACK_TYPE_AUDIO));
+    }
+
+    private static Player playing(String videoContainer, String audioContainer) {
+        TrackSelectionArray selections = new TrackSelectionArray(select(audioContainer), null, select(videoContainer));
+        int[] types = {C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_TEXT, C.TRACK_TYPE_VIDEO};
+
+        return (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[] {Player.class}, (proxy, method, args) ->
+                method.getName().equals("getCurrentTrackSelections") ? selections
+                        : method.getName().equals("getRendererCount") ? (Object) types.length : types[(Integer) args[0]]);
+    }
+
+    private static TrackSelection select(String container) {
+        return new FixedTrackSelection(new TrackGroup(Format.createContainerFormat("1", null, container, null, null, 1, 0, 0, null)), 0);
     }
 
     /**
