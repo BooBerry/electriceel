@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Əlifba sırası ilə</string>
     <string name="sorting_most_relevant">Ən uyğun</string>
     <string name="add_to_playlist_sorting">Pleylistə əlavə et / sil çeşidlənməsi</string>
-    <string name="playlists_section_sorting">Pleylistlər bölməsinin çeşidlənməsi</string>
+    <string name="playlists_section_sorting">Pleylistlərin sırası</string>
     <string name="sorting_last_edited">Son redaktə edilən (YouTube-dakı kimi)</string>
     <string name="player_pause_when_seek">İrəli/geri çəkərkən dayandır</string>
     <string name="playlists_style">Pleylistlər bölməsinin üslubu</string>
@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s %2$s sürətlə bu cihazda kadrları atlayır. %3$s rəvan oynayardı, lakin minimum görüntü imkanından (%4$s) aşağıdır: onu oynadıcının video ayarlarında azaldın və ya sürəti azaldın.</string>
     <string name="msg_drops_at_pick">Seçilmiş keyfiyyət bu cihazda kadrlar itirir (%s): əvəzinə daha aşağısı oynadılır. Saxlamaq üçün onu yenidən seçin.</string>
     <string name="msg_server_unreachable">Video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də şəbəkəniz, proksi və ya VPN onu bloklaya bilər. Yenidən cəhd edilir…</string>
+    <string name="msg_video_servers_blocked">Bu şəbəkədən YouTube-un heç bir video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də çox güman ki, googlevideo.com-u şəbəkəniz, onun provayderi, proksi və ya VPN bloklayır. Yenidən cəhd edilir…</string>
+    <string name="msg_video_server_fails">Video serveri hazırda işləmir: %s. Yenidən cəhd edilir…</string>
     <string name="msg_attestation_wall">Bu videonu sonra yenidən sınayın: YouTube bot olmadığınızı yoxlayır.</string>
     <string name="video_preset_disabled">Şablonsuz</string>
     <string name="video_preset_enabled">Növbəti videonun formatı şablona uyğun təyin ediləcək</string>
@@ -828,6 +830,8 @@
     <string name="subtitle_scale">Subtitr miqyası</string>
     <string name="audio_sync_fix_desc">Audio və videonu sinxronizasiya etməyin alternativ yolu. Köhnəlmiş hesab olunur, lakin bəzi hallarda kömək edə bilər.</string>
     <string name="audio_sync_fix">Audio sinxronizasiya düzəlişi</string>
+    <string name="keep_audio_alive">Audionu aktiv saxla</string>
+    <string name="keep_audio_alive_desc">Tətbiq açıq olduqda səssizlik səsləndirir ki, saundbar və ya resiver gözləmə rejiminə keçməsin. Fasilədən sonra video davam etdikdə yaranan ilişmələri aradan qaldıra bilər.</string>
     <string name="ambilight_ratio_fix_desc">Çatışmayan fon işıqlandırmasını düzəldir. Yanlış tərəf nisbətini və ya video miqyasını düzəldir. Boş skrinşotları aradan qaldırır. Performansa təsir edir!</string>
     <string name="ambilight_ratio_fix">Ambilight / Tərəf nisbəti / Video miqyası / Skrinşot düzəlişi</string>
     <string name="force_legacy_codecs_desc">Zəif cihazlarda performansı əhəmiyyətli dərəcədə yaxşılaşdırır. Maksimum icazə verilən keyfiyyət 360p-dir.</string>
@@ -936,6 +940,11 @@
     <string name="playlist_order_published_date_newer_first">Yayımlanma tarixi (əvvəl yenilər)</string>
     <string name="playlist_order_published_date_older_first">Yayımlanma tarixi (əvvəl köhnələr)</string>
     <string name="playlist_order_popularity">Populyarlıq</string>
+    <string name="playlist_order_source">Pleylistin məzmununun sırası</string>
+    <string name="playlist_order_source_youtube">YouTube-da saxlanmış sıra</string>
+    <string name="playlist_order_source_youtube_desc">Başqa YouTube tətbiqində edilən dəyişikliklər saxlanılır</string>
+    <string name="playlist_order_source_local">Yerli sıra</string>
+    <string name="playlist_order_source_local_desc">Pleylisti çeşidlə ilə seçilmiş sıra YouTube-a yenidən göndərilir, hətta başqa tətbiq onu dəyişdikdən sonra da</string>
     <string name="cant_do_this_for_foreign_playlist">Bunu başqasının pleylisti üçün etmək olmaz</string>
     <string name="owned_playlist_warning">Xəta: Bu əməliyyat yalnız öz pleylistlərinizə tətbiq oluna bilər</string>
     <string name="content_block_alt_server">Alternativ serverdən istifadə et</string>

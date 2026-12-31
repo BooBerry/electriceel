@@ -158,7 +158,7 @@
     <string name="sorting_alphabetically">Abėcėlės tvarka</string>
     <string name="sorting_most_relevant">Aktualiausi</string>
     <string name="add_to_playlist_sorting">Pridėjimo prie grojaraščio rūšiavimas</string>
-    <string name="playlists_section_sorting">Grojaraščių skyriaus rūšiavimas</string>
+    <string name="playlists_section_sorting">Grojaraščių tvarka</string>
     <string name="sorting_last_edited">Paskutiniai redaguoti (kaip YouTube)</string>
     <string name="player_pause_when_seek">Pristabdyti atkūrimą prasukant vaizdo įrašą</string>
     <string name="playlists_style">Grojaraščių stilius</string>
@@ -395,6 +395,8 @@
     <string name="msg_drops_at_minimum">%1$s esant %2$s šiame įrenginyje praleidžia kadrus. %3$s būtų atkuriamas sklandžiai, bet jis žemesnis už mažiausią skiriamąją gebą (%4$s): sumažinkite ją grotuvo vaizdo nustatymuose arba sumažinkite greitį.</string>
     <string name="msg_drops_at_pick">Pasirinkta kokybė šiame įrenginyje praranda kadrus (%s): vietoj jos atkuriama žemesnė. Pasirinkite ją dar kartą, kad ją išlaikytumėte.</string>
     <string name="msg_server_unreachable">Vaizdo įrašo serveris nepasiekiamas: %s. Pats YouTube atsako, todėl jį gali blokuoti jūsų tinklas, tarpinis serveris arba VPN. Bandoma dar kartą…</string>
+    <string name="msg_video_servers_blocked">Iš šio tinklo nepasiekiamas nė vienas YouTube vaizdo įrašų serveris: %s. Pats YouTube atsako, todėl googlevideo.com greičiausiai blokuoja jūsų tinklas, jo teikėjas, tarpinis serveris arba VPN. Bandoma dar kartą…</string>
+    <string name="msg_video_server_fails">Vaizdo įrašo serveris šiuo metu neveikia: %s. Bandoma dar kartą…</string>
     <string name="msg_attestation_wall">Bandykite šį įrašą vėliau: „YouTube“ tikrina, ar nesate robotas.</string>
     <string name="video_preset_disabled">Be išankstinio nustatymo</string>
     <string name="video_preset_enabled">Sekančio vaizdo įrašo formatas bus nustatytas pagal išankstinį nustatymą</string>
@@ -793,6 +795,8 @@
     <string name="subtitle_scale">Subtitrų mastelis</string>
     <string name="audio_sync_fix_desc">Alternatyvus būdas sinchronizuoti garsą su vaizdu. Jis laikytinas nebenaudojamu, bet kai kuriais atvejais gali padėti.</string>
     <string name="audio_sync_fix">Garso sinchronizacijos ištaisymas</string>
+    <string name="keep_audio_alive">Palaikyti garsą aktyvų</string>
+    <string name="keep_audio_alive_desc">Kol programa atidaryta, leidžia tylą, kad garso juosta ar imtuvas neužmigtų. Gali pašalinti strigimą, kai vaizdo įrašas tęsiamas po pauzės.</string>
     <string name="ambilight_ratio_fix_desc">Ištaiso nesamą foninį apšvietimą. Ištaiso neteisingą kraštinių santykį. Ištaiso tuščias ekrano kopijas. Veikia lėčiau!</string>
     <string name="ambilight_ratio_fix">Ambilight foninio apšvietimo/kraštinių santykio/ekrano kopijų ištaisymas</string>
     <string name="force_legacy_codecs_desc">Ženkliai pagerina veikimą žemesnės klasės įrenginiuose. Didžiausia vaizdo raiška 720p.</string>
@@ -949,6 +953,11 @@
     <string name="playlist_order_published_date_newer_first">Paskelbimo data (naujesni pirmi)</string>
     <string name="playlist_order_published_date_older_first">Paskelbimo data (senesni pirmi)</string>
     <string name="playlist_order_popularity">Populiarumas</string>
+    <string name="playlist_order_source">Grojaraščio turinio tvarka</string>
+    <string name="playlist_order_source_youtube">YouTube išsaugota tvarka</string>
+    <string name="playlist_order_source_youtube_desc">Kitoje YouTube programėlėje atlikti pakeitimai išlieka</string>
+    <string name="playlist_order_source_local">Vietinė tvarka</string>
+    <string name="playlist_order_source_local_desc">Su „Rūšiuoti grojaraštį“ pasirinkta tvarka vėl siunčiama į YouTube, net jei kita programėlė ją pakeitė</string>
     <string name="cant_do_this_for_foreign_playlist">Šio veiksmo negalima atlikti svetimam grojaraščiui</string>
     <string name="owned_playlist_warning">Klaida: šį veiksmą galima taikyti tik savo grojaraščiams</string>
     <string name="content_block_alt_server">Naudoti alternatyvų serverį</string>

@@ -206,6 +206,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             @Override
             public void onDurationChanged(PlaybackControlsRow row, long ms) {
                 setTotalTime(ms);
+
+                // Paused, no position follows to correct the progress and the remaining time
+                if (ms > 0) {
+                    setCurrentPosition(mCurrentTimeInMs);
+                    setEndingTime(mCurrentTimeInMs);
+                }
             }
 
             @Override
@@ -1369,6 +1375,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         vh.setTotalTime(row.getDuration());
         vh.setCurrentPosition(row.getCurrentPosition());
+        if (row.getDuration() > 0) {
+            vh.setEndingTime(row.getCurrentPosition());
+        }
         vh.setBufferedPosition(row.getBufferedPosition());
         row.setOnPlaybackProgressChangedListener(vh.mListener);
     }

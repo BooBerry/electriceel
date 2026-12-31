@@ -55,7 +55,7 @@
         android:id="@+id/live_chat_wrapper"
         android:layout_width="300sp"
         android:layout_height="match_parent"
-        android:layout_gravity="right">
+        android:layout_gravity="end">
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.LiveChatView
             android:id="@+id/live_chat"
             android:layout_width="match_parent"
@@ -74,13 +74,15 @@
         />
     </LinearLayout>
 
+    <!-- The corner opposite the video's title, as the home screen's clock: the top right one, the top left one in a right-to-left
+         language. fallbackLineSpacing: Arabic digits come from a font with taller lines, whose second line reached the title. -->
     <LinearLayout
         android:id="@+id/player_overlay_wrapper"
         android:orientation="vertical"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|right"
-        android:gravity="right"
+        android:layout_gravity="top|end"
+        android:gravity="end"
         android:padding="10sp">
         <!-- Global clock -->
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
@@ -95,6 +97,7 @@
             android:shadowDy="1.3"
             android:shadowRadius="1.6"
             android:textStyle="bold"
+            android:fallbackLineSpacing="false"
             style="?attr/playbackControlsTimeStyle"/>
         <!-- Global ending time -->
         <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.EndingTimeView
@@ -109,6 +112,7 @@
             android:shadowDy="1.3"
             android:shadowRadius="1.6"
             android:textStyle="bold"
+            android:fallbackLineSpacing="false"
             style="?attr/playbackControlsTimeStyle"/>
     </LinearLayout>
 
@@ -118,7 +122,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="10sp"
-        android:layout_gravity="top|left"
+        android:layout_gravity="top|start"
         android:visibility="gone"
         android:background="@color/start_graph_background"/>
 
@@ -141,12 +145,14 @@
             android:layout_width="match_parent"/>
 
     <!-- Add debug view. Last: over the controls and their background. Under them, the suggestions at a video's end hid its lower rows and
-         the controls' background dimmed them. Not focusable: the controls keep the D-pad. -->
+         the controls' background dimmed them. Not focusable: the controls keep the D-pad. Left to right inside in every language: its
+         names and values are English. -->
     <FrameLayout android:id="@+id/debug_view_group"
                  android:layout_width="wrap_content"
                  android:layout_height="wrap_content"
                  android:padding="4sp"
                  android:visibility="gone"
-                 android:layout_gravity="top|right"
+                 android:layout_gravity="top|end"
+                 android:layoutDirection="ltr"
                  android:background="#70000000"/>
 </FrameLayout>

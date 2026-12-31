@@ -25,6 +25,12 @@
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
     </style>
 
+    <!-- A line of text in a list of a dialog (see dialog_list_preference_item_note): slanted, but in a right-to-left language (see
+         values-ldrtl) -->
+    <style name="DialogNoteTitle">
+        <item name="android:textStyle">italic</item>
+    </style>
+
     <!-- Color scheme: Teal (Default) -->
     <style name="App.Theme.Leanback.Player" parent="Theme.Leanback">
         <!-- <item name="android:windowBackground">@null</item> -->

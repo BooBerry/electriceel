@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogramas neste dispositivo. %3$s seria reproduzido sem falhas, mas está abaixo da resolução mínima (%4$s): baixe-a nas definições de vídeo do reprodutor ou baixe a velocidade.</string>
     <string name="msg_drops_at_pick">A qualidade escolhida perde fotogramas neste dispositivo (%s): é reproduzida uma inferior em vez dela. Escolha-a novamente para a manter.</string>
     <string name="msg_server_unreachable">Não é possível aceder ao servidor do vídeo: %s. O próprio YouTube responde, por isso a sua rede, um proxy ou uma VPN pode estar a bloqueá-lo. A tentar novamente…</string>
+    <string name="msg_video_servers_blocked">Não é possível aceder a nenhum dos servidores de vídeo do YouTube a partir desta rede: %s. O próprio YouTube responde, por isso é muito provável que a sua rede, o seu fornecedor, um proxy ou uma VPN esteja a bloquear googlevideo.com. A tentar novamente…</string>
+    <string name="msg_video_server_fails">O servidor do vídeo não está a funcionar de momento: %s. A tentar novamente…</string>
     <string name="msg_attestation_wall">Tente este vídeo mais tarde: o YouTube verifica que não é um robô.</string>
     <string name="video_preset_disabled">Sem pré-ajuste</string>
     <string name="video_preset_enabled">O formato do próximo vídeo estará de acordo com a pré-ajuste</string>
@@ -827,6 +829,8 @@
     <string name="subtitle_scale">Escala das legendas</string>
     <string name="audio_sync_fix_desc">Método alternativo para sincronizar áudio e vídeo. Considerado obsoleto por alguns mas, em certos casos, pode funcionar.</string>
     <string name="audio_sync_fix">Corrigir sincronização de áudio</string>
+    <string name="keep_audio_alive">Manter o áudio ativo</string>
+    <string name="keep_audio_alive_desc">Reproduz silêncio enquanto a aplicação está aberta para que a barra de som ou o recetor não entre em repouso. Pode corrigir soluços quando um vídeo é retomado após uma pausa.</string>
     <string name="ambilight_ratio_fix_desc">Corrige a luz em falta. Corrige a proporção ou escala dos vídeos. Corrige as capturas de ecrã vazias. Afeta o desempenho.</string>
     <string name="ambilight_ratio_fix">Correção de luz/proporção/escala dos vídeos/capturas de ecrã</string>
     <string name="force_legacy_codecs_desc">Melhora significativamente o desempenho em dispositivos fracos. A resolução máxima é de 720p.</string>
@@ -935,6 +939,11 @@
     <string name="playlist_order_published_date_newer_first">Data de publicação (recentes primeiro)</string>
     <string name="playlist_order_published_date_older_first">Data de publicação (antigas primeiro)</string>
     <string name="playlist_order_popularity">Popularidade</string>
+    <string name="playlist_order_source">Ordem do conteúdo das listas de reprodução</string>
+    <string name="playlist_order_source_youtube">Ordem guardada no YouTube</string>
+    <string name="playlist_order_source_youtube_desc">As alterações feitas noutra aplicação do YouTube são mantidas</string>
+    <string name="playlist_order_source_local">Ordem local</string>
+    <string name="playlist_order_source_local_desc">A ordem escolhida em Ordenar lista de reprodução é enviada novamente para o YouTube, mesmo depois de outra aplicação a alterar</string>
     <string name="cant_do_this_for_foreign_playlist">Não pode exercer esta opção em listas de reprodução externas</string>
     <string name="owned_playlist_warning">ERRO: apenas pode aplicar esta opção em listas de reprodução próprias</string>
     <string name="content_block_alt_server">Utilizar servidor alternativo</string>

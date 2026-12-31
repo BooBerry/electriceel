@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.ClassPresenterSelector;
@@ -15,6 +14,7 @@ import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -161,6 +161,8 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     }
 
     /**
+     * The padding between the channels and their uploads: at the end of the first grid and at the start of the second one, whichever
+     * side that is in the app's language<br/>
      * https://stackoverflow.com/questions/9685658/add-padding-on-view-programmatically
      */
     private void removePadding() {
@@ -168,14 +170,14 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft(), browseGrid.getPaddingTop(), browseGrid.getPaddingRight() / 3, browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart(), browseGrid.getPaddingTop(), browseGrid.getPaddingEnd() / 3, browseGrid.getPaddingBottom());
         }
 
         browseGrid = getBrowseGrid2();
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingEnd(), browseGrid.getPaddingBottom());
         }
     }
 
@@ -481,7 +483,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemLongClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }
@@ -494,7 +496,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             if (item instanceof Video) {
                 mMainPresenter.onVideoItemClicked((Video) item);
             } else {
-                Toast.makeText(getActivity(), item.toString(), Toast.LENGTH_SHORT).show();
+                MessageHelpers.showMessage(getActivity(), item.toString());
             }
         }
     }

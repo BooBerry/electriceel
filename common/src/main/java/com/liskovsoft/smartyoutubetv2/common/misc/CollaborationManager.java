@@ -4,7 +4,11 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Looper;
 
+import androidx.annotation.Nullable;
+
+import com.liskovsoft.googlecommon.common.helpers.NextExchanges;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -15,7 +19,6 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -23,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 
 import io.reactivex.Observable;
@@ -32,11 +36,13 @@ import io.reactivex.subjects.PublishSubject;
 import io.reactivex.subjects.Subject;
 
 /**
- * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", without the channels,
- * so it's taken as one when X and Y are both channel names but "X and Y" itself isn't (e.g. "Dan and Phil").<br/>
- * A name is a channel name when a channel search finds a channel called exactly that. Each name is searched once,
- * signed out (it stays out of the search history), before the cards are shown or, when that takes long, after (see
- * AiSListLookups), and the answer is cached on disk.<br/>
+ * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", or "X and 2 more", without the channels.<br/>
+ * YouTube tells who uploaded the card's video (see MediaItemService#getUploaderNameObserve): one side of the "and" is a collaboration's
+ * uploader, the whole name is one channel's (e.g. "Dan and Phil").<br/>
+ * It doesn't tell of a few videos. Their names are searched for instead: "X and Y" is taken as a collaboration when X and Y are both
+ * channel names but "X and Y" itself isn't. A name is a channel name when a channel search finds a channel called exactly that.<br/>
+ * Each name is asked or searched once, signed out (it stays out of the search history), before the cards are shown or, when that takes
+ * long, after (see AiSListLookups), and the answer is cached on disk.<br/>
  * YouTube refuses the signed-out searches of a network that sends many: none is sent for a while then (see {@link #REFUSED_PAUSE_MS}).<br/>
  * A "not a channel" is searched again once it's a few days old, in the background (see {@link #RECHECK_MS}): a channel
  * days old isn't found by its name yet (e.g. "Will Tenny", made 4 days before its first collaboration), weeks later it is.<br/>
@@ -48,13 +54,14 @@ public class CollaborationManager {
     private static final String NAMES_FILE = "collaborations/channel_names.tsv";
     private static final String CHANNEL = "1";
     private static final String NOT_CHANNEL = "0";
+    private static final String COLLABORATION = "2"; // the versions before the uploaders were asked skip its lines
     private static final int MAX_NAMES = 5_000;
     private static final long SAVE_DELAY_MS = 10_000;
     private static final int MAX_PARALLEL_SEARCHES = 4;
     /**
-     * Of every page together, as many as the pages held at once have. A page shown before its searches ended (see AiSListLookups) leaves
-     * them running while the next pages start theirs, and a refused one takes 6-17 s: they'd fill the pool the rows are loaded on (see
-     * RxHelper).
+     * With the uploaders asked, of every page together: as many as the pages held at once have. A page shown before its searches ended
+     * (see AiSListLookups) leaves them running while the next pages start theirs, and a refused one takes 6-17 s: they'd fill the pool
+     * the rows are loaded on (see RxHelper).
      */
     private static final int MAX_SEARCHES = HiddenVideoResolver.MAX_RESOLVING_EMISSIONS * MAX_PARALLEL_SEARCHES;
     /**
@@ -64,8 +71,9 @@ public class CollaborationManager {
     static final long RECHECK_MS = 3 * 24 * 60 * 60 * 1_000L;
     /**
      * No name is searched for that long after YouTube refused a search (HTTP 403 or 429): it refuses the network, not the name, so the
-     * others get the same. Each refusal came after 6-17 s: the names of a page of Subscriptions held it for over 29 s (2026-12-29). As long
-     * as a client at YouTube's bot check is left out (see VideoInfoService).
+     * others get the same. Each refusal came after 6-17 s: the names of a page of Subscriptions held it for over 29 s (2026-12-29). As
+     * long as a client at YouTube's bot check is left out (see VideoInfoService).<br/>
+     * The uploaders have a pause of their own: they were told while every search was refused (2026-12-30).
      */
     static final long REFUSED_PAUSE_MS = 10 * 60 * 1_000L;
     private static final long NOT_REFUSED = -1;
@@ -74,8 +82,9 @@ public class CollaborationManager {
     private final Context mContext;
     private final File mNamesFile;
     private ChannelSearch mChannelSearch;
+    private Uploaders mUploaders;
     private Clock mClock = System::currentTimeMillis;
-    // Name key -> what the search told. Access order, so the names unused the longest are dropped first.
+    // Name key -> what was told of it. Access order, so the names unused the longest are dropped first.
     private final Map<String, Answer> mAnswers = Collections.synchronizedMap(new LinkedHashMap<String, Answer>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Answer> eldest) {
@@ -84,14 +93,22 @@ public class CollaborationManager {
     });
     // When YouTube refused a search the last time, in the clock's time (see REFUSED_PAUSE_MS)
     private volatile long mRefusedMs = NOT_REFUSED;
+    // The same, of an uploader asked
+    private volatile long mUploadersRefusedMs = NOT_REFUSED;
     // The search failed, don't repeat it this session
     private final Set<String> mFailedNames = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final Map<String, Observable<Boolean>> mRunningSearches = new ConcurrentHashMap<>();
-    // The searches of every page, each as its turn comes (see searchInTurn)
+    // The videos whose uploader wasn't told, or is on neither side of the card's "and": not asked again this session
+    private final Set<String> mUntoldVideoIds = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    // By the name key of the card
+    private final Map<String, Observable<Boolean>> mRunningAsks = new ConcurrentHashMap<>();
+    // The uploaders asked and the searches of every page, each as its turn comes (see inTurn)
     private Subject<Observable<Boolean>> mTurns;
     private Disposable mTurnsAction;
-    // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mIsRechecking too.
+    // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mRecheckCards and mIsRechecking too.
     private final Map<String, String> mRecheckNames = new LinkedHashMap<>();
+    // As #resolve gets them, the cards waiting to be told again: before their names are searched
+    private final Map<String, String> mRecheckCards = new LinkedHashMap<>();
     private boolean mIsRechecking;
     private final Runnable mSaveNames = () -> RxHelper.runAsync(this::saveNames);
 
@@ -100,23 +117,33 @@ public class CollaborationManager {
     }
 
     /**
-     * What a channel search told about a name, and when
+     * What a channel search, or the uploader of a card's video, told about a name, and when
      */
     static final class Answer {
         final boolean isChannel;
+        final boolean isCollaboration; // the whole name of a card, told by its uploader. Never a channel's.
         final long checkedMs;
 
         Answer(boolean isChannel, long checkedMs) {
+            this(isChannel, false, checkedMs);
+        }
+
+        private Answer(boolean isChannel, boolean isCollaboration, long checkedMs) {
             this.isChannel = isChannel;
+            this.isCollaboration = isCollaboration;
             this.checkedMs = checkedMs;
         }
 
+        static Answer collaboration(long checkedMs) {
+            return new Answer(false, true, checkedMs);
+        }
+
         /**
-         * A "not a channel" to search again. A channel stays one. The time is in the future when the clock was wrong then or now:
-         * searched again too, rather than kept until then.
+         * A "not a channel" to search again. A channel stays one, and a collaboration too. The time is in the future when the clock was
+         * wrong then or now: searched again too, rather than kept until then.
          */
         boolean isStale(long nowMs) {
-            return !isChannel && (nowMs - checkedMs >= RECHECK_MS || nowMs < checkedMs);
+            return !isChannel && !isCollaboration && (nowMs - checkedMs >= RECHECK_MS || nowMs < checkedMs);
         }
     }
 
@@ -125,6 +152,13 @@ public class CollaborationManager {
          * @return the names of the channels found, an error when the search failed
          */
         Observable<List<String>> getChannelNames(String query);
+    }
+
+    interface Uploaders {
+        /**
+         * @return the name of the channel that uploaded the video, an error when YouTube doesn't tell
+         */
+        Observable<String> getUploaderName(String videoId);
     }
 
     interface NameCheck {
@@ -156,7 +190,9 @@ public class CollaborationManager {
     private CollaborationManager(Context context) {
         mContext = context;
         ContentService contentService = YouTubeServiceManager.instance().getContentService();
+        MediaItemService mediaItemService = YouTubeServiceManager.instance().getMediaItemService();
         mChannelSearch = contentService::getChannelNamesObserve;
+        mUploaders = mediaItemService::getUploaderNameObserve;
         mNamesFile = new File(FileHelpers.getFilesDir(context), NAMES_FILE);
         startTurns();
         RxHelper.runAsync(this::restoreNames);
@@ -233,61 +269,71 @@ public class CollaborationManager {
      * @return null while a name it needs hasn't been looked up
      */
     public Boolean getCachedResult(String author) {
-        return judge(author, this::getKnown).isCollaboration;
+        return judgeCard(author, this::getKnown).isCollaboration;
     }
 
     /**
-     * Looks up the names the cards need, a few at a time (see AiSListLookups).
+     * Looks up the cards, a few at a time (see AiSListLookups): the uploader of each one's video is asked, one request, and only when
+     * that doesn't tell the names it needs are searched.
      * Every name a card might need is searched at once, its whole name and each side of each "and", rather than one after
      * the other: a search takes about 0.4 s on a Shield. A name the answer doesn't need costs a search, kept like the others
      * (e.g. the sides of "Dan and Phil", one channel).<br/>
-     * The stale answers a card's verdict read are searched again in the background, the card is shown with them (see {@link #recheck}).<br/>
-     * Completes once every card is answered or its search failed. The names not searched yet when YouTube refuses one aren't: their
+     * The cards whose verdict read stale answers are told again in the background, they're shown with them (see {@link #recheck}).<br/>
+     * Completes once every card is answered or its lookups failed. The names not searched yet when YouTube refuses one aren't: their
      * cards stay unknown, as the ones that come during the pause (see {@link #REFUSED_PAUSE_MS}).
+     * @param cards the channel name on the card -> a video of its, null when the card's own isn't its channel's (e.g. a playlist's)
      */
-    public Observable<Boolean> resolve(Collection<String> authors) {
-        Map<String, String> names = new LinkedHashMap<>(); // key -> the name searched
-        Map<String, String> staleNames = new LinkedHashMap<>(); // key -> the name searched again
-        long nowMs = mClock.now();
+    public Observable<Boolean> resolve(Map<String, String> cards) {
+        Map<String, String> unknownCards = new LinkedHashMap<>();
+        Map<String, String> staleCards = new LinkedHashMap<>();
 
-        for (String author : authors) {
-            if (!needsSearch(judge(author, name -> getKnown(name, nowMs, staleNames)))) {
-                continue;
+        for (Map.Entry<String, String> card : cards.entrySet()) {
+            Map<String, String> staleNames = new LinkedHashMap<>();
+            Verdict verdict = judgeCard(card.getKey(), staleNames);
+
+            if (!staleNames.isEmpty()) {
+                staleCards.put(card.getKey(), card.getValue());
             }
 
-            for (String name : getSearchNames(author)) {
-                if (!isSearched(name)) {
-                    names.putIfAbsent(getKey(name), name);
-                }
+            if (verdict.isCollaboration == null && (canAskUploader(card.getValue()) || needsSearch(verdict))) {
+                unknownCards.put(card.getKey(), card.getValue());
             }
         }
 
-        Observable<Boolean> lookups = names.isEmpty() ? Observable.just(true) : Observable.fromIterable(names.values())
+        Observable<Boolean> lookups = unknownCards.isEmpty() ? Observable.just(true) : Observable.fromIterable(unknownCards.entrySet())
+                .flatMap(card -> askUploaderInTurn(card.getKey(), card.getValue()).map(asked -> card.getKey()), MAX_PARALLEL_SEARCHES)
+                // The uploader didn't tell
+                .filter(author -> needsSearch(judgeCard(author, this::getKnown)))
+                .flatMapIterable(CollaborationManager::getSearchNames)
+                .distinct(CollaborationManager::getKey)
+                .filter(name -> !isSearched(name))
                 .flatMap(this::searchInTurn, MAX_PARALLEL_SEARCHES)
                 .toList()
                 .map(results -> true)
                 .toObservable()
-                // The last turn may have come on another page's thread (see searchInTurn): off the main one for the cards already shown
+                // The last turn may have come on another page's thread (see inTurn): off the main one for the cards already shown
                 // (see HiddenVideoResolver.resolveShown), and a page is shown on the thread its lookups end on
                 .concatMap(known -> Looper.myLooper() == Looper.getMainLooper() ? Observable.just(known) :
                         Observable.just(known).observeOn(AndroidSchedulers.mainThread()));
 
         // After the searches the cards wait for
-        return lookups.doFinally(() -> recheck(staleNames));
+        return lookups.doFinally(() -> recheck(staleCards));
     }
 
     /**
-     * Searches the names again in the background, one at a time across the loads, after the searches of the cards shown:
-     * the rows being filled need the pool more (see RxHelper). The cards keep the answers they had, the next load gets the new ones.
+     * Tells the cards again in the background, one request at a time across the loads, after the searches of the cards shown:
+     * the rows being filled need the pool more (see RxHelper). The uploader is asked first here too, and the names with a stale answer
+     * searched when that doesn't tell. The cards keep the answers they had, the next load gets the new ones.
+     * @param cards as {@link #resolve} gets them
      */
-    private void recheck(Map<String, String> names) {
-        if (names.isEmpty()) {
+    private void recheck(Map<String, String> cards) {
+        if (cards.isEmpty()) {
             return;
         }
 
         synchronized (mRecheckNames) {
-            for (Map.Entry<String, String> entry : names.entrySet()) {
-                mRecheckNames.putIfAbsent(entry.getKey(), entry.getValue());
+            for (Map.Entry<String, String> card : cards.entrySet()) {
+                mRecheckCards.putIfAbsent(card.getKey(), card.getValue());
             }
 
             if (mIsRechecking) {
@@ -301,35 +347,84 @@ public class CollaborationManager {
     }
 
     private void recheckNext() {
-        String name = null;
+        Observable<Boolean> next;
 
         synchronized (mRecheckNames) {
-            // Their cards queue them again after the pause
-            if (isPaused()) {
-                mRecheckNames.clear();
-            }
+            next = pollRecheck();
 
-            Iterator<Map.Entry<String, String>> iterator = mRecheckNames.entrySet().iterator();
-
-            while (name == null && iterator.hasNext()) {
-                Map.Entry<String, String> entry = iterator.next();
-                iterator.remove();
-                Answer answer = mAnswers.get(entry.getKey());
-
-                // Searched since it was queued, dropped, or its search failed this session
-                if (answer != null && answer.isStale(mClock.now()) && !mFailedNames.contains(entry.getKey())) {
-                    name = entry.getValue();
-                }
-            }
-
-            if (name == null) {
+            if (next == null) {
                 mIsRechecking = false;
                 return;
             }
         }
 
-        // The search returns its error as a result: the queue goes on either way
-        RxHelper.execute(search(name), null, error -> recheckNext(), this::recheckNext);
+        // The lookup returns its error as a result: the queue goes on either way
+        RxHelper.execute(next, null, error -> recheckNext(), this::recheckNext);
+    }
+
+    /**
+     * The names of the last card whose uploader didn't tell, then the next card. The caller holds the lock of mRecheckNames.
+     * @return null when nothing is left
+     */
+    @Nullable
+    private Observable<Boolean> pollRecheck() {
+        while (true) {
+            String name = pollStaleName();
+
+            if (name != null) {
+                return search(name);
+            }
+
+            Iterator<Map.Entry<String, String>> iterator = mRecheckCards.entrySet().iterator();
+
+            if (!iterator.hasNext()) {
+                return null;
+            }
+
+            Map.Entry<String, String> card = iterator.next();
+            String author = card.getKey();
+            String videoId = card.getValue();
+            iterator.remove();
+            Map<String, String> staleNames = getStaleNames(author);
+
+            // Told since it was queued, or its searches failed this session
+            if (staleNames.isEmpty()) {
+                continue;
+            }
+
+            if (canAskUploader(videoId)) {
+                return askUploader(author, videoId).doOnNext(asked -> {
+                    synchronized (mRecheckNames) {
+                        mRecheckNames.putAll(getStaleNames(author)); // none when it told
+                    }
+                });
+            }
+
+            mRecheckNames.putAll(staleNames);
+        }
+    }
+
+    @Nullable
+    private String pollStaleName() {
+        // Their cards queue them again after the pause
+        if (isPaused(mRefusedMs)) {
+            mRecheckNames.clear();
+        }
+
+        Iterator<Map.Entry<String, String>> iterator = mRecheckNames.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Map.Entry<String, String> entry = iterator.next();
+            iterator.remove();
+            Answer answer = mAnswers.get(entry.getKey());
+
+            // Searched since it was queued, dropped, or its search failed this session
+            if (answer != null && answer.isStale(mClock.now()) && !mFailedNames.contains(entry.getKey())) {
+                return entry.getValue();
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -383,12 +478,30 @@ public class CollaborationManager {
     }
 
     /**
-     * Searches for the name once fewer than {@link #MAX_SEARCHES} searches run. Not when its page is gone by then, a search before it
-     * was refused, or another page's told the name.
+     * Searches for the name in its turn. Not when a search before it was refused by then, or another page's told the name.
      */
     private Observable<Boolean> searchInTurn(String name) {
+        return inTurn(() -> isPaused(mRefusedMs) || isSearched(name) ? Observable.just(true) : search(name));
+    }
+
+    /**
+     * Asks the card's uploader in its turn. Not when it can't be by then, or another page's told the name.
+     */
+    private Observable<Boolean> askUploaderInTurn(String author, @Nullable String videoId) {
+        if (!canAskUploader(videoId)) {
+            return Observable.just(true);
+        }
+
+        return inTurn(() -> !canAskUploader(videoId) || getCachedResult(author) != null ? Observable.just(true) :
+                askUploader(author, videoId));
+    }
+
+    /**
+     * Starts the lookup once fewer than {@link #MAX_SEARCHES} run. Not when its page is gone by then.
+     */
+    private Observable<Boolean> inTurn(Callable<Observable<Boolean>> lookup) {
         return Observable.create(emitter -> mTurns.onNext(
-                Observable.defer(() -> emitter.isDisposed() || isPaused() || isSearched(name) ? Observable.just(true) : search(name))
+                Observable.defer(() -> emitter.isDisposed() ? Observable.just(true) : lookup.call())
                         .doOnNext(emitter::onNext)
                         .doOnComplete(emitter::onComplete)));
     }
@@ -408,8 +521,13 @@ public class CollaborationManager {
 
         return mRunningSearches.computeIfAbsent(key, unused -> mChannelSearch.getChannelNames(name)
                 .map(names -> {
-                    mAnswers.put(key, new Answer(containsName(names, name), mClock.now()));
-                    Utils.postDelayed(mSaveNames, SAVE_DELAY_MS);
+                    Answer known = mAnswers.get(key);
+
+                    // Else the uploader told while the search ran: it knows better
+                    if (known == null || (!known.isChannel && !known.isCollaboration)) {
+                        putAnswer(key, new Answer(containsName(names, name), mClock.now()));
+                    }
+
                     return true;
                 })
                 .onErrorReturn(error -> {
@@ -428,7 +546,73 @@ public class CollaborationManager {
     }
 
     /**
-     * The server's answer, whatever the name: "HTTP 403 (www.youtube.com)" is Google's page on automated queries
+     * One request per card name at a time, shared by the cards that have it. A video that didn't tell isn't asked again this session, one
+     * asked when YouTube refused the network is after the pause.
+     */
+    private Observable<Boolean> askUploader(String author, String videoId) {
+        String key = getKey(author);
+
+        return mRunningAsks.computeIfAbsent(key, unused -> mUploaders.getUploaderName(videoId)
+                .map(uploader -> {
+                    Answer answer = tell(author, uploader, mClock.now());
+
+                    if (answer != null) {
+                        putAnswer(key, answer);
+                    } else {
+                        mUntoldVideoIds.add(videoId);
+                    }
+
+                    return true;
+                })
+                .onErrorReturn(error -> {
+                    Log.e(TAG, "Can't tell the uploader of %s, a video of %s: %s", videoId, author, error.getMessage());
+
+                    if (isUploadersRefusal(error)) {
+                        mUploadersRefusedMs = mClock.now();
+                    } else {
+                        mUntoldVideoIds.add(videoId);
+                    }
+
+                    return true;
+                })
+                .doFinally(() -> mRunningAsks.remove(key))
+                .cache());
+    }
+
+    private boolean canAskUploader(@Nullable String videoId) {
+        return videoId != null && !mUntoldVideoIds.contains(videoId) && !isPaused(mUploadersRefusedMs);
+    }
+
+    /**
+     * What the uploader of the card's video tells about the card's name: one channel's when it's the uploader's own, a collaboration's
+     * when the uploader is on one side of an "and".
+     * @return null when it's neither (e.g. the channel was renamed since)
+     */
+    @Nullable
+    static Answer tell(String author, String uploader, long nowMs) {
+        if (isSameName(author, uploader)) {
+            return new Answer(true, nowMs);
+        }
+
+        return getOtherChannelName(author, uploader) != null ? Answer.collaboration(nowMs) : null;
+    }
+
+    private void putAnswer(String key, Answer answer) {
+        mAnswers.put(key, answer);
+        Utils.postDelayed(mSaveNames, SAVE_DELAY_MS);
+    }
+
+    /**
+     * Of an uploader asked, the server's answer whatever the video. A plain HTTP 403 is about the video, e.g. a private one.
+     */
+    private static boolean isUploadersRefusal(Throwable error) {
+        String reason = ErrorMessages.describe(error);
+
+        return reason != null && (reason.startsWith("HTTP 429") || reason.startsWith(NextExchanges.REFUSED_AS_AUTOMATED));
+    }
+
+    /**
+     * Of a search, the server's answer, whatever the name: "HTTP 403 (www.youtube.com)" is Google's page on automated queries
      */
     private static boolean isRefusal(Throwable error) {
         String reason = ErrorMessages.describe(error);
@@ -439,8 +623,7 @@ public class CollaborationManager {
     /**
      * Not when the refusal is in the future: the clock was wrong then
      */
-    private boolean isPaused() {
-        long refusedMs = mRefusedMs;
+    private boolean isPaused(long refusedMs) {
         long passedMs = mClock.now() - refusedMs;
 
         return refusedMs != NOT_REFUSED && passedMs >= 0 && passedMs < REFUSED_PAUSE_MS;
@@ -467,6 +650,31 @@ public class CollaborationManager {
         }
 
         return answer != null ? answer.isChannel : null;
+    }
+
+    /**
+     * @param staleNames gets the stale answers the verdict read
+     */
+    private Verdict judgeCard(String author, Map<String, String> staleNames) {
+        long nowMs = mClock.now();
+
+        return judgeCard(author, name -> getKnown(name, nowMs, staleNames));
+    }
+
+    /**
+     * As the uploader told, else by the names (see {@link #judge})
+     */
+    private Verdict judgeCard(String author, NameCheck check) {
+        Answer answer = isCandidate(author) ? mAnswers.get(getKey(author)) : null;
+
+        return answer != null && answer.isCollaboration ? Verdict.YES : judge(author, check);
+    }
+
+    private Map<String, String> getStaleNames(String author) {
+        Map<String, String> staleNames = new LinkedHashMap<>();
+        judgeCard(author, staleNames);
+
+        return staleNames;
     }
 
     /**
@@ -546,27 +754,34 @@ public class CollaborationManager {
     }
 
     /**
-     * Searches with the given one from now on and forgets every name
+     * Searches with the given one from now on and forgets every name. No uploader is told.
      */
     void resetForTesting(ChannelSearch search) {
-        resetForTesting(search, System::currentTimeMillis);
+        resetForTesting(search,
+                videoId -> Observable.error(new IllegalStateException(RxHelper.NULL_RESULT + ": HTTP 401 (www.youtube.com)")),
+                System::currentTimeMillis);
     }
 
     /**
-     * As {@link #resetForTesting(ChannelSearch)}, the answers are timed by the given clock
+     * As {@link #resetForTesting(ChannelSearch)}, the uploaders are asked of the given ones and the answers are timed by the given clock
      */
-    void resetForTesting(ChannelSearch search, Clock clock) {
+    void resetForTesting(ChannelSearch search, Uploaders uploaders, Clock clock) {
         mChannelSearch = search;
+        mUploaders = uploaders;
         mClock = clock;
         mAnswers.clear();
         mFailedNames.clear();
         mRunningSearches.clear();
+        mUntoldVideoIds.clear();
+        mRunningAsks.clear();
         mRefusedMs = NOT_REFUSED;
+        mUploadersRefusedMs = NOT_REFUSED;
         mTurnsAction.dispose();
         startTurns();
 
         synchronized (mRecheckNames) {
             mRecheckNames.clear();
+            mRecheckCards.clear();
             mIsRechecking = false;
         }
     }
@@ -594,7 +809,7 @@ public class CollaborationManager {
     }
 
     /**
-     * Lines of the name key, 1 or 0 and the time of the search (see {@link #writeNames}). A line without the time was saved
+     * Lines of the name key, 1, 0 or 2 and the time of the answer (see {@link #writeNames}). A line without the time was saved
      * before the answers had one: as old as can be, so its "not a channel" is searched again.<br/>
      * A search done while the file was read is newer: an answer already there is kept.
      */
@@ -602,11 +817,17 @@ public class CollaborationManager {
         for (String line : content.split("\n")) {
             String[] fields = line.split("\t");
 
-            if ((fields.length != 2 && fields.length != 3) || fields[0].isEmpty() || !(CHANNEL.equals(fields[1]) || NOT_CHANNEL.equals(fields[1]))) {
+            if ((fields.length != 2 && fields.length != 3) || fields[0].isEmpty()) {
                 continue;
             }
 
-            answers.putIfAbsent(fields[0], new Answer(CHANNEL.equals(fields[1]), fields.length == 3 ? parseTime(fields[2]) : 0));
+            long checkedMs = fields.length == 3 ? parseTime(fields[2]) : 0;
+
+            if (COLLABORATION.equals(fields[1])) {
+                answers.putIfAbsent(fields[0], Answer.collaboration(checkedMs));
+            } else if (CHANNEL.equals(fields[1]) || NOT_CHANNEL.equals(fields[1])) {
+                answers.putIfAbsent(fields[0], new Answer(CHANNEL.equals(fields[1]), checkedMs));
+            }
         }
     }
 
@@ -622,7 +843,8 @@ public class CollaborationManager {
             }
 
             Answer answer = entry.getValue();
-            content.append(entry.getKey()).append('\t').append(answer.isChannel ? CHANNEL : NOT_CHANNEL)
+            content.append(entry.getKey())
+                    .append('\t').append(answer.isCollaboration ? COLLABORATION : answer.isChannel ? CHANNEL : NOT_CHANNEL)
                     .append('\t').append(answer.checkedMs).append('\n');
         }
 

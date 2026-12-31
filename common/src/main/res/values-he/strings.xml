@@ -171,7 +171,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="sorting_alphabetically">בסדר אלפביתי</string>
     <string name="sorting_most_relevant">הרלוונטיים ביותר</string>
     <string name="add_to_playlist_sorting">מיון הוספה/הסרה מפלייליסט</string>
-    <string name="playlists_section_sorting">מיון מדור פלייליסטים</string>
+    <string name="playlists_section_sorting">סדר הפלייליסטים</string>
     <string name="sorting_last_edited">נערך לאחרונה (כמו ב-YouTube)</string>
     <string name="player_pause_when_seek">הפסקה בזמן דילוג</string>
     <string name="playlists_style">סגנון מדור פלייליסטים</string>
@@ -409,6 +409,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_drops_at_minimum">%1$s במהירות %2$s מפיל פריימים במכשיר הזה. %3$s היה מתנגן בצורה חלקה, אבל הוא מתחת לרזולוציה המינימלית (%4$s): הורידו אותה בהגדרות הווידאו של הנגן, או הורידו את המהירות.</string>
     <string name="msg_drops_at_pick">האיכות שנבחרה מאבדת פריימים במכשיר הזה (%s): במקומה מופעלת איכות נמוכה יותר. בחרו בה שוב כדי לשמור עליה.</string>
     <string name="msg_server_unreachable">אי אפשר להגיע לשרת הסרטון: %s. YouTube עצמו עונה, כך שייתכן שהרשת שלך, שרת proxy או VPN חוסמים אותו. מנסה שוב…</string>
+    <string name="msg_video_servers_blocked">אי אפשר להגיע לאף אחד משרתי הסרטונים של YouTube מהרשת הזאת: %s. YouTube עצמו עונה, כך שקרוב לוודאי שהרשת שלך, ספק האינטרנט, שרת proxy או VPN חוסמים את googlevideo.com. מנסה שוב…</string>
+    <string name="msg_video_server_fails">שרת הסרטון לא פועל כרגע: %s. מנסה שוב…</string>
     <string name="msg_attestation_wall">נסו את הסרטון שוב מאוחר יותר: YouTube בודק שאינכם בוט.</string>
     <string name="video_preset_disabled">ללא קביעה מוגדרת מראש</string>
     <string name="video_preset_enabled">פורמט הסרטון הבא יוגדר בהתאם לקביעה מוגדרת מראש</string>
@@ -429,11 +431,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="header_uploads">העלאות</string>
     <string name="player_show_global_clock">הצגת שעון תמיד על המסך</string>
     <string name="player_show_global_ending_time">הצגת זמן הסיום תמיד על המסך</string>
-    <string name="app_corner_clock">בית: שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_clock">שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_ending_time">זמן סיום בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית קבועה של השעונים בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_button">כפתור השעונים בפינה הימנית העליונה</string>
+    <string name="app_corner_clock">בית: שעון בפינה השמאלית העליונה</string>
+    <string name="player_corner_clock">שעון בפינה השמאלית העליונה</string>
+    <string name="player_corner_ending_time">זמן סיום בפינה השמאלית העליונה</string>
+    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית קבועה של השעונים בפינה השמאלית העליונה</string>
+    <string name="player_corner_clocks_button">כפתור השעונים בפינה השמאלית העליונה</string>
     <string name="uploads_old_look">החזרת המראה הישן של מדור ההעלאות</string>
     <string name="background_playback_activation">הפעלה ברקע (שפעול)</string>
     <string name="channels_old_look">החזרת המראה הישן של מדור הערוצים</string>
@@ -810,7 +812,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="proxy_credentials_invalid">שם משתמש או סיסמה לא חוקיים.</string>
     <string name="proxy_test_aborted">הבדיקה בוטלה, נא לתקן הגדרות פרוקסי קודם.</string>
     <string name="proxy_application_aborted">נא לתקן הגדרות פרוקסי קודם.</string>
-    <string name="proxy_test_start">בדיקה #%1$d: %2$s …</string>
+    <string name="proxy_test_start">בדיקה #%1$d: %2$s…</string>
     <string name="proxy_test_error">שגיאה #%1$d: %2$s</string>
     <string name="proxy_test_status">מצב #%1$d: %2$s %3$d %4$s</string>
     <string name="openvpn_config_address_hint">כתובת קובץ התצורה (*.ovpn)</string>
@@ -835,6 +837,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="subtitle_scale">קנה מידה של כתוביות</string>
     <string name="audio_sync_fix_desc">דרך חלופית לסנכרן שמע/סרטון. זו נחשבת למיושנת, אבל במקרים מסוימים, עשויה לעזור.</string>
     <string name="audio_sync_fix">תיקון סנכרון שמע</string>
+    <string name="keep_audio_alive">שמירה על שמע פעיל</string>
+    <string name="keep_audio_alive_desc">מנגן שקט כל עוד היישום פתוח, כדי שמקרן קול או רסיבר לא ייכנסו למצב המתנה. עשוי לתקן קפיצות כשסרטון ממשיך אחרי השהיה.</string>
     <string name="ambilight_ratio_fix_desc">תיקון תאורת הטיה נעדרת. תיקון יחס גובה-רוחב או קנה מידת סרטון שגויים. תיקון צילומי מסך ריקים. קיימת השפעה על הביצועים!</string>
     <string name="ambilight_ratio_fix">תיקון תאורת אווירה/יחס גובה-רוחב/קנה מידת סרטון/צילומי מסך</string>
     <string name="force_legacy_codecs_desc">תיקון זה משפר באופן משמעותי את הביצועים במכשירים ברמה נמוכה. הרזולוציה המרבית היא 720p.</string>
@@ -946,6 +950,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="playlist_order_published_date_newer_first">תאריך פרסום (חדש יותר תחילה)</string>
     <string name="playlist_order_published_date_older_first">תאריך פרסום (ישן יותר תחילה)</string>
     <string name="playlist_order_popularity">פופולריות</string>
+    <string name="playlist_order_source">סדר תוכן הפלייליסט</string>
+    <string name="playlist_order_source_youtube">הסדר השמור ב-YouTube</string>
+    <string name="playlist_order_source_youtube_desc">שינויים שבוצעו באפליקציית YouTube אחרת נשמרים</string>
+    <string name="playlist_order_source_local">סדר מקומי</string>
+    <string name="playlist_order_source_local_desc">הסדר שנבחר במיון פלייליסט נשלח שוב ל-YouTube, גם אחרי שאפליקציה אחרת שינתה אותו</string>
     <string name="cant_do_this_for_foreign_playlist">לא ניתן לעשות זאת עבור פלייליסט זר</string>
     <string name="owned_playlist_warning">שגיאה: ניתן להחיל פעולה זו רק על פלייליסטים בבעלות</string>
     <string name="content_block_alt_server">שימוש בשרת חלופי</string>

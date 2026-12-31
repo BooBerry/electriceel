@@ -189,6 +189,7 @@ public class OkHttpDataSource extends BaseDataSource implements HttpDataSource {
       closeConnectionQuietly();
       InvalidResponseCodeException exception =
           new InvalidResponseCodeException(responseCode, response.message(), headers, dataSpec);
+      exception.answeredUri = Uri.parse(response.request().url().toString()); // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }

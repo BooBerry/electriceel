@@ -11,6 +11,7 @@
         android:id="@+id/simple_edit_value"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:textAlignment="viewStart"
         android:autofillHints=""
         android:hint="@string/channel_filter_hint"
         android:imeOptions="actionDone"

@@ -27,6 +27,17 @@ public interface SabrNextHost {
     }
 
     /**
+     * The request has no answer on the host the stream moved to either: it goes on where the other track's loads come from, when that's
+     * another one (see SabrManifest#followAnsweringTrack). On the load's thread.
+     *
+     * @return the request's URL there, null for no such host
+     */
+    @Nullable
+    default String followAnsweringTrack() {
+        return null;
+    }
+
+    /**
      * The request that #moveToNextHost moved the stream for was answered after all, before the one sent again was: the stream goes back
      * to its host. On the load's thread.
      *

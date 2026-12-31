@@ -701,6 +701,8 @@ public final class VideoStart {
             case VideoStarts.STAGE_AUDIO_INIT_AGAIN:
             case VideoStarts.STAGE_MORE_VIDEO_CHUNKS:
             case VideoStarts.STAGE_MORE_AUDIO_CHUNKS:
+            case VideoStarts.STAGE_SUBTITLE_FILE:
+            case VideoStarts.STAGE_MANIFEST:
                 return Category.BUFFER;
             case VideoStarts.STAGE_VIDEO_DECODER:
             case VideoStarts.STAGE_TO_POSITION:

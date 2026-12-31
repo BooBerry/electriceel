@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.utils.QrCodeEncoder;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
@@ -1932,10 +1933,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             }
 
             ((ModernOptionRow) itemView).setCheckedState(row.role, Boolean.TRUE.equals(row.checked));
-            // A note's in italics, as in the classic skin (see dialog_list_preference_item_note), and the D-pad goes past it
+            // A note's in italics, as in the classic skin (see DialogNoteTitle), and the D-pad goes past it
             itemView.setFocusable(!row.note);
             itemView.setFocusableInTouchMode(!row.note);
-            mTitle.setTypeface(mTitleTypeface, row.label ? Typeface.BOLD : row.note ? Typeface.ITALIC : Typeface.NORMAL);
+            mTitle.setTypeface(mTitleTypeface, row.label ? Typeface.BOLD : row.note && !Utils.isAppRtl() ? Typeface.ITALIC : Typeface.NORMAL);
             mTitle.setText(row.title);
             mTitle.setVisibility(row.separator ? View.GONE : View.VISIBLE);
             mSeparator.setVisibility(row.separator ? View.VISIBLE : View.GONE);

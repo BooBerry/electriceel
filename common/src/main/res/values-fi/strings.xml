@@ -149,7 +149,7 @@
   <string name="sorting_alphabetically">Aakkosittain</string>
   <string name="sorting_most_relevant">Osuvimmat</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
-  <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
+  <string name="playlists_section_sorting">Soittolistojen järjestys</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
   <string name="player_pause_when_seek">Pysäytä selauksen ajaksi</string>
   <string name="playlists_style">Soittolistan tyyli</string>
@@ -380,6 +380,8 @@
   <string name="msg_drops_at_minimum">%1$s nopeudella %2$s pudottaa kuvia tällä laitteella. %3$s toistuisi sujuvasti, mutta se on pienimmän resoluution (%4$s) alapuolella: laske sitä soittimen videoasetuksista tai hidasta nopeutta.</string>
   <string name="msg_drops_at_pick">Valittu laatu pudottaa ruutuja tällä laitteella (%s): sen sijaan toistetaan alempi. Valitse se uudelleen pitääksesi sen.</string>
   <string name="msg_server_unreachable">Videopalvelimeen ei saada yhteyttä: %s. YouTube itse vastaa, joten verkkosi, välityspalvelin tai VPN saattaa estää sen. Yritetään uudelleen…</string>
+  <string name="msg_video_servers_blocked">Mihinkään YouTuben videopalvelimeen ei saada yhteyttä tästä verkosta: %s. YouTube itse vastaa, joten verkkosi, sen palveluntarjoaja, välityspalvelin tai VPN todennäköisesti estää osoitteen googlevideo.com. Yritetään uudelleen…</string>
+  <string name="msg_video_server_fails">Videopalvelin ei toimi juuri nyt: %s. Yritetään uudelleen…</string>
   <string name="msg_attestation_wall">Yritä videota myöhemmin uudelleen: YouTube tarkistaa, ettet ole botti.</string>
   <string name="video_preset_disabled">Ei oletusasetusta</string>
   <string name="video_preset_enabled">Seuraavan videon formaatti asetetaan oletukseksi</string>
@@ -778,6 +780,8 @@
   <string name="subtitle_scale">Tekstityksen koko</string>
   <string name="audio_sync_fix_desc">Vaihtoehtoinen tapa synkronoida ääni/video. Jissain tapauksissa tämä voi auttaa.</string>
   <string name="audio_sync_fix">Äänen synkronoinnin korjaus</string>
+  <string name="keep_audio_alive">Pidä ääni aktiivisena</string>
+  <string name="keep_audio_alive_desc">Toistaa hiljaisuutta sovelluksen ollessa auki, jotta soundbar tai vastaanotin ei mene lepotilaan. Voi korjata nykimisen, kun video jatkuu tauon jälkeen.</string>
   <string name="ambilight_ratio_fix_desc">Korjaa puuttuvan vinovalaistuksen. Korjaa virheellisen kuvasuhteen. Korjaa tyhjät kuvakaappaukset. Vaikuttaa suorituskykyyn!</string>
   <string name="ambilight_ratio_fix">Ambilight/kuvasuhde/kuvakaappaus korjaus</string>
   <string name="force_legacy_codecs_desc">Parantaa huomattavasti suorituskykyä halvempien laitteiden kanssa. Suurin resoluutio on 720p.</string>
@@ -877,6 +881,11 @@
   <string name="playlist_order_published_date_newer_first">Julkaisupäivä (uusin ensin)</string>
   <string name="playlist_order_published_date_older_first">Julkaisupäivä (vanhin ensin)</string>
   <string name="playlist_order_popularity">Katselukertoja</string>
+  <string name="playlist_order_source">Soittolistan sisällön järjestys</string>
+  <string name="playlist_order_source_youtube">YouTubeen tallennettu järjestys</string>
+  <string name="playlist_order_source_youtube_desc">Toisessa YouTube-sovelluksessa tehdyt muutokset säilyvät</string>
+  <string name="playlist_order_source_local">Paikallinen järjestys</string>
+  <string name="playlist_order_source_local_desc">Järjestä soittolista -valinnalla valittu järjestys lähetetään YouTubeen uudelleen, myös kun toinen sovellus on muuttanut sitä</string>
   <string name="cant_do_this_for_foreign_playlist">Tätä ei voi tehdä ulkomaisille soittolistoille</string>
   <string name="owned_playlist_warning">Tätä toimintoa voidaan soveltaa vain omistamiisi soittolistoihin.</string>
   <string name="content_block_alt_server">Käytä vaihtoehtoista palvelinta</string>

@@ -147,7 +147,7 @@
     <string name="sorting_alphabetically">Այբբենական կարգով</string>
     <string name="sorting_most_relevant">Ամենահամապատասխանները</string>
     <string name="add_to_playlist_sorting">Երգացանկին ավելացնելու դասավորությունը</string>
-    <string name="playlists_section_sorting">Երգացանկերի բաժնի դասավորությունը</string>
+    <string name="playlists_section_sorting">Նվագացանկերի դասավորություն</string>
     <string name="sorting_last_edited">Վերջին խմբագրվածը (ինչպես YouTube-ում)</string>
     <string name="player_pause_when_seek">Դադար տալ որոնելիս</string>
     <string name="playlists_style">Երգացանկերի ոճը</string>
@@ -402,6 +402,8 @@
     <string name="msg_drops_at_minimum">%1$s-ը %2$s արագությամբ այս սարքում կադրեր է բաց թողնում։ %3$s-ը սահուն կնվագարկվեր, բայց այն նվազագույն կետայնությունից (%4$s) ցածր է․ իջեցրեք այն նվագարկիչի տեսանյութի կարգավորումներում կամ իջեցրեք արագությունը։</string>
     <string name="msg_drops_at_pick">Ընտրված որակը այս սարքում կադրեր է կորցնում (%s)․ փոխարենը ավելի ցածրն է նվագարկվում։ Ընտրեք այն կրկին՝ այն պահելու համար։</string>
     <string name="msg_server_unreachable">Տեսանյութի սերվերը հասանելի չէ՝ %s։ YouTube-ն ինքը պատասխանում է, ուստի այն կարող է արգելափակել ձեր ցանցը, պրոքսին կամ VPN-ը։ Նորից փորձում ենք…</string>
+    <string name="msg_video_servers_blocked">Այս ցանցից YouTube-ի տեսանյութերի ոչ մի սերվեր հասանելի չէ՝ %s։ YouTube-ն ինքը պատասխանում է, ուստի googlevideo.com-ը, ամենայն հավանականությամբ, արգելափակում է ձեր ցանցը, դրա մատակարարը, պրոքսին կամ VPN-ը։ Նորից փորձում ենք…</string>
+    <string name="msg_video_server_fails">Տեսանյութի սերվերն այս պահին չի աշխատում՝ %s։ Նորից փորձում ենք…</string>
     <string name="msg_attestation_wall">Փորձեք այս տեսանյութը ավելի ուշ․ YouTube-ը ստուգում է, որ բոտ չեք։</string>
     <string name="video_preset_disabled">Առանց նախադրվածքի</string>
     <string name="video_preset_enabled">Հաջորդ տեսանյութի ձևաչափը կսահմանվի ըստ նախադրվածքի</string>
@@ -827,6 +829,8 @@
     <string name="subtitle_scale">Ենթագրերի մասշտաբ</string>
     <string name="audio_sync_fix_desc">Ձայնը/տեսանյութը համաժամացնելու այլընտրանքային եղանակ։ Համարվում է հնացած, սակայն որոշ դեպքերում կարող է օգնել։</string>
     <string name="audio_sync_fix">Ձայնի համաժամացման ուղղում</string>
+    <string name="keep_audio_alive">Ձայնը պահել ակտիվ</string>
+    <string name="keep_audio_alive_desc">Նվագարկում է լռություն, քանի դեռ հավելվածը բաց է, որ սաունդբարը կամ ռեսիվերը չքնի։ Կարող է վերացնել ընդհատումները դադարից հետո։</string>
     <string name="ambilight_ratio_fix_desc">Ուղղում է բացակայող հետին լուսավորությունը։ Ուղղում է կողմերի սխալ հարաբերակցությունը կամ տեսանյութի մասշտաբը։ Ուղղում է դատարկ սքրինշոթերը։ Ազդում է արտադրողականության վրա։</string>
     <string name="ambilight_ratio_fix">Ambilight/կողմերի հարաբերակցության/տեսանյութի մասշտաբի/սքրինշոթերի ուղղում</string>
     <string name="force_legacy_codecs_desc">Զգալիորեն բարելավում է արտադրողականությունը թույլ սարքերում։ Առավելագույն լուծաչափը 360p է։</string>
@@ -935,6 +939,11 @@
     <string name="playlist_order_published_date_newer_first">Հրապարակման ամսաթիվ (նորերը սկզբում)</string>
     <string name="playlist_order_published_date_older_first">Հրապարակման ամսաթիվ (հները սկզբում)</string>
     <string name="playlist_order_popularity">Հանրաճանաչություն</string>
+    <string name="playlist_order_source">Նվագացանկի բովանդակության դասավորություն</string>
+    <string name="playlist_order_source_youtube">YouTube-ում պահված դասավորությունը</string>
+    <string name="playlist_order_source_youtube_desc">YouTube-ի այլ հավելվածում արված փոփոխությունները պահպանվում են</string>
+    <string name="playlist_order_source_local">Տեղային դասավորություն</string>
+    <string name="playlist_order_source_local_desc">«Դասավորել նվագացանկը»-ով ընտրված դասավորությունը կրկին ուղարկվում է YouTube, նույնիսկ եթե այլ հավելված այն փոխել է</string>
     <string name="cant_do_this_for_foreign_playlist">Սա հնարավոր չէ անել օտար նվագացանկի համար</string>
     <string name="owned_playlist_warning">Սխալ. այս գործողությունը կարելի է կիրառել միայն սեփական նվագացանկերի համար</string>
     <string name="content_block_alt_server">Օգտագործել այլընտրանքային սերվեր</string>

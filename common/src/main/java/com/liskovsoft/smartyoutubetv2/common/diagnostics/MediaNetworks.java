@@ -98,6 +98,11 @@ public final class MediaNetworks {
             public Map<String, Long> getSkipMs() {
                 return MediaNetworks.getSkipMs();
             }
+
+            @Override
+            public Map<String, Long> getLeftAgoMs() {
+                return MediaNetworks.getLeftAgoMs();
+            }
         });
         SabrStream.setRedirectListener((fromUrl, toUrl) -> {
             onRedirected(fromUrl);
@@ -187,12 +192,26 @@ public final class MediaNetworks {
      * Each network that failed, with how long ago (see GoogleVideoHosts.Store#getFailedAgoMs)
      */
     private static synchronized Map<String, Long> getFailedAgoMs() {
+        return getAgoMs(sFailed);
+    }
+
+    /**
+     * Each network left for a crawl, with how long ago (see GoogleVideoHosts.Store#getLeftAgoMs)
+     */
+    private static synchronized Map<String, Long> getLeftAgoMs() {
+        return getAgoMs(sLeft);
+    }
+
+    /**
+     * Under the class's lock
+     */
+    private static Map<String, Long> getAgoMs(Map<String, Long> networks) {
         load();
         Map<String, Long> result = new HashMap<>();
         long now = sClock.now();
 
-        for (Map.Entry<String, Long> failed : sFailed.entrySet()) {
-            result.put(failed.getKey(), Math.max(0, now - failed.getValue()));
+        for (Map.Entry<String, Long> network : networks.entrySet()) {
+            result.put(network.getKey(), Math.max(0, now - network.getValue()));
         }
 
         return result;

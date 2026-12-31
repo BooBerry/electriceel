@@ -938,6 +938,22 @@ public final class Connections {
     }
 
     /**
+     * Of the player's new connections since it was prepared, one's name didn't resolve, or its lookup goes on with no answer: of the ways
+     * a lookup fails (see Lookup#FAILING), the ones that tell nothing of the server. Addresses that were given and don't answer aren't.
+     */
+    public static synchronized boolean isNameUnresolved() {
+        long nowMs = sClock.now();
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs >= sPreparedMs && (isLookupFailed(connection) || isLookupStuck(connection, nowMs))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * How #getStuckConnection starts for a connection past its lookup, still connecting (its TLS handshake too)
      */
     public static final String STUCK_CONNECT = "connect ";
@@ -1951,7 +1967,7 @@ public final class Connections {
      * LoadsInFlight).
      */
     @Nullable
-    static String describeLoad(@Nullable Loader.Loadable loadable) {
+    public static String describeLoad(@Nullable Loader.Loadable loadable) {
         // A side-loaded file (see SingleSampleMediaSource): the app's are the subtitles'
         if (loadable != null && SINGLE_SAMPLE_LOADABLE.equals(loadable.getClass().getName())) {
             return LOAD_SUBTITLE;

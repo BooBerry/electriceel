@@ -200,7 +200,8 @@ public class HiddenVideoResolver {
         // and the ones AiSList alone does
         Map<String, String> blockedNames = new LinkedHashMap<>();
         Map<String, String> aiSListNames = new LinkedHashMap<>();
-        Set<String> authors = new LinkedHashSet<>();
+        // The channel names that might be a collaboration's -> a video of theirs, null for none
+        Map<String, String> authors = new LinkedHashMap<>();
         Set<String> streamedIds = new LinkedHashSet<>();
         Set<String> aiLabelIds = new LinkedHashSet<>();
         List<Video> blockedCandidates = new ArrayList<>();
@@ -257,8 +258,11 @@ public class HiddenVideoResolver {
 
                 String author = isCollaborationEnabled ? video.getAuthor() : null;
 
-                if (CollaborationManager.isCandidate(author)) {
-                    authors.add(author);
+                if (CollaborationManager.isCandidate(author) && authors.get(author) == null) {
+                    // A playlist's card has its first video: it may be another channel's. A mix's too: "Tool and more" has one of Tool's.
+                    // TV search gives mixes as lockups, which aren't of the playlists' type.
+                    boolean isMix = video.playlistId != null && video.isMix();
+                    authors.put(author, VideoGroup.isHideableCard(video) && !isMix ? video.videoId : null);
                 }
 
                 if (isStreamedLookedUp && StreamedManager.isCandidate(video)) {

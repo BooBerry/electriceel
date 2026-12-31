@@ -28,6 +28,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="@dimen/lb_basic_card_info_padding"
-            android:textAlignment="textStart"/>
+            android:textAlignment="viewStart"/>
     </LinearLayout>
 </FrameLayout>

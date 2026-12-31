@@ -158,7 +158,7 @@
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
     <string name="sorting_most_relevant">เกี่ยวข้องที่สุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
-    <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
+    <string name="playlists_section_sorting">ลำดับของเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
     <string name="player_pause_when_seek">หยุดชั่วคราวเมื่อกรอวิดีโอ</string>
     <string name="playlists_style">รูปแบบของส่วนเพลย์ลิสต์</string>
@@ -389,6 +389,8 @@
     <string name="msg_drops_at_minimum">%1$s ที่ %2$s ทำให้เฟรมตกบนอุปกรณ์นี้ %3$s จะเล่นได้ลื่นไหล แต่ต่ำกว่าความละเอียดต่ำสุด (%4$s) ลดค่านี้ในการตั้งค่าวิดีโอของเครื่องเล่น หรือลดความเร็ว</string>
     <string name="msg_drops_at_pick">คุณภาพที่เลือกทำให้เฟรมตกบนอุปกรณ์นี้ (%s): จึงเล่นคุณภาพที่ต่ำกว่าแทน เลือกอีกครั้งเพื่อคงไว้</string>
     <string name="msg_server_unreachable">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอได้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย พร็อกซี หรือ VPN ของคุณอาจบล็อกไว้ กำลังลองอีกครั้ง…</string>
+    <string name="msg_video_servers_blocked">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอใดของ YouTube ได้จากเครือข่ายนี้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย ผู้ให้บริการ พร็อกซี หรือ VPN ของคุณน่าจะบล็อก googlevideo.com ไว้ กำลังลองอีกครั้ง…</string>
+    <string name="msg_video_server_fails">เซิร์ฟเวอร์วิดีโอไม่ทำงานในขณะนี้: %s กำลังลองอีกครั้ง…</string>
     <string name="msg_attestation_wall">ลองวิดีโอนี้ใหม่ภายหลัง: YouTube กำลังตรวจว่าคุณไม่ใช่บอท</string>
     <string name="video_preset_disabled">ไม่ได้ตั้งค่า</string>
     <string name="video_preset_enabled">รูปแบบของวิดีโอจะถูกตั้งค่าตามที่ตั้งไว้</string>
@@ -824,6 +826,8 @@
     <string name="subtitle_scale">ขนาดคำบรรยาย</string>
     <string name="audio_sync_fix_desc">วิธีทางเลือกในการซิงโครไนซ์เสียง/วิดีโอ ถือว่าล้าสมัยแล้ว แต่ในบางกรณีอาจช่วยได้</string>
     <string name="audio_sync_fix">แก้ไขการซิงค์เสียง</string>
+    <string name="keep_audio_alive">รักษาเสียงให้ทำงานอยู่</string>
+    <string name="keep_audio_alive_desc">เล่นความเงียบขณะเปิดแอปเพื่อไม่ให้ซาวด์บาร์หรือรีซีฟเวอร์เข้าสู่โหมดสแตนด์บาย อาจช่วยแก้อาการสะดุดเมื่อวิดีโอเล่นต่อหลังจากหยุดชั่วคราว</string>
     <string name="ambilight_ratio_fix_desc">แก้ไขแสงไฟพื้นหลังที่หายไป แก้ไขอัตราส่วนภาพหรือมาตราส่วนวิดีโอที่ไม่ถูกต้อง แก้ไขภาพหน้าจอที่เป็นภาพว่าง ส่งผลต่อประสิทธิภาพ!</string>
     <string name="ambilight_ratio_fix">แก้ไข Ambilight/อัตราส่วนภาพ/มาตราส่วนวิดีโอ/ภาพหน้าจอ</string>
     <string name="force_legacy_codecs_desc">ปรับปรุงประสิทธิภาพอย่างมากบนอุปกรณ์ระดับล่าง ความละเอียดสูงสุดคือ 360p</string>
@@ -929,6 +933,11 @@
     <string name="playlist_order_published_date_newer_first">วันที่เผยแพร่ (ใหม่ก่อน)</string>
     <string name="playlist_order_published_date_older_first">วันที่เผยแพร่ (เก่าก่อน)</string>
     <string name="playlist_order_popularity">ความนิยม</string>
+    <string name="playlist_order_source">ลำดับเนื้อหาของเพลย์ลิสต์</string>
+    <string name="playlist_order_source_youtube">ลำดับที่บันทึกไว้ใน YouTube</string>
+    <string name="playlist_order_source_youtube_desc">การเปลี่ยนแปลงที่ทำในแอป YouTube อื่นจะคงอยู่</string>
+    <string name="playlist_order_source_local">ลำดับในเครื่อง</string>
+    <string name="playlist_order_source_local_desc">ลำดับที่เลือกด้วยเรียงลำดับเพลย์ลิสต์จะถูกส่งไปยัง YouTube อีกครั้ง แม้แอปอื่นจะเปลี่ยนไปแล้ว</string>
     <string name="cant_do_this_for_foreign_playlist">ไม่สามารถทำสิ่งนี้กับเพลย์ลิสต์ของผู้อื่นได้</string>
     <string name="owned_playlist_warning">ข้อผิดพลาด: การดำเนินการนี้ใช้ได้กับเพลย์ลิสต์ของคุณเองเท่านั้น</string>
     <string name="content_block_alt_server">ใช้เซิร์ฟเวอร์สำรอง</string>

@@ -160,7 +160,7 @@
   <string name="sorting_alphabetically">字母排序</string>
   <string name="sorting_most_relevant">最相關</string>
   <string name="add_to_playlist_sorting">新增/刪除播放清單排序</string>
-  <string name="playlists_section_sorting">播放清單區塊排序</string>
+  <string name="playlists_section_sorting">播放清單順序</string>
   <string name="sorting_last_edited">最近編輯（同 YouTube）</string>
   <string name="player_pause_when_seek">跳轉時暫停</string>
   <string name="playlists_style">播放清單區塊樣式</string>
@@ -391,6 +391,8 @@
   <string name="msg_drops_at_minimum">%1$s 在 %2$s 速度下在此裝置上會掉格。%3$s 可以流暢播放，但低於最低解析度（%4$s）：請在播放器的影片設定中調低，或降低速度。</string>
   <string name="msg_drops_at_pick">所選畫質在此裝置上會掉格（%s），已改為播放較低畫質。再次選擇即可保留。</string>
   <string name="msg_server_unreachable">無法連線到影片伺服器：%s。YouTube 本身有回應，可能是你的網路、Proxy 或 VPN 封鎖了它。正在重試…</string>
+  <string name="msg_video_servers_blocked">此網路無法連線到 YouTube 的任何影片伺服器：%s。YouTube 本身有回應，很可能是你的網路、網路業者、Proxy 或 VPN 封鎖了 googlevideo.com。正在重試…</string>
+  <string name="msg_video_server_fails">影片伺服器目前無法正常運作：%s。正在重試…</string>
   <string name="msg_attestation_wall">請稍後再試這部影片：YouTube 正在確認你不是機器人。</string>
   <string name="video_preset_disabled">不使用預設規則</string>
   <string name="video_preset_enabled">下一段影片的格式將根據預設規則播放</string>
@@ -868,6 +870,11 @@
   <string name="playlist_order_published_date_newer_first">發布日期（新的優先）</string>
   <string name="playlist_order_published_date_older_first">發布日期（舊的優先）</string>
   <string name="playlist_order_popularity">觀看次數</string>
+  <string name="playlist_order_source">播放清單內容順序</string>
+  <string name="playlist_order_source_youtube">YouTube 儲存的順序</string>
+  <string name="playlist_order_source_youtube_desc">保留在其他 YouTube 應用程式中所做的變更</string>
+  <string name="playlist_order_source_local">本機順序</string>
+  <string name="playlist_order_source_local_desc">將「排序播放清單」中選擇的順序再次傳送給 YouTube，即使其他應用程式已變更它</string>
   <string name="cant_do_this_for_foreign_playlist">無法對外部的播放清單執行此操作</string>
   <string name="owned_playlist_warning">錯誤：此操作僅適用於自有的播放清單</string>
   <string name="content_block_alt_server">使用備用伺服器</string>
@@ -1167,6 +1174,8 @@
   <string name="app_restore">還原應用程式資料</string>
   <string name="applying_fix">正在套用修正，請勿關閉播放器…</string>
   <string name="audio_sync_fix">音訊同步修正</string>
+  <string name="keep_audio_alive">保持音訊活動</string>
+  <string name="keep_audio_alive_desc">應用程式開啟時播放靜音，避免聲霸或擴大機進入待機。可改善影片暫停後繼續播放時的卡頓。</string>
   <string name="audio_sync_fix_desc">用替代方式同步影音內容。通常已經不使用本方式，但某些情況下可能會有幫助。</string>
   <string name="auto_backup">自動備份（每日一次）</string>
   <string name="auto_frame_rate_desc">此選項可消除相機快速移動場景（例如體育串流）中的抖動</string>

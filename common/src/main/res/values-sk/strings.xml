@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Abecedne</string>
     <string name="sorting_most_relevant">Najrelevantnejšie</string>
     <string name="add_to_playlist_sorting">Zoradenie v „Uložiť do zoznamu“</string>
-    <string name="playlists_section_sorting">Zoradenie sekcie Knižnica</string>
+    <string name="playlists_section_sorting">Poradie playlistov</string>
     <string name="sorting_last_edited">Naposledy upravené (ako na YouTube)</string>
     <string name="player_pause_when_seek">Pozastaviť video pri preskakovaní</string>
     <string name="playlists_style">Štýl sekcie Knižnica</string>
@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s pri %2$s na tomto zariadení vynecháva snímky. %3$s by sa prehrávalo plynulo, ale je pod minimálnym rozlíšením (%4$s): znížte ho v nastaveniach videa prehrávača alebo znížte rýchlosť.</string>
     <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
     <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
+    <string name="msg_video_servers_blocked">Z tejto siete nie je dostupný žiadny videoserver YouTube: %s. Samotný YouTube odpovedá, takže googlevideo.com pravdepodobne blokuje vaša sieť, jej poskytovateľ, proxy alebo VPN. Skúša sa znova…</string>
+    <string name="msg_video_server_fails">Server videa momentálne nefunguje: %s. Skúša sa znova…</string>
     <string name="msg_attestation_wall">Skúste toto video neskôr: YouTube overuje, že nie ste bot.</string>
     <string name="video_preset_disabled">Bez video predvoľby</string>
     <string name="video_preset_enabled">Formát ďalšieho videa bude nastavený podľa video predvoľby</string>
@@ -835,6 +837,8 @@
     <string name="subtitle_scale">Veľkosť titulkov</string>
     <string name="audio_sync_fix_desc">Alternatívna Audio/Video synchronizácia. Považované za zastaralé, ale v niektorých prípadoch môže pomôcť.</string>
     <string name="audio_sync_fix">Oprava Audio synchronizácie</string>
+    <string name="keep_audio_alive">Udržiavať zvuk aktívny</string>
+    <string name="keep_audio_alive_desc">Pri otvorenej aplikácii prehráva ticho, aby soundbar alebo receiver nezaspal. Môže odstrániť zasekávanie, keď video pokračuje po pauze.</string>
     <string name="ambilight_ratio_fix_desc">Opravuje chýbajúce podsvietenie. Opravuje nesprávny pomer strán a škálovanie videa. Opravuje prázdne snímky obrazovky. Ovplyvňuje výkon!</string>
     <string name="ambilight_ratio_fix">Oprava pre Ambilight/Pomeru strán/Škálovanie videa/Snímok obrazovky</string>
     <string name="force_legacy_codecs_desc">Výrazne zlepšuje výkon na slabších zariadeniach. Maximálne rozlíšenie je 720p.</string>
@@ -949,6 +953,11 @@
     <string name="playlist_order_published_date_newer_first">Dátum publikácie (novšie prvé)</string>
     <string name="playlist_order_published_date_older_first">Dátum publikácie (staršie prvé)</string>
     <string name="playlist_order_popularity">Popularita</string>
+    <string name="playlist_order_source">Poradie obsahu playlistu</string>
+    <string name="playlist_order_source_youtube">Poradie uložené na YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Zmeny urobené v inej aplikácii YouTube zostanú</string>
+    <string name="playlist_order_source_local">Miestne poradie</string>
+    <string name="playlist_order_source_local_desc">Poradie zvolené cez Zoradiť playlist sa znova odošle na YouTube, aj keď ho iná aplikácia zmenila</string>
     <string name="cant_do_this_for_foreign_playlist">Nemožno spraviť pre cudzí playlist</string>
     <string name="owned_playlist_warning">Chyba: Táto akcia je dostupná iba pre vlastné playlisty</string>
     <string name="content_block_alt_server">Použiť alternatívny server</string>

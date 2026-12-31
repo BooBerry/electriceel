@@ -13,33 +13,37 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Home is loaded again as it's shown once it's older than YouTube says it keeps, 20 min when it doesn't say, or once the account has
- * changed something
+ * Home is loaded again as the app is opened on it once it's older than YouTube says it keeps, 20 min when it doesn't say. Gone back to
+ * from another screen of the app, e.g. the player, only after 3 hours (#286).
  */
 public class HomeFreshnessTest {
     private static final long LOAD_MS = 1_000_000;
     private static final long MINUTE_MS = 60 * 1_000;
+    private static final long HOUR_MS = 60 * MINUTE_MS;
 
     @Test
     public void notLoadedIsNeverOutdated() {
-        assertFalse(HomeFreshness.isOutdated(-1, 0, true, LOAD_MS + 60 * MINUTE_MS));
+        assertFalse(HomeFreshness.isOutdated(-1, 0, true, LOAD_MS + 24 * HOUR_MS));
+        assertFalse(HomeFreshness.isOutdated(-1, 0, false, LOAD_MS + 24 * HOUR_MS));
     }
 
     @Test
-    public void itKeepsAsLongAsYouTubeSays() {
-        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 5 * MINUTE_MS, false, LOAD_MS + 5 * MINUTE_MS - 1));
-        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 5 * MINUTE_MS, false, LOAD_MS + 5 * MINUTE_MS));
+    public void openedOnItKeepsAsLongAsYouTubeSays() {
+        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 5 * MINUTE_MS, true, LOAD_MS + 5 * MINUTE_MS - 1));
+        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 5 * MINUTE_MS, true, LOAD_MS + 5 * MINUTE_MS));
     }
 
     @Test
-    public void itKeeps20MinWhenYouTubeDoesntSay() {
-        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 0, false, LOAD_MS + 20 * MINUTE_MS - 1));
-        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 0, false, LOAD_MS + 20 * MINUTE_MS));
+    public void openedOnItKeeps20MinWhenYouTubeDoesntSay() {
+        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 0, true, LOAD_MS + 20 * MINUTE_MS - 1));
+        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 0, true, LOAD_MS + 20 * MINUTE_MS));
     }
 
     @Test
-    public void aChangeOutdatesItAtOnce() {
-        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 20 * MINUTE_MS, true, LOAD_MS + 1));
+    public void goneBackToItKeeps3HoursWhateverYouTubeSays() {
+        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 20 * MINUTE_MS, false, LOAD_MS + 3 * HOUR_MS - 1));
+        assertTrue(HomeFreshness.isOutdated(LOAD_MS, 20 * MINUTE_MS, false, LOAD_MS + 3 * HOUR_MS));
+        assertFalse(HomeFreshness.isOutdated(LOAD_MS, 0, false, LOAD_MS + 3 * HOUR_MS - 1));
     }
 
     @Test

@@ -150,7 +150,7 @@
   <string name="sorting_alphabetically">Abc szerint</string>
   <string name="sorting_most_relevant">Legrelevánsabbak</string>
   <string name="add_to_playlist_sorting">Videólistához adás rendezése</string>
-  <string name="playlists_section_sorting">Videólisták rendezése</string>
+  <string name="playlists_section_sorting">Videólisták sorrendje</string>
   <string name="sorting_last_edited">Utoljára szerkesztett (mint a YouTube-on)</string>
   <string name="player_pause_when_seek">Szünet gyorstekeréskor</string>
   <string name="playlists_style">Videólista nézete</string>
@@ -381,6 +381,8 @@
   <string name="msg_drops_at_minimum">A(z) %1$s %2$s sebességnél képkockákat ejt ki ezen az eszközön. A(z) %3$s akadásmentesen menne, de a minimális felbontás (%4$s) alatt van: csökkentse a lejátszó videóbeállításaiban, vagy csökkentse a sebességet.</string>
   <string name="msg_drops_at_pick">A választott minőség képkockákat dob el ezen az eszközön (%s): helyette alacsonyabb játszódik le. Válassza ki újra a megtartásához.</string>
   <string name="msg_server_unreachable">A videó szervere nem érhető el: %s. Maga a YouTube válaszol, így talán a hálózata, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
+  <string name="msg_video_servers_blocked">A YouTube egyik videószervere sem érhető el erről a hálózatról: %s. Maga a YouTube válaszol, így a googlevideo.com címet valószínűleg a hálózata, a szolgáltatója, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
+  <string name="msg_video_server_fails">A videó szervere jelenleg nem működik: %s. Újrapróbálkozás…</string>
   <string name="msg_attestation_wall">Próbálja újra később a videót: a YouTube ellenőrzi, nem robot-e.</string>
   <string name="open_playlist">Videólista megnyitása</string>
   <string name="search_in_playlist">Keresés a videólistában</string>
@@ -790,6 +792,8 @@
   <string name="subtitle_scale">Felirat mérete</string>
   <string name="audio_sync_fix_desc">A hang/videó szinkronizálásának alternatív módja. Elavultnak tekinthető, de bizonyos esetekben segíthet.</string>
   <string name="audio_sync_fix">Hangszinkron javítás</string>
+  <string name="keep_audio_alive">Hang ébren tartása</string>
+  <string name="keep_audio_alive_desc">Csendet játszik le, amíg az alkalmazás nyitva van, hogy a hangprojektor vagy az erősítő ne aludjon el. Megszüntetheti az akadást, amikor a videó szünet után folytatódik.</string>
   <string name="ambilight_ratio_fix_desc">Javítja a hiányzó torzítású világítást. Javítja a helytelen képarányt. Javítja az üres képernyőképeket. Befolyásolja a teljesítményt!</string>
   <string name="ambilight_ratio_fix">Ambilight/Képarány/Képernyőképek javítása</string>
   <string name="force_legacy_codecs_desc">Jelentősen javítja a teljesítményt gyenge hardveren. A maximális felbontás 720p.</string>
@@ -889,6 +893,11 @@
   <string name="playlist_order_published_date_newer_first">Közzététel dátuma (először az újabbak)</string>
   <string name="playlist_order_published_date_older_first">Közzététel dátuma (először a régebbiek)</string>
   <string name="playlist_order_popularity">Népszerűség szerint</string>
+  <string name="playlist_order_source">Videólista tartalmának sorrendje</string>
+  <string name="playlist_order_source_youtube">A YouTube-on mentett sorrend</string>
+  <string name="playlist_order_source_youtube_desc">A másik YouTube-alkalmazásban tett módosítások megmaradnak</string>
+  <string name="playlist_order_source_local">Helyi sorrend</string>
+  <string name="playlist_order_source_local_desc">A Videólista rendezése menüben választott sorrendet újra elküldi a YouTube-nak, akkor is, ha egy másik alkalmazás megváltoztatta</string>
   <string name="cant_do_this_for_foreign_playlist">Idegen videólisták esetén ez nem lehetséges</string>
   <string name="owned_playlist_warning">Hiba. Ez a művelet csak a saját videólistákra alkalmazható</string>
   <string name="content_block_alt_server">Alternatív szerver használata</string>

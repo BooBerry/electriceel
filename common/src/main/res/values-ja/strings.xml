@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">アルファベット順</string>
     <string name="sorting_most_relevant">関連度順</string>
     <string name="add_to_playlist_sorting">再生リストへの追加または削除の並べ替え</string>
-    <string name="playlists_section_sorting">再生リストセクションの並べ替え</string>
+    <string name="playlists_section_sorting">再生リストの並び順</string>
     <string name="sorting_last_edited">最終編集順（YouTube と同じ）</string>
     <string name="player_pause_when_seek">シーク中は一時停止</string>
     <string name="playlists_style">再生リストセクションのスタイル</string>
@@ -401,6 +401,8 @@
     <string name="msg_drops_at_minimum">%1$s を %2$s で再生すると、このデバイスではコマ落ちします。%3$s ならスムーズに再生できますが、最低解像度 (%4$s) を下回ります。プレーヤーの動画設定で最低解像度を下げるか、速度を下げてください。</string>
     <string name="msg_drops_at_pick">選んだ画質はこの端末でフレーム落ちします（%s）。代わりに低い画質で再生します。維持するにはもう一度選んでください。</string>
     <string name="msg_server_unreachable">動画サーバーに接続できません: %s。YouTube 自体は応答しているため、ネットワーク、プロキシ、または VPN がブロックしている可能性があります。再試行しています…</string>
+    <string name="msg_video_servers_blocked">このネットワークからは YouTube のどの動画サーバーにも接続できません: %s。YouTube 自体は応答しているため、ネットワーク、プロバイダ、プロキシ、または VPN が googlevideo.com をブロックしている可能性が高いです。再試行しています…</string>
+    <string name="msg_video_server_fails">動画サーバーは現在正常に動作していません: %s。再試行しています…</string>
     <string name="msg_attestation_wall">後でもう一度お試しください：ボットでないことをYouTubeが確認中です。</string>
     <string name="video_preset_disabled">プリセットなし</string>
     <string name="video_preset_enabled">次の動画の形式は、プリセットに従って設定されます</string>
@@ -824,6 +826,8 @@
     <string name="subtitle_scale">字幕の大きさ</string>
     <string name="audio_sync_fix_desc">音声 / 動画を同期させるための代替手段です。古い方法ですが、状況によっては役に立つかもしれません。</string>
     <string name="audio_sync_fix">音声同期の修正</string>
+    <string name="keep_audio_alive">音声をアクティブに保つ</string>
+    <string name="keep_audio_alive_desc">アプリを開いている間は無音を再生し、サウンドバーやレシーバーが待機状態にならないようにします。一時停止後に動画を再開したときの引っかかりを改善できる場合があります。</string>
     <string name="ambilight_ratio_fix_desc">背面照明の欠落、誤ったアスペクト比や映像スケール、スクリーンショットが空白になる問題を修正します。性能に影響します!</string>
     <string name="ambilight_ratio_fix">Ambilight / アスペクト比 / 映像スケール / スクリーンショットの修正</string>
     <string name="force_legacy_codecs_desc">低性能なデバイスのパフォーマンスを大きく向上させます。最大解像度は 720p です。</string>
@@ -929,6 +933,11 @@
     <string name="playlist_order_published_date_newer_first">投稿日時 (新しい順)</string>
     <string name="playlist_order_published_date_older_first">投稿日時 (古い順)</string>
     <string name="playlist_order_popularity">人気順</string>
+    <string name="playlist_order_source">再生リスト内の並び順</string>
+    <string name="playlist_order_source_youtube">YouTube に保存された並び順</string>
+    <string name="playlist_order_source_youtube_desc">他の YouTube アプリでの変更が維持されます</string>
+    <string name="playlist_order_source_local">ローカルの並び順</string>
+    <string name="playlist_order_source_local_desc">「再生リストを並べ替え」で選んだ並び順を YouTube に再送信します。他のアプリで変更された後も同様です</string>
     <string name="cant_do_this_for_foreign_playlist">外部の再生リストでは実行できません</string>
     <string name="owned_playlist_warning">エラー: このアクションは自分の再生リストでのみ実行できます</string>
     <string name="content_block_alt_server">代替のサーバーを使用する</string>

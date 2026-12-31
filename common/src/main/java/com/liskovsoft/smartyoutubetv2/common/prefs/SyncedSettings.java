@@ -297,6 +297,10 @@ public final class SyncedSettings {
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
         add("tweaks.playerButtonsOrderModern", PlayerButtons.PLAYER_MODERN, Type.RAW, "Order of the modern player's buttons");
+        // The sides chosen, beside tweaks.chatPlacedLeft and tweaks.commentsPlacedLeft (Electric Eel)
+        section("Player tweaks", PlayerTweaksData.PLAYER_PLACES_DATA, true);
+        add("tweaks.chatPlacedRight", 0, Type.BOOL, "Chat on the right");
+        add("tweaks.commentsPlacedRight", 1, Type.BOOL, "Comments on the right");
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers
@@ -328,8 +332,9 @@ public final class SyncedSettings {
         add("ui.menuOrderPlaylists", 29, Type.RAW, "Playlists menu order");
         add("ui.menuOrderSidebar", 30, Type.RAW, "Sidebar menu order");
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
-        add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
+        add("ui.playlistsSorting", 35, Type.INT, "Order of playlists");
         add("ui.customTheme", 36, Type.RAW, "Custom theme");
+        add("ui.playlistOrderSource", 37, Type.INT, "Order of playlist contents");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");
@@ -454,6 +459,8 @@ public final class SyncedSettings {
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
         choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,
                 "Last edited");
+        choices("ui.playlistOrderSource", MainUIData.PLAYLIST_ORDER_YOUTUBE, "YouTube's saved order", MainUIData.PLAYLIST_ORDER_LOCAL,
+                "Local order");
         choices("ui.playlistsStyle", MainUIData.PLAYLISTS_STYLE_GRID, "Grid", MainUIData.PLAYLISTS_STYLE_ROWS, "Rows");
         choices("ui.cardPreviewType", MainUIData.CARD_PREVIEW_DISABLED, "Off", MainUIData.CARD_PREVIEW_MUTED, "Video without sound",
                 MainUIData.CARD_PREVIEW_FULL, "Video with sound");

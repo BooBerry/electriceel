@@ -396,7 +396,7 @@ public class EndScreenView extends FrameLayout {
         if (isRound) {
             label = createText(R.dimen.end_screen_title_text_size);
             label.setText(item.getTitle());
-            label.setGravity(Gravity.CENTER_HORIZONTAL);
+            label.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             label.setShadowLayer(3, 1, 1, LABEL_SHADOW_COLOR);
         } else {
             TextView title = createText(R.dimen.end_screen_title_text_size);
@@ -460,6 +460,8 @@ public class EndScreenView extends FrameLayout {
         text.setTextColor(Color.WHITE);
         text.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(textSizeResId));
         text.setMaxLines(1);
+        // From the start of the view (the right in a right-to-left language), whatever the direction of the text: YouTube's
+        text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         text.setEllipsize(TextUtils.TruncateAt.END);
         return text;
     }

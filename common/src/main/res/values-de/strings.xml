@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Alphabetisch</string>
     <string name="sorting_most_relevant">Relevanteste</string>
     <string name="add_to_playlist_sorting">Hinzufügen/Entfernen aus Wiedergabeliste sortieren</string>
-    <string name="playlists_section_sorting">Wiedergabelisten-Kategorie sortieren</string>
+    <string name="playlists_section_sorting">Reihenfolge der Wiedergabelisten</string>
     <string name="sorting_last_edited">Zuletzt bearbeitet (wie auf YouTube)</string>
     <string name="player_pause_when_seek">Pause beim Spulen</string>
     <string name="playlists_style">Wiedergabelisten-Stil</string>
@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s bei %2$s verliert auf diesem Gerät Bilder. %3$s würde flüssig laufen, liegt aber unter der Mindestauflösung (%4$s): Senken Sie sie in den Videoeinstellungen des Players oder senken Sie die Geschwindigkeit.</string>
     <string name="msg_drops_at_pick">Die gewählte Qualität verliert auf diesem Gerät Bilder (%s): Stattdessen wird eine niedrigere abgespielt. Wählen Sie sie erneut, um sie beizubehalten.</string>
     <string name="msg_server_unreachable">Der Videoserver ist nicht erreichbar: %s. YouTube selbst antwortet, also blockiert ihn vielleicht Ihr Netzwerk, ein Proxy oder ein VPN. Neuer Versuch…</string>
+    <string name="msg_video_servers_blocked">Keiner der Videoserver von YouTube ist aus diesem Netzwerk erreichbar: %s. YouTube selbst antwortet, also blockiert höchstwahrscheinlich Ihr Netzwerk, Ihr Anbieter, ein Proxy oder ein VPN googlevideo.com. Neuer Versuch…</string>
+    <string name="msg_video_server_fails">Der Videoserver funktioniert gerade nicht: %s. Neuer Versuch…</string>
     <string name="msg_attestation_wall">Später erneut versuchen: YouTube prüft, dass Sie kein Bot sind.</string>
     <string name="video_preset_disabled">Keine Voreinstellung</string>
     <string name="video_preset_enabled">Format des nächsten Videos wird gemäß der Video-Voreinstellung festgelegt</string>
@@ -827,6 +829,8 @@
     <string name="subtitle_scale">Untertitel-Skalierung</string>
     <string name="audio_sync_fix_desc">Eine alternative Methode zur Synchronisierung von Audio/Video. Sie gilt als veraltet, kann aber in manchen Fällen hilfreich sein.</string>
     <string name="audio_sync_fix">Audio-Synchronisation-Fix</string>
+    <string name="keep_audio_alive">Audio aktiv halten</string>
+    <string name="keep_audio_alive_desc">Spielt Stille ab, solange die App geöffnet ist, damit Soundbar oder Receiver nicht in den Ruhezustand gehen. Kann Ruckler beheben, wenn ein Video nach einer Pause weiterläuft.</string>
     <string name="ambilight_ratio_fix_desc">Behebt fehlende Bias-Beleuchtung. Korrigiert falsches Seitenverhältnis oder Video-Skalierung. Behebt leere Screenshots. Beeinträchtigt die Performance!</string>
     <string name="ambilight_ratio_fix">Ambilight/Seitenverhältnis/Video-Skalierung/Screenshots-Fix</string>
     <string name="force_legacy_codecs_desc">Erhebliche Verbesserung der Leistung auf Low-End-Geräten. Die maximale Auflösung beträgt 720p.</string>
@@ -935,6 +939,11 @@
     <string name="playlist_order_published_date_newer_first">Veröffentlichungsdatum (neue zuerst)</string>
     <string name="playlist_order_published_date_older_first">Veröffentlichungsdatum (ältere zuerst)</string>
     <string name="playlist_order_popularity">Beliebtheit</string>
+    <string name="playlist_order_source">Reihenfolge des Wiedergabelisten-Inhalts</string>
+    <string name="playlist_order_source_youtube">Auf YouTube gespeicherte Reihenfolge</string>
+    <string name="playlist_order_source_youtube_desc">Änderungen in einer anderen YouTube-App bleiben erhalten</string>
+    <string name="playlist_order_source_local">Lokale Reihenfolge</string>
+    <string name="playlist_order_source_local_desc">Die mit „Wiedergabeliste sortieren“ gewählte Reihenfolge wird erneut an YouTube gesendet, auch nachdem eine andere App sie geändert hat</string>
     <string name="cant_do_this_for_foreign_playlist">Kann dies nicht für fremde Wiedergabelisten tun</string>
     <string name="owned_playlist_warning">Fehler: Diese Aktion kann nur auf eigene Wiedergabelisten angewendet werden</string>
     <string name="content_block_alt_server">Alternativen Server verwenden</string>

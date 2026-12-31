@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Alfabetic</string>
   <string name="sorting_most_relevant">Cele mai relevante</string>
   <string name="add_to_playlist_sorting">Sortarea pentru „Adaugă în lista de redare”</string>
-  <string name="playlists_section_sorting">Sortarea secțiunii Liste de redare</string>
+  <string name="playlists_section_sorting">Ordinea listelor de redare</string>
   <string name="sorting_last_edited">Editate ultima dată (ca pe YouTube)</string>
   <string name="player_pause_when_seek">Pauză când căutați</string>
   <string name="playlists_style">Stilul secțiunii Playlisturi</string>
@@ -399,6 +399,8 @@
   <string name="msg_drops_at_minimum">%1$s la %2$s pierde cadre pe acest dispozitiv. %3$s ar rula fluent, dar este sub rezoluția minimă (%4$s): micșorați-o în setările video ale playerului sau micșorați viteza.</string>
   <string name="msg_drops_at_pick">Calitatea aleasă pierde cadre pe acest dispozitiv (%s): se redă una mai mică în schimb. Alegeți-o din nou pentru a o păstra.</string>
   <string name="msg_server_unreachable">Serverul videoclipului nu poate fi accesat: %s. YouTube însuși răspunde, deci rețeaua dvs., un proxy sau un VPN îl poate bloca. Se încearcă din nou…</string>
+  <string name="msg_video_servers_blocked">Niciunul dintre serverele video YouTube nu poate fi accesat din această rețea: %s. YouTube însuși răspunde, deci cel mai probabil rețeaua dvs., furnizorul ei, un proxy sau un VPN blochează googlevideo.com. Se încearcă din nou…</string>
+  <string name="msg_video_server_fails">Serverul videoclipului nu funcționează momentan: %s. Se încearcă din nou…</string>
   <string name="msg_attestation_wall">Încercați videoclipul mai târziu: YouTube verifică dacă sunteți un robot.</string>
   <string name="video_preset_disabled">Fără presetare</string>
   <string name="video_preset_enabled">Formatul următorului videoclip va fi setat conform presetării</string>
@@ -816,6 +818,8 @@
   <string name="subtitle_scale">Scalare subtitrare</string>
   <string name="audio_sync_fix_desc">O modalitate alternativă de sincronizare audio / video. Este considerat învechit, dar, în unele cazuri, poate ajuta.</string>
   <string name="audio_sync_fix">Remediere sincronizare audio</string>
+  <string name="keep_audio_alive">Menține sunetul activ</string>
+  <string name="keep_audio_alive_desc">Redă liniște cât timp aplicația este deschisă, ca soundbarul sau receiverul să nu intre în repaus. Poate remedia sacadările la reluarea unui videoclip după o pauză.</string>
   <string name="ambilight_ratio_fix_desc">Remediază iluminarea de polarizare absentă. Remediază raportul de aspect sau scalarea video incorectă. Remediază capturile de ecran goale. Afectează performanța!</string>
   <string name="ambilight_ratio_fix">Lumină de ambient/Raport de aspect/Scalare video/Corecție capturi de ecran</string>
   <string name="force_legacy_codecs_desc">Îmbunătățește semnificativ performanța pe dispozitivele low-end. Rezoluția maximă este de 720p.</string>
@@ -926,6 +930,11 @@
   <string name="playlist_order_published_date_newer_first">Data publicării (mai întâi mai nouă)</string>
   <string name="playlist_order_published_date_older_first">Data publicării (mai întâi mai veche)</string>
   <string name="playlist_order_popularity">Popularitate</string>
+  <string name="playlist_order_source">Ordinea conținutului listelor de redare</string>
+  <string name="playlist_order_source_youtube">Ordinea salvată pe YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Modificările făcute în altă aplicație YouTube se păstrează</string>
+  <string name="playlist_order_source_local">Ordine locală</string>
+  <string name="playlist_order_source_local_desc">Ordinea aleasă cu Sortați lista de redare este trimisă din nou la YouTube, chiar și după ce altă aplicație a schimbat-o</string>
   <string name="cant_do_this_for_foreign_playlist">Nu se poate face acest lucru pentru lista de redare necunoscută</string>
   <string name="owned_playlist_warning">Eroare: această acțiune poate fi aplicată numai pentru listele de redare deținute</string>
   <string name="content_block_alt_server">Utilizați un server alternativ</string>

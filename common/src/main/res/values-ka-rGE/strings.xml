@@ -167,7 +167,7 @@
   <string name="sorting_alphabetically">ანბანის მიხედვით</string>
   <string name="sorting_most_relevant">ყველაზე შესაბამისი</string>
   <string name="add_to_playlist_sorting">დასაკრავ სიაში დამატება/წაშლის დახარისხება</string>
-  <string name="playlists_section_sorting">ფლეილისტების განყოფილების დახარისხება</string>
+  <string name="playlists_section_sorting">ფლეილისტების რიგი</string>
   <string name="sorting_last_edited">ბოლოს რედაქტირებული (როგორც YouTube-ზე)</string>
   <string name="player_pause_when_seek">პაუზა გადახვევისას</string>
   <string name="playlists_style">ფლეილისტების განყოფილების სტილი</string>
@@ -403,6 +403,8 @@
   <string name="msg_drops_at_minimum">%1$s %2$s სიჩქარით ამ მოწყობილობაზე კადრებს ტოვებს. %3$s შეუფერხებლად დაიკრავდა, მაგრამ ის მინიმალურ გარჩევადობაზე (%4$s) დაბალია: შეამცირეთ ის ფლეიერის ვიდეოს პარამეტრებში ან შეამცირეთ სიჩქარე.</string>
   <string name="msg_drops_at_pick">არჩეული ხარისხი ამ მოწყობილობაზე კადრებს კარგავს (%s): ნაცვლად ამისა უფრო დაბალი ირთვება. შესანარჩუნებლად ისევ აირჩიეთ.</string>
   <string name="msg_server_unreachable">ვიდეოს სერვერი მიუწვდომელია: %s. თავად YouTube პასუხობს, ასე რომ, შესაძლოა მას თქვენი ქსელი, პროქსი ან VPN ბლოკავდეს. ხელახლა ცდა…</string>
+  <string name="msg_video_servers_blocked">ამ ქსელიდან YouTube-ის არცერთი ვიდეოსერვერი არ არის მისაწვდომი: %s. თავად YouTube პასუხობს, ასე რომ, googlevideo.com-ს დიდი ალბათობით თქვენი ქსელი, მისი პროვაიდერი, პროქსი ან VPN ბლოკავს. ხელახლა ცდა…</string>
+  <string name="msg_video_server_fails">ვიდეოს სერვერი ამჟამად არ მუშაობს: %s. ხელახლა ცდა…</string>
   <string name="msg_attestation_wall">სცადეთ მოგვიანებით: YouTube ამოწმებს, რომ ბოტი არ ხართ.</string>
   <string name="video_preset_disabled">წინასწარ დაყენებული რეჟიმის გარეშე</string>
   <string name="video_preset_enabled">შემდეგი ვიდეოს ფორმატი დაყენდება პროფილის შესაბამისად</string>
@@ -831,6 +833,8 @@
   <string name="subtitle_scale">სუბტიტრების მასშტაბი</string>
   <string name="audio_sync_fix_desc">აუდიო/ვიდეოს სინქრონიზაციის ალტერნატიული ხერხი. მიიჩნევა მოძველებულად, მაგრამ ზოგიერთ შემთხვევაში ეხმარება.</string>
   <string name="audio_sync_fix">აუდიო სინქრონიზაციის გამოსწორება</string>
+  <string name="keep_audio_alive">აუდიოს აქტიურად შენარჩუნება</string>
+  <string name="keep_audio_alive_desc">აპის გახსნისას უკრავს სიჩუმეს, რომ საუნდბარი ან რესივერი ლოდინის რეჟიმში არ გადავიდეს. შეიძლება გამოასწოროს შეფერხება, როცა ვიდეო პაუზის შემდეგ გრძელდება.</string>
   <string name="ambilight_ratio_fix_desc">ასწორებს არარსებულ ფონურ განათებას. ასწორებს არასწორ პროპორციებს ან ვიდეოს მასშტაბს. ასწორებს ცარიელ სქრინშოთებს. მოქმედებს წარმადობაზე!</string>
   <string name="ambilight_ratio_fix">განათების-ის, პროპორციების, ვიდეოს მასშტაბისა და სქრინშოთების გასწორება</string>
   <string name="force_legacy_codecs_desc">მნიშვნელოვნად ზრდის წარმადობას სუსტ მოწყობილობებზე. მაქსიმალური გარჩევადობა 360p.</string>
@@ -939,6 +943,11 @@
   <string name="playlist_order_published_date_newer_first">გამოქვეყნების თარიღი (ჯერ უფრო ახლები)</string>
   <string name="playlist_order_published_date_older_first">გამოქვეყნების თარიღი (ჯერ უფრო ძველები)</string>
   <string name="playlist_order_popularity">პოპულარობის მიხედვით</string>
+  <string name="playlist_order_source">ფლეილისტის შიგთავსის რიგი</string>
+  <string name="playlist_order_source_youtube">YouTube-ზე შენახული რიგი</string>
+  <string name="playlist_order_source_youtube_desc">სხვა YouTube აპში შეტანილი ცვლილებები ინახება</string>
+  <string name="playlist_order_source_local">ლოკალური რიგი</string>
+  <string name="playlist_order_source_local_desc">ფლეილისტის დახარისხებით არჩეული რიგი ხელახლა იგზავნება YouTube-ზე, მაშინაც კი, თუ სხვა აპმა შეცვალა</string>
   <string name="cant_do_this_for_foreign_playlist">სხვისი ფლეილისტისთვის ამის გაკეთება შეუძლებელია</string>
   <string name="owned_playlist_warning">შეცდომა. ეს მოქმედება ვრცელდება მხოლოდ საკუთარ ფლეილისტებზე.</string>
   <string name="content_block_alt_server">ალტერნატიული სერვერის გამოყენება</string>

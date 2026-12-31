@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.service;
 
+import com.liskovsoft.leanbackassistant.media.ClipProgress;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -80,6 +82,87 @@ public class VideoStateServiceTest {
         assertEquals(1_000, old.positionMs);
         assertEquals(1f, old.speed, 0);
         assertEquals(0, old.timestamp);
+    }
+
+    /**
+     * The history paused: a list loaded after the place was saved has YouTube's from before it, which isn't newer. One of another device
+     * is.
+     */
+    @Test
+    public void thePlaceYouTubeStillHasIsNotNewer() {
+        State state = getService().createUntoldState(listed(20_000, 0), 45_000, DURATION_MS, 1f);
+        long laterMs = state.timestamp + 60_000;
+
+        assertFalse(state.isOutdated(listed(20_000, laterMs)));
+        assertFalse(state.isOutdated(listed(21_000, laterMs))); // told in whole percents
+        assertTrue(state.isOutdated(listed(30_000, laterMs)));
+        assertFalse(state.isOutdated(listed(30_000, state.timestamp - 60_000)));
+
+        // Told, as before
+        assertTrue(new State(listed(20_000, 0), 45_000, DURATION_MS).isOutdated(listed(20_000, laterMs)));
+    }
+
+    /**
+     * Saved over and over while it plays: the item has the app's place by then
+     */
+    @Test
+    public void thePlaceYouTubeStillHasIsKeptWhileItPlays() {
+        Video video = listed(20_000, 0);
+        play(video, 30_000);
+        play(video, 40_000);
+        play(listed(20_000, System.currentTimeMillis() + 60_000), 50_000); // opened again from a list loaded since
+
+        assertEquals(100f / 3, getService().getByVideoId("a").servicePercent, 0.1f);
+    }
+
+    /**
+     * Told before the history was paused: YouTube has that place, not the one of the list loaded before
+     */
+    @Test
+    public void aPlaceToldBeforeIsTheOneYouTubeHas() {
+        getService().save(new State(listed(20_000, 0), 30_000, DURATION_MS));
+
+        play(listed(20_000, 0), 45_000);
+
+        assertEquals(50, getService().getByVideoId("a").servicePercent, 0.1f);
+    }
+
+    /**
+     * Watched on another device since the place saved here
+     */
+    @Test
+    public void aNewerPlaceOfTheListIsTheOneYouTubeHas() {
+        getService().save(new State(listed(6_500, 0), 30_000, DURATION_MS));
+
+        play(listed(48_000, System.currentTimeMillis() + 60_000), 54_000);
+
+        assertEquals(80, getService().getByVideoId("a").servicePercent, 0.1f);
+    }
+
+    @Test
+    public void thePlaceYouTubeStillHasSurvivesRestartAndASpeedChange() throws InterruptedException {
+        getService().save(getService().createUntoldState(listed(20_000, 0), 45_000, DURATION_MS, 1f).withSpeed(1.5f));
+        getService().save(createState("told", 1_000));
+
+        restart();
+
+        State untold = getService().getByVideoId("a");
+        assertEquals(1.5f, untold.speed, 0);
+        assertEquals(45_000, untold.positionMs);
+        assertEquals(100f / 3, untold.servicePercent, 0.1f);
+        assertEquals(-1, getService().getByVideoId("told").servicePercent, 0);
+    }
+
+    /**
+     * Its bar on a card is where it resumes from, unless YouTube has a newer place
+     */
+    @Test
+    public void aCardWithThePlaceYouTubeStillHasShowsTheAppsOne() {
+        play(listed(20_000, 0), 45_000);
+
+        assertEquals(75, addToGroup(100f / 3).percentWatched, 0.1f);
+        assertEquals(50, addToGroup(50).percentWatched, 0);
+        assertEquals(100, addToGroup(100).percentWatched, 0);
     }
 
     @Test
@@ -210,6 +293,33 @@ public class VideoStateServiceTest {
             assertEquals(data, expected, restored);
             assertEquals(data, Helpers.parseBoolean(split, 1), getService().isHistoryBroken());
         }
+    }
+
+    private static Video addToGroup(float percentWatched) {
+        Video video = listed(0, 0);
+        video.percentWatched = percentWatched;
+        VideoGroup.from(new ArrayList<>()).add(video);
+
+        return video;
+    }
+
+    /**
+     * As VideoStateController#savePosition with the history paused
+     */
+    private static void play(Video video, long positionMs) {
+        State state = getService().createUntoldState(video, positionMs, DURATION_MS, 1f);
+        getService().save(state);
+        video.sync(state);
+    }
+
+    /**
+     * The video "a" of a list loaded at the time, with the place YouTube has
+     */
+    private static Video listed(long positionMs, long timeMs) {
+        Video video = createState("a", 0).video;
+        video.setProgress(ClipProgress.from(positionMs, DURATION_MS, timeMs));
+
+        return video;
     }
 
     private static State createState(String videoId, long positionMs) {

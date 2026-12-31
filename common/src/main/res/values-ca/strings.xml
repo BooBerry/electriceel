@@ -160,7 +160,7 @@
   <string name="sorting_alphabetically">Alfabèticament</string>
   <string name="sorting_most_relevant">Més rellevants</string>
   <string name="add_to_playlist_sorting">Ordenació d\'Afegeix/elimina de la llista de reproducció</string>
-  <string name="playlists_section_sorting">Ordenació de la secció de llistes de reproducció</string>
+  <string name="playlists_section_sorting">Ordre de les llistes de reproducció</string>
   <string name="sorting_last_edited">Darrera edició (com a YouTube)</string>
   <string name="player_pause_when_seek">	Pausa en cercar</string>
   <string name="playlists_style">Estil de la secció de llistes de reproducció</string>
@@ -393,6 +393,8 @@
   <string name="msg_drops_at_minimum">%1$s a %2$s perd fotogrames en aquest dispositiu. %3$s es reproduiria amb fluïdesa, però està per sota de la resolució mínima (%4$s): abaixa-la a la configuració de vídeo del reproductor, o abaixa la velocitat.</string>
   <string name="msg_drops_at_pick">La qualitat triada perd fotogrames en aquest dispositiu (%s): se\'n reprodueix una d\'inferior. Torneu-la a triar per mantenir-la.</string>
   <string name="msg_server_unreachable">No es pot accedir al servidor del vídeo: %s. YouTube sí que respon, així que la vostra xarxa, un servidor intermediari o una VPN el poden estar bloquejant. S\'està tornant a provar…</string>
+  <string name="msg_video_servers_blocked">No es pot accedir a cap dels servidors de vídeo de YouTube des d\'aquesta xarxa: %s. YouTube sí que respon, així que el més probable és que la vostra xarxa, el seu proveïdor, un servidor intermediari o una VPN bloquegi googlevideo.com. S\'està tornant a provar…</string>
+  <string name="msg_video_server_fails">El servidor del vídeo no funciona ara mateix: %s. S\'està tornant a provar…</string>
   <string name="msg_attestation_wall">Torna a provar aquest vídeo més tard: YouTube comprova que no ets un bot.</string>
   <string name="video_preset_disabled">Sense preajust</string>
   <string name="video_preset_enabled">El format del següent vídeo s\'establirà segons el valor predefinit</string>
@@ -789,6 +791,8 @@
   <string name="subtitle_scale">Escala de subtítols</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronitzar àudio/vídeo. Es considera obsolet, però, en alguns casos, pot ajudar.</string>
   <string name="audio_sync_fix">Correcció de sincronització d\'àudio</string>
+  <string name="keep_audio_alive">Mantén l\'àudio actiu</string>
+  <string name="keep_audio_alive_desc">Reprodueix silenci mentre l\'aplicació és oberta perquè la barra de so o el receptor no quedi inactiu. Pot corregir les estrebades quan un vídeo es reprèn després d\'una pausa.</string>
   <string name="ambilight_ratio_fix_desc">Corregeix la il·luminació de biaix absent. Corregeix una relació d\'aspecte incorrecta. Arregla les captures de pantalla en blanc. Afecta el rendiment!</string>
   <string name="ambilight_ratio_fix">Ambilight / Relació d\'aspecte / Captures de pantalla solucionades</string>
   <string name="force_legacy_codecs_desc">Millora significativament el rendiment en dispositius de gamma baixa. La resolució màxima és de 720p.</string>
@@ -888,6 +892,11 @@
   <string name="playlist_order_published_date_newer_first">Data de publicació (el més nou primer)</string>
   <string name="playlist_order_published_date_older_first">Data de publicació (antiga primer)</string>
   <string name="playlist_order_popularity">Popularitat</string>
+  <string name="playlist_order_source">Ordre del contingut de la llista de reproducció</string>
+  <string name="playlist_order_source_youtube">Ordre desat a YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Es mantenen els canvis fets en una altra aplicació de YouTube</string>
+  <string name="playlist_order_source_local">Ordre local</string>
+  <string name="playlist_order_source_local_desc">L\'ordre triat amb Ordena la llista de reproducció s\'envia de nou a YouTube, fins i tot després que una altra aplicació el canviï</string>
   <string name="cant_do_this_for_foreign_playlist">No es pot fer això per a la llista de reproducció estrangera</string>
   <string name="owned_playlist_warning">Error. Aquesta acció només es pot aplicar a les llistes de reproducció pròpies</string>
   <string name="content_block_alt_server">Utilitzeu un servidor alternatiu</string>

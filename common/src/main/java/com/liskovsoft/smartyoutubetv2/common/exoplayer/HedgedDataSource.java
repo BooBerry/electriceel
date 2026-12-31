@@ -38,13 +38,30 @@ import java.util.concurrent.TimeUnit;
  * costs nothing. A video's segment is raced when the player had nothing to play as it was asked for (any first segment is); a live
  * stream's, an HLS or a progressive URL's also once the player runs out while it's still opening (see #wrapWatched), their buffer
  * being a few seconds.
+ * <p>
+ * While none of them answers, a video's request is made again every HEDGE_AGAIN_MS, up to MAX_TRIES at a time, each on the next host none
+ * of the others waits on (see HedgeFactory). HY7WB9M2: a network where one request in three was answered: two tries, then nothing till
+ * both timed out at 8 s, got an answer in 56 % of the cases.
  */
 final class HedgedDataSource implements DataSource {
     private static final String TAG = HedgedDataSource.class.getSimpleName();
     /**
      * The init chunks of the starts that answered took 60-450 ms, the slow server's 3 s (F0SVV9N8)
      */
-    static final long HEDGE_AFTER_MS = 1_500;
+    static final long HEDGE_AFTER_MS = 1_200;
+    /**
+     * With no answer to the newest try either, another is made this long after it
+     */
+    @VisibleForTesting
+    static final long HEDGE_AGAIN_MS = 1_500;
+    /**
+     * A request's tries at most, the first one with them. Of a live stream's, an HLS's or a progressive URL's media (see #wrapWatched)
+     * WATCHED_MAX_TRIES: its server may hold a segment that isn't made yet, and more tries would only hold more connections.
+     */
+    @VisibleForTesting
+    static final int MAX_TRIES = 4;
+    @VisibleForTesting
+    static final int WATCHED_MAX_TRIES = 2;
     /**
      * A media request past HEDGE_AFTER_MS with the player still playing from its buffer is looked at again this often (see #open)
      */
@@ -67,6 +84,15 @@ final class HedgedDataSource implements DataSource {
          * A source whose first request goes one host further on than one of #createDataSource would
          */
         DataSource createHedgeDataSource();
+
+        /**
+         * A source whose first request goes to a host none of the others waits on, when there's one
+         *
+         * @param opening the sources of the request's tries so far, still opening on their threads
+         */
+        default DataSource createHedgeDataSource(List<DataSource> opening) {
+            return createHedgeDataSource();
+        }
     }
     private static final Starved NEVER = () -> false;
     private static final ExecutorService sExecutor = Executors.newCachedThreadPool(runnable -> {
@@ -152,51 +178,56 @@ final class HedgedDataSource implements DataSource {
         }
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
+        List<Attempt> tries = new ArrayList<>();
         Attempt first = Attempt.start(mPrimary, dataSpec, finished);
-        Attempt second = null;
+        tries.add(first);
+        int maxTries = !isInit && mIsMediaWatched ? WATCHED_MAX_TRIES : MAX_TRIES;
         IOException firstError = null;
+        IOException lastError = null;
+        long waitMs = mHedgeAfterMs;
+        int pending = 1;
 
         try {
-            Attempt done = finished.poll(mHedgeAfterMs, TimeUnit.MILLISECONDS);
-
-            // A media segment is asked for again only while the player has nothing to play: playing from its buffer, the opening may
-            // be its server's hold (a live segment not made yet), and waiting for it costs nothing. Asked again once it runs out.
-            while (done == null && !isInit && !mStarved.isStarved()) {
-                done = finished.poll(STARVED_CHECK_MS, TimeUnit.MILLISECONDS);
-            }
-
-            if (done == null) {
-                Log.d(TAG, "No answer in %s ms or more: asking again on another connection", mHedgeAfterMs);
-                second = Attempt.start(createHedge(), dataSpec, finished);
-            }
-
-            int pending = second != null ? 2 : 1;
-
             while (pending > 0) {
-                done = done != null ? done : finished.take();
+                Attempt done = tries.size() < maxTries ? finished.poll(waitMs, TimeUnit.MILLISECONDS) : finished.take();
+
+                if (done == null) {
+                    // A media segment is asked for again only while the player has nothing to play: playing from its buffer, the opening
+                    // may be its server's hold (a live segment not made yet), and waiting for it costs nothing. Asked again once it runs
+                    // out.
+                    if (!isInit && !mStarved.isStarved()) {
+                        waitMs = STARVED_CHECK_MS;
+                        continue;
+                    }
+
+                    Log.d(TAG, "No answer in %s ms or more: try %s on another connection", waitMs, tries.size() + 1);
+                    tries.add(Attempt.start(createHedge(tries), dataSpec, finished));
+                    waitMs = Math.max(HEDGE_AGAIN_MS, mHedgeAfterMs);
+                    pending++;
+                    continue;
+                }
+
                 pending--;
 
                 if (done.error == null) {
-                    return onAnswer(done, first, second);
+                    return onAnswer(done, tries);
                 }
+
+                lastError = done.error;
 
                 if (done == first) {
                     firstError = done.error;
                 }
 
                 // A fast failure is an answer (e.g. a 403): not asked again
-                if (second == null) {
+                if (tries.size() == 1) {
                     break;
                 }
-
-                done = null;
             }
         } catch (InterruptedException e) {
             // The load was cancelled: they close when they end
-            first.abandon();
-
-            if (second != null) {
-                second.abandon();
+            for (Attempt attempt : tries) {
+                attempt.abandon();
             }
 
             replacePrimaryIfOpening(first);
@@ -205,13 +236,15 @@ final class HedgedDataSource implements DataSource {
             throw new InterruptedIOException();
         }
 
-        // Both failed: the first's error, its source closed by the caller (see DataSource#close)
-        if (second != null) {
-            second.abandon();
+        // All failed: the first's error, its source closed by the caller (see DataSource#close)
+        for (Attempt attempt : tries) {
+            if (attempt != first) {
+                attempt.abandon();
+            }
         }
 
         mOpened = mPrimary;
-        throw firstError != null ? firstError : second.error;
+        throw firstError != null ? firstError : lastError;
     }
 
     @Override
@@ -263,11 +296,13 @@ final class HedgedDataSource implements DataSource {
         }
     }
 
-    private long onAnswer(Attempt winner, Attempt first, @Nullable Attempt second) {
-        Attempt loser = winner == first ? second : first;
+    private long onAnswer(Attempt winner, List<Attempt> tries) {
+        Attempt first = tries.get(0);
 
-        if (loser != null) {
-            loser.abandon();
+        for (Attempt attempt : tries) {
+            if (attempt != winner) {
+                attempt.abandon();
+            }
         }
 
         if (winner != first) {
@@ -286,12 +321,22 @@ final class HedgedDataSource implements DataSource {
     }
 
     /**
-     * The source a request asked for again opens on: on another host than the first request's when the factory knows one (see
+     * The source a request asked for again opens on: on another host than the ones waited on when the factory knows one (see
      * HedgeFactory). C07Y4AGE #4, #6 and 7EKQMRRX's start at 08:31: a fresh source resolved to the host the first request hung on, and
      * the second hung there too, 12 s each, while the next host answered in 126-284 ms.
      */
-    private DataSource createHedge() {
-        return mFactory instanceof HedgeFactory ? ((HedgeFactory) mFactory).createHedgeDataSource() : mFactory.createDataSource();
+    private DataSource createHedge(List<Attempt> tries) {
+        if (!(mFactory instanceof HedgeFactory)) {
+            return mFactory.createDataSource();
+        }
+
+        List<DataSource> opening = new ArrayList<>(tries.size());
+
+        for (Attempt attempt : tries) {
+            opening.add(attempt.source);
+        }
+
+        return ((HedgeFactory) mFactory).createHedgeDataSource(opening);
     }
 
     /**

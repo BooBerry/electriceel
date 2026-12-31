@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">За абеткою</string>
     <string name="sorting_most_relevant">Найрелевантніші</string>
     <string name="add_to_playlist_sorting">Сортування в «Додати/Видалити із плейлиста»</string>
-    <string name="playlists_section_sorting">Сортування розділу Плейлисти</string>
+    <string name="playlists_section_sorting">Порядок плейлистів</string>
     <string name="sorting_last_edited">Останні змінені (як на YouTube)</string>
     <string name="player_pause_when_seek">Пауза при перемотуванні</string>
     <string name="playlists_style">Стиль розділу Плейлисти</string>
@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s на швидкості %2$s пропускає кадри на цьому пристрої. %3$s відтворювалося б плавно, але воно нижче за мінімальну роздільну здатність (%4$s): зменште її в налаштуваннях відео плеєра або зменште швидкість.</string>
     <string name="msg_drops_at_pick">Вибрана якість втрачає кадри на цьому пристрої (%s): замість неї відтворюється нижча. Виберіть її знову, щоб залишити.</string>
     <string name="msg_server_unreachable">Сервер відео недоступний: %s. Сам YouTube відповідає, тож його може блокувати ваша мережа, проксі або VPN. Повторна спроба…</string>
+    <string name="msg_video_servers_blocked">Жоден відеосервер YouTube недоступний із цієї мережі: %s. Сам YouTube відповідає, тож googlevideo.com, найімовірніше, блокує ваша мережа, її провайдер, проксі або VPN. Повторна спроба…</string>
+    <string name="msg_video_server_fails">Сервер відео зараз не працює: %s. Повторна спроба…</string>
     <string name="msg_attestation_wall">Спробуйте це відео пізніше: YouTube перевіряє, що ви не бот.</string>
     <string name="video_preset_disabled">Без пресета</string>
     <string name="video_preset_enabled">Формат слідуючого відео буде встановлений у відповідності до пресету</string>
@@ -832,6 +834,8 @@
     <string name="subtitle_scale">Масштаб субтитрів</string>
     <string name="audio_sync_fix_desc">Альтернативний спосіб синхронізації аудіо/відео. Вважається застарілим, але, в деяких випадках, допомагає.</string>
     <string name="audio_sync_fix">Виправлення розсинхронізації звуку</string>
+    <string name="keep_audio_alive">Не давати звуку засинати</string>
+    <string name="keep_audio_alive_desc">Відтворює тишу, поки застосунок відкритий, щоб саундбар або ресивер не засинав. Може усунути затримки, коли відео продовжується після паузи.</string>
     <string name="ambilight_ratio_fix_desc">Виправляє відсутнє фонове підсвічування. Виправляє невірне співвідношення сторін або масштаб відео. Виправляє порожні скріншоти. Впливає на продуктивність пристрою!</string>
     <string name="ambilight_ratio_fix">Виправлення Ambilight, співвідношення сторін, масштабу відео та скріншотів</string>
     <string name="force_legacy_codecs_desc">Значно покращує продуктивність на слабких пристроях. Максимальна роздільна здатність 360p.</string>
@@ -946,6 +950,11 @@
     <string name="playlist_order_published_date_newer_first">Дата публікації (спочатку новіші)</string>
     <string name="playlist_order_published_date_older_first">Дата публікації (спочатку старіші)</string>
     <string name="playlist_order_popularity">За популярністю</string>
+    <string name="playlist_order_source">Порядок вмісту плейлиста</string>
+    <string name="playlist_order_source_youtube">Порядок, збережений у YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Зміни, зроблені в іншому застосунку YouTube, зберігаються</string>
+    <string name="playlist_order_source_local">Локальний порядок</string>
+    <string name="playlist_order_source_local_desc">Порядок, вибраний у «Сортувати плейлист», знову надсилається в YouTube, навіть якщо інший застосунок його змінив</string>
     <string name="cant_do_this_for_foreign_playlist">Неможливо це зробити для чужого плейлиста</string>
     <string name="owned_playlist_warning">Помилка. Ця дія застосовується лише для своїх плейлистів.</string>
     <string name="content_block_alt_server">Використовувати альтернативний сервер</string>

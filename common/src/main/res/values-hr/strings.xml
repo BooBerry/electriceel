@@ -160,7 +160,7 @@
     <string name="sorting_alphabetically">Abecedno</string>
     <string name="sorting_most_relevant">Najrelevantnije</string>
     <string name="add_to_playlist_sorting">Razvrstavanje za „Dodaj/Ukloni iz popisa izvođenja”</string>
-    <string name="playlists_section_sorting">Razvrstavanje odjeljka popisa izvođenja</string>
+    <string name="playlists_section_sorting">Redoslijed popisa izvođenja</string>
     <string name="sorting_last_edited">Posljednje uređeno (kao na YouTubeu)</string>
     <string name="player_pause_when_seek">Pauziraj pri premotavanju</string>
     <string name="playlists_style">Izgled odjeljka popisa izvođenja</string>
@@ -395,6 +395,8 @@
     <string name="msg_drops_at_minimum">%1$s pri %2$s ispušta sličice na ovom uređaju. %3$s bi se reproducirao glatko, ali je ispod najmanje razlučivosti (%4$s): smanji je u postavkama videozapisa reproduktora ili smanji brzinu.</string>
     <string name="msg_drops_at_pick">Odabrana kvaliteta na ovom uređaju gubi sličice (%s): umjesto nje reproducira se niža. Odaberite je ponovno da biste je zadržali.</string>
     <string name="msg_server_unreachable">Poslužitelj videozapisa nije dostupan: %s. Sam YouTube odgovara, pa ga možda blokira vaša mreža, proxy ili VPN. Ponovni pokušaj…</string>
+    <string name="msg_video_servers_blocked">Nijedan YouTubeov poslužitelj videozapisa nije dostupan s ove mreže: %s. Sam YouTube odgovara, pa googlevideo.com najvjerojatnije blokira vaša mreža, njezin pružatelj, proxy ili VPN. Ponovni pokušaj…</string>
+    <string name="msg_video_server_fails">Poslužitelj videozapisa trenutačno ne radi: %s. Ponovni pokušaj…</string>
     <string name="msg_attestation_wall">Pokušaj s ovim videozapisom kasnije: YouTube provjerava da nisi bot.</string>
     <string name="video_preset_disabled">Bez predloška</string>
     <string name="video_preset_enabled">Format sljedećeg videa biti će postavljen po predlošku</string>
@@ -793,6 +795,8 @@
     <string name="subtitle_scale">Veličina podnsalova</string>
     <string name="audio_sync_fix_desc">Alternativan način usklađivanja slike/zvuka. Smatra se zastarjelim, ali u određenim slučajevima može pomoći.</string>
     <string name="audio_sync_fix">Isprvak usklađivanja zvuka</string>
+    <string name="keep_audio_alive">Održavaj zvuk aktivnim</string>
+    <string name="keep_audio_alive_desc">Reproducira tišinu dok je aplikacija otvorena kako soundbar ili prijamnik ne bi prešao u mirovanje. Može ukloniti zastajkivanje kada se video nastavi nakon pauze.</string>
     <string name="ambilight_ratio_fix_desc">Ispravlja nedostajuću razinu osvjetljenja. Ispravlja netočan omjer slike. Ispravlja prazne snimke zaslona. Utječe na performanse!</string>
     <string name="ambilight_ratio_fix">Ispravak ambijetalnog osvjetljenja/Omjera slike/slikanja zaslona</string>
     <string name="force_legacy_codecs_desc">Značajno poboljšava performanse na slabijim uređajima. Najveća razlučivost je 720p.</string>
@@ -895,6 +899,11 @@
     <string name="playlist_order_published_date_newer_first">Datum objavljivanja (prvo noviji)</string>
     <string name="playlist_order_published_date_older_first">Datum objavljivanja (prvo stariji)</string>
     <string name="playlist_order_popularity">Popularnost</string>
+    <string name="playlist_order_source">Redoslijed sadržaja popisa izvođenja</string>
+    <string name="playlist_order_source_youtube">Redoslijed spremljen na YouTubeu</string>
+    <string name="playlist_order_source_youtube_desc">Promjene napravljene u drugoj YouTube aplikaciji ostaju</string>
+    <string name="playlist_order_source_local">Lokalni redoslijed</string>
+    <string name="playlist_order_source_local_desc">Redoslijed odabran s Poredak popisa izvođenja ponovno se šalje YouTubeu, i nakon što ga je druga aplikacija promijenila</string>
     <string name="cant_do_this_for_foreign_playlist">Ne mogu ovo učiniti na tuđim popisima izvođenja</string>
     <string name="owned_playlist_warning">Greška. Ovu radnju možete primijeniti samo na svojim popisima izvođenja</string>
     <string name="content_block_alt_server">Koristi zamjenski poslužitelj</string>

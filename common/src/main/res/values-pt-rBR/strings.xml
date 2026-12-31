@@ -167,7 +167,7 @@
   <string name="sorting_alphabetically">Por ordem alfabética</string>
   <string name="sorting_most_relevant">Mais relevantes</string>
   <string name="add_to_playlist_sorting">Ordenação de \"Adicionar/Remover da playlist\"</string>
-  <string name="playlists_section_sorting">Ordenação da seção \"Playlists\"</string>
+  <string name="playlists_section_sorting">Ordem das playlists</string>
   <string name="sorting_last_edited">Editadas recentemente (como no YouTube)</string>
   <string name="player_pause_when_seek">Pausar enquanto avança/retrocede</string>
   <string name="playlists_style">Estilo da seção \"Playlists\"</string>
@@ -403,6 +403,8 @@
   <string name="msg_drops_at_minimum">%1$s em %2$s perde quadros neste dispositivo. %3$s seria reproduzido sem travar, mas está abaixo da resolução mínima (%4$s): diminua-a nas configurações de vídeo do player ou diminua a velocidade.</string>
   <string name="msg_drops_at_pick">A qualidade escolhida perde quadros neste dispositivo (%s): uma inferior é reproduzida no lugar. Escolha-a de novo para mantê-la.</string>
   <string name="msg_server_unreachable">Não é possível acessar o servidor do vídeo: %s. O próprio YouTube responde, então sua rede, um proxy ou uma VPN pode estar bloqueando-o. Tentando novamente…</string>
+  <string name="msg_video_servers_blocked">Não é possível acessar nenhum dos servidores de vídeo do YouTube a partir desta rede: %s. O próprio YouTube responde, então é muito provável que sua rede, seu provedor, um proxy ou uma VPN esteja bloqueando googlevideo.com. Tentando novamente…</string>
+  <string name="msg_video_server_fails">O servidor do vídeo não está funcionando no momento: %s. Tentando novamente…</string>
   <string name="msg_attestation_wall">Tente de novo mais tarde: o YouTube verifica se você não é um robô.</string>
   <string name="video_preset_disabled">Sem predefinição</string>
   <string name="video_preset_enabled">O formato do próximo vídeo será definido de acordo com a predefinição</string>
@@ -827,6 +829,8 @@
   <string name="subtitle_scale">Escala das legendas</string>
   <string name="audio_sync_fix_desc">Uma maneira alternativa de sincronizar áudio/vídeo. Considerada obsoleta, mas, em alguns casos, pode ajudar.</string>
   <string name="audio_sync_fix">Correção de sincronização de áudio</string>
+  <string name="keep_audio_alive">Manter o áudio ativo</string>
+  <string name="keep_audio_alive_desc">Reproduz silêncio enquanto o app está aberto para que a soundbar ou o receiver não entre em repouso. Pode corrigir engasgos quando um vídeo é retomado após uma pausa.</string>
   <string name="ambilight_ratio_fix_desc">Corrige a iluminação de polarização ausente. Corrige a proporção incorreta. Corrige capturas de tela em branco. Afeta o desempenho!</string>
   <string name="ambilight_ratio_fix">Luz ambiente/Proporção/Correção de capturas de tela</string>
   <string name="force_legacy_codecs_desc">Melhora significativamente o desempenho em dispositivos com baixo poder de processamento. A resolução máxima é de 720p.</string>
@@ -935,6 +939,11 @@
   <string name="playlist_order_published_date_newer_first">Data de publicação (mais novo primeiro)</string>
   <string name="playlist_order_published_date_older_first">Data de publicação (mais velho primeiro)</string>
   <string name="playlist_order_popularity">Popularidade</string>
+  <string name="playlist_order_source">Ordem do conteúdo das playlists</string>
+  <string name="playlist_order_source_youtube">Ordem salva no YouTube</string>
+  <string name="playlist_order_source_youtube_desc">As alterações feitas em outro app do YouTube são mantidas</string>
+  <string name="playlist_order_source_local">Ordem local</string>
+  <string name="playlist_order_source_local_desc">A ordem escolhida em Ordenar playlist é enviada de novo ao YouTube, mesmo depois que outro app a alterar</string>
   <string name="cant_do_this_for_foreign_playlist">Não é possível fazer isto em playlists de terceiros</string>
   <string name="owned_playlist_warning">Erro. Esta ação só pode ser aplicada em playlists próprias</string>
   <string name="content_block_alt_server">Usar servidor alternativo</string>

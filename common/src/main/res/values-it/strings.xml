@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">In ordine alfabetico</string>
     <string name="sorting_most_relevant">Più pertinenti</string>
     <string name="add_to_playlist_sorting">Ordinamento di Aggiungi/Rimuovi dalla playlist</string>
-    <string name="playlists_section_sorting">Ordinamento sezione playlist</string>
+    <string name="playlists_section_sorting">Ordine delle playlist</string>
     <string name="sorting_last_edited">Ultima modifica (come su YouTube)</string>
     <string name="player_pause_when_seek">Pausa durante la ricerca</string>
     <string name="playlists_style">Stile sezione playlist</string>
@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogrammi su questo dispositivo. %3$s verrebbe riprodotto in modo fluido, ma è sotto la risoluzione minima (%4$s): abbassala nelle impostazioni video del lettore o abbassa la velocità.</string>
     <string name="msg_drops_at_pick">La qualità scelta perde fotogrammi su questo dispositivo (%s): ne viene riprodotta una inferiore. Sceglila di nuovo per mantenerla.</string>
     <string name="msg_server_unreachable">Il server del video non è raggiungibile: %s. YouTube stesso risponde, quindi la tua rete, un proxy o una VPN potrebbero bloccarlo. Nuovo tentativo…</string>
+    <string name="msg_video_servers_blocked">Nessuno dei server video di YouTube è raggiungibile da questa rete: %s. YouTube stesso risponde, quindi molto probabilmente la tua rete, il suo fornitore, un proxy o una VPN blocca googlevideo.com. Nuovo tentativo…</string>
+    <string name="msg_video_server_fails">Il server del video al momento non funziona: %s. Nuovo tentativo…</string>
     <string name="msg_attestation_wall">Riprova questo video più tardi: YouTube verifica che tu non sia un bot.</string>
     <string name="video_preset_disabled">Senza preset</string>
     <string name="video_preset_enabled">Il formato del video successivo verrà impostato in base al preset</string>
@@ -828,6 +830,8 @@
     <string name="subtitle_scale">Scala dei sottotitoli</string>
     <string name="audio_sync_fix_desc">Un modo alternativo per sincronizzare audio/video. È considerato obsoleto, ma, in alcuni casi, può aiutare.</string>
     <string name="audio_sync_fix">Correggi sincronizzazione audio</string>
+    <string name="keep_audio_alive">Mantieni attivo l\'audio</string>
+    <string name="keep_audio_alive_desc">Riproduce silenzio mentre l\'app è aperta, così soundbar o ricevitore non vanno in standby. Può correggere gli scatti quando un video riprende dopo una pausa.</string>
     <string name="ambilight_ratio_fix_desc">Correggi illuminazione bias assente. Correggi proporzioni errate o scala del video. Correggi screenshot vuoti. Influisce sulle prestazioni!</string>
     <string name="ambilight_ratio_fix">Correggi Ambilight/Proporzioni/Scala video/Screenshot</string>
     <string name="force_legacy_codecs_desc">Migliora significativamente le prestazioni sui dispositivi di fascia bassa. La risoluzione massima è 720p.</string>
@@ -936,6 +940,11 @@
     <string name="playlist_order_published_date_newer_first">Data di pubblicazione (prima i più recenti)</string>
     <string name="playlist_order_published_date_older_first">Data di pubblicazione (prima i più vecchi)</string>
     <string name="playlist_order_popularity">Popolarità</string>
+    <string name="playlist_order_source">Ordine dei contenuti delle playlist</string>
+    <string name="playlist_order_source_youtube">Ordine salvato su YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Le modifiche fatte in un\'altra app di YouTube vengono mantenute</string>
+    <string name="playlist_order_source_local">Ordine locale</string>
+    <string name="playlist_order_source_local_desc">L\'ordine scelto con Ordina la playlist viene inviato di nuovo a YouTube, anche dopo che un\'altra app lo ha cambiato</string>
     <string name="cant_do_this_for_foreign_playlist">Non posso fare questo per le playlist esterne</string>
     <string name="owned_playlist_warning">Errore: questa azione può essere applicata solo alle playlist di tua proprietà.</string>
     <string name="content_block_alt_server">Usa server alternativo</string>

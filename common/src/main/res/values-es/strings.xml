@@ -162,7 +162,7 @@
   <string name="sorting_alphabetically">Alfabéticamente</string>
   <string name="sorting_most_relevant">Más relevantes</string>
   <string name="add_to_playlist_sorting">Orden de Añadir/eliminar de la lista de reproducción</string>
-  <string name="playlists_section_sorting">Orden de la sección listas de reproducción</string>
+  <string name="playlists_section_sorting">Orden de las listas de reproducción</string>
   <string name="sorting_last_edited">Última edición (como en YouTube)</string>
   <string name="player_pause_when_seek">Pausar al buscar</string>
   <string name="playlists_style">Estilo listas de reproducción</string>
@@ -395,6 +395,8 @@
   <string name="msg_drops_at_minimum">%1$s a %2$s pierde fotogramas en este dispositivo. %3$s se reproduciría con fluidez, pero está por debajo de la resolución mínima (%4$s): bájala en los ajustes de vídeo del reproductor o baja la velocidad.</string>
   <string name="msg_drops_at_pick">La calidad elegida pierde fotogramas en este dispositivo (%s): se reproduce una inferior. Vuelve a elegirla para mantenerla.</string>
   <string name="msg_server_unreachable">No se puede acceder al servidor del vídeo: %s. YouTube sí responde, así que tu red, un proxy o una VPN puede estar bloqueándolo. Reintentando…</string>
+  <string name="msg_video_servers_blocked">No se puede acceder a ninguno de los servidores de vídeo de YouTube desde esta red: %s. YouTube sí responde, así que lo más probable es que tu red, su proveedor, un proxy o una VPN esté bloqueando googlevideo.com. Reintentando…</string>
+  <string name="msg_video_server_fails">El servidor del vídeo no funciona en este momento: %s. Reintentando…</string>
   <string name="msg_attestation_wall">Prueba este vídeo más tarde: YouTube comprueba que no eres un bot.</string>
   <string name="video_preset_disabled">Sin preset</string>
   <string name="video_preset_enabled">El formato del siguiente vídeo se basará en el preset</string>
@@ -792,6 +794,8 @@
   <string name="subtitle_scale">Escala de subtítulos</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronizar audio/vídeo. Se considera obsoleta, pero, en algunos casos, puede ayudar.</string>
   <string name="audio_sync_fix">Corrección de la sincronización de audio</string>
+  <string name="keep_audio_alive">Mantener el audio activo</string>
+  <string name="keep_audio_alive_desc">Reproduce silencio con la aplicación abierta para que la barra de sonido o el receptor no entren en reposo. Puede evitar tirones al reanudar un vídeo tras una pausa.</string>
   <string name="ambilight_ratio_fix_desc">Corrige la ausencia de luz de polarización. Corrige la relación de aspecto incorrecta. Corrige las capturas de pantalla en blanco. Afecta al rendimiento.</string>
   <string name="ambilight_ratio_fix">Corrección de Ambilight/Relación de aspecto/Capturas de pantalla</string>
   <string name="force_legacy_codecs_desc">Mejora significativamente el rendimiento en dispositivos de gama baja. La resolución máxima es de 720p.</string>
@@ -894,6 +898,11 @@
   <string name="playlist_order_published_date_newer_first">Fecha de publicación (más nuevos primero)</string>
   <string name="playlist_order_published_date_older_first">Fecha de publicación (más viejos primero)</string>
   <string name="playlist_order_popularity">Popularidad</string>
+  <string name="playlist_order_source">Orden del contenido de las listas de reproducción</string>
+  <string name="playlist_order_source_youtube">Orden guardado en YouTube</string>
+  <string name="playlist_order_source_youtube_desc">Se mantienen los cambios hechos en otra aplicación de YouTube</string>
+  <string name="playlist_order_source_local">Orden local</string>
+  <string name="playlist_order_source_local_desc">El orden elegido con Orden lista se envía de nuevo a YouTube, incluso después de que otra aplicación lo cambie</string>
   <string name="cant_do_this_for_foreign_playlist">No puede hacerse para una lista de reproducción extranjera</string>
   <string name="owned_playlist_warning">Error. Esta acción solo se puede aplicar a listas propias</string>
   <string name="content_block_alt_server">Usar servidor alternativo</string>

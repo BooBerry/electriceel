@@ -29,6 +29,7 @@ public final class LiveHeadWaits {
     private static final int MAX_KEPT = 500;
     private static final ArrayDeque<long[]> sWaits = new ArrayDeque<>(); // {told, waitMs, trackType}
     private static long sSeekMs = Long.MIN_VALUE;
+    private static long sHeadPositionMs = -1;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -41,6 +42,20 @@ public final class LiveHeadWaits {
         if (sWaits.size() > MAX_KEPT) {
             sWaits.removeFirst();
         }
+    }
+
+    /**
+     * With each wait: where the newest segment the server has begins, on the player's timeline, -1 when it hasn't said
+     */
+    public static synchronized void onHead(long positionMs) {
+        sHeadPositionMs = positionMs;
+    }
+
+    /**
+     * Told with the last wait (see #countWithin, which says how lately): -1 when not known
+     */
+    public static synchronized long getHeadPositionMs() {
+        return sHeadPositionMs;
     }
 
     /**
@@ -137,6 +152,7 @@ public final class LiveHeadWaits {
     static synchronized void resetForTesting(VideoStarts.Clock clock) {
         sWaits.clear();
         sSeekMs = Long.MIN_VALUE;
+        sHeadPositionMs = -1;
         sClock = clock != null ? clock : SystemClock::elapsedRealtime;
     }
 }

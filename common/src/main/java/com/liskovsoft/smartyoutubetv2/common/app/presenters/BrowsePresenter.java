@@ -50,6 +50,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.GroupReferences;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.AppOpenTracker;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.CardSelection;
@@ -77,6 +78,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -144,6 +146,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private boolean mIsViewPaused;
     private final Runnable mRefreshSection = this::refresh;
     /**
+     * A section that failed waits for the network's return (see #handleLoadError)
+     */
+    private final NetworkReturn.Listener mNetworkReturnListener = this::onNetworkReturned;
+    /**
      * Waits for the device's clock to be set after a section failed on its date (see #waitForClock), null when none waits
      */
     @Nullable
@@ -172,13 +178,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private long mLastUpdateTimeMs = -1;
     // How long YouTube says Home keeps, of its last load (see refreshIfNeeded), 0 when it doesn't say
     private volatile long mHomeMaxAgeMs;
-    // When the account last changed something (see ContentService#getLastChangeTimeMs) as the screen was left, and whether a dialog was
-    // opened over it then (see refreshIfNeeded)
-    private long mChangeTimeAtPauseMs;
-    private boolean mIsPausedForDialog;
-    // The account changed something while Home was away since it was loaded: it's loaded again the next time it's shown after the
-    // player or another screen (see refreshIfNeeded)
-    private boolean mIsChangeKept;
     // The cards of the grid of the section shown, all its pages (see updateVideoGrid), not the results of a search of it
     private WeakReference<VideoGroup> mGridGroup = new WeakReference<>(null);
     // The search of the section shown, History, Subscriptions, Watch later or My videos (see searchSection): the query whose results are
@@ -286,8 +285,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewPaused();
 
         mIsViewPaused = true;
-        mChangeTimeAtPauseMs = getContentService().getLastChangeTimeMs();
-        mIsPausedForDialog = AppDialogPresenter.instance(getContext()).isDialogShown();
 
         if (mHomeLoad != null) {
             mHomeLoad.onPaused();
@@ -322,28 +319,30 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     /**
-     * Home is loaded again as it's shown once it's outdated (see HomeFreshness): older than YouTube says it keeps, or the account has
-     * changed something while it was away (a watch, a like, a subscription, a "Not interested"). A change made from a dialog over it
-     * waits for the next time it's shown after the player or another screen: loaded again as the dialog closes, it would leave the
-     * card the dialog was opened from for the top of Home (a "Not interested" after another while going down a row).<br/>
-     * Only what changed while it was away: the player's last report of the watch may come after Home is back, and would load it
-     * again the next time it's shown. A change is kept until Home is loaded: not loaded again as it's shown (youtube.com didn't
-     * answer), it is the next time.
+     * Home is loaded again as it's shown once it's outdated (see HomeFreshness): when the app is opened on it, older than YouTube says
+     * it keeps. Gone back to from the player or another screen of the app it stays as it is, on the card it was left on: loaded again,
+     * it starts from its top. A watch, a like or a "Not interested" made there doesn't load it again either (#286).
      */
     private void refreshIfNeeded() {
         if (getView() == null || !isHomeSection()) {
             return;
         }
 
-        if (getContentService().getLastChangeTimeMs() > mChangeTimeAtPauseMs) {
-            mIsChangeKept = true;
-        }
-
-        if (!HomeFreshness.isOutdated(mLastUpdateTimeMs, mHomeMaxAgeMs, mIsChangeKept && !mIsPausedForDialog, System.currentTimeMillis())) {
+        if (!HomeFreshness.isOutdated(mLastUpdateTimeMs, mHomeMaxAgeMs, AppOpenTracker.isJustOpened(), System.currentTimeMillis())) {
             return;
         }
 
-        Utils.testUrl("https://www.youtube.com", () -> refresh(false));
+        Utils.testUrl("https://www.youtube.com", () -> {
+            if (getView() == null || !isHomeSection()) {
+                return;
+            }
+
+            // Left for another screen while youtube.com answered (e.g. a video was opened): it'd be at its top once gone back to. A
+            // dialog over it isn't another screen (e.g. the account selection as the app is opened).
+            if (!mIsViewPaused || AppDialogPresenter.instance(getContext()).isDialogShown()) {
+                refresh(false);
+            }
+        });
     }
 
     private void saveSelectedItems() {
@@ -1744,7 +1743,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void updateRefreshTime() {
         mLastUpdateTimeMs = System.currentTimeMillis();
-        mIsChangeKept = false;
     }
 
     private void updateCurrentSection() {
@@ -2368,6 +2366,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // The section's cards go with them
         mLateLookups.clear();
         Utils.removeCallbacks(mRefreshSection);
+        NetworkReturn.removeListener(mNetworkReturnListener);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();
     }
@@ -2805,8 +2804,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 waitForClock();
             }
 
+            // As soon as the network is back too (see NetworkReturn). H5AW12PV #1, E4BHS0RP #8, #9: Home asked for before the Ethernet or
+            // the VPN of a TV just woken up was, and shown 30 s later.
+            if (error != null && !ErrorMessages.isEmptyResult(error) && getContext() != null) {
+                NetworkReturn.addListener(getContext(), mNetworkReturnListener);
+            }
+
             Utils.postDelayed(mRefreshSection, 30_000);
         }
+    }
+
+    /**
+     * Once a failed load: it's let go as the section loads again (see #disposeActions)
+     */
+    private void onNetworkReturned() {
+        refresh(false);
     }
 
     /**

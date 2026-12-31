@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">Alfabetik</string>
     <string name="sorting_most_relevant">En alakalı</string>
     <string name="add_to_playlist_sorting">Oynatma listesine Ekle/Kaldır sıralaması</string>
-    <string name="playlists_section_sorting">Oynatma Listeleri bölümü sıralaması</string>
+    <string name="playlists_section_sorting">Oynatma listelerinin sırası</string>
     <string name="sorting_last_edited">Son düzenlenen (YouTube\'daki gibi)</string>
     <string name="player_pause_when_seek">Ararken duraklat</string>
     <string name="playlists_style">Oynatma Listeleri bölümü stili</string>
@@ -403,6 +403,8 @@
     <string name="msg_drops_at_minimum">%1$s, %2$s hızda bu cihazda kare atlıyor. %3$s akıcı oynatılırdı ancak en düşük çözünürlüğün (%4$s) altında: oynatıcının video ayarlarından düşürün veya hızı düşürün.</string>
     <string name="msg_drops_at_pick">Seçilen kalite bu cihazda kare atlatıyor (%s): yerine daha düşük bir kalite oynatılıyor. Korumak için yeniden seçin.</string>
     <string name="msg_server_unreachable">Video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden ağınız, bir proxy ya da VPN onu engelliyor olabilir. Yeniden deneniyor…</string>
+    <string name="msg_video_servers_blocked">Bu ağdan YouTube\'un hiçbir video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden büyük olasılıkla ağınız, sağlayıcınız, bir proxy ya da VPN googlevideo.com adresini engelliyor. Yeniden deneniyor…</string>
+    <string name="msg_video_server_fails">Video sunucusu şu anda çalışmıyor: %s. Yeniden deneniyor…</string>
     <string name="msg_attestation_wall">Bu videoyu daha sonra deneyin: YouTube bot olmadığınızı doğruluyor.</string>
     <string name="video_preset_disabled">Ön ayar olmadan</string>
     <string name="video_preset_enabled">Bir sonraki videonun biçimi ön ayara göre ayarlanacaktır.</string>
@@ -828,6 +830,8 @@
     <string name="subtitle_scale">Altyazı ölçeği</string>
     <string name="audio_sync_fix_desc">Ses/video senkronize etmenin alternatif bir yolu. Eskimiş bir yöntem sayılır ama bazı durumlarda işe yarayabilir.</string>
     <string name="audio_sync_fix">Ses senk. düzeltmesi</string>
+    <string name="keep_audio_alive">Sesi etkin tut</string>
+    <string name="keep_audio_alive_desc">Uygulama açıkken sessizlik çalar, böylece soundbar veya alıcı boşta moduna geçmez. Video duraklatıldıktan sonra devam ederken oluşan takılmaları giderebilir.</string>
     <string name="ambilight_ratio_fix_desc">Olmayan ön gerilim aydınlatmasını düzeltir. Yanlış en boy oranını ya da video ölçeğini düzeltir. Boş ekran görüntülerini düzeltir. Performansı etkiler!</string>
     <string name="ambilight_ratio_fix">Ambilight/En boy oranı/Video ölçeği/Ekran görüntüleri düzeltmesi</string>
     <string name="force_legacy_codecs_desc">Alt sınıf cihazlarda performansı önemli ölçüde artırır. Maksimum çözünürlük 360p\'dir.</string>
@@ -936,6 +940,11 @@
     <string name="playlist_order_published_date_newer_first">Yayımlanma tarihi (önce daha yenisi)</string>
     <string name="playlist_order_published_date_older_first">Yayımlanma tarihi (önce eski)</string>
     <string name="playlist_order_popularity">Popülerlik</string>
+    <string name="playlist_order_source">Oynatma listesi içeriğinin sırası</string>
+    <string name="playlist_order_source_youtube">YouTube\'da kayıtlı sıra</string>
+    <string name="playlist_order_source_youtube_desc">Başka bir YouTube uygulamasında yapılan değişiklikler korunur</string>
+    <string name="playlist_order_source_local">Yerel sıra</string>
+    <string name="playlist_order_source_local_desc">Oynatma listesini sırala ile seçilen sıra, başka bir uygulama değiştirdikten sonra bile YouTube\'a yeniden gönderilir</string>
     <string name="cant_do_this_for_foreign_playlist">Bunu yabancı oynatma listesi için yapamazsınız</string>
     <string name="owned_playlist_warning">Hata. Bu işlem sedece sahip olunan oynatma listeleri için uygulanabilir</string>
     <string name="content_block_alt_server">Alternatif sunucu kullan</string>

@@ -167,7 +167,7 @@
     <string name="sorting_alphabetically">По алфавиту</string>
     <string name="sorting_most_relevant">Наиболее релевантные</string>
     <string name="add_to_playlist_sorting">Сортировка в «Добавить/Удалить из плейлиста»</string>
-    <string name="playlists_section_sorting">Сортировка раздела Плейлисты</string>
+    <string name="playlists_section_sorting">Порядок плейлистов</string>
     <string name="sorting_last_edited">Последние изменённые (как на YouTube)</string>
     <string name="player_pause_when_seek">Пауза при перемотке</string>
     <string name="playlists_style">Стиль раздела Плейлисты</string>
@@ -407,6 +407,8 @@
     <string name="msg_drops_at_minimum">%1$s на скорости %2$s пропускает кадры на этом устройстве. %3$s воспроизводилось бы плавно, но оно ниже минимального разрешения (%4$s): понизьте его в настройках видео плеера или уменьшите скорость.</string>
     <string name="msg_drops_at_pick">Выбранное качество теряет кадры на этом устройстве (%s): вместо него воспроизводится качество ниже. Выберите его снова, чтобы оставить.</string>
     <string name="msg_server_unreachable">Сервер видео недоступен: %s. Сам YouTube отвечает, поэтому его может блокировать ваша сеть, прокси или VPN. Повторная попытка…</string>
+    <string name="msg_video_servers_blocked">Ни один видеосервер YouTube недоступен из этой сети: %s. Сам YouTube отвечает, поэтому googlevideo.com, скорее всего, блокирует ваша сеть, её провайдер, прокси или VPN. Повторная попытка…</string>
+    <string name="msg_video_server_fails">Сервер видео сейчас не работает: %s. Повторная попытка…</string>
     <string name="msg_attestation_wall">Попробуйте это видео позже: YouTube проверяет, что вы не бот.</string>
     <string name="video_preset_disabled">Без профиля</string>
     <string name="video_preset_enabled">Формат следующего видео будет установлен в соответствии с профилем</string>
@@ -832,6 +834,8 @@
     <string name="subtitle_scale">Масштаб субтитров</string>
     <string name="audio_sync_fix_desc">Альтернативный способ синхронизации аудио/видео. Считается устаревшим, но, в некоторых случаях, помогает.</string>
     <string name="audio_sync_fix">Исправление рассинхронизации звука</string>
+    <string name="keep_audio_alive">Не давать звуку засыпать</string>
+    <string name="keep_audio_alive_desc">Воспроизводит тишину, пока приложение открыто, чтобы саундбар или ресивер не засыпал. Может устранить заминки, когда видео продолжается после паузы.</string>
     <string name="ambilight_ratio_fix_desc">Исправляет отсутствующую фоновую подсветку. Исправляет неправильное соотношение сторон или масштаб видео. Исправляет пустые скриншоты. Влияет на производительность!</string>
     <string name="ambilight_ratio_fix">Исправление Ambilight, соотношения сторон, масштаба видео и скриншотов</string>
     <string name="force_legacy_codecs_desc">Значительно повышает производительность на слабых устройствах. Максимальное разрешение 360p.</string>
@@ -946,6 +950,11 @@
     <string name="playlist_order_published_date_newer_first">Дата публикации (сначала более новые)</string>
     <string name="playlist_order_published_date_older_first">Дата публикации (сначала более старые)</string>
     <string name="playlist_order_popularity">По популярности</string>
+    <string name="playlist_order_source">Порядок содержимого плейлиста</string>
+    <string name="playlist_order_source_youtube">Порядок, сохранённый в YouTube</string>
+    <string name="playlist_order_source_youtube_desc">Изменения, сделанные в другом приложении YouTube, сохраняются</string>
+    <string name="playlist_order_source_local">Локальный порядок</string>
+    <string name="playlist_order_source_local_desc">Порядок, выбранный в «Сортировать плейлист», снова отправляется в YouTube, даже если другое приложение его изменило</string>
     <string name="cant_do_this_for_foreign_playlist">Невозможно это сделать для чужого плейлиста</string>
     <string name="owned_playlist_warning">Ошибка. Это действие применимо только для собственных плейлистов.</string>
     <string name="content_block_alt_server">Использовать альтернативный сервер</string>

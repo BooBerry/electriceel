@@ -38,4 +38,6 @@ dependencies {
     implementation 'androidx.core:core:' + coreXVersion
     implementation 'androidx.viewpager:viewpager:' + viewpagerXVersion
     implementation 'androidx.loader:loader:' + loaderXVersion
+
+    implementation project(':sharedutils')
 }
