@@ -663,6 +663,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 8,
                 R.string.color_scheme_electric_blue,
+                R.string.color_scheme_electric_blue_desc,
                 "App.Theme.ElectricBlue.Player",
                 "App.Theme.ElectricBlue.Browse",
                 "App.Theme.ElectricBlue.Preferences",
@@ -670,6 +671,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 2,
                 R.string.color_scheme_red,
+                R.string.color_scheme_red_desc,
                 "App.Theme.Red.Player",
                 "App.Theme.Red.Browse",
                 "App.Theme.Red.Preferences",
@@ -677,6 +679,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 1,
                 R.string.color_scheme_dark_grey,
+                R.string.color_scheme_dark_grey_desc,
                 "App.Theme.DarkGrey.Player",
                 "App.Theme.DarkGrey.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -684,6 +687,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 0,
                 R.string.color_scheme_teal,
+                R.string.color_scheme_teal_desc,
                 null,
                 null,
                 null,
@@ -691,6 +695,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 6,
                 R.string.color_scheme_dark_blue,
+                R.string.color_scheme_dark_blue_desc,
                 "App.Theme.Leanback.Blue.Player",
                 "App.Theme.Leanback.Blue.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
@@ -698,13 +703,31 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 5,
                 R.string.color_scheme_dark_grey_monochrome,
+                R.string.color_scheme_dark_grey_monochrome_desc,
                 "App.Theme.DarkGrey2.OLED.Player",
                 "App.Theme.DarkGrey2.OLED.Browse",
-                "App.Theme.DarkGrey.Preferences",
+                "App.Theme.DarkGrey2.Preferences",
+                mContext));
+        mColorSchemes.add(new ColorScheme(
+                48,
+                R.string.color_scheme_black,
+                R.string.color_scheme_black_desc,
+                "App.Theme.Black.Player",
+                "App.Theme.Black.Browse",
+                "App.Theme.Black.Preferences",
+                mContext));
+        mColorSchemes.add(new ColorScheme(
+                47,
+                R.string.color_scheme_black_monochrome,
+                R.string.color_scheme_black_monochrome_desc,
+                "App.Theme.Black.Monochrome.Player",
+                "App.Theme.Black.Monochrome.Browse",
+                "App.Theme.Black.Monochrome.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 3,
                 R.string.color_scheme_dark_grey_oled,
+                R.string.color_scheme_dark_grey_oled_desc,
                 "App.Theme.DarkGrey.OLED.Player",
                 "App.Theme.DarkGrey.OLED.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -712,6 +735,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 4,
                 R.string.color_scheme_teal_oled,
+                R.string.color_scheme_teal_oled_desc,
                 "App.Theme.Leanback.OLED.Player",
                 "App.Theme.Leanback.OLED.Browse",
                 null,
@@ -719,16 +743,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 7,
                 R.string.color_scheme_dark_blue_oled,
+                R.string.color_scheme_dark_blue_oled_desc,
                 "App.Theme.Leanback.Blue.OLED.Player",
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
-                mContext));
-        mColorSchemes.add(new ColorScheme(
-                47,
-                R.string.color_scheme_black,
-                "App.Theme.Black.Player",
-                "App.Theme.Black.Browse",
-                "App.Theme.Black.Preferences",
                 mContext));
 
         // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
@@ -736,6 +754,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             mColorSchemes.add(new ColorScheme(
                     theme.id,
                     theme.nameResId,
+                    theme.descriptionResId,
                     "App.Theme.DarkGrey.Player",
                     "App.Theme.DarkGrey.Browse",
                     "App.Theme.DarkGrey.Preferences",
@@ -746,6 +765,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 CustomTheme.CUSTOM_SCHEME_ID,
                 R.string.color_scheme_custom,
+                R.string.color_scheme_custom_desc,
                 "App.Theme.DarkGrey.Player",
                 "App.Theme.DarkGrey.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -1026,18 +1046,21 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static class ColorScheme {
         public final int id;
         public final int nameResId;
+        private final int mDescriptionResId;
         public final int playerThemeResId;
         public final int browseThemeResId;
         public final int settingsThemeResId;
 
         public ColorScheme(int id,
                            int nameResId,
+                           int descriptionResId,
                            String playerTheme,
                            String browseTheme,
                            String settingsTheme,
                            Context context) {
             this.id = id;
             this.nameResId = nameResId;
+            mDescriptionResId = descriptionResId;
             this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
             this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
             this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
@@ -1048,6 +1071,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
          */
         public boolean isGradient() {
             return id == CustomTheme.CUSTOM_SCHEME_ID || GradientThemes.find(id) != null;
+        }
+
+        /**
+         * Its colors in a skin, in a few words: the same in each, but a gradient's, which is Dark Grey in the classic one
+         */
+        public int getDescriptionResId(int skinId) {
+            return skinId == SKIN_CLASSIC && isGradient() ? R.string.color_scheme_dark_grey_desc : mDescriptionResId;
         }
     }
 

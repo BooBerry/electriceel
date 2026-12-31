@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OLED color schemes: modern_channel_scrim.xml with a black background -->
+<!-- The color schemes with a black background: modern_channel_scrim.xml ending in it -->
 <!-- Dark start side and bottom over the channel artwork -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>

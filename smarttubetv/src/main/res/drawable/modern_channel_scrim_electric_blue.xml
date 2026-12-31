@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Electric Blue: modern_channel_scrim.xml ending in its navy -->
+<!-- Dark start side and bottom over the channel artwork -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:centerX="0.45"
+                android:startColor="@color/scheme_electric_blue_shelf_background_dark"
+                android:centerColor="@color/modern_player_scrim_center_electric_blue"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerY="0.6"
+                android:startColor="@android:color/transparent"
+                android:centerColor="@color/modern_player_scrim_center_electric_blue"
+                android:endColor="@color/scheme_electric_blue_shelf_background_dark" />
+        </shape>
+    </item>
+</layer-list>

@@ -178,7 +178,7 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
         mFocusedBackgroundColor = getThemeColor(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white);
         mFocusedTextColor = ContextCompat.getColor(context, R.color.card_selected_text_grey);
         mTextColor = ContextCompat.getColor(context, R.color.white);
-        // As dark as the screen in some schemes (Black, Dark Grey (OLED)...), whose buttons it colors: the letter's color there
+        // As dark as the screen in some schemes (Dark Grey (OLED)...), whose buttons it colors: the letter's color there
         mUnderlineColor = ColorUtils.calculateContrast(mAccentColor, Color.BLACK) >= MIN_UNDERLINE_CONTRAST ? mAccentColor : mTextColor;
         mDimTextColor = ContextCompat.getColor(context, R.color.keyword_words_dim_text);
         mWordBackgroundColor = ContextCompat.getColor(context, R.color.keyword_word_background);
