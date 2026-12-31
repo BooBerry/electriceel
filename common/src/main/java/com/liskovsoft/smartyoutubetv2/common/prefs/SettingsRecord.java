@@ -4,7 +4,8 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * FIX (fork): a data file of the profile with a few settings of the fork's, saved together. While it's there and can't be read, the
@@ -16,9 +17,13 @@ class SettingsRecord {
     private final String mKey;
     private final Object[] mDefaults;
     private final String[] mValues; // null for the default
-    // Changed while the file couldn't be read, not saved yet
-    private final boolean[] mIsEdited;
+    // By the setting: its changes not saved yet, in their order. Made again on the saved value once it's read.
+    private final List<List<Change>> mChanges = new ArrayList<>();
     private boolean mIsUnread;
+
+    interface Change {
+        String apply(String value);
+    }
 
     /**
      * Not read yet (see read)
@@ -28,11 +33,14 @@ class SettingsRecord {
         mKey = key;
         mDefaults = defaults;
         mValues = new String[defaults.length];
-        mIsEdited = new boolean[defaults.length];
+
+        for (int i = 0; i < defaults.length; i++) {
+            mChanges.add(new ArrayList<>());
+        }
     }
 
     /**
-     * @param isSameAccount what's changed and not saved yet is kept, and saved if the file can be read
+     * @param isSameAccount what's changed and not saved yet is kept (see saveEdits)
      */
     synchronized void read(boolean isSameAccount) {
         if (!isSameAccount) {
@@ -40,10 +48,6 @@ class SettingsRecord {
         }
 
         readFile();
-
-        if (isSameAccount) {
-            saveEdits();
-        }
     }
 
     synchronized boolean getBoolean(int index) {
@@ -66,9 +70,17 @@ class SettingsRecord {
      * Not saved yet (see save)
      */
     synchronized void set(int index, Object value) {
+        mChanges.get(index).clear();
+        change(index, old -> String.valueOf(value));
+    }
+
+    /**
+     * A part of a setting, e.g. an item of a list: the others stay as saved, also when they can't be read yet. Not saved yet (see save).
+     */
+    synchronized void change(int index, Change change) {
         readAgain();
-        mValues[index] = String.valueOf(value);
-        mIsEdited[index] |= mIsUnread;
+        mChanges.get(index).add(change);
+        mValues[index] = change.apply(get(index));
     }
 
     /**
@@ -92,15 +104,22 @@ class SettingsRecord {
     }
 
     /**
-     * What was changed while the file couldn't be read, if anything
+     * What was changed and not saved yet, if anything
      */
     synchronized void saveEdits() {
-        for (boolean isEdited : mIsEdited) {
-            if (isEdited) {
-                save();
-                return;
+        if (hasEdits()) {
+            save();
+        }
+    }
+
+    synchronized boolean hasEdits() {
+        for (List<Change> changes : mChanges) {
+            if (!changes.isEmpty()) {
+                return true;
             }
         }
+
+        return false;
     }
 
     /**
@@ -123,13 +142,17 @@ class SettingsRecord {
         mIsUnread = data == null;
 
         for (int i = 0; i < mValues.length; i++) {
-            if (!mIsEdited[i]) {
-                mValues[i] = saved != null && i < saved.length ? saved[i] : null;
+            mValues[i] = saved != null && i < saved.length ? saved[i] : null;
+
+            for (Change change : mChanges.get(i)) {
+                mValues[i] = change.apply(mValues[i] != null ? mValues[i] : String.valueOf(mDefaults[i]));
             }
         }
     }
 
     private void clearEdits() {
-        Arrays.fill(mIsEdited, false);
+        for (List<Change> changes : mChanges) {
+            changes.clear();
+        }
     }
 }

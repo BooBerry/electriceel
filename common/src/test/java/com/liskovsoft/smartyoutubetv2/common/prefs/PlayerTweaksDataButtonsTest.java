@@ -119,6 +119,44 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Nor does Shorts' position changed then: it waits for them, over a sync and the account picked again too, and is saved as they're
+     * read. SmartTube's bits stay as they are: 1 | 3 << 3 has the ones the old Live and stream type buttons had.
+     */
+    @Test
+    public void shortsPositionChangedWhileTheButtonsAreUnreadableIsKept() {
+        int smartTubes = 1 | 3 << 3;
+
+        for (int savedBy = 0; savedBy < 3; savedBy++) {
+            clearSaved();
+            TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData().setRememberPositionOfShortsEnabled(true);
+            ShadowLooper.shadowMainLooper().idle();
+            getData().onProfileDataSynced(Collections.singleton(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA));
+            getPrefs().onAccountChanged(null);
+            assertTrue(getData().isRememberPositionOfShortsEnabled());
+            assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.SHORTS_POSITION_DATA)));
+
+            TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, String.valueOf(smartTubes));
+
+            if (savedBy == 0) {
+                getPrefs().persistPendingData();
+            } else if (savedBy == 1) {
+                getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE); // read again at its use
+            } else {
+                getPrefs().onAccountChanged(null);
+            }
+
+            for (int i = 0; i < 2; i++) {
+                PlayerTweaksData.resetInstanceForTesting();
+                assertTrue(getData().isRememberPositionOfShortsEnabled());
+                assertEquals(smartTubes, Helpers.parseInt(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)) & smartTubes);
+                assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+            }
+        }
+    }
+
+    /**
      * A new user that turns it off: the defaults had it, so it was never turned on, but it's marked as added all the same
      */
     @Test

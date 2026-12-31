@@ -881,6 +881,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
 
         mCardBadges.read(isSameAccount);
+        mCardBadges.saveEdits();
 
         updateDefaultValues();
 

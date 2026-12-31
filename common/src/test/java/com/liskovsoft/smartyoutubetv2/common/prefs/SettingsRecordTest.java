@@ -284,6 +284,62 @@ public class SettingsRecordTest {
     }
 
     /**
+     * A rate added to a list and one taken from it while it can't be read: the others of the list stay skipped
+     */
+    @Test
+    public void afrSkippedRates_oneChanged() {
+        PlayerData data = PlayerData.instance(RuntimeEnvironment.getApplication());
+        String key = PlayerData.AFR_SKIP_RATES_DATA;
+
+        try {
+            for (int i = 0; i < 3; i++) {
+                TestAccounts.clearSaved(getPrefs(), key);
+                data.onProfileChanged();
+                data.setAfrSkipFrameRate(48_000, true);
+                data.setAfrSkipFrameRate(25_000, true);
+                data.setAfrSkipRefreshRate(59_939, true);
+                data.setAfrSkipRefreshRate(50_000, true);
+                String saved = getPrefs().getProfileData(key);
+                TestAccounts.makeUnreadable(getPrefs(), key);
+                data.onProfileChanged();
+
+                data.setAfrSkipFrameRate(30_000, true);
+                data.setAfrSkipFrameRate(24_000, true);
+                data.setAfrSkipFrameRate(24_000, false);
+                data.setAfrSkipFrameRate(25_000, true);
+                data.setAfrSkipFrameRate(25_000, false);
+                data.setAfrSkipRefreshRate(24_000, true);
+                data.setAfrSkipRefreshRate(59_940, false); // the same as the one saved
+                assertEquals(Collections.singletonList(30_000), data.getAfrSkipFrameRates());
+
+                if (i == 1) {
+                    data.onProfileDataSynced(Collections.singleton(PlayerData.VIDEO_PLAYER_DATA));
+                    getPrefs().onAccountChanged(null);
+                } else if (i == 2) {
+                    getPrefs().onAccountChanged(TestAccounts.FIRST);
+                    assertTrue(data.getAfrSkipFrameRates().isEmpty());
+                }
+
+                TestAccounts.assertNotSaved(getPrefs(), key);
+                TestAccounts.makeReadable(getPrefs(), key, saved);
+                getPrefs().persistPendingData();
+
+                if (i == 2) {
+                    getPrefs().onAccountChanged(null);
+                }
+
+                data.onProfileChanged(); // as saved
+                assertEquals(i < 2 ? Arrays.asList(48_000, 30_000) : Arrays.asList(48_000, 25_000), data.getAfrSkipFrameRates());
+                assertEquals(i < 2 ? Arrays.asList(50_000, 24_000) : Arrays.asList(59_939, 50_000), data.getAfrSkipRefreshRates());
+            }
+        } finally {
+            getPrefs().onAccountChanged(null);
+            TestAccounts.clearSaved(getPrefs(), key);
+            data.onProfileChanged();
+        }
+    }
+
+    /**
      * Saved as its value, the app started again with its file not to be read
      *
      * @return its data

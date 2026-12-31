@@ -1457,15 +1457,41 @@ public class PlayerTweaksData implements ProfileChangeListener {
         }
 
         for (SettingsRecord record : mRecords) {
-            // FIX (fork): not the first time while the buttons can't be read: SmartTube's would be taken for old ones, and moved
-            if (record == mShortsPosition && mIsButtonsMovePutOff && TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA))) {
-                continue;
+            if (record != mShortsPosition || isShortsPositionSavable()) {
+                record.save();
             }
-
-            record.save();
         }
 
         mPlayerEngine.saveEdits();
+    }
+
+    /**
+     * FIX (fork): not the first time while the buttons can't be read: SmartTube's would be taken for old ones, and moved
+     */
+    private boolean isShortsPositionSavable() {
+        return !mIsButtonsMovePutOff || !TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA));
+    }
+
+    /**
+     * FIX (fork): the changes that waited for their file, or the buttons', to be read
+     */
+    private void saveRecordEdits() {
+        for (SettingsRecord record : mRecords) {
+            if (record != mShortsPosition) {
+                record.saveEdits();
+            }
+        }
+
+        mPlayerEngine.saveEdits();
+
+        if (mShortsPosition.hasEdits() && isShortsPositionSavable()) {
+            // Before it, as in persistDataInt: without their mark, the buttons would be taken for old ones
+            if (!mIsButtonsMovePutOff) {
+                persistMovableButtons();
+            }
+
+            mShortsPosition.saveEdits();
+        }
     }
 
     /**
@@ -1563,6 +1589,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 persistMovableButtons();
             }
         }
+
+        saveRecordEdits();
     }
 
     /**
@@ -1658,12 +1686,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPersistDataInt.flush();
         // FIX (fork): the save of the buttons changed while they couldn't be read has run already
         retryButtonsMove();
-
-        for (SettingsRecord record : mRecords) {
-            record.saveEdits();
-        }
-
-        mPlayerEngine.saveEdits();
+        saveRecordEdits();
     }
 
     @Override

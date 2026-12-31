@@ -448,6 +448,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsSameAccount = true;
         restore.run();
         mIsSameAccount = false;
+        mAfrKeepMode.saveEdits();
+        mAfrSkipRates.saveEdits();
 
         mAutoEdits = edits;
         mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
@@ -1214,9 +1216,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAfrSkipFrameRate(int rateMilli, boolean skip) {
-        List<Integer> rates = new ArrayList<>(getAfrSkipFrameRates());
-        setListed(rates, rateMilli, skip);
-        setSkipRates(0, rates);
+        changeSkipRates(0, rates -> setListed(rates, rateMilli, skip));
     }
 
     /**
@@ -1229,18 +1229,17 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void setAfrSkipRefreshRate(int rateMilli, boolean skip) {
-        List<Integer> rates = new ArrayList<>(getAfrSkipRefreshRates());
-
         // FIX (fork): and the ones it's the same as (see UhdHelper#isSameRate): the display may tell 59.94 Hz as 59.939 since, which was
         // shown not skipped, and couldn't be let go of
-        for (int i = rates.size() - 1; i >= 0; i--) {
-            if (UhdHelper.isSameRate(rates.get(i) / 1000f, rateMilli / 1000f)) {
-                rates.remove(i);
+        changeSkipRates(1, rates -> {
+            for (int i = rates.size() - 1; i >= 0; i--) {
+                if (UhdHelper.isSameRate(rates.get(i) / 1000f, rateMilli / 1000f)) {
+                    rates.remove(i);
+                }
             }
-        }
 
-        setListed(rates, rateMilli, skip);
-        setSkipRates(1, rates);
+            setListed(rates, rateMilli, skip);
+        });
     }
 
     private static void setListed(List<Integer> list, int value, boolean listed) {
@@ -1252,11 +1251,26 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private List<Integer> getSkipRates(int index) {
-        return Collections.unmodifiableList(Helpers.parseIntList(new String[] {mAfrSkipRates.get(index)}, 0));
+        return Collections.unmodifiableList(parseRates(mAfrSkipRates.get(index)));
     }
 
-    private void setSkipRates(int index, List<Integer> rates) {
-        mAfrSkipRates.set(index, Helpers.mergeList(rates));
+    private static List<Integer> parseRates(String rates) {
+        return Helpers.parseIntList(new String[] {rates}, 0);
+    }
+
+    private interface RatesChange {
+        void apply(List<Integer> rates);
+    }
+
+    /**
+     * FIX (fork): the change of one rate, not the list: the others may not be read yet
+     */
+    private void changeSkipRates(int index, RatesChange change) {
+        mAfrSkipRates.change(index, value -> {
+            List<Integer> rates = new ArrayList<>(parseRates(value));
+            change.apply(rates);
+            return Helpers.mergeList(rates);
+        });
         mAfrSkipRates.save();
     }
 
