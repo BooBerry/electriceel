@@ -105,7 +105,7 @@ public class CardCheckView extends View implements CardSelection.Listener {
 
         // Opaque: it's drawn over any thumbnail
         mAccent = ColorUtils.setAlphaComponent(ModernColorScheme.accent(ModernColorScheme.schemeThemed(getContext())), 255);
-        // Dark on a light accent, as on the color dots (see ModernColorScheme.micTint)
+        // Dark on a light accent, as on the color dots (see ModernColorScheme.onAccent)
         mOnAccent = ColorUtils.calculateLuminance(mAccent) > 0.45 ? 0xFF0F0F0F : Color.WHITE;
     }
 

@@ -88,7 +88,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      */
     private final float mTitleSize;
     /**
-     * The start column (a page's menus, see isMenus): under the search bar, as far under it as on a one line title's page
+     * The start column (a page's menus, see isMenus, or the focused tile's description, see previewSwatch): under the search bar, as
+     * far under it as on a one line title's page
      */
     private final List<View> mStartColumn = new ArrayList<>();
     private final int mStartColumnTop;
@@ -110,6 +111,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final View mMenuPreviewCircle;
     private final TextView mMenuPreviewTitle;
     private final TextView mMenuPreviewDescription;
+    /**
+     * The focused color scheme tile's colors, in words (see previewSwatch)
+     */
+    private final TextView mSwatchDescription;
     /**
      * The page's rows
      */
@@ -331,6 +336,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mMenuPreviewCircle = findViewById(R.id.modern_settings_preview_circle);
         mMenuPreviewTitle = findViewById(R.id.modern_settings_preview_title);
         mMenuPreviewDescription = findViewById(R.id.modern_settings_preview_description);
+        mSwatchDescription = findViewById(R.id.modern_dialog_page_swatch_description);
         mOptions = findViewById(R.id.modern_dialog_page_options);
         mDivider = findViewById(R.id.modern_dialog_page_divider);
         mPreview = findViewById(R.id.modern_dialog_page_preview);
@@ -352,6 +358,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         // Where the search bar starts: under the title, as far as the bar is (see SettingsSearchBar.alignWithTitle)
         mStartColumnTop = getResources().getDimensionPixelSize(R.dimen.modern_settings_list_top_under_search);
         mStartColumn.add(mMenus);
+        mStartColumn.add(mSwatchDescription);
         mEndColumnTop = ModernSearchColumns.endColumnTop(mTitle);
         mEndColumn.add(findViewById(R.id.modern_dialog_page_divider));
         mEndColumn.add(mText);
@@ -425,13 +432,9 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        // Its width is known now: fitted after this layout. Not over a focused tile's name (see previewSwatch), e.g. on a page made
-        // again in the theme picked on it, whose size comes after its tile is focused: fitted as the preview ends
-        post(() -> {
-            if (!mIsSwatchPreviewed) {
-                fitTitle();
-            }
-        });
+        // Its width is known now: fitted after this layout. A focused tile's name too (see previewSwatch), e.g. on a page made again
+        // in the theme picked on it, whose size comes after its tile is focused
+        post(() -> fitTitle(mIsSwatchPreviewed ? Collections.singletonList(mTitle.getText()) : titleSections()));
     }
 
     /**
@@ -439,10 +442,9 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      * in Armenian), broken between its sections (" - "), never inside one; never cut. The search bar follows its last line (see
      * SettingsSearchBar), and the content follows the bar.
      */
-    private void fitTitle() {
+    private void fitTitle(List<CharSequence> sections) {
         MarginLayoutParams params = (MarginLayoutParams) mTitle.getLayoutParams();
         int width = getWidth() - params.getMarginStart() - params.getMarginEnd();
-        List<CharSequence> sections = titleSections();
 
         if (width <= 0 || sections.isEmpty()) {
             return;
@@ -964,7 +966,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         mTitle.setText(TextUtils.join(TITLE_SEPARATOR, titleSections()));
-        fitTitle();
+        fitTitle(titleSections());
         List<Row> rows = createRows(page);
         page.isMenus = isMenus(rows);
         mMenusAdapter.setRows(page.isMenus ? rows : Collections.emptyList());
@@ -1590,13 +1592,18 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * The focused tile's scheme behind the page and its name in the title, until the tiles are left
+     * The focused tile's scheme behind the page, its name in the title and its description under the search bar, until the tiles
+     * are left
      */
     private void previewSwatch(Row row) {
         mIsSwatchPreviewed = true;
         setBackground(ModernColorScheme.backgroundDrawable(mActivity, row.swatchId));
         mTitle.setText(row.title);
         mTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, mTitleSize);
+        // In one line, as the page's title: a long name (e.g. Electric Blue's in Czech, the UI scaled up) would move the tiles
+        fitTitle(Collections.singletonList(row.title));
+        mSwatchDescription.setText(row.summary);
+        mSwatchDescription.setVisibility(View.VISIBLE);
         applyTone(ModernColorScheme.isLight(mActivity, row.swatchId));
     }
 
@@ -1606,13 +1613,14 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         mIsSwatchPreviewed = false;
+        mSwatchDescription.setVisibility(View.GONE);
         applyPageBackground();
         applyTone(ModernColorScheme.isLight(mActivity));
 
         Page page = top();
         if (page != null) {
             mTitle.setText(TextUtils.join(TITLE_SEPARATOR, titleSections()));
-            fitTitle();
+            fitTitle(titleSections());
         }
     }
 
@@ -1633,6 +1641,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mTitle.setTextColor(primary);
         mMenuPreviewTitle.setTextColor(primary);
         mMenuPreviewDescription.setTextColor(secondary);
+        mSwatchDescription.setTextColor(secondary);
         mTextContent.setTextColor(primary);
         mPreviewCaption.setTextColor(secondary);
         mDivider.setBackgroundColor(ModernColorScheme.surface10(tone));
@@ -2010,7 +2019,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             int badge = getResources().getDimensionPixelSize(R.dimen.modern_swatch_check_size);
             mCheck = new ImageView(view.getContext());
             mCheck.setImageResource(R.drawable.modern_ic_check);
-            ImageViewCompat.setImageTintList(mCheck, ColorStateList.valueOf(Color.WHITE));
+            ImageViewCompat.setImageTintList(mCheck, ColorStateList.valueOf(ModernColorScheme.onAccent(mActivity)));
             int padding = badge / 6;
             mCheck.setPadding(padding, padding, padding, padding);
             GradientDrawable circle = new GradientDrawable();

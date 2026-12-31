@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -84,6 +85,10 @@ public class MotherActivity extends FragmentActivity {
     private String mCustomThemeCode;
     private int mSkinId;
     private int mLookId;
+    /**
+     * It has the new theme, not its content: hidden until it's recreated (see showNewThemeBackground)
+     */
+    private boolean mIsContentHidden;
     private Locale mLocale;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
     /**
@@ -133,25 +138,7 @@ public class MotherActivity extends FragmentActivity {
         }
 
         initDpi();
-        mSkinId = Skins.getAppliedSkinId();
-        mLookId = Skins.getAppliedLookId();
-        initTheme();
-        MainUIData mainUiData = MainUIData.instance(this);
-        mColorSchemeId = mainUiData.getColorScheme().id;
-        mCustomThemeCode = mColorSchemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
-                ? mainUiData.getCustomTheme().encode() : null;
-
-        // Search Fullscreen routine inside onPause() method
-        if (!mIsFullscreenModeEnabled) {
-            // There's no way to do this programmatically!
-            setTheme(R.style.FitSystemWindows);
-
-            // totally disabling the translucency or any color placed on the status bar and navigation bar
-            //if (Build.VERSION.SDK_INT >= 19) {
-            //    Window w = getWindow();
-            //    w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-            //}
-        }
+        applyTheme();
 
         if (mIsOculusQuestFixEnabled && VERSION.SDK_INT != 26) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
@@ -574,13 +561,92 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
+     * The theme of the skin and the color scheme, remembered as the one this activity has (see isThemeOrLocaleStale)
+     */
+    private void applyTheme() {
+        mSkinId = Skins.getAppliedSkinId();
+        mLookId = Skins.getAppliedLookId();
+        initTheme();
+        MainUIData mainUiData = MainUIData.instance(this);
+        mColorSchemeId = mainUiData.getColorScheme().id;
+        mCustomThemeCode = mColorSchemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
+                ? mainUiData.getCustomTheme().encode() : null;
+
+        // Search Fullscreen routine inside onPause() method
+        if (!mIsFullscreenModeEnabled) {
+            // There's no way to do this programmatically!
+            setTheme(R.style.FitSystemWindows);
+
+            // totally disabling the translucency or any color placed on the status bar and navigation bar
+            //if (Build.VERSION.SDK_INT >= 19) {
+            //    Window w = getWindow();
+            //    w.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+            //}
+        }
+    }
+
+    /**
+     * The new theme on the living activity: what it makes from now on is in it. From an empty one and the manifest's first, as when
+     * it's created. A color scheme can have none of its own (Teal): the one before would stay. And a style applied again over the
+     * one before gets the drawables cached for that one since Android 14 (its cache keys share the list of styles, which is sorted
+     * in place): e.g. a theme picked back in the panel had the radio buttons of the one just left.
+     */
+    protected final void reapplyTheme() {
+        Resources.Theme empty = getResources().newTheme();
+        empty.setTo(getBaseContext().getTheme());
+        getTheme().setTo(empty);
+
+        try {
+            int themeResId = getPackageManager().getActivityInfo(getComponentName(), 0).getThemeResource();
+
+            if (themeResId != 0) {
+                // setTheme() does nothing for the theme it set last
+                getTheme().applyStyle(themeResId, true);
+                setTheme(themeResId);
+            }
+        } catch (NameNotFoundException e) { // it's this activity
+            Log.e(TAG, "Can't find the theme of %s: %s", getClass().getSimpleName(), e.getMessage());
+        }
+
+        applyTheme();
+    }
+
+    /**
+     * Visible behind the settings panel: all of it in the new theme when it can make its content again (see recreateContent),
+     * else the new background, recreated as it comes back
+     */
+    private void showNewTheme() {
+        showNewThemeBackground();
+
+        // Another language too: this instance has the old one until it's recreated
+        if (isLocaleStale() || !recreateContent()) {
+            return;
+        }
+
+        mIsContentHidden = false;
+        View content = findViewById(android.R.id.content);
+
+        if (content != null) {
+            content.setVisibility(View.VISIBLE);
+
+            // The window gives the focus only to its first content
+            if (!content.hasFocus()) {
+                content.requestFocus();
+            }
+        }
+
+        // It was in the content
+        updateKeyTrace();
+    }
+
+    /**
      * The window shows before the recreated activity does: it shows the background of the new theme (e.g. the grey of
      * Modern after Hybrid's blue), not the content in the old colors, which would flash between the two.
      */
     private void showNewThemeBackground() {
         // The new theme on this instance too (it's recreated next), for its window background
         Drawable oldBackground = getWindow().getDecorView().getBackground();
-        initTheme();
+        reapplyTheme();
 
         // The modern screens set the window's background themselves (e.g. the gradient of a gradient color scheme, see
         // ModernColorScheme.apply): kept. The others: the one of the new theme.
@@ -594,6 +660,7 @@ public class MotherActivity extends FragmentActivity {
             }
         }
 
+        mIsContentHidden = true;
         View content = findViewById(android.R.id.content);
 
         if (content != null) {
@@ -602,12 +669,14 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * A skin or a color scheme was picked in the settings panel. The screen visible behind the panel would show its old
-     * colors once the panel closes, until it's recreated (a flip of the background, e.g. Hybrid's blue to Modern's grey):
-     * it shows the new theme's background now, behind the panel, and is recreated as it comes back (onResume). Not
-     * recreated now: a relaunch under the panel shows a blank frame, and Android 11 shows the panel again for a moment
-     * when going back from that screen. Only when no activity has to be replaced: a skin with other activities (Classic)
-     * is applied as the screens come back.
+     * A skin or a color scheme was picked in the settings panel. The screen visible behind the panel takes it now, in the
+     * same window (Classic's, see recreateContent). The others would show their old colors once the panel closes, until
+     * they're recreated (a flip of the background, e.g. Hybrid's blue to Modern's grey): they show the new theme's
+     * background now, behind the panel, and are recreated as they come back (onResume). Not recreated now: a relaunch
+     * under the panel shows a blank frame, and Android 11 shows the panel again for a moment when going back from that
+     * screen. Only when no activity has to be replaced: a skin with other activities (Classic) is applied as the screens
+     * come back.<br/>
+     * The panel itself takes it too (see onThemePickedHere).
      */
     public static void onThemePicked(Context context) {
         if (!Skins.isPickedSkinInPlace(context)) {
@@ -627,14 +696,24 @@ public class MotherActivity extends FragmentActivity {
             if (activity.getLifecycle().getCurrentState() == Lifecycle.State.STARTED && !activity.isFinishing()
                     && activity.isRecreatedOnThemeOrLocaleChange() && activity.isThemedBehindPanel()
                     && activity.isThemeOrLocaleStale()) {
-                Log.d(TAG, "Theme picked. The new background behind the panel for %s", activity.getClass().getSimpleName());
-                activity.showNewThemeBackground();
+                Log.d(TAG, "Theme picked. The new theme behind the panel for %s", activity.getClass().getSimpleName());
+                activity.showNewTheme();
             } else if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()
                     && activity.isThemeOrLocaleStale()) {
                 // The one it was picked on (e.g. a settings page)
                 activity.onThemePickedHere();
             }
         }
+    }
+
+    /**
+     * Override to make the content again in the same window, the activity in its new theme already: the screen visible behind
+     * the settings panel is all in the theme picked on the panel, not only its background
+     *
+     * @return whether it was made. If not, the activity is recreated as it comes back.
+     */
+    protected boolean recreateContent() {
+        return false;
     }
 
     /**
@@ -690,7 +769,7 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * The skin, the color scheme or the language is no longer the one this activity was created with
+     * The skin, the color scheme or the language is no longer the one this activity shows
      */
     private boolean isThemeOrLocaleStale() {
         // The look, not the skin: skins that look the same (the activities that differ are replaced, see Skins.replace)
@@ -700,9 +779,12 @@ public class MotherActivity extends FragmentActivity {
         boolean isColorSchemeChanged = schemeId != mColorSchemeId
                 || (schemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
                 && !mainUiData.getCustomTheme().encode().equals(mCustomThemeCode));
-        boolean isLocaleChanged = mLocale != null && !mLocale.equals(getLocale(this));
 
-        return isSkinChanged || isColorSchemeChanged || isLocaleChanged;
+        return mIsContentHidden || isSkinChanged || isColorSchemeChanged || isLocaleStale();
+    }
+
+    private boolean isLocaleStale() {
+        return mLocale != null && !mLocale.equals(getLocale(this));
     }
 
     /**

@@ -295,7 +295,9 @@ public final class ModernColorScheme {
             case 8:
                 return R.style.ThemeOverlay_Modern_Scheme_ElectricBlue;
             case 47:
-                return R.style.ThemeOverlay_Modern_Scheme_Oled_Black;
+                return R.style.ThemeOverlay_Modern_Scheme_Black_Monochrome;
+            case 48:
+                return R.style.ThemeOverlay_Modern_Scheme_Black;
             // The gradients (GradientThemes, modern_schemes_gradient.xml)
             case 20:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_Sunset;
@@ -414,8 +416,8 @@ public final class ModernColorScheme {
 
     /**
      * Behind the screens of any scheme (e.g. the one focused in the settings, see ModernDialogPageView): its gradient
-     * (Layer#CHAT), or the background of its screens in the skin (see shelfBackground): in the hybrid skin the scheme's classic
-     * one, e.g. Electric Blue's navy, not the modern background. The scheme in use looks as the screens behind the page do.
+     * (Layer#CHAT), or the background of its screens in the skin (see shelfBackground). The scheme in use looks as the screens
+     * behind the page do.
      */
     public static Drawable backgroundDrawable(Context context, int colorSchemeId) {
         Drawable layer = layerDrawable(context, gradient(context, colorSchemeId), Layer.CHAT, false);
@@ -607,7 +609,7 @@ public final class ModernColorScheme {
     /**
      * The flat schemes (MainUIData.ColorScheme ids, their order in the settings)
      */
-    private static final int[] FLAT_SCHEMES = {8, 0, 4, 2, 1, 3, 5, 6, 7, 47};
+    private static final int[] FLAT_SCHEMES = {8, 0, 4, 2, 1, 3, 5, 6, 7, 47, 48};
     /**
      * The hue where red begins, the rainbow's start (see rainbowOrder): between the pink of the 340° hue step and the red of
      * the 350° one
@@ -618,10 +620,7 @@ public final class ModernColorScheme {
     private static List<Accent> sDarkAccentGrid;
     private static List<Accent> sLightAccentGrid;
     private static int sAccentGridColumns;
-    /**
-     * Of each skin, the modern one and the hybrid one (see flatSchemeColors)
-     */
-    private static final int[][][] sFlatSchemeColors = new int[2][][];
+    private static int[][] sFlatSchemeColors;
 
     /**
      * The accents a flat custom theme can take, of its tone: the theme's colors can only come from the app's styles. Each
@@ -799,7 +798,8 @@ public final class ModernColorScheme {
 
     /**
      * The flat scheme a flat custom theme is, in its background, side menu and accent (dark), -1 for none: it looks as the
-     * scheme, exactly, its own overlay applied (see applyCustomScheme)
+     * scheme, exactly, its own overlay applied (see applyCustomScheme). Dark Grey and Dark Blue have the colors of their OLED
+     * ones, which only lack the logo: the theme is the one with it.
      */
     public static int flatScheme(Resources res, CustomTheme custom) {
         if (!custom.flat || custom.light) {
@@ -818,24 +818,21 @@ public final class ModernColorScheme {
     }
 
     private static synchronized int[][] flatSchemeColors(Resources res) {
-        // Of the skin in use: its background differs (see flatColors)
-        int skin = ModernStyle.isHybrid() ? 1 : 0;
-
-        if (sFlatSchemeColors[skin] == null) {
+        if (sFlatSchemeColors == null) {
             int[][] colors = new int[FLAT_SCHEMES.length][];
 
             for (int i = 0; i < FLAT_SCHEMES.length; i++) {
                 colors[i] = flatColors(res, getOverlayResId(FLAT_SCHEMES[i]));
             }
 
-            sFlatSchemeColors[skin] = colors;
+            sFlatSchemeColors = colors;
         }
 
-        return sFlatSchemeColors[skin];
+        return sFlatSchemeColors;
     }
 
     /**
-     * A flat scheme's colors (see flatColors), from those made once for the skin in use (its tile is made at each bind)
+     * A flat scheme's colors (see flatColors), from those made once (its tile is made at each bind)
      */
     private static int[] schemeFlatColors(Resources res, int colorSchemeId) {
         for (int i = 0; i < FLAT_SCHEMES.length; i++) {
@@ -848,14 +845,12 @@ public final class ModernColorScheme {
     }
 
     /**
-     * A flat scheme's background, side menu (brand) and accent, as its screens take them in the skin in use: the modern theme, its
-     * overlay over it. The background behind the screens: the modern skin's (modernBackground), the hybrid skin's its classic
-     * one (modernShelfBackground, e.g. Electric Blue's navy, see ThemeOverlay.Modern.Hybrid).
+     * A flat scheme's background, side menu (brand) and accent: the modern theme, its overlay over it. The background is the
+     * classic one in every skin (see modern_schemes.xml).
      */
     private static int[] flatColors(Resources res, int overlayResId) {
-        int background = ModernStyle.isHybrid() ? R.attr.modernShelfBackground : R.attr.modernBackground;
-        return new int[] {resolveColor(res, overlayResId, background), resolveColor(res, overlayResId, R.attr.modernBrand),
-                resolveColor(res, overlayResId, R.attr.modernAccent)};
+        return new int[] {resolveColor(res, overlayResId, R.attr.modernBackground),
+                resolveColor(res, overlayResId, R.attr.modernBrand), resolveColor(res, overlayResId, R.attr.modernAccent)};
     }
 
     /**
@@ -967,6 +962,14 @@ public final class ModernColorScheme {
     }
 
     /**
+     * Icon on the accent: dark on a light one (e.g. the light grey of Black (monochrome)), white otherwise, as on the color dots
+     * (ColorDotDrawable).
+     */
+    public static int onAccent(Context context) {
+        return ColorUtils.calculateLuminance(accent(context)) > 0.45 ? 0xFF0F0F0F : Color.WHITE;
+    }
+
+    /**
      * Logo of the top bar, 0 when the scheme hides it (OLED).
      */
     public static int logo(Context context) {
@@ -1012,14 +1015,13 @@ public final class ModernColorScheme {
     }
 
     /**
-     * Icon of the voice search button (see micBackground): dark or white on the accent while listening, as on the color dots
-     * (ColorDotDrawable), the colors of the top bar otherwise (color/modern_top_bar_content).
+     * Icon of the voice search button (see micBackground): dark or white on the accent while listening (see onAccent), the colors
+     * of the top bar otherwise (color/modern_top_bar_content).
      */
     public static ColorStateList micTint(Context context) {
-        int onAccent = ColorUtils.calculateLuminance(accent(context)) > 0.45 ? 0xFF0F0F0F : Color.WHITE;
         return new ColorStateList(
                 new int[][] {{android.R.attr.state_activated}, {android.R.attr.state_focused}, {}},
-                new int[] {onAccent, onFocusedPill(context), iconInactive(context)});
+                new int[] {onAccent(context), onFocusedPill(context), iconInactive(context)});
     }
 
     /**

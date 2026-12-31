@@ -1093,7 +1093,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
         List<OptionItem> styleOptions = new ArrayList<>();
 
-        boolean isClassic = mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC;
+        int skinId = mMainUIData.getSkinId();
+        boolean isClassic = skinId == MainUIData.SKIN_CLASSIC;
 
         for (ColorScheme colorScheme : colorSchemes) {
             // The classic skin has no gradients: shows them as Dark Grey, so only the one picked stays in its list
@@ -1103,6 +1104,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
             OptionItem schemeOption = UiOptionItem.from(
                     getContext().getString(colorScheme.nameResId),
+                    getContext().getString(colorScheme.getDescriptionResId(skinId)),
                     // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
                     // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                     option -> {

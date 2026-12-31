@@ -27,6 +27,21 @@
         android:paddingBottom="@dimen/modern_settings_list_top"
         android:requiresFadingEdge="vertical" />
 
+    <!-- The color scheme tiles' page (see ModernDialogPageView.isSwatchList): the colors of the focused one in a few words, its name
+         being the title. In the start column, empty there, as wide as the menus and where their text starts: nothing moves for it. -->
+    <TextView
+        android:id="@+id/modern_dialog_page_swatch_description"
+        android:layout_width="@dimen/modern_dialog_page_list_width"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/modern_settings_title_x"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:paddingStart="@dimen/modern_settings_row_padding"
+        android:paddingEnd="@dimen/modern_settings_row_padding"
+        android:textAlignment="viewStart"
+        android:textColor="?attr/modernTextSecondary"
+        android:textSize="@dimen/modern_dialog_page_preview_summary_size"
+        android:visibility="gone" />
+
     <View
         android:id="@+id/modern_dialog_page_divider"
         android:layout_width="@dimen/modern_rail_divider"
