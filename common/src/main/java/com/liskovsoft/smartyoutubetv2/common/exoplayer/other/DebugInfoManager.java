@@ -624,8 +624,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         if (activity != null) {
             WindowManager.LayoutParams params = activity.getWindow().getAttributes();
-            appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
-                    params.preferredRefreshRate));
+
+            // No mode asked for: nothing to keep
+            if (mIsFull || params.preferredDisplayModeId != 0) {
+                appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
+                        params.preferredRefreshRate));
+            }
         }
     }
 

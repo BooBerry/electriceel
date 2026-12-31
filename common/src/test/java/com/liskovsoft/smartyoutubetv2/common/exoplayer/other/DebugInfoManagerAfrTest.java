@@ -20,11 +20,13 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -74,6 +76,26 @@ public class DebugInfoManagerAfrTest {
         assertTrue(rows.toString(), rows.contains("Match content frame rate"));
         assertTrue(rows.toString(), all.containsAll(rows));
         assertFalse(column("column2").toString(), column("column2").contains("none"));
+    }
+
+    /**
+     * With no mode asked for there's nothing to keep: "Not needed", in the full overlay only
+     */
+    @Test
+    public void rateWhenPanelsClose_notWhenNotNeeded() throws Exception {
+        PlayerData.instance(mActivity).setAfrEnabled(true);
+        appendAfrInfo();
+        assertFalse(column("column1").contains("Rate when panels close"));
+
+        ReflectionHelpers.setField(mManager, "mIsFull", true);
+        appendAfrInfo();
+        assertTrue(column("column2").contains("Not needed"));
+        ReflectionHelpers.setField(mManager, "mIsFull", false);
+
+        int shown = Collections.frequency(column("column1"), "Rate when panels close");
+        mActivity.getWindow().getAttributes().preferredDisplayModeId = 1;
+        appendAfrInfo();
+        assertEquals(shown + 1, Collections.frequency(column("column1"), "Rate when panels close"));
     }
 
     /**

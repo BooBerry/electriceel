@@ -3,14 +3,18 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerGeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -178,25 +182,31 @@ public class HoldStatsSettingsTest {
         assertEquals(1L << 40, PlayerTweaksData.getNewButtons(both, 1L << 29, false));
     }
 
+    /**
+     * In a panel of the player's general settings of their own, no longer among the buttons
+     */
     @Test
-    public void aChoiceAfterOKButtonBehavior_offOKPlayPause() {
-        List<OptionCategory> rows = new ArrayList<>();
-        PlayerSettingsPresenter.instance(context()).appendButtonsRows(rows::add);
-        int behavior = -1;
-        int hold = -1;
+    public void aPanelOfItsOwn_offOKPlayPause() {
+        List<OptionCategory> buttons = new ArrayList<>();
+        PlayerSettingsPresenter.instance(context()).appendButtonsRows(buttons::add);
 
-        for (int i = 0; i < rows.size(); i++) {
-            CharSequence title = rows.get(i).title;
+        for (OptionCategory each : buttons) {
+            assertFalse(each.title != null && context().getString(R.string.hold_stats).contentEquals(each.title));
+        }
 
-            if (title != null && context().getString(R.string.player_ok_button_behavior).contentEquals(title)) {
-                behavior = i;
-            } else if (title != null && context().getString(R.string.hold_stats).contentEquals(title)) {
-                hold = i;
+        List<OptionCategory> rows = null;
+
+        for (SettingsItem item : PlayerGeneralSettingsPresenter.instance(context()).getItems(context())) {
+            if (context().getString(R.string.settings_stats_overlay).equals(item.title)) {
+                rows = SettingsPanel.collect(item.getPanel());
             }
         }
 
-        assertTrue(behavior >= 0);
-        assertEquals(behavior + 1, hold);
+        assertEquals(2, rows.size()); // and the full overlay
+        int hold = 0;
+        assertEquals("Hold for stats", rows.get(hold).title.toString());
+        assertNull(rows.get(hold).options.get(0).getDescription());
+        assertNotNull(rows.get(hold).options.get(1).getDescription());
 
         List<OptionItem> options = rows.get(hold).options;
         assertEquals(3, options.size());

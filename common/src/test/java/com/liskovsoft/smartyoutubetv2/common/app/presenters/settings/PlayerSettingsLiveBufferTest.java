@@ -53,18 +53,19 @@ public class PlayerSettingsLiveBufferTest {
 
         assertEquals(OptionCategory.TYPE_RADIO_LIST, categories.get(index).type);
         assertEquals(AppDialogUtil.createVideoBufferCategory(getContext()).title.toString(), categories.get(index - 1).title.toString());
-        assertEquals(Arrays.asList("Auto (by the stream's latency)", "30 seconds", "15 seconds", "10 seconds", "5 seconds (normal latency)",
+        assertEquals(Arrays.asList("Automatic", "30 seconds", "15 seconds", "10 seconds", "5 seconds (normal latency)",
                 "3 seconds (low latency)", "2 seconds (ultra low latency)"), titles(categories.get(index)));
 
         // Each latency mode is described
         for (OptionItem item : categories.get(index).options) {
-            assertEquals(String.valueOf(item.getTitle()).contains("latency"), item.getDescription() != null);
+            String title = String.valueOf(item.getTitle());
+            assertEquals(title.contains("latency") || title.equals("Automatic"), item.getDescription() != null);
         }
     }
 
     @Test
     public void automaticPickedByDefault() {
-        assertEquals(Arrays.asList("Auto (by the stream's latency)"), selected(liveBuffer()));
+        assertEquals(Arrays.asList("Automatic"), selected(liveBuffer()));
     }
 
     @Test

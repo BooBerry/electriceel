@@ -340,16 +340,18 @@ public class AppDialogUtil {
         //                setFormat(noVideo, playerData, onFormatSelected),
         //        isPresetSelection && Helpers.equals(noVideo, selectedFormat)));
 
-        // No preset: the device's default format (see PlayerData#getDefaultVideoFormat)
+        OptionItem auto = UiOptionItem.from(
+                context.getString(R.string.video_preset_auto),
+                optionItem -> setFormat(FormatItem.VIDEO_AUTO_QUALITY, playerData, onFormatSelected),
+                isPresetSelection && AutoQuality.isAuto(selectedFormat), FormatItem.VIDEO_AUTO_QUALITY);
+        auto.setDescription(context.getString(R.string.video_preset_auto_desc));
+        result.add(0, auto);
+
+        // Above Automatic, as in the audio formats. No preset: the device's default format (see PlayerData#getDefaultVideoFormat)
         result.add(0, UiOptionItem.from(
                 context.getString(R.string.audio_format_default),
                 optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
                 !isPresetSelection));
-
-        result.add(0, UiOptionItem.from(
-                context.getString(R.string.video_preset_auto),
-                optionItem -> setFormat(FormatItem.VIDEO_AUTO_QUALITY, playerData, onFormatSelected),
-                isPresetSelection && AutoQuality.isAuto(selectedFormat), FormatItem.VIDEO_AUTO_QUALITY));
 
         // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
         if (isHdrHidden && !isHdrShown) {
@@ -400,8 +402,10 @@ public class AppDialogUtil {
 
         options.add(UiOptionItem.from(context.getString(R.string.audio_format_default),
                 option -> playerData.setFormat(defaultFormat), isDefault));
-        options.add(UiOptionItem.from(context.getString(R.string.audio_format_auto),
-                option -> playerData.setFormat(FormatItem.AUDIO_AUTO_QUALITY), isAuto, FormatItem.AUDIO_AUTO_QUALITY));
+        OptionItem auto = UiOptionItem.from(context.getString(R.string.audio_format_auto),
+                option -> playerData.setFormat(FormatItem.AUDIO_AUTO_QUALITY), isAuto, FormatItem.AUDIO_AUTO_QUALITY);
+        auto.setDescription(context.getString(R.string.audio_format_auto_desc));
+        options.add(auto);
 
         for (FormatItem format : AppDataSourceManager.instance().getAudioFormats()) {
             boolean isSelected = !isFound && isSameAudioFormat(format, savedFormat);

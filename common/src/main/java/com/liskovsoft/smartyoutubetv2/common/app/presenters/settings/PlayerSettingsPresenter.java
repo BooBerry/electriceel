@@ -534,6 +534,34 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         appendPlayerButtonsCategory(settingsPresenter);
         appendPlayerButtonsOrderButton(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);
+        appendControlsFocusCategory(settingsPresenter);
+    }
+
+    private void appendControlsFocusCategory(SettingsRows settingsPresenter) {
+        // The classic player's open on it already
+        if (Skins.getTraits().hasModernPlayer()) {
+            List<OptionItem> focusOptions = new ArrayList<>();
+            int[] focuses = {PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
+                    PlayerTweaksData.CONTROLS_FOCUS_LAST};
+            int[] titles = {R.string.controls_focus_play_pause, R.string.controls_focus_seekbar, R.string.controls_focus_last};
+
+            for (int i = 0; i < focuses.length; i++) {
+                int focus = focuses[i];
+                focusOptions.add(UiOptionItem.from(getContext().getString(titles[i]),
+                        option -> mPlayerTweaksData.setControlsFocus(focus), mPlayerTweaksData.getControlsFocus() == focus));
+            }
+
+            settingsPresenter.appendRadioCategory(getContext().getString(R.string.seekbar_focus), focusOptions);
+        }
+    }
+
+    public void showStats() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_stats_overlay),
+                this::appendStatsRows, mOnFinish);
+    }
+
+    public void appendStatsRows(SettingsRows rows) {
+        appendHoldStatsCategory(rows);
     }
 
     /**
@@ -587,22 +615,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerData.setNumberKeySeekEnabled(option.isSelected()),
                 mPlayerData.isNumberKeySeekEnabled()));
         PlaybackRulesDialogs.appendResumeBackRows(getContext(), settingsPresenter);
-
-        // The classic player's open on it already
-        if (Skins.getTraits().hasModernPlayer()) {
-            List<OptionItem> focusOptions = new ArrayList<>();
-            int[] focuses = {PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
-                    PlayerTweaksData.CONTROLS_FOCUS_LAST};
-            int[] titles = {R.string.controls_focus_play_pause, R.string.controls_focus_seekbar, R.string.controls_focus_last};
-
-            for (int i = 0; i < focuses.length; i++) {
-                int focus = focuses[i];
-                focusOptions.add(UiOptionItem.from(getContext().getString(titles[i]),
-                        option -> mPlayerTweaksData.setControlsFocus(focus), mPlayerTweaksData.getControlsFocus() == focus));
-            }
-
-            settingsPresenter.appendRadioCategory(getContext().getString(R.string.seekbar_focus), focusOptions);
-        }
     }
 
     private void appendAudioOptionsCategory(SettingsRows settingsPresenter) {
@@ -665,8 +677,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerData.getOKButtonBehavior() == PlayerData.OK_TOGGLE_SPEED));
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_ok_button_behavior), options);
-
-        appendHoldStatsCategory(settingsPresenter);
     }
 
     /**
@@ -680,6 +690,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         for (int i = 0; i < keys.length; i++) {
             int key = keys[i];
             options.add(UiOptionItem.from(getContext().getString(titles[i]),
+                    key != PlayerTweaksData.HOLD_STATS_OFF ? getContext().getString(R.string.hold_stats_key_desc) : null,
                     option -> mPlayerTweaksData.setHoldStatsKey(key),
                     mPlayerTweaksData.getHoldStatsKey() == key));
         }

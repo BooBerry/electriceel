@@ -106,8 +106,10 @@ public class AutoMaxSizeTest {
 
         AppDialogUtil.requireAutoPreset(presets, codecs, category);
 
-        OptionItem auto = presets.options.get(presets.options.get(0).isNote() ? 1 : 0);
-        assertEquals("Auto", auto.getTitle().toString());
+        OptionItem auto = presets.options.get(presets.options.get(0).isNote() ? 2 : 1); // under Default, as in the audio formats
+        assertEquals("Automatic", auto.getTitle().toString());
+        assertEquals("Default", presets.options.get(presets.options.indexOf(auto) - 1).getTitle().toString());
+        assertTrue(auto.getDescription().toString().startsWith("The best quality"));
         for (OptionItem option : category.options) {
             assertSame(auto, option.getRequired()[0]);
         }

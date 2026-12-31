@@ -42,16 +42,17 @@
     <!-- The lowest quality the app lowers a video to by itself, for a slow connection or frame drops -->
     <string name="min_video_resolution">Minimum resolution</string>
     <!-- The video preset that plays the best quality the device and display play, as YouTube's Auto -->
-    <string name="video_preset_auto">Auto</string>
-    <!-- Of the Auto video preset: the codecs it prefers when the size and frame rate are the same -->
-    <string name="auto_codec_order">Auto: codec preference</string>
-    <!-- Of the Auto video preset: the codecs it prefers for HDR videos -->
-    <string name="auto_hdr_codec_order">Auto: codec preference for HDR</string>
-    <!-- Auto: codec preference for HDR, the default: the one of Auto: codec preference -->
+    <string name="video_preset_auto">Automatic</string>
+    <string name="video_preset_auto_desc">The best quality your device and display can play. Lowers it if a video keeps buffering, and raises it again when your connection allows</string>
+    <!-- Of the Automatic video preset: the codecs it prefers when the size and frame rate are the same -->
+    <string name="auto_codec_order">Automatic: codec preference</string>
+    <!-- Of the Automatic video preset: the codecs it prefers for HDR videos -->
+    <string name="auto_hdr_codec_order">Automatic: codec preference for HDR</string>
+    <!-- Automatic: codec preference for HDR, the default: the one of Auto: codec preference -->
     <string name="auto_hdr_codec_order_same">Same as other videos</string>
-    <!-- Of the Auto video preset: the largest resolution it plays, the display's by default -->
-    <string name="auto_max_size">Auto: max resolution</string>
-    <!-- Auto: max resolution as the display's modes allow -->
+    <!-- Of the Automatic video preset: the largest resolution it plays, the display's by default -->
+    <string name="auto_max_size">Automatic: max resolution</string>
+    <!-- Automatic: max resolution as the display's modes allow -->
     <string name="auto_max_size_display">Display</string>
     <!-- The quality was lowered after repeated buffering, e.g. "Buffering: lowered to 1440p for this video" -->
     <string name="msg_lowered_for_buffering">Buffering: lowered to %s</string>
@@ -928,7 +929,7 @@
     <string name="keep_audio_alive">Keep audio alive</string>
     <string name="keep_audio_alive_desc">Plays silence while the app is open so a soundbar or receiver doesn\'t go idle. Can fix hitches when a video resumes after a pause.</string>
     <string name="ambilight_ratio_fix_desc">Fixes absent bias lighting. Fixes incorrect aspect ratio or video scale. Fixes blank screenshots. Affects performance!</string>
-    <string name="ambilight_ratio_fix">Ambilight/Aspect ratio/Video scale/Screenshots fix</string>
+    <string name="ambilight_ratio_fix">Ambilight and aspect ratio fix</string>
     <string name="force_legacy_codecs_desc">Significantly improves performance on low-end devices. Maximum resolution is 360p.</string>
     <string name="force_legacy_codecs">Force legacy codecs (360p)</string>
     <string name="live_stream_fix_desc">Warn, this tweak disables the rewinding of streams. Significantly improves live stream performance on low-end devices. Maximum resolution is 1080p.</string>
@@ -971,7 +972,9 @@
     <!-- Where the player's controls put the focus when they open -->
     <string name="seekbar_focus">Controls open on</string>
     <string name="stats_for_nerds">Stats for nerds</string>
-    <string name="hold_stats">Hold for stats (2 seconds, controls hidden)</string>
+    <string name="settings_stats_overlay">Stats overlay</string>
+    <string name="hold_stats">Hold for stats</string>
+    <string name="hold_stats_key_desc">Hold it for 2 seconds while the player\'s controls are hidden</string>
     <string name="full_stats">Full stats overlay</string>
     <string name="full_stats_desc">Each value on its own row, also those without a value, as before the overlay was made shorter</string>
     <string name="hold_stats_off">Off</string>
@@ -1122,7 +1125,8 @@
     <string name="speech_recognizer">Speech recognizer</string>
     <string name="speech_engine">Voice search engine</string>
     <string name="speech_recognizer_system">System (preferred)</string>
-    <string name="speech_recognizer_external_1">External 1 (seriously bugged, in order to work you need to disable access to the microphone)</string>
+    <string name="speech_recognizer_external_1">External 1</string>
+    <string name="speech_recognizer_external_1_desc">Has serious bugs. Only works with microphone access turned off</string>
     <string name="speech_recognizer_external_2">External 2 (seriously bugged)</string>
     <string name="real_channel_icon">Show icon on the channel button</string>
     <string name="subtitle_yellow_semi_transparent">Yellow on semitransparent background</string>
@@ -1231,7 +1235,7 @@
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="live_stream_buffer">Live stream buffer</string>
     <!-- E.g. "2 seconds (ultra low latency)" -->
-    <string name="live_stream_buffer_auto">Auto (by the stream\'s latency)</string>
+    <string name="live_stream_buffer_auto">Automatic</string>
     <string name="live_stream_buffer_auto_desc">15 seconds behind on a normal stream, about 6 on a low latency one and 3 on an ultra low latency one. Farther behind if the stream keeps buffering</string>
     <string name="live_stream_buffer_normal">%s (normal latency)</string>
     <string name="live_stream_buffer_normal_desc">About as near as a normal stream plays, 5 to 6 seconds behind. Low latency streams play 5 seconds behind too</string>
@@ -1261,7 +1265,8 @@
     <string name="audio_stable_volume_desc">Loud and quiet parts closer together. Plays instead of a normal track with a higher bitrate.</string>
     <string name="audio_surround">Surround sound</string>
     <string name="audio_surround_desc">5.1 when the video has it. The TV or receiver has to support it.</string>
-    <string name="audio_format_auto">Automatic (highest quality)</string>
+    <string name="audio_format_auto">Automatic</string>
+    <string name="audio_format_auto_desc">The best audio each video has, using your codec preference</string>
     <string name="audio_codec_order">Automatic: audio codec preference</string>
     <string name="sleep_timer_once">One-time sleep timer</string>
     <string name="sleep_timer_end_of_video">End of the video</string>

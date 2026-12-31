@@ -48,7 +48,7 @@ public class AutoCodecOrderCategoryTest {
 
         OptionItem auto = null;
         for (OptionItem preset : presets.options) {
-            if ("Auto".contentEquals(preset.getTitle())) {
+            if ("Automatic".contentEquals(preset.getTitle())) {
                 auto = preset;
             }
         }

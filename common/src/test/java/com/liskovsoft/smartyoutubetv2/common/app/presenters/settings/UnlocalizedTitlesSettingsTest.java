@@ -21,7 +21,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -92,7 +92,7 @@ public class UnlocalizedTitlesSettingsTest {
 
         reset();
         getDeArrow().setReplaceTitlesEnabled(true);
-        find(miscRows(), R.string.card_unlocalized_titles).onSelect(true);
+        find(cardStyleRows(), R.string.card_unlocalized_titles).onSelect(true);
 
         assertTrue("Crowdsourced titles left on", getDeArrow().isReplaceTitlesEnabled());
     }
@@ -109,18 +109,17 @@ public class UnlocalizedTitlesSettingsTest {
 
         assertNull(find(rows, R.string.card_unlocalized_titles).getDisabledBy());
         assertNull(find(rows, R.string.crowdsoursed_titles).getDisabledBy());
-        assertTrue(find(miscRows(), R.string.card_unlocalized_titles).isEnabled());
         assertTrue(find(cardStyleRows(), R.string.card_unlocalized_titles).isEnabled());
     }
 
     @Test
-    public void miscAndCardOptions_greyOutTheUnlocalizedTitlesWhileDeArrowsAreOn_withTheNoteLast() {
+    public void cardOptions_greyOutTheUnlocalizedTitlesWhileDeArrowsAreOn_withTheNoteLast() {
         getDeArrow().setReplaceTitlesEnabled(true);
         String note = getContext().getString(R.string.setting_needs_other_off, getContext().getString(R.string.crowdsoursed_titles),
                 getContext().getString(R.string.settings_main_ui) + " > " + getContext().getString(R.string.dearrow_provider),
                 getContext().getString(R.string.card_unlocalized_titles));
 
-        for (List<OptionItem> rows : Arrays.asList(miscRows(), cardStyleRows())) {
+        for (List<OptionItem> rows : Collections.singletonList(cardStyleRows())) {
             assertFalse("Greyed out", find(rows, R.string.card_unlocalized_titles).isEnabled());
 
             OptionItem last = rows.get(rows.size() - 1);
@@ -132,9 +131,19 @@ public class UnlocalizedTitlesSettingsTest {
 
     @Test
     public void deArrowsOff_theUnlocalizedTitlesArentGreyedOut_noNote() {
-        for (List<OptionItem> rows : Arrays.asList(miscRows(), cardStyleRows())) {
+        for (List<OptionItem> rows : Collections.singletonList(cardStyleRows())) {
             assertTrue(find(rows, R.string.card_unlocalized_titles).isEnabled());
             assertFalse(rows.get(rows.size() - 1).isNote());
+        }
+    }
+
+    /**
+     * It was in both
+     */
+    @Test
+    public void notInTheMiscOptionsToo() {
+        for (OptionItem item : miscRows()) {
+            assertFalse(TextUtils.equals(getContext().getString(R.string.card_unlocalized_titles), item.getTitle()));
         }
     }
 

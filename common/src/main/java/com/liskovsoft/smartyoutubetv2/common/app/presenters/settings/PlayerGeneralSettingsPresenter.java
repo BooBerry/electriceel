@@ -82,6 +82,9 @@ public class PlayerGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_time_options),
                 () -> PlayerSettingsPresenter.instance(context).showTime(), R.drawable.settings_time)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendTimeRows(rows)));
+        items.add(new SettingsItem(context.getString(R.string.settings_stats_overlay),
+                () -> PlayerSettingsPresenter.instance(context).showStats(), R.drawable.settings_stats_overlay)
+                .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendStatsRows(rows)));
         items.add(new SettingsItem(context.getString(R.string.player_tweaks),
                 () -> PlayerSettingsPresenter.instance(context).showDeveloper(), R.drawable.settings_developer)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendDeveloperRows(rows)));

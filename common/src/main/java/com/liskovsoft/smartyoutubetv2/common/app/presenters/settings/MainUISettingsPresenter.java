@@ -1422,11 +1422,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private void appendMiscCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        OptionItem unlocalizedTitles = UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
-                option -> mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected()),
-                mMainUIData.isUnlocalizedTitlesEnabled());
-        options.add(unlocalizedTitles);
-
+        // FIX (fork): Unlocalized video titles is in the card options only, not here too
         options.add(UiOptionItem.from(getContext().getString(R.string.fullscreen_mode),
                 option -> {
                     mGeneralData.setFullscreenModeEnabled(option.isSelected());
@@ -1447,8 +1443,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS));
-
-        lockUnlocalizedTitles(unlocalizedTitles, options);
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }

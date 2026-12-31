@@ -113,6 +113,7 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
                 {R.string.speech_recognizer_external_1, SearchData.SPEECH_RECOGNIZER_INTENT},
                 {R.string.speech_recognizer_external_2, SearchData.SPEECH_RECOGNIZER_GOTEV}}) {
             options.add(UiOptionItem.from(getContext().getString(pair[0]),
+                    pair[1] == SearchData.SPEECH_RECOGNIZER_INTENT ? getContext().getString(R.string.speech_recognizer_external_1_desc) : null,
                     optionItem -> mSearchData.setSpeechRecognizerType(pair[1]),
                     mSearchData.getSpeechRecognizerType() == pair[1]));
         }

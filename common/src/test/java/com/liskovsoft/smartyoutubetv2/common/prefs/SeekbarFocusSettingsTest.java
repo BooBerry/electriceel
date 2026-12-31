@@ -129,7 +129,7 @@ public class SeekbarFocusSettingsTest {
     public void seekOptions_aChoiceWithTheModernPlayer() {
         skin(true);
 
-        OptionCategory category = category(seekRows());
+        OptionCategory category = category(buttonRows());
 
         assertNotNull(category);
         assertEquals(OptionCategory.TYPE_RADIO_LIST, category.type);
@@ -148,7 +148,7 @@ public class SeekbarFocusSettingsTest {
     public void seekOptions_noChoiceWithTheClassicPlayer() {
         skin(false);
 
-        assertNull(category(seekRows()));
+        assertNull(category(buttonRows()));
     }
 
     @Test
@@ -156,7 +156,7 @@ public class SeekbarFocusSettingsTest {
         skin(true);
         tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
 
-        assertTrue(category(seekRows()).options.get(2).isSelected());
+        assertTrue(category(buttonRows()).options.get(2).isSelected());
     }
 
     /**
@@ -195,9 +195,9 @@ public class SeekbarFocusSettingsTest {
                         : method.getReturnType() == boolean.class ? false : null));
     }
 
-    private static List<OptionCategory> seekRows() {
+    private static List<OptionCategory> buttonRows() {
         List<OptionCategory> rows = new ArrayList<>();
-        PlayerSettingsPresenter.instance(context()).appendSeeksRows(rows::add);
+        PlayerSettingsPresenter.instance(context()).appendButtonsRows(rows::add);
         return rows;
     }
 
