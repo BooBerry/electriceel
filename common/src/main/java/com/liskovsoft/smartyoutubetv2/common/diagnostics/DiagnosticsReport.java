@@ -85,7 +85,8 @@ import java.util.regex.Pattern;
 
 /**
  * What Settings → Debugging → Submit data sends (schema 1, see openapi.yaml of ElectricEelDataRestAPI): the app's settings, the
- * device and the recorded player failures. No account names, and of the proxy only whether it's on.
+ * device and the recorded player failures. No account names, and of the proxy only whether it's on. The device has an ID made of Android's
+ * (see DeviceId).
  */
 public final class DiagnosticsReport {
     public static final int SCHEMA = 1;
@@ -237,7 +238,7 @@ public final class DiagnosticsReport {
             app.put("accounts", accountsJson);
             result.put("app", app);
 
-            result.put("system", buildSystem());
+            result.put("system", buildSystem(context));
             result.put("device", DeviceCapabilities.build(context));
 
             boolean includeVideoIds = debuggingData.isVideoIdsIncluded();
@@ -1071,7 +1072,7 @@ public final class DiagnosticsReport {
         }
     }
 
-    private static JSONObject buildSystem() throws JSONException {
+    private static JSONObject buildSystem(Context context) throws JSONException {
         JSONObject system = new JSONObject();
 
         system.put("androidVersion", VERSION.RELEASE);
@@ -1088,6 +1089,7 @@ public final class DiagnosticsReport {
         system.put("buildDisplay", nullable(scrubBuilder(Build.DISPLAY)));
         system.put("buildIncremental", nullable(scrubBuilder(VERSION.INCREMENTAL)));
         system.put("securityPatch", nullable(VERSION.SECURITY_PATCH));
+        system.put("deviceId", nullable(DeviceId.get(context)));
 
         return system;
     }

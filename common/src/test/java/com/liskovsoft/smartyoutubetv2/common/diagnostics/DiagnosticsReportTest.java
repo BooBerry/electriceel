@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.provider.Settings;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -184,6 +185,7 @@ public class DiagnosticsReportTest {
         tweaks.setIpv6TestEnabled(false);
         GeneralData.instance(getContext()).setProxyEnabled(true);
         NetworkData.instance(getContext()).setConscryptEnabled(true);
+        Settings.Secure.putString(getContext().getContentResolver(), Settings.Secure.ANDROID_ID, "9f3c5a7e1b2d4860");
 
         JSONObject report = build(null, 0, Collections.emptyList());
 
@@ -225,6 +227,8 @@ public class DiagnosticsReportTest {
         for (String field : Arrays.asList("androidVersion", "make", "brand", "model", "modelNumber", "product", "hardware", "sku")) {
             assertTrue(field, system.has(field));
         }
+        // Never Android's own (see DeviceIdTest)
+        assertEquals("92fb4eca-1cb7-57f3-a351-8180d5261f7d", system.getString("deviceId"));
 
         assertEquals(0, report.getJSONArray("playerFailures").length());
 
