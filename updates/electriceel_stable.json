@@ -1,24 +1,38 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.1/ElectricEel_stable_33.07.1_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/33.07.1/ElectricEel_stable_33.07.1_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.2/ElectricEel_stable_33.07.2_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/33.07.2/ElectricEel_stable_33.07.2_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.1/ElectricEel_stable_33.07.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/33.07.1/ElectricEel_stable_33.07.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.2/ElectricEel_stable_33.07.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/33.07.2/ElectricEel_stable_33.07.2_armeabi-v7a.apk"
     ],
     "downloadUrlList_x86": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.1/ElectricEel_stable_33.07.1_x86.apk",
-      "https://updates.electric-eel.org/releases/download/33.07.1/ElectricEel_stable_33.07.1_x86.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.2/ElectricEel_stable_33.07.2_x86.apk",
+      "https://updates.electric-eel.org/releases/download/33.07.2/ElectricEel_stable_33.07.2_x86.apk"
     ],
     "downloadUrlList_x86_64": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.1/ElectricEel_stable_33.07.1_x86_64.apk",
-      "https://updates.electric-eel.org/releases/download/33.07.1/ElectricEel_stable_33.07.1_x86_64.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.2/ElectricEel_stable_33.07.2_x86_64.apk",
+      "https://updates.electric-eel.org/releases/download/33.07.2/ElectricEel_stable_33.07.2_x86_64.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.1/ElectricEel_stable_33.07.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/33.07.1/ElectricEel_stable_33.07.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/33.07.2/ElectricEel_stable_33.07.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/33.07.2/ElectricEel_stable_33.07.2_armeabi-v7a.apk"
+    ]
+  },
+  "33.07.2": {
+    "versionCode": 2497,
+    "changelog": [
+      "Implemented Red color for Black theme in Classic version #285",
+      "Fixed Home feed reloads every time after exiting a video #286",
+      "Implemented Mirror the side buttons of the Modern player in right-to-left languages #288",
+      "Fixed Settings arrow points the wrong way in right-to-left languages (Modern skin) #289",
+      "Fixed Playlist resorts everytime #290",
+      "Implemented Channel page's dark fade is on the wrong side in right-to-left languages (Modern skin) #293",
+      "Fixed Left and Right both move between the two buttons of the playlist page in right-to-left languages (Classic skin) #294",
+      "Fixed Left gets stuck on the search page without results in right-to-left languages (Classic skin) #295",
+      "Added a Keep audio alive setting that plays silence while no video has sound"
     ]
   },
   "33.07.1": {
