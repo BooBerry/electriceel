@@ -183,6 +183,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsNumberKeySeekEnabled;
     private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
+    private final UnreadGuard mUnreadGuard;
     private final SettingsRecord mAfrKeepMode; // on, the lowest rate
     private final SettingsRecord mAfrSkipRates; // the lists of the frame rates, of the refresh rates
     private boolean mIsSameAccount; // read again (see restoreKeepingAutoEdits)
@@ -228,6 +229,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private PlayerData(Context context) {
         mPrefs = AppPrefs.instance(context);
+        mUnreadGuard = new UnreadGuard(mPrefs, VIDEO_PLAYER_DATA, this::getState, this::readUnreadState)
+                .withLists(54).withNewestFirst(47, 60).withKeys("&vi;", 57); // see restoreState, SpeedItem
         mAfrKeepMode = new SettingsRecord(mPrefs, AFR_KEEP_MODE_DATA, false, 0);
         mAfrSkipRates = new SettingsRecord(mPrefs, AFR_SKIP_RATES_DATA, Helpers.mergeList(new ArrayList<>()),
                 Helpers.mergeList(new ArrayList<>()));
@@ -264,7 +267,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * the device decodes was read at the app's start (see DeviceHelpers#prefetchCodecCapabilities).
      */
     private void replaceUnplayablePreset() {
-        if (PlayerTweaksData.instance(mPrefs.getContext()).isAllFormatsUnlocked()) {
+        // Not read: the default's, which would be taken for the user's change (see UnreadGuard)
+        if (mUnreadGuard.isUnread() || PlayerTweaksData.instance(mPrefs.getContext()).isAllFormatsUnlocked()) {
             return;
         }
 
@@ -1439,9 +1443,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private void restoreState() {
-        String data = mPrefs.getProfileData(VIDEO_PLAYER_DATA);
+        String data = mUnreadGuard.read(mIsSameAccount);
 
         String[] split = Helpers.splitData(data);
+        // reset on profile change
+        mSpeeds.clear();
 
         int yellowOnSemiBgSubIdx = 4;
         mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
@@ -1544,6 +1550,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         if (mSubtitleStyleIndex >= mSubtitleStyles.size()) {
             mSubtitleStyleIndex = yellowOnSemiBgSubIdx;
         }
+
+        mUnreadGuard.onRestored();
+    }
+
+    private void readUnreadState() {
+        restoreKeepingAutoEdits(() -> restoreStateAgain("couldn't be read before"));
+        replaceUnplayablePreset();
+        onDataChange();
     }
 
     public void persistNow() {
@@ -1559,6 +1573,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         readAutoAgain();
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
+
+        if (mUnreadGuard.readBeforeSave()) {
+            mPrefs.setProfileData(VIDEO_PLAYER_DATA, getState());
+        }
+    }
+
+    private String getState() {
         String data = Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
@@ -1577,14 +1598,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             data = Helpers.mergeData(data, mOldAutoCodecOrder);
         }
 
-        mPrefs.setProfileData(VIDEO_PLAYER_DATA, data);
+        return data;
     }
 
     @Override
     public void onProfileChanged() {
-        // reset on profile change
-        mSpeeds.clear();
-
         restoreStateAgain("account changed");
         clearKeptModeIfOff();
         // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
@@ -1621,6 +1639,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void persistPendingData() {
         mPersistStateInt.flush();
         // FIX (fork): no save waits for the ones changed while they couldn't be read
+        mUnreadGuard.readBeforeSave();
         readAutoAgain();
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();

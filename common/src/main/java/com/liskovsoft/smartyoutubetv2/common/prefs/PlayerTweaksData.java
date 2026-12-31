@@ -238,6 +238,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     private long mEditedButtons;
     private final Set<Integer> mEditedOrders = new HashSet<>();
+    private final UnreadGuard mUnreadGuard;
     // Each with its own file (see SettingsRecord)
     private final SettingsRecord mKeepAudioAlive;
     private final SettingsRecord mDecoderFallback;
@@ -310,6 +311,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private PlayerTweaksData(Context context) {
         mPrefs = AppPrefs.instance(context);
+        mUnreadGuard = new UnreadGuard(mPrefs, VIDEO_PLAYER_TWEAKS_DATA, this::getTweaks,
+                () -> restoreKeepingEdits(this::onProfileChanged)).withBits(13); // the buttons
         mKeepAudioAlive = new SettingsRecord(mPrefs, KEEP_AUDIO_ALIVE_DATA, false);
         mDecoderFallback = new SettingsRecord(mPrefs, DECODER_FALLBACK_DATA, false);
         mShortsPosition = new SettingsRecord(mPrefs, SHORTS_POSITION_DATA, false);
@@ -1334,7 +1337,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     private void restoreData() {
-        String data = mPrefs.getProfileData(VIDEO_PLAYER_TWEAKS_DATA);
+        String data = mUnreadGuard.read(mIsSameAccount);
 
         String[] split = Helpers.splitData(data);
 
@@ -1419,7 +1422,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         restoreMovableButtons();
 
         updateDefaultValues();
-        addNewDefaultButtons();
+        mUnreadGuard.onRestored();
+
+        // Not marked as added to the ones not read yet
+        if (!mUnreadGuard.isUnread()) {
+            addNewDefaultButtons();
+        }
     }
 
     public void persistNow() {
@@ -1432,7 +1440,27 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private void persistDataInt() {
         retryButtonsMove();
-        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
+
+        if (mUnreadGuard.readBeforeSave()) {
+            mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, getTweaks());
+        }
+
+        // FIX (fork): not the defaults over the ones that couldn't be read, nor the old ones, they'd be taken for moved
+        if (!mIsButtonsMovePutOff) {
+            persistMovableButtons();
+        }
+
+        for (SettingsRecord record : mRecords) {
+            if (record != mShortsPosition || isShortsPositionSavable()) {
+                record.save();
+            }
+        }
+
+        mPlayerEngine.saveEdits();
+    }
+
+    private String getTweaks() {
+        return Helpers.mergeData(
                 mIsAmlogicFixEnabled, mIsAmazonFrameDropFixEnabled, mIsSnapToVsyncDisabled,
                 mIsProfileLevelCheckSkipped, mIsSWDecoderForced, mIsTextureViewEnabled,
                 null, mIsSetOutputSurfaceWorkaroundEnabled, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
@@ -1450,19 +1478,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
                 mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode, null,
                 null, mIsQuickSkipChaptersEnabled
-                ));
-        // FIX (fork): not the defaults over the ones that couldn't be read, nor the old ones, they'd be taken for moved
-        if (!mIsButtonsMovePutOff) {
-            persistMovableButtons();
-        }
-
-        for (SettingsRecord record : mRecords) {
-            if (record != mShortsPosition || isShortsPositionSavable()) {
-                record.save();
-            }
-        }
-
-        mPlayerEngine.saveEdits();
+                );
     }
 
     /**
@@ -1684,6 +1700,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     @Override
     public void persistPendingData() {
         mPersistDataInt.flush();
+        mUnreadGuard.readBeforeSave();
         // FIX (fork): the save of the buttons changed while they couldn't be read has run already
         retryButtonsMove();
         saveRecordEdits();

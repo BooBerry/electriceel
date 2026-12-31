@@ -241,12 +241,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private boolean mIsUnlocalizedTitlesEnabled;
     private long mUiTweaks;
     private boolean mIsShortsDateEnabled;
+    private final UnreadGuard mUnreadGuard;
     private final SettingsRecord mCardBadges; // YouTube's, HDR
     private int mSkinId;
 
     private MainUIData(Context context) {
         mContext = context;
         mPrefs = AppPrefs.instance(context);
+        mUnreadGuard = new UnreadGuard(mPrefs, MAIN_UI_DATA, this::getState, () -> restoreAgain(true))
+                .withBits(12, 13, 23, 25); // the menus' items, the top buttons, the tweaks
         mCardBadges = new SettingsRecord(mPrefs, CARD_BADGES_DATA, true, false);
         mPrefs.addListener(this);
         initColorSchemes();
@@ -810,7 +813,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * @param isSameAccount see SettingsRecord#read
      */
     private void restoreState(boolean isSameAccount) {
-        String data = mPrefs.getProfileData(MAIN_UI_DATA);
+        String data = mUnreadGuard.read(isSameAccount);
 
         String[] split = Helpers.splitData(data);
 
@@ -886,6 +889,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         updateDefaultValues();
 
         restoreMenus(split);
+        mUnreadGuard.onRestored();
 
         if (isNewUser) {
             mPersistStateInt.post();
@@ -1057,13 +1061,21 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void persistStateInt() {
+        if (mUnreadGuard.readBeforeSave()) {
+            mPrefs.setProfileData(MAIN_UI_DATA, getState());
+        }
+
+        mCardBadges.save();
+    }
+
+    private String getState() {
         List<Long> menuItems = new ArrayList<>();
 
         for (long items : mMenuItemsByMenu) {
             menuItems.add(items);
         }
 
-        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(null,
+        return Helpers.mergeData(null,
                 mVideoGridScale, mUIScale, mColorSchemeId, mIsCardMultilineTitleEnabled,
                 mChannelCategorySorting, mPlaylistsStyle, mCardTitleLinesNum, mIsCardTextAutoScrollEnabled,
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
@@ -1080,8 +1092,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null,
-                mPlaylistOrderSource));
-        mCardBadges.save();
+                mPlaylistOrderSource);
     }
 
     public static class ColorScheme {
@@ -1158,6 +1169,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     @Override
     public void persistPendingData() {
         mPersistStateInt.flush();
+        mUnreadGuard.readBeforeSave();
         mCardBadges.saveEdits();
     }
 

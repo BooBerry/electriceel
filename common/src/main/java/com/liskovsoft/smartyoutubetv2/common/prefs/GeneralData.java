@@ -113,12 +113,15 @@ public class GeneralData implements ProfileChangeListener {
     private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
+    private final UnreadGuard mUnreadGuard;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
 
     private GeneralData(Context context) {
         mPrefs = AppPrefs.instance(context);
+        mUnreadGuard = new UnreadGuard(mPrefs, GENERAL_DATA, this::getState, () -> restoreAgain(true))
+                .withLists(6, 30).withMaps(29, 63); // see restoreState
         mPrefs.addListener(this);
-        restoreState();
+        restoreState(false);
     }
 
     public static GeneralData instance(Context context) {
@@ -675,8 +678,8 @@ public class GeneralData implements ProfileChangeListener {
      * Fixed ConcurrentModificationException after onProfileChanged()<br/>
      * Happened inside cleanupPinnedItems()
      */
-    private synchronized void restoreState() {
-        String data = mPrefs.getProfileData(GENERAL_DATA);
+    private synchronized void restoreState(boolean isSameAccount) {
+        String data = mUnreadGuard.read(isSameAccount);
 
         String[] split = Helpers.splitData(data);
 
@@ -757,6 +760,7 @@ public class GeneralData implements ProfileChangeListener {
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
         mChangelogVersion = Helpers.parseStr(split, 73);
+        mUnreadGuard.onRestored();
     }
 
     public void persistNow() {
@@ -768,8 +772,14 @@ public class GeneralData implements ProfileChangeListener {
     }
 
     private void persistStateInt() {
+        if (mUnreadGuard.readBeforeSave()) {
+            mPrefs.setProfileData(GENERAL_DATA, getState());
+        }
+    }
+
+    private String getState() {
         // Zero index is skipped. Selected sections were there.
-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
+        return Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
                 mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
                 mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
@@ -782,24 +792,34 @@ public class GeneralData implements ProfileChangeListener {
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
                 mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
                 null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled, mChangelogVersion));
+                mIsRemapSToSpeedToggleEnabled, mChangelogVersion);
     }
 
     @Override
     public void onProfileChanged() {
+        restoreAgain(false);
+    }
+
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreAgain(true);
+    }
+
+    private void restoreAgain(boolean isSameAccount) {
         mPersistStateInt.cancel();
-        restoreState();
+        restoreState(isSameAccount);
     }
 
     @Override
     public void persistPendingData() {
         mPersistStateInt.flush();
+        mUnreadGuard.readBeforeSave();
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(GENERAL_DATA)) {
-            onProfileChanged();
+            restoreAgain(true);
         }
     }
 
