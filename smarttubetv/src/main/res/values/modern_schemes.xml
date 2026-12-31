@@ -2,11 +2,11 @@
 <!--
     Color schemes of the modern skin, one for each scheme of User interface > Color scheme (MainUIData),
     looked up by the scheme's id (ModernColorScheme.getOverlayResId).
-    Same colors as the classic schemes (styles.xml): background, brand (expanded rail, like the classic headers),
-    accent (watch progress, seek bar, live badge, voice search) and logo. Focus stays white in every scheme.
-    Dark Grey is the default look, defined in Theme.Modern, Theme.Modern.Player and Theme.Modern.Preferences.
-    Dark parts use one color: grey in the regular schemes, black in the OLED ones. Only a colored brand
-    (Teal, Red, Electric Blue) gives the expanded rail its own color.
+    Same colors as the classic schemes (styles.xml): background (their shelfBackground), brand (their brandColor, the
+    expanded rail being like the classic headers), accent (watch progress, seek bar, live badge, voice search) and logo.
+    Focus stays white in every scheme. The scrims of the player and of the channel's artwork end in the background.
+    Theme.Modern, Theme.Modern.Player and Theme.Modern.Preferences have a dark grey background and Dark Grey's accent and
+    logo, which the schemes start from.
     The hybrid skin (ThemeOverlay.Modern.Hybrid) has behind the cards (browse, channel, search) the shelfBackground of the
     scheme's classic browse theme (modernShelfBackground, MainUIData.ColorScheme.browseThemeResId), e.g. the blue of
     Electric Blue, and the text area of its cards the colors of the classic info field (cardDefaultBackground,
@@ -74,6 +74,11 @@
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBrand">@color/scheme_grey_background_dark</item>
+        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls_oled</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions_oled</item>
+        <item name="modernChannelScrim">@drawable/modern_channel_scrim_oled</item>
     </style>
 
     <!-- Red -->
@@ -90,6 +95,7 @@
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBrand">@color/scheme_grey_background_dark</item>
     </style>
 
     <!-- Teal (OLED) -->
@@ -106,6 +112,7 @@
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="modernShelfBackground">@color/scheme_red_shelf_background_dark</item>
+        <item name="modernBrand">@color/grey</item>
         <item name="modernAccent">@color/light_grey</item>
         <!-- The light grey vanishes on the white pill of a focused row -->
         <item name="modernAccentOnPill">@color/modern_on_light</item>
@@ -117,6 +124,11 @@
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBrand">@color/scheme_grey_background_dark</item>
+        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls_oled</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions_oled</item>
+        <item name="modernChannelScrim">@drawable/modern_channel_scrim_oled</item>
         <item name="modernAccent">@color/scheme_blue_background</item>
         <item name="modernLogo">@mipmap/app_logo</item>
     </style>
@@ -126,6 +138,10 @@
         <item name="cardDefaultBackground">@color/scheme_electric_blue_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_electric_blue_shelf_background_dark</item>
+        <item name="modernBackground">@color/scheme_electric_blue_shelf_background_dark</item>
+        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls_electric_blue</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions_electric_blue</item>
+        <item name="modernChannelScrim">@drawable/modern_channel_scrim_electric_blue</item>
         <item name="modernBrand">@color/scheme_electric_blue_background_dark</item>
         <item name="modernAccent">@color/scheme_electric_blue</item>
         <item name="modernLogo">@mipmap/app_logo</item>
@@ -136,14 +152,25 @@
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernBrand">@color/scheme_grey_background_dark</item>
         <item name="modernAccent">@color/scheme_blue_background</item>
     </style>
 
-    <!-- Black: with Dark Grey (monochrome)'s accent, red would make it Dark Grey (OLED) here -->
-    <style name="ThemeOverlay.Modern.Scheme.Oled.Black">
+    <!-- Black: the black of the OLED ones with Red's brand and accent, and with a logo -->
+    <style name="ThemeOverlay.Modern.Scheme.Black" parent="ThemeOverlay.Modern.Scheme.Oled">
         <item name="cardDefaultBackground">@color/scheme_black</item>
-        <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_black</item>
+        <item name="modernBrand">@color/dark_red</item>
+        <item name="modernAccent">@color/semi_red</item>
+        <item name="modernLogo">@mipmap/app_logo_semi_red</item>
+    </style>
+
+    <!-- Black (monochrome): Black with a black brand and Dark Grey (monochrome)'s accent, logo and focused cards -->
+    <style name="ThemeOverlay.Modern.Scheme.Black.Monochrome">
+        <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+        <item name="modernBrand">@color/modern_bg_oled</item>
+        <item name="modernLogo">@mipmap/app_logo_semi_grey</item>
         <item name="modernAccent">@color/light_grey</item>
         <!-- The light grey vanishes on the white pill of a focused row -->
         <item name="modernAccentOnPill">@color/modern_on_light</item>
@@ -163,12 +190,15 @@
     </style>
 
     <!-- A flat custom theme's look but its accent, back to Custom's (ThemeOverlay.Modern.Scheme.Gradient.Custom) after the scheme
-         overlay its accent is taken from, which sets its other colors too (its logo, its focused card, its shelf, its brand): the
-         accent picked brings only itself (ModernColorScheme.applyCustomOverlays) -->
+         overlay its accent is taken from, which sets its other colors too (its logo, its focused card, its shelf, its brand, its
+         scrims): the accent picked brings only itself (ModernColorScheme.applyCustomOverlays) -->
     <style name="ThemeOverlay.Modern.Scheme.Custom.Flat.Restore" parent="">
         <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
         <item name="modernLogo">@mipmap/app_logo</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
+        <item name="modernChannelScrim">@drawable/modern_channel_scrim</item>
     </style>
 </resources>

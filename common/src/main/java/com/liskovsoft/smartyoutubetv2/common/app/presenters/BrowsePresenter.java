@@ -78,6 +78,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -144,6 +145,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
      */
     private boolean mIsViewPaused;
     private final Runnable mRefreshSection = this::refresh;
+    /**
+     * A section that failed waits for the network's return (see #handleLoadError)
+     */
+    private final NetworkReturn.Listener mNetworkReturnListener = this::onNetworkReturned;
     /**
      * Waits for the device's clock to be set after a section failed on its date (see #waitForClock), null when none waits
      */
@@ -1350,6 +1355,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     /**
+     * The section shown failed (see handleLoadError): loaded again now. Not when its retry has shown it meanwhile.
+     */
+    public void refreshIfEmpty() {
+        if (getView() != null && getView().isEmpty()) {
+            refresh();
+        }
+    }
+
+    /**
      * The channel of a card of the row of a channel added to Home, which the card doesn't name (see HomeRowsData)
      */
     @Nullable
@@ -2361,6 +2375,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // The section's cards go with them
         mLateLookups.clear();
         Utils.removeCallbacks(mRefreshSection);
+        NetworkReturn.removeListener(mNetworkReturnListener);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();
     }
@@ -2767,8 +2782,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // A source that gave nothing (see RxHelper#NULL_RESULT): empty, or its request failed, which says why and the server's host
         // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
         boolean isNullResult = ErrorMessages.isNullResult(error);
+        // The DNS has no address for YouTube: signing in needs one too, so it's told signed out as well (see CategoryEmptyError)
+        boolean isDnsFailure = CategoryEmptyError.isDnsFailure(getContext(), error);
         // Signed out, that shows the sign-in message below, not the error
-        boolean isSignInShown = isNullResult && !getSignInService().isSigned();
+        boolean isSignInShown = isNullResult && !isDnsFailure && !getSignInService().isSigned();
 
         // In the submission too (see BrowseErrors): one sent before any video played said nothing of what failed. Not a section that's
         // just empty, nor one that showed the sign-in message: its told would be an error the user never saw (835A3C7V #1-#3).
@@ -2779,7 +2796,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (getView().isEmpty() || error != null) {
             ErrorFragmentData errorFragmentData;
 
-            if (error != null && !isNullResult) {
+            if (error != null && (!isNullResult || isDnsFailure)) {
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
             } else if (getSignInService().isSigned()) {
                 errorFragmentData = new CategoryEmptyError(getContext(), isNullResult && !ErrorMessages.isEmptyResult(error) ? error : null);
@@ -2798,8 +2815,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 waitForClock();
             }
 
+            // As soon as the network is back too (see NetworkReturn). H5AW12PV #1, E4BHS0RP #8, #9: Home asked for before the Ethernet or
+            // the VPN of a TV just woken up was, and shown 30 s later.
+            if (error != null && !ErrorMessages.isEmptyResult(error) && getContext() != null) {
+                NetworkReturn.addListener(getContext(), mNetworkReturnListener);
+            }
+
             Utils.postDelayed(mRefreshSection, 30_000);
         }
+    }
+
+    /**
+     * Once a failed load: it's let go as the section loads again (see #disposeActions)
+     */
+    private void onNetworkReturned() {
+        refresh(false);
     }
 
     /**

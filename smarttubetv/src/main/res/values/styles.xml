@@ -156,6 +156,7 @@
         <item name="shelfBackground">@color/scheme_grey_shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="appLogo">@mipmap/app_logo_semi_red</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
     </style>
     <style name="ProgressBarHorizontal.Dark" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_red</item>
@@ -188,6 +189,7 @@
         <item name="shelfBackground">@color/scheme_red_shelf_background_dark</item>
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>
         <item name="appLogo">@mipmap/app_logo_semi_red</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
     </style>
     <style name="App.Theme.Red.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_red_background_dark</item>
@@ -232,6 +234,7 @@
         <item name="brandAccentColor">@color/grey</item>
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Grey</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
     </style>
     <style name="App.Theme.DarkGrey2.OLED.Player" parent="App.Theme.DarkGrey.OLED.Player">
         <item name="playbackProgressPrimaryColor">@color/semi_grey</item>
@@ -241,6 +244,9 @@
         <item name="brandColor">@color/grey</item>
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Grey</item>
+    </style>
+    <style name="App.Theme.DarkGrey2.Preferences" parent="App.Theme.DarkGrey.Preferences">
+        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
     </style>
     <style name="ProgressBarHorizontal.Grey" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_grey</item>
@@ -283,39 +289,55 @@
     </style>
     <!--  End Color scheme: Dark Blue (OLED)  -->
 
-    <!--  Color scheme: Black. Every surface is black (sidebar, cards, side panels, sign-in too), what's colored in the other
-          schemes is light grey. The player's buttons that are on stay red, as in Dark Grey (OLED): their icons are white when
-          off, a light grey one wouldn't look on.  -->
-    <style name="App.Theme.Black.Browse" parent="App.Theme.DarkGrey.OLED.Browse">
+    <!--  Color scheme: Black. Dark Grey with black surfaces (cards, side panels, sign-in too), and the red of Red for the sidebar and
+          the title of the side panels. Not an OLED one: it has the logo, and white focused cards.  -->
+    <style name="App.Theme.Black.Browse" parent="App.Theme.DarkGrey.Browse">
         <item name="android:windowBackground">@color/scheme_black</item>
         <item name="android:colorBackground">@color/scheme_black</item>
         <item name="shelfBackground">@color/scheme_black</item>
-        <item name="brandColor">@color/scheme_black</item>
-        <!-- The search button, as the other buttons of the title (orb_color): its icon is white -->
-        <item name="brandAccentColor">@color/grey</item>
+        <item name="brandColor">@color/scheme_red_background_dark</item>
         <item name="cardDefaultBackground">@color/scheme_black</item>
-        <item name="cardProgressStyle">@style/ProgressBarHorizontal.LightGrey</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
         <!-- The side with the buttons of Sign in and Add device -->
         <item name="guidedActionsBackground">@color/scheme_black</item>
     </style>
-    <style name="App.Theme.Black.Player" parent="App.Theme.DarkGrey.OLED.Player">
-        <item name="playbackProgressPrimaryColor">@color/light_grey</item>
-        <item name="playbackProgressSecondaryColor">@color/scheme_black_progress_secondary</item>
+    <style name="App.Theme.Black.Player" parent="App.Theme.DarkGrey.Player">
         <item name="shelfBackground">@color/scheme_black</item>
         <item name="cardDefaultBackground">@color/scheme_black</item>
-        <item name="cardProgressStyle">@style/ProgressBarHorizontal.LightGrey</item>
-        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
     </style>
     <style name="App.Theme.Black.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="modernPrefPanelBackground">@color/scheme_black</item>
+        <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_red_background_dark</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/semi_red</item>
+    </style>
+    <!--  End Color scheme: Black  -->
+
+    <!--  Color scheme: Black (monochrome). Black with a black sidebar and title of the side panels, what else is red in it light grey,
+          and the logo and the focused cards of Dark Grey (monochrome). But the player's buttons that are on: their icons are white
+          when off, a light grey one wouldn't look on.  -->
+    <style name="App.Theme.Black.Monochrome.Browse" parent="App.Theme.Black.Browse">
+        <item name="brandColor">@color/scheme_black</item>
+        <!-- The search button, as the other buttons of the title (orb_color): its icon is white -->
+        <item name="brandAccentColor">@color/grey</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.LightGrey</item>
+        <item name="appLogo">@mipmap/app_logo_semi_grey</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
+    </style>
+    <style name="App.Theme.Black.Monochrome.Player" parent="App.Theme.Black.Player">
+        <item name="playbackProgressPrimaryColor">@color/light_grey</item>
+        <item name="playbackProgressSecondaryColor">@color/scheme_black_progress_secondary</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.LightGrey</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
+    </style>
+    <style name="App.Theme.Black.Monochrome.Preferences" parent="App.Theme.Black.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/scheme_black</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/light_grey</item>
     </style>
     <style name="ProgressBarHorizontal.LightGrey" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_light_grey</item>
     </style>
-    <!--  End Color scheme: Black  -->
+    <!--  End Color scheme: Black (monochrome)  -->
 
     <!--  Color scheme: Electric Blue  -->
     <style name="App.Theme.ElectricBlue.Player" parent="App.Theme.Leanback.Player">

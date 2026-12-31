@@ -19,6 +19,7 @@ import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
@@ -66,21 +67,35 @@ import java.util.concurrent.TimeUnit;
  * that wasn't sent again at all.<br/>
  * A request that times out and wasn't sent again says why in the start's record, and an init request's host gets a spare connection
  * for the track's first media request (see #openSpare).<br/>
- * While the newest try's own connect is late too, another is made beside the ones going, up to MAX_TRIES (see #awaitAnswer): on a line
- * that drops about half the TLS handshakes, a try sent again met a dropped one as often, and waited out the handshake's 4 s limit with
- * the first (07GRPCHC #1: three rounds of two 4 s TLS timeouts, the start reloaded at 10 s; -M8xVAKq_iY 10.2 s; M90SRQ58 #1, #3, #4).<br/>
- * A media request in the middle of a video made with little buffered (see DataSpec#FLAG_LOW_BUFFER) is sent again for one reason only: its
- * own connect is late, and nothing of it was sent yet. 7BXY6FG3 #9: handshakes dropped one after the other with 10 s buffered at 2x, 4 s
- * each, and the picture stood still for 11.6 s; 3VXG8AVE #2: a start's second audio request, 4.0 + 4.1 s.<br/>
+ * While the newest try's own connect is late too, or it has no answer after NEXT_TRY_MS, another is made beside the ones going, up to
+ * MAX_TRIES (see #awaitAnswer): on a line that drops about half the TLS handshakes, a try sent again met a dropped one as often, and
+ * waited out the handshake's 4 s limit with the first (07GRPCHC #1: three rounds of two 4 s TLS timeouts, the start reloaded at 10 s;
+ * -M8xVAKq_iY 10.2 s; M90SRQ58 #1, #3, #4).<br/>
+ * A media request in the middle of a video made with little buffered (see DataSpec#FLAG_LOW_BUFFER) is sent again for two reasons only:
+ * its own connect is late, and nothing of it was sent yet, or the player has run out and waits for it. 7BXY6FG3 #9: handshakes dropped one
+ * after the other with 10 s buffered at 2x, 4 s each, and the picture stood still for 11.6 s; 3VXG8AVE #2: a start's second audio request,
+ * 4.0 + 4.1 s; HY7WB9M2 #3, #5, #9: stalls of 5.5-14.9 s on one hung request each.<br/>
+ * The subtitle track's one request is sent again too, on another connection each time, up to MAX_SUBTITLE_TRIES: the start waits for the
+ * subtitles that are on. ZACZPH99 mMMcExKh6-o and three starts of RR8299Q4: 7.8-8.5 s, all of it one subtitle request that timed out,
+ * and its next one answered at once.<br/>
  * When the first try is the one that answers, or one made on its host, the stream goes back there (see SabrNextHost#returnToHost), unless
  * the one sent again has its headers already.
  */
 final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver {
     private static final String TAG = SabrInitRetryDataSource.class.getSimpleName();
     /**
-     * The init requests of the starts that answered took 50-500 ms, 1-1.4 s on slow networks (4S77V21F, XA3TBZEF)
+     * The init requests of the starts that answered took 50-500 ms, 1-1.4 s on slow networks (4S77V21F, XA3TBZEF), whose first tries are
+     * waited for longer once they're known (see AdaptiveReadTimeout#getInitRetryMs). 2.5 s before: HG9ASG7C #83, #84, NMVGZXDW's six
+     * starts and PGNZNC6R's waited it out on a server that never answered, and the next one did in 0.1-0.3 s.
      */
-    static final long FIRST_TRY_MS = 2_500;
+    static final long FIRST_TRY_MS = 1_200;
+    /**
+     * A try sent again that's unanswered for this long isn't the last one either: another is made beside them (see #awaitAnswer), this
+     * long after each. HY7WB9M2: a network where one request in three was answered. Two tries, then nothing till both timed out 8 s in,
+     * got an answer in 56 % of the cases; five in the same time would in 87 %. Of 96 with no answer in 2 s, 4 got one later.
+     */
+    @VisibleForTesting
+    static final long NEXT_TRY_MS = 1_500;
     /**
      * A body that comes this long after its headers is held by its server (see #tellIfHeld): a cached one comes with them
      */
@@ -89,6 +104,15 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * While a first try waits, how often it's looked at for a reason to send it again sooner (see #getEarlyResend)
      */
     private static final long EARLY_CHECK_MS = 100;
+    /**
+     * The same while its spare connection waits for it to take its own (see SpareConnection#isAfterOwn), which takes OkHttp a few ms
+     */
+    private static final long SPARE_CHECK_MS = 5;
+    /**
+     * The spare connection waits for it no longer than this, all of it on an engine that doesn't tell of its connections (as Cronet's
+     * does, see CronetHostWarmUp#openSpare)
+     */
+    private static final long SPARE_WAIT_MS = 50;
     /**
      * A first try whose connection is still connecting past its lookup this long, and several times the device's usual connect, is sent
      * again then (see Connections#getLateConnectMs)
@@ -112,14 +136,23 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * A request's tries at most, the first one with them (see #awaitAnswer)
      */
     @VisibleForTesting
-    static final int MAX_TRIES = 4;
+    static final int MAX_TRIES = 5;
     /**
-     * Its tries are silent together this long after the second was made (see InitResends#isSilent): 4 s into the request with the usual
-     * wait for the first. K06D7ST9: nine loads were answered 9.3-9.8 s in by two unrelated hosts at the same millisecond, and new
+     * A subtitle request's: its server answers 429 to a client that asks too often
+     */
+    @VisibleForTesting
+    static final int MAX_SUBTITLE_TRIES = 3;
+    /**
+     * Its tries are silent together this long after the second was made, and SILENT_REQUEST_MS after the first (see
+     * InitResends#isSilent). K06D7ST9: nine loads were answered 9.3-9.8 s in by two unrelated hosts at the same millisecond, and new
      * formats played in 1-2 s each time.
      */
     @VisibleForTesting
     static final long SILENT_MS = 1_500;
+    /**
+     * As a start with no answer is looked at from (see BufferingDetector#SILENT_START_MS): a third try is under way by then
+     */
+    private static final long SILENT_REQUEST_MS = 4_000;
     /**
      * The other track's init answered no earlier than this before the first try was made: of the same start (an init asked for alone,
      * e.g. at a format switch, has no other one with it)
@@ -191,6 +224,14 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * @param requestUri of the init request it's made beside: its host is the one to connect to
          */
         void open(Uri requestUri);
+
+        /**
+         * To be opened once the init request took its own connection, or began to make one (see Connections#isOwnConnectionBegun): asked
+         * for first, it takes the idle one the pool has, and the init request makes a new one
+         */
+        default boolean isAfterOwn() {
+            return false;
+        }
     }
 
     private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs, @Nullable SpareConnection spare) {
@@ -236,8 +277,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     @Override
     public long open(DataSpec dataSpec) throws IOException {
         boolean isInit = isInitRequest(dataSpec);
-        // In the middle of a video: only a connect that's late is a reason to send it again, however long it's waited for
-        boolean isConnectOnly = !isInit && !isAfterSeekRequest(dataSpec);
+        // In the middle of a video: only a connect that's late, or a player that ran out, is a reason to send it again, however long
+        // it's waited for
+        boolean isSubtitle = isSubtitleRequest(dataSpec);
+        boolean isConnectOnly = !isInit && !isSubtitle && !isAfterSeekRequest(dataSpec);
 
         if (isConnectOnly && !isLowBufferRequest(dataSpec)) {
             mOpened = mPrimary;
@@ -252,9 +295,14 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             }
         }
 
+        boolean isSpareWaiting = isInit && mSpare != null && mSpare.isAfterOwn();
+
         if (isInit) {
             tellRedirectFollowed(dataSpec);
-            openSpare(dataSpec);
+
+            if (!isSpareWaiting) {
+                openSpare(dataSpec);
+            }
         }
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
@@ -264,7 +312,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
         // AdaptiveReadTimeout#getInitRetryMs)
-        long firstTryMs = isConnectOnly ? Long.MAX_VALUE : AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
+        long retryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
+        long firstTryMs = isConnectOnly ? Long.MAX_VALUE : retryMs;
         // Sent again sooner for a reason of its own (see #getEarlyResend). The other track's answer isn't one on a path whose answers
         // take longer than the shortest wait, whose first tries are waited for longer (the China paths, WE0VWJ64). A connect of its own
         // that's late is, whatever the wait: it isn't a slow answer. AE7JK8ER 3A6OspZ12hA: a wait fitted to 6.5 s turned every early
@@ -272,7 +321,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOtherTrackAllowed = firstTryMs <= mFirstTryMs;
         Boolean isVideo = isInit && isOtherTrackAllowed ? isVideoLoad(Loader.getCurrentLoadable()) : null;
         String early = null;
-        boolean isHeld = false;
+        // Only a media server's held body says something of its host
+        boolean isHeld = isSubtitle;
         // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
         long waitStartNs = System.nanoTime();
 
@@ -284,7 +334,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     break;
                 }
 
-                done = finished.poll(Math.min(leftMs, EARLY_CHECK_MS), TimeUnit.MILLISECONDS);
+                done = finished.poll(Math.min(leftMs, isSpareWaiting ? SPARE_CHECK_MS : EARLY_CHECK_MS), TimeUnit.MILLISECONDS);
+
+                if (isSpareWaiting && (done != null || TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) >= SPARE_WAIT_MS
+                        || Connections.isOwnConnectionBegun(Loader.getCurrentLoadable(), first.startMs))) {
+                    isSpareWaiting = false;
+                    openSpare(dataSpec);
+                }
 
                 if (done != null) {
                     break;
@@ -292,6 +348,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
                 isHeld = tellIfHeld(first, isHeld);
                 early = getEarlyResend(first, isVideo, isConnectOnly);
+
+                // The player ran out (or it waits for this very segment at a start): waited for as a start's is
+                if (early == null && isConnectOnly && !first.isOpened() && FormatAttempts.isBuffering()
+                        && TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) >= retryMs) {
+                    isConnectOnly = false;
+                    early = "the player waits for it";
+                }
 
                 if (early != null) {
                     break;
@@ -301,6 +364,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
             first.cancel();
             throw onCancelled();
+        }
+
+        if (isSpareWaiting) {
+            openSpare(dataSpec);
         }
 
         // Its answer, or its failure (e.g. a 403), in time: as the source's own open. Its source is closed by the caller either way.
@@ -327,11 +394,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         // No headers, or an init's body held: on the stream's next host, else on another connection to the same one (see the class's)
         boolean isOpened = first.isOpened();
-        String nextUrl = getNextHostUrl(dataSpec);
+        // The subtitles' server isn't one of the stream's
+        String nextUrl = !isSubtitle ? getNextHostUrl(dataSpec) : null;
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
         long waitedMs = early != null ? TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) : firstTryMs;
         Log.d(TAG, "%s not answered in %s ms (%s): sent again %s%s",
-                isInit ? "Init request" : isConnectOnly ? "Media request" : "Media request after a seek", waitedMs,
+                isInit ? "Init request" : isSubtitle ? "Subtitle request" : isConnectOnly ? "Media request" : "Media request after a seek",
+                waitedMs,
                 isOpened ? first.peekedBytes > 0 ? "its body trickles" : "headers came, no body" : "no headers",
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection",
                 early != null ? ", " + early : "");
@@ -350,7 +419,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         Attempt answered;
 
         try {
-            answered = awaitAnswer(tries, dataSpec, secondSpec, finished, resend);
+            // On a path whose answers take longer than NEXT_TRY_MS, each try is waited for as long as the first
+            answered = awaitAnswer(tries, dataSpec, secondSpec, finished, resend, isConnectOnly, Math.max(NEXT_TRY_MS, retryMs));
         } catch (InterruptedException e) {
             // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): no answer says anything, and their opens,
             // still waiting, are ended (see Attempt#cancel)
@@ -383,7 +453,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     answeredMs);
 
             // One sent again for its own late connect, or its held body, says nothing of how long the other requests take
-            if (!isConnectOnly && !isOpened) {
+            if (!isConnectOnly && !isSubtitle && !isOpened) {
                 AdaptiveReadTimeout.onInitRetryTooSoon(answeredMs);
             }
 
@@ -425,41 +495,54 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     /**
      * Of a request sent again: the first of its tries that answers. One that fails meanwhile says nothing more: it's closed, and the
      * others are waited for; when none but the first try is left going, the failure is the load's (the first one isn't waited for, as
-     * before). While the newest try's own connect is late too (see Connections#getLateConnectMs), another try is made beside them, up
-     * to MAX_TRIES, on the first try's host and the second's in turn, each on a new connection: on a line that drops about half the TLS
-     * handshakes and answers the rest in ~110 ms (07GRPCHC: 15 of 31 handshakes timed out at 4 s), a dropped one costs ~0.4 s, not 4.
-     * On the load's thread.
+     * before). While the newest try's own connect is late too (see Connections#getLateConnectMs), or it has no byte of an answer after
+     * nextTryMs, another try is made beside them, up to MAX_TRIES (a subtitle request's MAX_SUBTITLE_TRIES), each on a new connection:
+     * where the other track's loads come from when that's a host none was sent to (see SabrNextHost#followAnsweringTrack), else on the
+     * first try's host and the second's in turn. On a line that drops about half the TLS handshakes and answers the rest in ~110 ms
+     * (07GRPCHC: 15 of 31 handshakes timed out at 4 s), a dropped one costs ~0.4 s, not 4. On the load's thread.
      *
      * @param tries the first try and the second, which the ones made are added to
+     * @param isConnectOnly a media request in the middle of a video: one unanswered is made again only once the player waits for it
+     * @param nextTryMs how long the newest try goes unanswered before another is made
      */
     private Attempt awaitAnswer(List<Attempt> tries, DataSpec firstSpec, DataSpec secondSpec, BlockingQueue<Attempt> finished,
-                                InitResends.Resend resend) throws InterruptedException {
+                                InitResends.Resend resend, boolean isConnectOnly, long nextTryMs) throws InterruptedException {
         Loader.Loadable loadable = Loader.getCurrentLoadable();
         Attempt first = tries.get(0);
         Attempt newest = tries.get(tries.size() - 1);
         int goingAfterFirst = tries.size() - 1;
         long secondMs = newest.startMs;
-        boolean isSilentTold = false;
+        boolean isSubtitle = isSubtitleRequest(firstSpec);
+        int maxTries = isSubtitle ? MAX_SUBTITLE_TRIES : MAX_TRIES;
+        // The subtitles' server silent isn't the session's media servers silent
+        boolean isSilentTold = isSubtitle;
 
         while (true) {
-            Attempt ended = tries.size() < MAX_TRIES || !isSilentTold ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS)
+            Attempt ended = tries.size() < maxTries || !isSilentTold ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS)
                     : finished.take();
 
             if (ended == null) {
                 // Every host asked is silent, not still connecting (see InitResends#isSilent). The tries go on: whichever comes first.
-                if (!isSilentTold && SystemClock.elapsedRealtime() - secondMs >= SILENT_MS && isSilent(tries)
+                if (!isSilentTold && SystemClock.elapsedRealtime() - secondMs >= SILENT_MS
+                        && SystemClock.elapsedRealtime() - first.startMs >= SILENT_REQUEST_MS && isSilent(tries)
                         && Connections.isOwnConnectionMade(loadable, first.startMs)) {
                     isSilentTold = true;
                     resend.onSilent();
                 }
 
-                if (tries.size() >= MAX_TRIES) {
+                if (tries.size() >= maxTries) {
                     continue;
                 }
 
-                if (!newest.isOpened() && Connections.getLateConnectMs(loadable, MIN_LATE_CONNECT_MS, newest.startMs) >= 0) {
-                    DataSpec spec = tries.size() % 2 == 0 ? firstSpec : secondSpec;
-                    Log.d(TAG, "The newest try's connect is late too: another on %s", spec.uri.getHost());
+                boolean isUnanswered = newest.peekedBytes <= 0 && SystemClock.elapsedRealtime() - newest.startMs >= nextTryMs
+                        && (!isConnectOnly || FormatAttempts.isBuffering());
+
+                if (isUnanswered || !newest.isOpened()
+                        && Connections.getLateConnectMs(loadable, MIN_LATE_CONNECT_MS, newest.startMs) >= 0) {
+                    DataSpec answering = !isSubtitle ? getAnsweringSpec(tries, firstSpec) : null;
+                    DataSpec spec = answering != null ? answering : tries.size() % 2 == 0 ? firstSpec : secondSpec;
+                    Log.d(TAG, "The newest try %s too: another on %s", isUnanswered ? "is unanswered" : "is late connecting",
+                            spec.uri.getHost());
                     newest = Attempt.start(newSource(), spec, first.isInit, finished);
                     tries.add(newest);
                     goingAfterFirst++;
@@ -479,6 +562,37 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             ended.abandon();
         }
+    }
+
+    /**
+     * The request on the host the other track's loads come from, which the stream moved to (see SabrNextHost#followAnsweringTrack): null
+     * for none, or one of the tries was sent there already
+     */
+    @Nullable
+    private DataSpec getAnsweringSpec(List<Attempt> tries, DataSpec firstSpec) {
+        SabrNextHost nextHost = mNextHost;
+        String url = null;
+
+        try {
+            url = nextHost != null ? nextHost.followAnsweringTrack() : null;
+        } catch (RuntimeException e) {
+            // On the hosts it has, as before
+            Log.e(TAG, "No answering host: %s", e.getMessage());
+        }
+
+        if (url == null) {
+            return null;
+        }
+
+        DataSpec result = firstSpec.withUri(Uri.parse(url));
+
+        for (Attempt attempt : tries) {
+            if (isSameHost(attempt.dataSpec, result)) {
+                return null;
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -674,7 +788,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * its end is dropped (OkHttp reads on for 100 ms at most), so the first media request made a new one: 84-340 ms a track on
      * 4PPT8PRE's VPN (starts 16:54:46, 16:55:59, 23:32:55, 23:46:47), 83-86 ms on PQY6RA3A's, each start. Once a host: this source is
      * one track's of one playback. Not while new connections are slow: the init answer is read whole then, and its connection kept
-     * (see AdaptiveReadTimeout#isConnectSlow).
+     * (see AdaptiveReadTimeout#isConnectSlow).<br/>
+     * After the init request has its own connection, where the engine tells (see SpareConnection#isAfterOwn): 3Y7RK039's two starts of
+     * 20:46:23 and 20:47:34 had idle connections to the server in the pool, which the spare ones took for their requests for nothing,
+     * and the inits looked the name up again, 0.65-0.71 s three times and one with no end.
      */
     private void openSpare(DataSpec dataSpec) {
         String host = dataSpec.uri.getHost();
@@ -802,6 +919,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     private static boolean isAfterSeekRequest(DataSpec dataSpec) {
         return dataSpec.isFlagSet(DataSpec.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+    }
+
+    /**
+     * The subtitle track's: a GET flagged as such (see DefaultSabrChunkSource#newMediaChunk)
+     */
+    private static boolean isSubtitleRequest(DataSpec dataSpec) {
+        return dataSpec.isFlagSet(DataSpec.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
     }
 
     /**

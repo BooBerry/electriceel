@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OLED color schemes: modern_player_scrim_suggestions.xml with a black background -->
+<!-- The color schemes with a black background: modern_player_scrim_suggestions.xml ending in it -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">

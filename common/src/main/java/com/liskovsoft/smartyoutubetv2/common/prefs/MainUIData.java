@@ -49,6 +49,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * The Playlists section as YouTube gives it, the latest edited first
      */
     public static final int PLAYLISTS_SORTING_LAST_EDITED = 1;
+    /**
+     * A playlist's videos in the order YouTube saved for it: the one picked with Sort playlist is sent once, and a change made in another
+     * app stays (see PlaylistOrderKeeper)
+     */
+    public static final int PLAYLIST_ORDER_YOUTUBE = 0;
+    /**
+     * A playlist's videos in the order last picked for it with Sort playlist, sent to YouTube again also after YouTube lost it or
+     * another app changed it (see PlaylistOrderKeeper)
+     */
+    public static final int PLAYLIST_ORDER_LOCAL = 1;
     public static final int PLAYLISTS_STYLE_GRID = 0;
     public static final int PLAYLISTS_STYLE_ROWS = 1;
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
@@ -203,6 +213,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
     private int mPlaylistsSorting;
+    private int mPlaylistOrderSource;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
@@ -386,6 +397,18 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setPlaylistsSorting(int type) {
         mPlaylistsSorting = type;
+        persistState();
+    }
+
+    /**
+     * @return whose order a playlist's videos are in: {@link #PLAYLIST_ORDER_YOUTUBE} or {@link #PLAYLIST_ORDER_LOCAL}
+     */
+    public int getPlaylistOrderSource() {
+        return mPlaylistOrderSource;
+    }
+
+    public void setPlaylistOrderSource(int source) {
+        mPlaylistOrderSource = source;
         persistState();
     }
 
@@ -640,6 +663,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 8,
                 R.string.color_scheme_electric_blue,
+                R.string.color_scheme_electric_blue_desc,
                 "App.Theme.ElectricBlue.Player",
                 "App.Theme.ElectricBlue.Browse",
                 "App.Theme.ElectricBlue.Preferences",
@@ -647,6 +671,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 2,
                 R.string.color_scheme_red,
+                R.string.color_scheme_red_desc,
                 "App.Theme.Red.Player",
                 "App.Theme.Red.Browse",
                 "App.Theme.Red.Preferences",
@@ -654,6 +679,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 1,
                 R.string.color_scheme_dark_grey,
+                R.string.color_scheme_dark_grey_desc,
                 "App.Theme.DarkGrey.Player",
                 "App.Theme.DarkGrey.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -661,6 +687,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 0,
                 R.string.color_scheme_teal,
+                R.string.color_scheme_teal_desc,
                 null,
                 null,
                 null,
@@ -668,6 +695,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 6,
                 R.string.color_scheme_dark_blue,
+                R.string.color_scheme_dark_blue_desc,
                 "App.Theme.Leanback.Blue.Player",
                 "App.Theme.Leanback.Blue.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
@@ -675,13 +703,31 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 5,
                 R.string.color_scheme_dark_grey_monochrome,
+                R.string.color_scheme_dark_grey_monochrome_desc,
                 "App.Theme.DarkGrey2.OLED.Player",
                 "App.Theme.DarkGrey2.OLED.Browse",
-                "App.Theme.DarkGrey.Preferences",
+                "App.Theme.DarkGrey2.Preferences",
+                mContext));
+        mColorSchemes.add(new ColorScheme(
+                48,
+                R.string.color_scheme_black,
+                R.string.color_scheme_black_desc,
+                "App.Theme.Black.Player",
+                "App.Theme.Black.Browse",
+                "App.Theme.Black.Preferences",
+                mContext));
+        mColorSchemes.add(new ColorScheme(
+                47,
+                R.string.color_scheme_black_monochrome,
+                R.string.color_scheme_black_monochrome_desc,
+                "App.Theme.Black.Monochrome.Player",
+                "App.Theme.Black.Monochrome.Browse",
+                "App.Theme.Black.Monochrome.Preferences",
                 mContext));
         mColorSchemes.add(new ColorScheme(
                 3,
                 R.string.color_scheme_dark_grey_oled,
+                R.string.color_scheme_dark_grey_oled_desc,
                 "App.Theme.DarkGrey.OLED.Player",
                 "App.Theme.DarkGrey.OLED.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -689,6 +735,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 4,
                 R.string.color_scheme_teal_oled,
+                R.string.color_scheme_teal_oled_desc,
                 "App.Theme.Leanback.OLED.Player",
                 "App.Theme.Leanback.OLED.Browse",
                 null,
@@ -696,16 +743,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 7,
                 R.string.color_scheme_dark_blue_oled,
+                R.string.color_scheme_dark_blue_oled_desc,
                 "App.Theme.Leanback.Blue.OLED.Player",
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
-                mContext));
-        mColorSchemes.add(new ColorScheme(
-                47,
-                R.string.color_scheme_black,
-                "App.Theme.Black.Player",
-                "App.Theme.Black.Browse",
-                "App.Theme.Black.Preferences",
                 mContext));
 
         // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
@@ -713,6 +754,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             mColorSchemes.add(new ColorScheme(
                     theme.id,
                     theme.nameResId,
+                    theme.descriptionResId,
                     "App.Theme.DarkGrey.Player",
                     "App.Theme.DarkGrey.Browse",
                     "App.Theme.DarkGrey.Preferences",
@@ -723,6 +765,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mColorSchemes.add(new ColorScheme(
                 CustomTheme.CUSTOM_SCHEME_ID,
                 R.string.color_scheme_custom,
+                R.string.color_scheme_custom_desc,
                 "App.Theme.DarkGrey.Player",
                 "App.Theme.DarkGrey.Browse",
                 "App.Theme.DarkGrey.Preferences",
@@ -774,6 +817,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
         mHasCustomTheme = decodedCustomTheme != null;
         mCustomTheme = decodedCustomTheme != null ? decodedCustomTheme : CustomTheme.defaultTheme();
+        // YouTube's, also in settings saved before there was a choice: a change made in another app stays (#290)
+        mPlaylistOrderSource = Helpers.parseInt(split, 37, PLAYLIST_ORDER_YOUTUBE);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -994,24 +1039,28 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mSkinId,
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
-                mHasCustomTheme ? mCustomTheme.encode() : null));
+                mHasCustomTheme ? mCustomTheme.encode() : null,
+                mPlaylistOrderSource));
     }
 
     public static class ColorScheme {
         public final int id;
         public final int nameResId;
+        private final int mDescriptionResId;
         public final int playerThemeResId;
         public final int browseThemeResId;
         public final int settingsThemeResId;
 
         public ColorScheme(int id,
                            int nameResId,
+                           int descriptionResId,
                            String playerTheme,
                            String browseTheme,
                            String settingsTheme,
                            Context context) {
             this.id = id;
             this.nameResId = nameResId;
+            mDescriptionResId = descriptionResId;
             this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
             this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
             this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
@@ -1022,6 +1071,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
          */
         public boolean isGradient() {
             return id == CustomTheme.CUSTOM_SCHEME_ID || GradientThemes.find(id) != null;
+        }
+
+        /**
+         * Its colors in a skin, in a few words: the same in each, but a gradient's, which is Dark Grey in the classic one
+         */
+        public int getDescriptionResId(int skinId) {
+            return skinId == SKIN_CLASSIC && isGradient() ? R.string.color_scheme_dark_grey_desc : mDescriptionResId;
         }
     }
 

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OLED color schemes: modern_channel_scrim.xml with a black background -->
+<!-- The color schemes with a black background: modern_channel_scrim.xml ending in it -->
 <!-- Dark start side and bottom over the channel artwork -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:angle="0"
+                android:angle="@dimen/modern_channel_scrim_angle"
                 android:centerX="0.45"
                 android:startColor="@color/modern_bg_oled"
                 android:centerColor="@color/modern_player_scrim_center_oled"

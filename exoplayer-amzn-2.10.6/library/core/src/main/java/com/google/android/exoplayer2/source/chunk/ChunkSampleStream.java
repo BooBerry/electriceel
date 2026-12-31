@@ -436,6 +436,8 @@ public class ChunkSampleStream<T extends ChunkSource> implements SampleStream, S
     if (isPendingReset()) {
       return C.RESULT_NOTHING_READ;
     }
+    // MOD: the audio before the position isn't decoded
+    primarySampleQueue.skipAudioTo(decodeOnlyUntilPositionUs);
     maybeNotifyPrimaryTrackFormatChanged();
     return primarySampleQueue.read(
         formatHolder, buffer, formatRequired, loadingFinished, decodeOnlyUntilPositionUs);
@@ -641,6 +643,21 @@ public class ChunkSampleStream<T extends ChunkSource> implements SampleStream, S
     } else {
       return loadingFinished ? C.TIME_END_OF_SOURCE : getLastMediaChunk().getMediaEndTimeUs();
     }
+  }
+
+  /**
+   * MOD: KQJRZY6Y #8: a video chunk's samples ended 74 s before the time its request had it for, so only the audio was loaded, 35 s of
+   * it, and the picture stood for 21 s. Not a text track, whose samples are few and far between, nor after a chunk that brought no
+   * sample: a server with nothing to give isn't asked in a loop.
+   */
+  @Override
+  public boolean isDry(long positionUs) {
+    return (primaryTrackType == C.TRACK_TYPE_VIDEO || primaryTrackType == C.TRACK_TYPE_AUDIO)
+        && !loadingFinished
+        && !isPendingReset()
+        && !loader.isLoading()
+        && primarySampleQueue.getWriteIndex() > getLastMediaChunk().getFirstSampleIndex(0)
+        && primarySampleQueue.getLargestQueuedTimestampUs() < positionUs;
   }
 
   @Override

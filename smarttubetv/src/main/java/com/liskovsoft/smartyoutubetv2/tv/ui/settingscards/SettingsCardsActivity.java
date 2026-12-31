@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.settingscards;
 
 import android.os.Bundle;
 
+import androidx.fragment.app.FragmentManager;
+
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
@@ -11,8 +13,30 @@ public class SettingsCardsActivity extends LeanbackActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        initContent();
+    }
+
+    private void initContent() {
         setContentView(R.layout.activity_settings_cards);
         mFragment = (SettingsCardsFragment) getSupportFragmentManager().findFragmentById(R.id.settings_cards_fragment);
+    }
+
+    @Override
+    protected boolean recreateContent() {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+
+        if (mFragment == null || fragmentManager.isStateSaved()) {
+            return false;
+        }
+
+        // The new one focuses the same card
+        onReplaced();
+        // The layout would take it again, with its old views
+        fragmentManager.beginTransaction().remove(mFragment).commitNow();
+        getBackgroundManager().onThemeChanged();
+        initContent();
+
+        return true;
     }
 
     @Override

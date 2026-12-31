@@ -71,6 +71,8 @@ public final class HlsMediaPeriod implements MediaPeriod, HlsSampleStreamWrapper
   private final TimestampAdjusterProvider timestampAdjusterProvider;
   private final CompositeSequenceableLoaderFactory compositeSequenceableLoaderFactory;
   private final boolean allowChunklessPreparation;
+  // MOD: see HlsMediaSource.Factory#setIgnoreAudioRenditions
+  private final boolean ignoreAudioRenditions;
   private final @HlsMetadataType int metadataType;
   private final boolean useSessionKeys;
 
@@ -113,6 +115,40 @@ public final class HlsMediaPeriod implements MediaPeriod, HlsSampleStreamWrapper
       boolean allowChunklessPreparation,
       @HlsMetadataType int metadataType,
       boolean useSessionKeys) {
+    this(
+        extractorFactory,
+        playlistTracker,
+        dataSourceFactory,
+        mediaTransferListener,
+        loadErrorHandlingPolicy,
+        eventDispatcher,
+        allocator,
+        compositeSequenceableLoaderFactory,
+        allowChunklessPreparation,
+        metadataType,
+        useSessionKeys,
+        /* ignoreAudioRenditions= */ false);
+  }
+
+  /**
+   * MOD: As above.
+   *
+   * @param ignoreAudioRenditions Whether the master playlist's audio renditions are left out (see
+   *     {@link HlsMediaSource.Factory#setIgnoreAudioRenditions}).
+   */
+  public HlsMediaPeriod(
+      HlsExtractorFactory extractorFactory,
+      HlsPlaylistTracker playlistTracker,
+      HlsDataSourceFactory dataSourceFactory,
+      @Nullable TransferListener mediaTransferListener,
+      LoadErrorHandlingPolicy loadErrorHandlingPolicy,
+      EventDispatcher eventDispatcher,
+      Allocator allocator,
+      CompositeSequenceableLoaderFactory compositeSequenceableLoaderFactory,
+      boolean allowChunklessPreparation,
+      @HlsMetadataType int metadataType,
+      boolean useSessionKeys,
+      boolean ignoreAudioRenditions) {
     this.extractorFactory = extractorFactory;
     this.playlistTracker = playlistTracker;
     this.dataSourceFactory = dataSourceFactory;
@@ -122,6 +158,7 @@ public final class HlsMediaPeriod implements MediaPeriod, HlsSampleStreamWrapper
     this.allocator = allocator;
     this.compositeSequenceableLoaderFactory = compositeSequenceableLoaderFactory;
     this.allowChunklessPreparation = allowChunklessPreparation;
+    this.ignoreAudioRenditions = ignoreAudioRenditions;
     this.metadataType = metadataType;
     this.useSessionKeys = useSessionKeys;
     compositeSequenceableLoader =
@@ -469,12 +506,15 @@ public final class HlsMediaPeriod implements MediaPeriod, HlsSampleStreamWrapper
 
     // TODO: Build video stream wrappers here.
 
-    buildAndPrepareAudioSampleStreamWrappers(
-        positionUs,
-        audioRenditions,
-        sampleStreamWrappers,
-        manifestUrlIndicesPerWrapper,
-        overridingDrmInitData);
+    // MOD: left out when another source plays the sound. Not when there's nothing else in it.
+    if (!ignoreAudioRenditions || !hasVariants) {
+      buildAndPrepareAudioSampleStreamWrappers(
+          positionUs,
+          audioRenditions,
+          sampleStreamWrappers,
+          manifestUrlIndicesPerWrapper,
+          overridingDrmInitData);
+    }
 
     // Subtitle stream wrappers. We can always use master playlist information to prepare these.
     for (int i = 0; i < subtitleRenditions.size(); i++) {

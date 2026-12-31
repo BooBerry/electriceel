@@ -230,6 +230,11 @@ public final class PlaybackHealth {
      * (see KIND_START_FROZEN, KIND_VIDEO_FROZEN)
      */
     private static final double CRAWL_MIN_RATIO = 0.1;
+    /**
+     * So many of the frames due in the time played were shown: the playback ran on time, it's the position asked for that's late (see
+     * #checkCrawl)
+     */
+    private static final double CRAWL_ON_TIME_RATIO = 0.9;
     private long mAttempt = -1;
     private final Set<String> mReported = new HashSet<>();
     /**
@@ -467,6 +472,10 @@ public final class PlaybackHealth {
          */
         public boolean hasVideoFormat;
         public boolean hasSurface;
+        /**
+         * Of the video format played, -1 when not known
+         */
+        public float frameRate = -1;
         /**
          * The player's screen is in front, not behind another one or the app in the background (see Plays#isViewInFront)
          */
@@ -998,7 +1007,11 @@ public final class PlaybackHealth {
             // format was lowered for the rest of the video.
             boolean isYetToShow = mCatchUpDropped >= 0 && sample.droppedFrames == mCatchUpDropped
                     && sample.renderedFrames == mCatchUpRendered && sample.nowMs < mCatchUpMaxMs;
-            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping || isYetToShow);
+            // Its decoder's first count: no sample before it to tell what it drops now. 88RS45A5 #1: the picture turned on, the first
+            // count came 5 ms past the catch-up's time (2 shown, 14 dropped), 67 of 80 dropped half a second later were counted as frame
+            // drops, and the format was lowered.
+            boolean isFirstCount = mCatchUpDropped < 0 && sample.nowMs < mCatchUpMaxMs;
+            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping || isYetToShow || isFirstCount);
             mCatchUpDropped = sample.droppedFrames;
             mCatchUpRendered = sample.renderedFrames;
             mCatchUpEndMs = isCatchingUp ? mCatchUpEndMs : -1;
@@ -1096,7 +1109,10 @@ public final class PlaybackHealth {
      * The position moved less than CRAWL_RATIO of the time played since the sample before, at the playback's speed: the clock crawls.
      * Reported once it did for CRAWL_MS, unless it barely moved with the picture standing still all along: that's a clock that stands
      * still with the picture, which the freeze rules tell (see #onSample). Without a picture shown (no surface, no frame yet) they don't
-     * see it at all: MGVXCBXR's 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface, K0FLqPxlooc moved 0.8 s in 18.4 s.
+     * see it at all: MGVXCBXR's 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface, K0FLqPxlooc moved 0.8 s in 18.4 s.<br/>
+     * FIX: nor when the frames of that time were shown, which follow the same clock: 151 of a 30 fps video in 5.0 s that "moved" 2.4 s
+     * (E4BHS0RP #46, a sample 3 s late), 560 at 60 fps in 9.3 s and 167 at 30 fps in 5.6 s (TSXEVZD3 #17, #20, reloaded for nothing).
+     * The one that did crawl showed 12 in 6.0 s (#9).
      */
     private void checkCrawl(Sample sample, long elapsedMs, List<String> result) {
         float speed = mSpeed > 0 ? mSpeed : 1;
@@ -1127,6 +1143,11 @@ public final class PlaybackHealth {
                 ? sample.renderedFrames - mCrawlStartRendered : -1;
 
         if (mIsCrawlShown && frames == 0 && mCrawlMovedMs < mCrawlMs * speed * CRAWL_MIN_RATIO) {
+            return;
+        }
+
+        if (sample.frameRate > 0 && frames >= mCrawlMs / 1_000d * sample.frameRate * speed * CRAWL_ON_TIME_RATIO) {
+            endCrawl();
             return;
         }
 
@@ -1893,6 +1914,13 @@ public final class PlaybackHealth {
      */
     public long getPauseFrozenMs() {
         return mPauseFrozenMs;
+    }
+
+    /**
+     * Of the freeze just reported as the kind: how long the picture or the position had stood still
+     */
+    public long getFreezeMs(String kind) {
+        return KIND_START_FROZEN.equals(kind) ? mStartFrozenMs : Math.max(Math.max(mFrozenMs, mClockStillMs), mPauseFrozenMs);
     }
 
     /**

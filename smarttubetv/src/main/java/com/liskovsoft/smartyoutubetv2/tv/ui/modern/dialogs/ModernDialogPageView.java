@@ -105,6 +105,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final TextView mMenuPreviewTitle;
     private final TextView mMenuPreviewDescription;
     /**
+     * The focused color scheme tile's colors, in words (see previewSwatch)
+     */
+    private final TextView mSwatchDescription;
+    /**
      * The page's rows
      */
     private final VerticalGridView mOptions;
@@ -325,6 +329,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mMenuPreviewCircle = findViewById(R.id.modern_settings_preview_circle);
         mMenuPreviewTitle = findViewById(R.id.modern_settings_preview_title);
         mMenuPreviewDescription = findViewById(R.id.modern_settings_preview_description);
+        mSwatchDescription = findViewById(R.id.modern_dialog_page_swatch_description);
         mOptions = findViewById(R.id.modern_dialog_page_options);
         mDivider = findViewById(R.id.modern_dialog_page_divider);
         mPreview = findViewById(R.id.modern_dialog_page_preview);
@@ -1504,12 +1509,15 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * The focused tile's scheme behind the page and its name in the title, until the tiles are left
+     * The focused tile's scheme behind the page, its name in the title and its description under the search bar, until the tiles
+     * are left
      */
     private void previewSwatch(Row row) {
         mIsSwatchPreviewed = true;
         setBackground(ModernColorScheme.backgroundDrawable(mActivity, row.swatchId));
         mTitle.setSections(Collections.singletonList(row.title));
+        mSwatchDescription.setText(row.summary);
+        mSwatchDescription.setVisibility(View.VISIBLE);
         applyTone(ModernColorScheme.isLight(mActivity, row.swatchId));
     }
 
@@ -1519,6 +1527,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         mIsSwatchPreviewed = false;
+        mSwatchDescription.setVisibility(View.GONE);
         applyPageBackground();
         applyTone(ModernColorScheme.isLight(mActivity));
 
@@ -1545,6 +1554,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mTitle.setTextColor(primary);
         mMenuPreviewTitle.setTextColor(primary);
         mMenuPreviewDescription.setTextColor(secondary);
+        mSwatchDescription.setTextColor(secondary);
         mTextContent.setTextColor(primary);
         mPreviewCaption.setTextColor(secondary);
         mDivider.setBackgroundColor(ModernColorScheme.surface10(tone));
@@ -1924,7 +1934,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             int badge = getResources().getDimensionPixelSize(R.dimen.modern_swatch_check_size);
             mCheck = new ImageView(view.getContext());
             mCheck.setImageResource(R.drawable.modern_ic_check);
-            ImageViewCompat.setImageTintList(mCheck, ColorStateList.valueOf(Color.WHITE));
+            ImageViewCompat.setImageTintList(mCheck, ColorStateList.valueOf(ModernColorScheme.onAccent(mActivity)));
             int padding = badge / 6;
             mCheck.setPadding(padding, padding, padding, padding);
             GradientDrawable circle = new GradientDrawable();

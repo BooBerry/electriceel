@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark on the right, where the channel's name is: a gradient doesn't mirror itself. Its center is measured along it, so it
+         mirrors with the angle (#293). -->
+    <item name="modern_channel_scrim_angle" format="float" type="dimen">180</item>
+</resources>

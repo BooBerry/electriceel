@@ -35,10 +35,10 @@ import okhttp3.Response;
  * on PQY6RA3A's, a median 48 ms for the video's in 32 of 56 starts on a LAN (2026-11-12, where the audio's answer was short enough to
  * be read out in OkHttp's 100 ms and its connection kept). Made while the init request goes on, it's there when the init chunk ends;
  * one made at the cut would be no sooner than the request's own.<br/>
- * Only for OkHttp (see SabrInitRetryDataSource#wrap): Cronet keeps its own pool, and is warmed up when a video's formats come (see
- * CronetHostWarmUp). Without the player's listener (see Connections#LISTENER), so it's no connect of a load's, and the first media
- * request that takes it is told as "reused". Its own row of the start says how it went (see InitResends#onSpareConnection), and how long
- * it took to connect counts toward the device's usual connect (see ConnectTimer).
+ * Only for OkHttp (see SabrInitRetryDataSource#wrap): Cronet keeps its own pool (see CronetSpareConnection). Without the player's
+ * listener (see Connections#LISTENER), so it's no connect of a load's, and the first media request that takes it is told as "reused".
+ * Its own row of the start says how it went (see InitResends#onSpareConnection), and how long it took to connect counts toward the
+ * device's usual connect (see ConnectTimer).
  */
 final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnection {
     /**
@@ -91,6 +91,14 @@ final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnecti
     @VisibleForTesting
     SabrSpareConnection(Clients clients) {
         mClients = clients;
+    }
+
+    /**
+     * Its requests take their connection from the one pool, the first asked the idle one
+     */
+    @Override
+    public boolean isAfterOwn() {
+        return true;
     }
 
     @Override

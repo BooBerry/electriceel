@@ -32,6 +32,9 @@ public abstract class MediaChunk extends Chunk {
   /** MOD: see {@link #setWithoutMedia()}. */
   private volatile boolean isWithoutMedia;
 
+  /** MOD: see {@link #setMediaEndTimeUs(long)}. */
+  private volatile long mediaEndTimeUs = C.TIME_UNSET;
+
   /**
    * @param dataSource The source from which the data should be loaded.
    * @param dataSpec Defines the data to be loaded.
@@ -65,9 +68,18 @@ public abstract class MediaChunk extends Chunk {
     isWithoutMedia = true;
   }
 
-  /** MOD: where its media ends (see {@link #setWithoutMedia()}). */
+  /**
+   * MOD: its answer told where its media ends, where its times were a guess made with its request (a SABR response): the track is
+   * loaded up to there, and is asked for from there.
+   */
+  public final void setMediaEndTimeUs(long mediaEndTimeUs) {
+    this.mediaEndTimeUs = mediaEndTimeUs;
+  }
+
+  /** MOD: where its media ends (see {@link #setWithoutMedia()} and {@link #setMediaEndTimeUs(long)}). */
   public final long getMediaEndTimeUs() {
-    return isWithoutMedia ? startTimeUs : endTimeUs;
+    long mediaEndTimeUs = this.mediaEndTimeUs;
+    return isWithoutMedia ? startTimeUs : mediaEndTimeUs != C.TIME_UNSET ? mediaEndTimeUs : endTimeUs;
   }
 
   /** Returns the next chunk index or {@link C#INDEX_UNSET} if it is not known. */

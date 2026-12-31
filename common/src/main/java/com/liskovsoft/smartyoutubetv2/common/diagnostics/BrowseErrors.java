@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.googlecommon.common.helpers.ErrorAnswers;
+import com.liskovsoft.sharedutils.okhttp.FailedConnections;
+import com.liskovsoft.sharedutils.okhttp.interceptors.SleepInterceptor;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
@@ -56,6 +58,13 @@ public final class BrowseErrors {
         // How the told host's server answered (see ErrorAnswers): its code alone said nothing of the answer, nor of whether a 401's
         // authorization was made again (835A3C7V #2)
         failure.detail("answer", Scrubber.scrub(getAnswer(told)));
+        addConnection(failure, told);
+        NameLookups.addDetails(failure, error);
+
+        // Android's own check passed: the network is there, its DNS leaves the name out (2G9BKN2J #1)
+        if (ErrorMessages.isNoAddress(error)) {
+            failure.detail("networkValidated", UpdateErrors.isNetworkValidated(context));
+        }
 
         if (section != null) {
             failure.detail(DETAIL_SECTION, section.getData() != null ? "pinned" : section.getTitle());
@@ -68,6 +77,29 @@ public final class BrowseErrors {
         }
 
         return failure;
+    }
+
+    /**
+     * Of a request that failed on its connection: whether it was a new one, a reused one or none (see FailedConnections), and how long the
+     * device had slept before the last long sleep's end was seen, and how long ago (see SleepInterceptor). H5AW12PV #3, #4: 20 s timeouts
+     * after a 14.4 h sleep, most likely on connections made before it, which nothing told.
+     */
+    private static void addConnection(PlayerFailure failure, @Nullable String told) {
+        // An error answer came on its connection
+        String host = told != null && !told.startsWith("HTTP ") ? hostOfTold(told) : null;
+        String connection = FailedConnections.get(host);
+
+        if (connection == null) {
+            return;
+        }
+
+        failure.detail("connection", connection);
+        long sleptMs = SleepInterceptor.getLastSleepMs();
+
+        if (sleptMs >= 0) {
+            failure.detail("sleptMs", sleptMs);
+            failure.detail("sleptSeenMsAgo", SleepInterceptor.getLastSleepSeenAgoMs());
+        }
     }
 
     /**

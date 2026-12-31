@@ -389,9 +389,22 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
             // if we hit wall,  need clear the remaining pending moves.
             mPendingMoves = 0;
             View v = findViewByPosition(getTargetPosition());
-            if (v != null) scrollToView(v, true);
+            if (v == null) {
+                return;
+            }
+            // MOD: stopped by the view the keys go to, laid out by a scroll (see consumePendingMovesAfterLayout): the others of its row
+            // aren't yet, so the grid's end isn't known (see updateScrollLimits). Past it in a late frame, the first row went back only
+            // to its alignment, short of the top (e.g. the color scheme tiles).
+            if ((mFlag & PF_STAGE_MASK) == PF_STAGE_SCROLL) {
+                mIsScrollToFocusPending = true;
+            } else {
+                scrollToView(v, true);
+            }
         }
     };
+
+    // MOD: the scroll to the focused view waits for the end of the current one (see PendingMoveSmoothScroller.onStopInternal)
+    private boolean mIsScrollToFocusPending;
 
     private static final String TAG = "GridLayoutManager";
     static final boolean DEBUG = false;
@@ -2572,6 +2585,13 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
 
         mBaseGridView.invalidate();
         updateScrollLimits();
+        if (mIsScrollToFocusPending) {
+            mIsScrollToFocusPending = false;
+            View focusView = findViewByPosition(mFocusPosition);
+            if (focusView != null) {
+                scrollToView(focusView, true);
+            }
+        }
         if (TRACE) TraceCompat.endSection();
         return da;
     }

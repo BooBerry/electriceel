@@ -98,7 +98,8 @@ public final class InitResends {
         final String waitReason;
         volatile boolean isFirstAnsweredFirst;
         /**
-         * The tries made after the one sent again, each when its own connect was late too, e.g. "+0.4 s on r5---sn-b.googlevideo.com"
+         * The tries made after the one sent again, each when the one before was late connecting or unanswered too, e.g. "+0.4 s on
+         * r5---sn-b.googlevideo.com"
          * (see #onRaced)
          */
         private final List<String> mRaced = new ArrayList<>();
@@ -115,7 +116,7 @@ public final class InitResends {
         }
 
         /**
-         * Another try was made beside the ones going, its connect late too (see SabrInitRetryDataSource#awaitAnswer)
+         * Another try was made beside the ones going, late connecting or unanswered too (see SabrInitRetryDataSource#awaitAnswer)
          *
          * @param host where it went
          */

@@ -5182,8 +5182,8 @@ public class ErrorFixerControllerTest {
 
     /**
      * The device refuses every AudioTrack, and the sound is AAC already: nothing left to fall back to (FARAJV5R #17–#35: 40 engine
-     * restarts a minute for 10 minutes). Refused again with no track of the app's open, it's the device's: each restart waits twice as
-     * long, from 2 s up to 30 s, and the user is told once to restart the device.
+     * restarts a minute for 10 minutes). Refused again with no track of the app's open, it's the device's: the engine isn't restarted, a
+     * track is checked for after a wait twice as long each time, from 2 s up to 30 s, and the user is told once to restart the device.
      */
     @Test
     public void aRefusedAudioTrackLoopWaitsLongerEachTime() throws Exception {
@@ -5195,10 +5195,10 @@ public class ErrorFixerControllerTest {
         }
 
         assertEquals(Collections.singletonList(1_000), controller.mReloads);
-        assertEquals(Arrays.asList(2_000, 4_000, 8_000, 16_000, 30_000, 30_000, 30_000), controller.mRestarts);
+        assertEquals(Collections.emptyList(), controller.mRestarts);
         List<JSONObject> events = mLog.readAll();
         assertEquals(Arrays.asList("audio_reload", "reload_video"), getActions(events.get(0)));
-        assertEquals(Arrays.asList("audio_fallback:none", "device_audio_refused", "restart_engine_30s"),
+        assertEquals(Arrays.asList("audio_fallback:none", "device_audio_refused", "audio_check_30s"),
                 getActions(events.get(events.size() - 1)));
         // To restart the device, once
         assertEquals(1, ShadowToast.shownToastCount());
@@ -5257,8 +5257,16 @@ public class ErrorFixerControllerTest {
                     new AudioSink.InitializationException(0, 44_100, 12, 56_720));
         }
 
-        assertEquals(Arrays.asList(2_000, 4_000), first.mRestarts);
-        assertEquals(Arrays.asList(2_000, 4_000), controller.mRestarts);
+        List<String> checks = new ArrayList<>();
+
+        for (JSONObject event : mLog.readAll()) {
+            List<String> actions = getActions(event);
+            checks.add(event.getString("videoId") + " " + actions.get(actions.size() - 1));
+        }
+
+        // The second and the third refusal of each are one line, its last check's
+        assertEquals(Arrays.asList("QQQQmXXTm1g reload_video", "iadNU7fJx6w reload_video", "QQQQmXXTm1g audio_check_4s",
+                "iadNU7fJx6w audio_check_4s"), checks);
     }
 
     /**
@@ -7362,10 +7370,10 @@ public class ErrorFixerControllerTest {
                     new AudioSink.InitializationException(0, 44_100, 12, 56_720));
 
             JSONObject event = mLog.readAll().get(0);
-            assertEquals(Arrays.asList("device_audio_refused", "restart_engine_2s"), getActions(event));
+            assertEquals(Arrays.asList("device_audio_refused", "audio_check_2s"), getActions(event));
             assertEquals("boot", event.getJSONObject("details").getString("deviceAudioRefusal"));
             assertEquals(Collections.emptyList(), controller.mReloads);
-            assertEquals(Collections.singletonList(2_000), controller.mRestarts);
+            assertEquals(Collections.emptyList(), controller.mRestarts);
             // To restart the device, once
             assertEquals(1, ShadowToast.shownToastCount());
             assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_device_refuses_audio),

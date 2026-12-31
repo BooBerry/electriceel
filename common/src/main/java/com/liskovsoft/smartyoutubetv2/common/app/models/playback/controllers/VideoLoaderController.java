@@ -32,7 +32,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerC
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
@@ -42,6 +44,8 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.NextVideoWarmer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.HlsMergeTimes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -81,6 +85,12 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int MAX_LIVE_CLIENT_SWITCHES = 3;
     private static final int EMPTY_FORMATS_RELOAD_MS = 30_000;
     /**
+     * The high-bitrate HLS formats aren't merged into a longer video's: each of their playlists names every segment, 0.86 MB an hour
+     * of video (4.5 MB for 5.3 h, 22 MB for 26 h), and two are read before it starts. F3J3SVVA: 15-20 s starts of 5 h videos and 52 s of
+     * a 26 h one, against 6.7-8.6 s of a 5 min one.
+     */
+    private static final long HLS_MERGE_MAX_DURATION_MS = 2 * 60 * 60 * 1_000L;
+    /**
      * A client whose server refused the video is passed over by its next move this long (see isRefusedForVideo)
      */
     private static final long REFUSED_CLIENT_MS = 10 * 60_000;
@@ -103,6 +113,10 @@ public class VideoLoaderController extends BasePlayerController {
     @VisibleForTesting
     static final long PREFETCH_BEFORE_END_MS = 20_000;
     /**
+     * Played this long, the formats of the queue's next video are fetched already (see prefetchQueued)
+     */
+    private static final long QUEUE_PREFETCH_MS = 3_000;
+    /**
      * Played again this close to when its streams expire (YouTube gives them about 6 h), the video's are fetched again first. Resumed
      * 7.6 min before, a video played 8 min and the server stopped it for a reload (FARAJV5R #100). See onPlay.
      */
@@ -116,7 +130,8 @@ public class VideoLoaderController extends BasePlayerController {
     static final long STREAMS_REFRESH_BEFORE_EXPIRY_MS = MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS;
     /**
      * Why its formats are fetched, told by the fetch to another that waits for its lock (see MediaServiceManager#getFormatInfoObserveNow):
-     * the player's load (a start or a reload), the streams fetched again while it plays, a reload's formats fetched ahead
+     * the player's load (a start or a reload), the streams fetched again while it plays, a reload's formats fetched ahead (by whose
+     * text MediaServiceCore's FormatInfoWrapper#yieldLock knows it: ended at once for another video's fetch)
      */
     private static final String FETCH_LOAD = "load";
     private static final String FETCH_STREAMS_REFRESH = "streams refresh";
@@ -228,6 +243,11 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private Disposable mNextPrefetchAction;
     private String mNextPrefetchVideoId;
+    /**
+     * The queue's next video, whose formats were fetched a few seconds into this one (see prefetchQueued): once per load too
+     */
+    @Nullable
+    private String mQueuedPrefetchVideoId;
     private Disposable mMusicAutoplayAction;
     /**
      * Shuffle (see applyShuffle), of the video in mShuffleVideo, from its metadata (see initShuffle): YouTube's next video, put back when
@@ -248,6 +268,10 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mFormatVideoId;
     private String mFormatClient;
+    /**
+     * The media networks of the formats that reached the player (see #refetchForReload)
+     */
+    private Set<String> mFormatNetworks = Collections.emptySet();
     private String mFormatProtocol;
     private boolean mIsFormatWithoutPoToken;
     /**
@@ -442,6 +466,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
     };
     private final Runnable mPrefetchNext = this::prefetchNextIfNeeded;
+    private final Runnable mPrefetchQueued = this::prefetchQueued;
     private final Runnable mRefreshStreams = this::refreshStreamsWhilePlaying;
     private final Runnable mRefreshMissingToken = this::refreshMissingToken;
     /**
@@ -532,6 +557,7 @@ public class VideoLoaderController extends BasePlayerController {
         disposeActions();
         RxHelper.disposeActions(mTitleAction);
         mUpcomingCountdown.stop();
+        NextVideoWarmer.stop();
         // The player closed (or restarts): the cards' fetches ahead go on
         sNextPrefetchVideoId = null;
     }
@@ -837,7 +863,7 @@ public class VideoLoaderController extends BasePlayerController {
         scheduleStreamsRefresh();
     }
 
-    private static boolean isTvPoTokenClient(@Nullable String client) {
+    static boolean isTvPoTokenClient(@Nullable String client) {
         if (client == null) {
             return false;
         }
@@ -1110,6 +1136,7 @@ public class VideoLoaderController extends BasePlayerController {
         mIsProgressBarQueued = true;
         Utils.post(mShowProgressBar);
         disposeActions();
+        NextVideoWarmer.stop();
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
         setNextPrefetchVideoId(null);
 
@@ -1141,6 +1168,7 @@ public class VideoLoaderController extends BasePlayerController {
             }
         }
 
+        dropFailedLiveFormats(video);
         tellStartWithoutToken(video);
 
         mFormatInfoAction = takeFormatInfoObserve(video)
@@ -1166,7 +1194,7 @@ public class VideoLoaderController extends BasePlayerController {
         resetPickedStreamType(video);
         resetLiveClientSwitch(video);
         applyKnownClientPick(video);
-
+        dropFailedLiveFormats(video);
         tellStartWithoutToken(video);
 
         // Its WebView runs on the main thread mostly: the player screen comes up first, the load of the video fetches them
@@ -1184,6 +1212,18 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
+     * A live stream opened again, or reloaded, after its media server gave it nothing (see LoadErrors#isServerFailing): not on the
+     * formats kept from that start, which name the same server. 8SZW6VFJ: opened twice more in 90 s on the same answer, with the server
+     * that had hung every segment. Not a video's: its other servers are asked by the player itself (see GoogleVideoFallback).
+     */
+    private void dropFailedLiveFormats(Video video) {
+        if (video.isLive && LoadErrors.isServerFailing(video.videoId)) {
+            Log.d(TAG, "The live stream's server gave it nothing: its formats are fetched again");
+            YouTubeServiceManager.instance().invalidateFormatCache();
+        }
+    }
+
+    /**
      * Whether its formats may come without a poToken that takes a while to make (see ServiceManager#setStartWithoutPoToken)
      */
     private void tellStartWithoutToken(Video video) {
@@ -1191,6 +1231,8 @@ public class VideoLoaderController extends BasePlayerController {
                 && mVideoStateController.getExpectedStartMs(video) <= MAX_START_WITHOUT_TOKEN_MS;
 
         YouTubeServiceManager.instance().setStartWithoutPoToken(isNearBeginning ? video.videoId : null);
+        // Whose formats are asked of the clients with DASH for it first, when that's preferred
+        YouTubeServiceManager.instance().setLiveVideo(video.isLive ? video.videoId : null);
     }
 
     /**
@@ -1211,7 +1253,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Cached: the reload waits for it rather than fetching again (see prefetchFormatInfo)
         mReloadPrefetch = getFormatInfoObserve(video.videoId, FETCH_RELOAD_PREFETCH).cache();
         mReloadPrefetchVideoId = video.videoId;
-        RxHelper.execute(mReloadPrefetch, error -> {}); // the load handles the error
+        RxHelper.execute(mReloadPrefetch, VideoLoaderController::askHeldStart, error -> {}); // the load handles the error
     }
 
     /**
@@ -1220,7 +1262,7 @@ public class VideoLoaderController extends BasePlayerController {
      * @param onFetched on the main thread once they came, unless another reload, or another video, took their place. Not when they
      *                  didn't: the loads go on.
      */
-    void refetchForReload(Runnable onFetched) {
+    void refetchForReload(OnRefetched onFetched) {
         YouTubeServiceManager.instance().invalidateFormatCache();
         prefetchForReload();
         Observable<MediaItemFormatInfo> formats = mReloadPrefetch;
@@ -1231,9 +1273,35 @@ public class VideoLoaderController extends BasePlayerController {
 
         RxHelper.execute(formats, formatInfo -> {
             if (mReloadPrefetch == formats && getPlayer() != null) {
-                onFetched.run();
+                Set<String> networks = getMediaNetworks(formatInfo);
+                onFetched.onRefetched(!networks.isEmpty() && mFormatNetworks.containsAll(networks));
             }
         }, error -> Log.e(TAG, "The formats weren't fetched again beside the loads: %s", error.getMessage()));
+    }
+
+    interface OnRefetched {
+        /**
+         * @param isSameServers they name no media network the ones playing don't
+         */
+        void onRefetched(boolean isSameServers);
+    }
+
+    /**
+     * The media networks the formats' streams are on: the SABR URL's, or their first URL's (they're all of the same servers)
+     */
+    private static Set<String> getMediaNetworks(MediaItemFormatInfo formatInfo) {
+        String url = formatInfo.getServerAbrStreamingUrl();
+
+        if (url == null && formatInfo.getAdaptiveFormats() != null) {
+            for (MediaFormat format : formatInfo.getAdaptiveFormats()) {
+                if (format.getUrl() != null) {
+                    url = format.getUrl();
+                    break;
+                }
+            }
+        }
+
+        return GoogleVideoHosts.getNetworks(url);
     }
 
     /**
@@ -1335,9 +1403,10 @@ public class VideoLoaderController extends BasePlayerController {
         String previousClient = getFormatClient();
         mFormatVideoId = getVideo().videoId;
         mFormatClient = getClientName(formatInfo);
+        mFormatNetworks = getMediaNetworks(formatInfo);
         forgetFailedClientPick(getVideo(), previousClient, mFormatClient);
         noteUnplayableClients(getVideo().videoId);
-        mFormatProtocol = null;
+        setFormatProtocol(null, formatInfo);
         mFormatsCameMs = SystemClock.elapsedRealtime();
         mIsTokenRefreshed = false;
         setStreamsExpireTime(formatInfo);
@@ -1415,39 +1484,39 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (isSabrPicked() && acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             // Its formats have URLs and SABR's besides, which plays it as picked (see pickStreamType)
             Log.d(TAG, "Loading video in sabr format, picked in the player...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_SABR;
+            setFormatProtocol(PlayerFailure.PROTOCOL_SABR, formatInfo);
             player.openSabr(formatInfo);
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
             if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()
                     && isHlsMergeWorthIt(formatInfo)) {
-                mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
+                setFormatProtocol(PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS, formatInfo);
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
-                mFormatProtocol = PlayerFailure.PROTOCOL_DASH;
+                setFormatProtocol(PlayerFailure.PROTOCOL_DASH, formatInfo);
                 player.openDash(formatInfo);
             }
         } else if (isDashPicked() && acceptDashLive(formatInfo)) {
             // Its formats are SABR's, and the live stream has a DASH manifest besides, which plays it as picked (see pickStreamType)
             Log.d(TAG, "Loading live video in dash format, picked in the player...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_DASH_LIVE;
+            setFormatProtocol(PlayerFailure.PROTOCOL_DASH_LIVE, formatInfo);
             player.openDashUrl(formatInfo.getDashManifestUrl());
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_SABR;
+            setFormatProtocol(PlayerFailure.PROTOCOL_SABR, formatInfo);
             player.openSabr(formatInfo);
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_DASH_LIVE;
+            setFormatProtocol(PlayerFailure.PROTOCOL_DASH_LIVE, formatInfo);
             player.openDashUrl(formatInfo.getDashManifestUrl());
         } else if (formatInfo.isLive() && formatInfo.containsHlsUrl()) {
             Log.d(TAG, "Loading live video (current or past live stream) in hls format...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_HLS;
+            setFormatProtocol(PlayerFailure.PROTOCOL_HLS, formatInfo);
             player.openHlsUrl(formatInfo.getHlsManifestUrl());
         } else if (formatInfo.containsUrlFormats()) {
             Log.d(TAG, "Loading url list video. This is always LQ...");
-            mFormatProtocol = PlayerFailure.PROTOCOL_URL_LIST;
+            setFormatProtocol(PlayerFailure.PROTOCOL_URL_LIST, formatInfo);
             player.openUrlList(formatInfo.createUrlList());
         } else {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.");
@@ -1486,15 +1555,6 @@ public class VideoLoaderController extends BasePlayerController {
             }
         }
 
-        // Where a live stream's segments begin, for its join (see VideoStateController#setLiveSegmentDurationUs): the manifest made of
-        // the formats (SABR's, or DASH's) has one every segment duration from the start of its timeline. A DASH or HLS URL's isn't known.
-        if (mVideoStateController != null) {
-            boolean isMadeOfFormats = PlayerFailure.PROTOCOL_SABR.equals(mFormatProtocol)
-                    || PlayerFailure.PROTOCOL_DASH.equals(mFormatProtocol);
-            mVideoStateController.setLiveSegmentDurationUs(getVideo().videoId,
-                    formatInfo.isLive() && isMadeOfFormats ? formatInfo.getSegmentDurationUs() : -1);
-        }
-
         if (!isRefetched) {
             VideoStarts.onProtocol(mFormatProtocol); // none: the video isn't played
             showPickedStreamTypeFallback(formatInfo);
@@ -1517,6 +1577,23 @@ public class VideoLoaderController extends BasePlayerController {
         FormatAttempts.onSource(mFormatClient, mFormatProtocol, formatInfo.isSignedIn());
         FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
+    }
+
+    /**
+     * What the formats are played as, told before the source is opened. And where a live stream's segments begin, for the place it's
+     * joined at (see VideoStateController#setLiveSegmentDurationUs): the manifest made of the formats (SABR's, or DASH's) has one every
+     * segment duration from the start of its timeline. A DASH or HLS URL's isn't known.
+     *
+     * @param protocol null for none yet, or nothing to play
+     */
+    private void setFormatProtocol(@Nullable String protocol, MediaItemFormatInfo formatInfo) {
+        mFormatProtocol = protocol;
+
+        if (mVideoStateController != null) {
+            boolean isMadeOfFormats = PlayerFailure.PROTOCOL_SABR.equals(protocol) || PlayerFailure.PROTOCOL_DASH.equals(protocol);
+            mVideoStateController.setLiveSegmentDurationUs(getVideo().videoId,
+                    formatInfo.isLive() && isMadeOfFormats ? formatInfo.getSegmentDurationUs() : -1);
+        }
     }
 
     /**
@@ -1592,9 +1669,16 @@ public class VideoLoaderController extends BasePlayerController {
      * format's setting), which they don't have, and the DASH formats have it at their top size. An HLS source loads its first segments
      * to tell its tracks before any DASH init is asked for (see TimedLoadControl#shouldContinueLoading), and the player then played
      * the DASH format anyway. DC36KVQY: seven dash+hls starts took 2.0-3.7 s (three left before they played) against 0.9-2.2 s for
-     * plain DASH, ~1.3-1.8 s of HLS segments first; CLh2ACdXNbc played AV1 1080p30, the user asking for 8K AV1.
+     * plain DASH, ~1.3-1.8 s of HLS segments first; CLh2ACdXNbc played AV1 1080p30, the user asking for 8K AV1.<br/>
+     * Nor for a very long video, whose HLS playlists are as long (see HLS_MERGE_MAX_DURATION_MS), nor where the HLS formats were slow
+     * to prepare (see HlsMergeTimes).
      */
     private boolean isHlsMergeWorthIt(MediaItemFormatInfo formatInfo) {
+        if (formatInfo.getMediaDurationMs() > HLS_MERGE_MAX_DURATION_MS || HlsMergeTimes.isSlow(getContext(), formatInfo.getVideoId(),
+                getContext() != null ? DeviceCapabilities.getNetworkTransport(getContext()) : null)) {
+            return false;
+        }
+
         FormatItem requested = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
         Format track = requested != null && requested.getTrack() != null ? requested.getTrack().format : null;
         String codec = track != null && track.codecs != null ? TrackSelectorUtil.codecNameShort(track.codecs) : null;
@@ -2008,6 +2092,32 @@ public class VideoLoaderController extends BasePlayerController {
     @Nullable
     public String pickNextClientForVideo() {
         return pickNextClientForVideo(client -> false, false);
+    }
+
+    /**
+     * As pickNextClientForVideo, a client by its name: one the video left for a reason that's gone (see
+     * ErrorFixerController#applyTokenClientReturn)
+     *
+     * @return false when it isn't one of the order's
+     */
+    boolean pickClientForVideo(String client) {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || !MediaServiceData.instance().getClientOrder().contains(client)) {
+            return false;
+        }
+
+        if (video.videoId.equals(mRefusedVideoId)) {
+            mRefusedClients.remove(client);
+        }
+
+        mPendingPick = client;
+        mPendingPickVideoId = video.videoId;
+        YouTubeServiceManager.instance().pickClient(video.videoId, client);
+        mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
+
+        return true;
     }
 
     /**
@@ -2855,7 +2965,7 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction);
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams,
+        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mPrefetchQueued, mRefreshStreams,
                 mRefreshMissingToken, mStopEndedLive);
         mReloadDueMs = -1;
         mIsReloadWait = false;
@@ -3089,7 +3199,7 @@ public class VideoLoaderController extends BasePlayerController {
      * a video that starts or buffers.
      */
     private void prefetchNextIfNeeded() {
-        Utils.removeCallbacks(mPrefetchNext);
+        Utils.removeCallbacks(mPrefetchNext, mPrefetchQueued);
 
         PlaybackView player = getPlayer();
         Video video = getVideo();
@@ -3120,10 +3230,13 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (untilMs > 0) {
             Utils.postDelayed(mPrefetchNext, untilMs);
+            Utils.postDelayed(mPrefetchQueued, QUEUE_PREFETCH_MS);
             return;
         }
 
-        prefetchNext(getVideoAtEnd());
+        Video next = getVideoAtEnd();
+        prefetchNext(next);
+        warmNext(next);
     }
 
     /**
@@ -3152,12 +3265,89 @@ public class VideoLoaderController extends BasePlayerController {
         setNextPrefetchVideoId(next.videoId);
         mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
                 error -> Log.e(TAG, "Can't fetch the formats of the next video: %s", error.getMessage()),
-                this::prefetchNextIfNeeded);
+                () -> {
+                    askPrefetchedHeldStart(next.videoId);
+                    prefetchNextIfNeeded();
+                });
+    }
+
+    /**
+     * Once the formats of the video the end opens came, its servers fetch its beginning into their caches (see NextVideoWarmer)
+     */
+    private void warmNext(@Nullable Video next) {
+        PlaybackView player = getPlayer();
+        MediaItemFormatInfo formatInfo = next != null && next.videoId != null && next.videoId.equals(mNextPrefetchVideoId)
+                ? YouTubeServiceManager.instance().getPrefetchedFormatInfo(next.videoId) : null;
+
+        if (player == null || formatInfo == null || isEmbedPlayer()) {
+            return;
+        }
+
+        FormatItem wanted = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem playing = player.getVideoFormat();
+
+        // Lower than this video has within the wanted one's bounds (e.g. for the display, or a slow line): the next one plays lower too
+        if (getFormat(playing) != null && (getFormat(wanted) == null || isBiggerAvailable(player.getVideoFormats(), wanted, playing))) {
+            wanted = playing;
+        }
+
+        NextVideoWarmer.warm(formatInfo, getFormat(wanted), getFormat(player.getAudioFormat()));
+    }
+
+    private static boolean isBiggerAvailable(@Nullable List<FormatItem> formats, FormatItem wanted, FormatItem playing) {
+        if (formats == null) {
+            return false;
+        }
+
+        for (FormatItem format : formats) {
+            if (getFormat(format) != null && format.getHeight() > playing.getHeight()
+                    && wanted.getTrack().inBounds(format.getTrack()) >= 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Nullable
+    private static Format getFormat(@Nullable FormatItem item) {
+        return item != null && item.getTrack() != null ? item.getTrack().format : null;
+    }
+
+    /**
+     * The video plays from the queue, which has another after it: that one's formats are fetched a few seconds into this one, not only
+     * near its end. RR8299Q4: 80 videos opened from the queue one after another, most left after a few seconds, and 78 of them asked for
+     * their formats at the click, 0.4-1.0 s each. Only its formats, apart from the end's prefetch, which finds them kept: a card focused
+     * meanwhile may take their place (see startFocusPrefetch).
+     */
+    private void prefetchQueued() {
+        Video video = getVideo();
+        boolean isPlaying = getPlayer() != null && getPlayer().isPlaying();
+        Video next = isPlaying && mSuggestionsController != null ? mSuggestionsController.getNext() : null;
+
+        if (video == null || next == null || !next.fromQueue || next.videoId == null || !next.hasVideo() || next.isLive || next.isUpcoming
+                || next.videoId.equals(video.videoId) || next.videoId.equals(mQueuedPrefetchVideoId) || isEmbedPlayer()
+                || RxHelper.isAnyActionRunning(mNextPrefetchAction) || !isPrefetchAllowed()) {
+            return;
+        }
+
+        Log.d(TAG, "Fetching the formats of the queue's next video: %s", next.videoId);
+        mQueuedPrefetchVideoId = next.videoId;
+        mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
+                error -> Log.e(TAG, "Can't fetch the formats of the queue's next video: %s", error.getMessage()),
+                () -> {
+                    askPrefetchedHeldStart(next.videoId);
+                    prefetchNextIfNeeded(); // the end may have come near meanwhile
+                });
     }
 
     private void setNextPrefetchVideoId(@Nullable String videoId) {
         mNextPrefetchVideoId = videoId;
         sNextPrefetchVideoId = videoId;
+
+        if (videoId == null) {
+            mQueuedPrefetchVideoId = null;
+        }
     }
 
     @VisibleForTesting
@@ -3229,7 +3419,23 @@ public class VideoLoaderController extends BasePlayerController {
                     Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
                     onFocusPrefetchEnded();
                 },
-                VideoLoaderController::onFocusPrefetchEnded);
+                () -> {
+                    askPrefetchedHeldStart(videoId);
+                    onFocusPrefetchEnded();
+                });
+    }
+
+    /**
+     * Of the formats just fetched ahead: the server may hold their stream's start (see NextVideoWarmer#askHeldStart)
+     */
+    private static void askPrefetchedHeldStart(String videoId) {
+        askHeldStart(YouTubeServiceManager.instance().getPrefetchedFormatInfo(videoId));
+    }
+
+    private static void askHeldStart(@Nullable MediaItemFormatInfo formatInfo) {
+        if (formatInfo != null) {
+            NextVideoWarmer.askHeldStart(formatInfo, getClientName(formatInfo));
+        }
     }
 
     private static void onFocusPrefetchEnded() {

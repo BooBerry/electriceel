@@ -15,7 +15,8 @@
         android:layout_height="match_parent" />
 
     <!-- The padding of the browse title (Widget.Leanback.TitleView). Not clipping: a focused button grows past its edges, into the
-         padding, as on the browse title. -->
+         padding, as on the browse title. No nextFocusLeft/Right: the row is mirrored in a right-to-left language, they aren't. The
+         focus finds the other button by its position. -->
     <LinearLayout
         android:id="@+id/channel_uploads_title"
         android:layout_width="wrap_content"
@@ -31,8 +32,7 @@
             android:id="@+id/channel_uploads_search_orb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:nextFocusRight="@id/channel_uploads_kind_orb" />
+            android:transitionGroup="true" />
 
         <!-- A playlist's Videos/Shorts toggle (see ChannelUploadsPresenter.toggleKind). Gone without one. -->
         <androidx.leanback.widget.SearchOrbView
@@ -41,7 +41,6 @@
             android:layout_height="wrap_content"
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/channel_uploads_search_orb"
             app:searchOrbIcon="@drawable/modern_ic_smart_display"
             app:searchOrbColor="@color/orb_color"
             app:searchOrbBrightColor="@color/orb_bright_color"

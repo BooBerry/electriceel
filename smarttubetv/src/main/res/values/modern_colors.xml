@@ -26,9 +26,11 @@
     <color name="modern_player_scrim_center">#70131313</color>
     <color name="modern_player_scrim_end">#FF131313</color>
     <color name="modern_player_suggestions_base">#4D000000</color>
-    <!-- OLED color schemes: pure black background -->
+    <!-- The color schemes with a pure black background -->
     <color name="modern_bg_oled">#000000</color>
     <color name="modern_player_scrim_center_oled">#70000000</color>
+    <!-- Electric Blue: scheme_electric_blue_shelf_background_dark -->
+    <color name="modern_player_scrim_center_electric_blue">#70060F30</color>
     <!-- Light color schemes: dark text/icons/surfaces over white-tinted pastel gradients -->
     <color name="modern_text_secondary_light">#525252</color>
     <color name="modern_text_header_unfocused_light">#990F0F0F</color>

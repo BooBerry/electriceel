@@ -57,7 +57,7 @@ final class AiSListLookups implements Disposable {
     private final boolean mUsesLists;
     private final Map<String, String> mNames;
     private final Collection<String> mLabelIds;
-    private final Collection<String> mAuthors;
+    private final Map<String, String> mAuthors;
     @Nullable
     private final CompositeDisposable mOwner;
     private final AsyncSubject<Boolean> mLabels = AsyncSubject.create();
@@ -78,10 +78,10 @@ final class AiSListLookups implements Disposable {
      * @param usesLists a list of AiSList applies to the page: known handles are checked against them too, e.g. at the first start
      * @param names the names AiSList alone needs (see AiSListManager.resolveHandles)
      * @param labelIds the videos to ask YouTube's label of (see AiLabelManager.resolve)
-     * @param authors the channel names that might be a collaboration's (see CollaborationManager.resolve)
+     * @param authors the channel names that might be a collaboration's -> a video of theirs (see CollaborationManager.resolve)
      * @param owner ends the lookups that go on after the wait when it's cleared, null: they go on till everything is known
      */
-    AiSListLookups(Context context, boolean usesLists, Map<String, String> names, Collection<String> labelIds, Collection<String> authors,
+    AiSListLookups(Context context, boolean usesLists, Map<String, String> names, Collection<String> labelIds, Map<String, String> authors,
                    @Nullable CompositeDisposable owner) {
         mContext = context.getApplicationContext();
         mManager = AiSListManager.instance(context);
@@ -120,7 +120,8 @@ final class AiSListLookups implements Disposable {
             mActions.add(CollaborationManager.instance(mContext).resolve(mAuthors)
                     .subscribe(mCollaborations::onNext, mCollaborations::onError, mCollaborations::onComplete));
 
-            Observable<Boolean> lists = mUsesLists ? mManager.awaitLists().doOnNext(ended -> mAreListsKnown = true) : Observable.just(true);
+            Observable<Boolean> lists = mUsesLists ? mManager.awaitLists(getScheduler()).doOnNext(ended -> mAreListsKnown = true)
+                    : Observable.just(true);
             Observable<Boolean> names = mNames.isEmpty() ? Observable.just(true) : before.concatMap(known -> mManager.resolveHandles(mNames));
 
             return Observable.zip(
@@ -152,7 +153,7 @@ final class AiSListLookups implements Disposable {
         mPartsLeft = 1;
 
         if (mUsesLists && !mAreListsKnown) {
-            goOnWith(mManager.awaitLists());
+            goOnWith(mManager.awaitLists(getScheduler()));
         }
 
         if (!mLabels.hasComplete()) {

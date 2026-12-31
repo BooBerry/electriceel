@@ -364,6 +364,39 @@ public class MainUIDataTest {
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
     }
 
+    /**
+     * Settings saved before there was a choice take YouTube's saved order: a change made in another app stays (#290)
+     */
+    @Test
+    public void playlistOrderSourceIsYouTubesInSettingsSavedBefore() {
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLIST_ORDER_YOUTUBE, getData().getPlaylistOrderSource());
+    }
+
+    /**
+     * Saved after the custom theme (slot 36), also when there's none: they're kept along with it
+     */
+    @Test
+    public void playlistOrderSourcePickedIsKept() {
+        getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        getData().setPlaylistOrderSource(MainUIData.PLAYLIST_ORDER_LOCAL);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLIST_ORDER_LOCAL, getData().getPlaylistOrderSource());
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
+        assertFalse(getData().hasCustomTheme());
+
+        getData().setCustomTheme(CustomTheme.defaultTheme());
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLIST_ORDER_LOCAL, getData().getPlaylistOrderSource());
+        assertTrue(getData().hasCustomTheme());
+    }
+
     @Test
     public void eachAccountHasItsOwnSkin() {
         AppPrefs prefs = getPrefs();

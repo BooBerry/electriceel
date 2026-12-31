@@ -536,6 +536,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
   private void startRenderers() throws ExoPlaybackException {
     rebuffering = false;
+    StartPlaybackCheck.onPlaying(true); // MOD: when it plays from, whenever the listeners hear of it
     mediaClock.start();
     for (Renderer renderer : enabledRenderers) {
       renderer.start();
@@ -543,6 +544,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
   }
 
   private void stopRenderers() throws ExoPlaybackException {
+    StartPlaybackCheck.onPlaying(false); // MOD
     mediaClock.stop();
     for (Renderer renderer : enabledRenderers) {
       ensureStopped(renderer);
@@ -647,6 +649,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
     } else if (playbackInfo.playbackState == Player.STATE_READY
         && !(enabledRenderers.length == 0 ? isTimelineReady() : renderersReadyOrEnded)) {
       rebuffering = playWhenReady;
+      // MOD: which renderer stopped being ready, for a start that needs the rebuffer's duration
+      StartPlaybackCheck.onNotReadyAnymore(notReadyTrackTypes);
       setState(Player.STATE_BUFFERING);
       stopRenderers();
     }
@@ -1316,7 +1320,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
    */
   private boolean shouldTransitionToReadyState(
       boolean renderersReadyOrEnded, int notReadyTrackTypes) {
-    StartPlaybackCheck.onCheckStarted();
+    StartPlaybackCheck.onCheckStarted(rebuffering);
     long bufferedDurationUs = getTotalBufferedDurationUs();
     boolean canStart = canTransitionToReadyState(renderersReadyOrEnded, bufferedDurationUs);
     StartPlaybackCheck.onChecked(

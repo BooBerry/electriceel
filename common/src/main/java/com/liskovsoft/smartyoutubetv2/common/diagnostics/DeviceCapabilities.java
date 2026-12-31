@@ -32,6 +32,7 @@ import androidx.webkit.WebViewCompat;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.audio.AudioCapabilities;
 import com.google.android.exoplayer2.audio.AudioTrackCounts;
+import com.google.android.exoplayer2.mediacodec.VideoDecoderCounts;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -196,6 +197,9 @@ public final class DeviceCapabilities {
 
             // A refused AudioTrack: the ones the app holds, or the device's (FARAJV5R, 9M6NBWN7: refused till the device restarted)
             result.put("audioTracks", buildAudioTracks());
+            // The players' video decoders since the process started: made, and the ones still open by name (see VideoDecoderCounts)
+            result.put("videoDecoders", new JSONObject().put("made", VideoDecoderCounts.getMade())
+                    .put("open", new JSONArray(VideoDecoderCounts.getOpen())));
         } catch (JSONException | RuntimeException e) {
             putError(result, e);
         }

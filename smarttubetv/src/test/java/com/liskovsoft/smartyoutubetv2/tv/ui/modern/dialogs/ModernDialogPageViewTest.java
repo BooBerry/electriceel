@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs;
 import android.app.Activity;
 import android.app.Application;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.KeyEvent;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -60,8 +62,18 @@ public class ModernDialogPageViewTest {
      */
     @Before
     public void setUp() {
+        showPage(0);
+    }
+
+    /**
+     * @param schemeResId the overlay of the scheme in use, 0 for the default look
+     */
+    private void showPage(int schemeResId) {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         activity.setTheme(R.style.Theme_Modern_Preferences);
+        if (schemeResId != 0) {
+            activity.getTheme().applyStyle(schemeResId, true);
+        }
         mPage = new ModernDialogPageView(activity, null);
         activity.setContentView(mPage);
 
@@ -101,6 +113,47 @@ public class ModernDialogPageViewTest {
     }
 
     /**
+     * The colors of the focused scheme in words, in the tone of the page, gone with its name once the tiles are left (#285)
+     */
+    @Test
+    public void focusedSchemeIsDescribedUntilThePreviewEnds() {
+        TextView title = mPage.findViewById(R.id.modern_dialog_page_title);
+        TextView description = mPage.findViewById(R.id.modern_dialog_page_swatch_description);
+
+        focus(DARK);
+        assertEquals(description(DARK), description.getText().toString());
+        assertEquals(View.VISIBLE, description.getVisibility());
+        assertEquals(color(R.color.modern_text_secondary), description.getCurrentTextColor());
+
+        focus(LIGHT);
+        assertEquals(LIGHT, title.getText().toString());
+        assertEquals(description(LIGHT), description.getText().toString());
+        assertEquals(color(R.color.modern_text_secondary_light), description.getCurrentTextColor());
+
+        tile(LIGHT).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+        idle();
+        assertEquals("Theme", title.getText().toString());
+        assertEquals(View.GONE, description.getVisibility());
+    }
+
+    /**
+     * The check of the scheme picked is on a circle in the accent: white, it was hardly seen on a light one
+     */
+    @Test
+    public void checkOfTheSchemePickedShowsOnItsAccent() {
+        assertCheck("Default, red", Color.WHITE);
+
+        showPage(R.style.ThemeOverlay_Modern_Scheme_Black);
+        assertCheck("Black, red", Color.WHITE);
+
+        showPage(R.style.ThemeOverlay_Modern_Scheme_Black_Monochrome);
+        assertCheck("Black (monochrome), light grey", color(R.color.modern_on_light));
+
+        showPage(R.style.ThemeOverlay_Modern_Scheme_Monochrome);
+        assertCheck("Dark Grey (monochrome), light grey", color(R.color.modern_on_light));
+    }
+
+    /**
      * A page is a dialog shown, as a side panel is, until another screen is over it. Not counted as one, what's loaded and
      * then opened over it (e.g. the releases of Settings - Updates - Release notes) was dropped without a word.
      */
@@ -118,6 +171,21 @@ public class ModernDialogPageViewTest {
 
         mPage.setPaused(false);
         assertTrue("In front again", presenter.isDialogShown());
+    }
+
+    private void assertCheck(String message, int color) {
+        ViewGroup picked = (ViewGroup) tile(DARK);
+        ImageView check = null;
+
+        for (int i = 0; i < picked.getChildCount(); i++) {
+            if (picked.getChildAt(i) instanceof ImageView) {
+                check = (ImageView) picked.getChildAt(i);
+            }
+        }
+
+        assertNotNull(message, check);
+        assertEquals(message + ": shown", View.VISIBLE, check.getVisibility());
+        assertEquals(message, color, ImageViewCompat.getImageTintList(check).getDefaultColor());
     }
 
     /**
@@ -174,7 +242,7 @@ public class ModernDialogPageViewTest {
      * A choice of the list of color schemes, as MainUISettingsPresenter makes them: a gradient scheme of that tone, its tile
      */
     private static OptionItem scheme(String name, boolean light, boolean inUse) {
-        OptionItem item = UiOptionItem.from(name, option -> { }, inUse);
+        OptionItem item = UiOptionItem.from(name, description(name), option -> { }, inUse);
 
         for (GradientTheme theme : GradientThemes.getAll()) {
             // Not a picture (Moon): a gradient only
@@ -185,6 +253,10 @@ public class ModernDialogPageViewTest {
         }
 
         throw new AssertionError("No " + (light ? "light" : "dark") + " gradient scheme");
+    }
+
+    private static String description(String name) {
+        return "The colors of " + name;
     }
 
     private static void idle() {

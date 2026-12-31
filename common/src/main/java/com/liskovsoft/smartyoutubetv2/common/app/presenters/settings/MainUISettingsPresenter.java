@@ -281,7 +281,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
     /**
      * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channel options),
-     * of the Playlists section and of the playlists of Add/Remove from playlist
+     * of the Playlists section, with whose order a playlist's videos are in, and of the playlists of Add/Remove from playlist
      */
     public void showSorting() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_sort_options),
@@ -294,6 +294,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     public void appendSortingRows(SettingsRows rows) {
         appendChannelSortingCategory(rows);
         appendPlaylistsSortingCategory(rows);
+        appendPlaylistOrderSourceCategory(rows);
         appendAddToPlaylistSortingCategory(rows);
     }
 
@@ -1093,7 +1094,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
         List<OptionItem> styleOptions = new ArrayList<>();
 
-        boolean isClassic = mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC;
+        int skinId = mMainUIData.getSkinId();
+        boolean isClassic = skinId == MainUIData.SKIN_CLASSIC;
 
         for (ColorScheme colorScheme : colorSchemes) {
             // The classic skin has no gradients: shows them as Dark Grey, so only the one picked stays in its list
@@ -1103,6 +1105,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
             OptionItem schemeOption = UiOptionItem.from(
                     getContext().getString(colorScheme.nameResId),
+                    getContext().getString(colorScheme.getDescriptionResId(skinId)),
                     // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
                     // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                     option -> {
@@ -1279,6 +1282,22 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_section_sorting), options);
+    }
+
+    /**
+     * The order a playlist's videos are in: YouTube's saved one, or the one picked for it with Sort playlist (see PlaylistOrderKeeper)
+     */
+    private void appendPlaylistOrderSourceCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] triple : new int[][] {
+                {R.string.playlist_order_source_youtube, R.string.playlist_order_source_youtube_desc, MainUIData.PLAYLIST_ORDER_YOUTUBE},
+                {R.string.playlist_order_source_local, R.string.playlist_order_source_local_desc, MainUIData.PLAYLIST_ORDER_LOCAL}}) {
+            options.add(UiOptionItem.from(getContext().getString(triple[0]), getContext().getString(triple[1]),
+                    optionItem -> mMainUIData.setPlaylistOrderSource(triple[2]), mMainUIData.getPlaylistOrderSource() == triple[2]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlist_order_source), options);
     }
 
     /**

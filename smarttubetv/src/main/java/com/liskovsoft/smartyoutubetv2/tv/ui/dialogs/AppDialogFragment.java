@@ -6,6 +6,7 @@ import android.app.FragmentManager;
 import android.app.FragmentTransaction;
 import android.content.Context;
 import android.os.Bundle;
+import android.transition.Transition;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -434,11 +435,45 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             }
         }
 
-        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+        refreshSelections(findShownList());
+    }
 
-        if (shown instanceof LeanbackListPreferenceDialogFragment) {
-            ((LeanbackListPreferenceDialogFragment) shown).refreshSelections();
+    private void refreshSelections(Fragment list) {
+        if (list instanceof LeanbackListPreferenceDialogFragment) {
+            ((LeanbackListPreferenceDialogFragment) list).refreshSelections();
         }
+    }
+
+    private Fragment findShownList() {
+        return getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+    }
+
+    /**
+     * The views of the list shown are made again, in the activity's new theme (see AppDialogActivity.onThemePickedHere): on the
+     * same row, checked as its preference is now
+     */
+    public void recreateList() {
+        Fragment list = findShownList();
+
+        if (list == null) {
+            return;
+        }
+
+        // At once: they don't slide out and in, as those of a list closed and another opened
+        Transition enter = list.getEnterTransition();
+        Transition exit = list.getExitTransition();
+        list.setEnterTransition(null);
+        list.setExitTransition(null);
+
+        // Two transactions: a single one would keep the views
+        getChildFragmentManager().beginTransaction().detach(list).commitNowAllowingStateLoss();
+        getChildFragmentManager().beginTransaction().attach(list).commitNowAllowingStateLoss();
+
+        list.setEnterTransition(enter);
+        list.setExitTransition(exit);
+
+        // It keeps the values it was opened with
+        refreshSelections(list);
     }
 
     /**
@@ -446,7 +481,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
      */
     @Override
     public boolean isListShown(OptionCategory category) {
-        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+        Fragment shown = findShownList();
 
         if (!(shown instanceof LeanbackListPreferenceDialogFragment)) {
             return false;

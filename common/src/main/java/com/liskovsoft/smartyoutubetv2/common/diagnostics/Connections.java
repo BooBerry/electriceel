@@ -126,6 +126,10 @@ public final class Connections {
      */
     public static final String TRACK_SUBTITLE = "subtitle";
     /**
+     * What a video load's name begins with (see describeLoad): its init chunk, or its chunks
+     */
+    public static final String TRACK_VIDEO = "video";
+    /**
      * Package-private in ExoPlayer: told by its name
      */
     private static final String SINGLE_SAMPLE_LOADABLE = "com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable";
@@ -938,6 +942,22 @@ public final class Connections {
     }
 
     /**
+     * Of the player's new connections since it was prepared, one's name didn't resolve, or its lookup goes on with no answer: of the ways
+     * a lookup fails (see Lookup#FAILING), the ones that tell nothing of the server. Addresses that were given and don't answer aren't.
+     */
+    public static synchronized boolean isNameUnresolved() {
+        long nowMs = sClock.now();
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs >= sPreparedMs && (isLookupFailed(connection) || isLookupStuck(connection, nowMs))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * How #getStuckConnection starts for a connection past its lookup, still connecting (its TLS handshake too)
      */
     public static final String STUCK_CONNECT = "connect ";
@@ -1059,6 +1079,39 @@ public final class Connections {
         }
 
         return !hasOwn;
+    }
+
+    /**
+     * Of the load's requests made at sinceMs or after (in the clock's time): one has its connection, or found none in the pool and makes
+     * its own (its name's lookup began). Told by OkHttp alone.
+     */
+    public static synchronized boolean isOwnConnectionBegun(@Nullable Loader.Loadable loadable, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        return load != null && (hasOfLoad(sConnections, load, sinceMs) || isRequestSent(load, sinceMs));
+    }
+
+    private static boolean hasOfLoad(ArrayDeque<Connection> connections, String load, long sinceMs) {
+        for (Connection connection : connections) {
+            if (connection.startMs >= sinceMs && load.equals(connection.load)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * On whichever connection it took: one from the pool isn't among the new ones
+     */
+    private static boolean isRequestSent(String load, long sinceMs) {
+        for (TimedRequest response : sResponses) {
+            if (response.startMs >= sinceMs && load.equals(response.load)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -1951,7 +2004,7 @@ public final class Connections {
      * LoadsInFlight).
      */
     @Nullable
-    static String describeLoad(@Nullable Loader.Loadable loadable) {
+    public static String describeLoad(@Nullable Loader.Loadable loadable) {
         // A side-loaded file (see SingleSampleMediaSource): the app's are the subtitles'
         if (loadable != null && SINGLE_SAMPLE_LOADABLE.equals(loadable.getClass().getName())) {
             return LOAD_SUBTITLE;
@@ -1985,7 +2038,7 @@ public final class Connections {
 
         switch (trackType) {
             case C.TRACK_TYPE_VIDEO:
-                return "video";
+                return TRACK_VIDEO;
             case C.TRACK_TYPE_AUDIO:
                 return "audio";
             case C.TRACK_TYPE_TEXT:

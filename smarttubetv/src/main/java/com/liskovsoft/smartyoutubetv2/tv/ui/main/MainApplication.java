@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebSignInView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppUpdates;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
@@ -128,6 +129,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         AudioOutputProbe.init(this);
         // The players' AudioTracks counted since the device booted, for a refused one (see DeviceCapabilities#buildState)
         AudioTracksSinceBoot.init(this);
+        // Whether the app was installed or updated since its last video start, told on the first one (see VideoStarts)
+        AppUpdates.init(this);
         // Silence while the app is open, with its setting on: the audio output and a receiver after it kept awake (see AudioKeepAlive)
         AudioKeepAlive.init(this);
         // Whether Home is shown as the app is opened, or gone back to from the player (see HomeFreshness)

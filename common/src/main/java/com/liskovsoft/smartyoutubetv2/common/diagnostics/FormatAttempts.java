@@ -89,6 +89,11 @@ public final class FormatAttempts {
      */
     public static final String REASON_SPEED_QUALITY = "speed_quality";
     /**
+     * Another codec, a smaller size or a lower frame rate the app picked at the start, at the normal speed: the one playing dropped frames
+     * on other videos of this process (see ErrorFixerController#applySpeedCodec)
+     */
+    public static final String REASON_DROPPED_LATELY = "dropped_lately";
+    /**
      * The display's size the app picked: a bigger one dropped frames (see ErrorFixerController#applyDisplaySizeLowering)
      */
     public static final String REASON_DISPLAY_SIZE = "display_size";
@@ -172,6 +177,11 @@ public final class FormatAttempts {
      * Of a live stream's head waits, the last requests told with a stall (see #describeHeadWaitRequests)
      */
     private static final int MAX_HEAD_WAIT_REQUESTS = 8;
+    /**
+     * The head waits that ended this long ago at most are told with a stall (see #describeEndedHeadWaits): its record comes once it plays
+     * again, or after a few stalls close together
+     */
+    private static final long ENDED_HEAD_WAITS_MS = 60_000;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
     private static final long RECENT_LOADS_MS = 30_000;
@@ -189,6 +199,10 @@ public final class FormatAttempts {
      * Slower than the format plays by this much or more: far too slow for it (see #isFarTooSlow)
      */
     private static final int FAR_TOO_SLOW_RATIO = 4;
+    /**
+     * A start's video reading slower than it plays by this much or more: too slow for it (see #isStartTooSlow)
+     */
+    private static final float SLOW_START_RATIO = 1.33f;
     /**
      * A format that played this long on loads that came this many times faster than it plays, all in all, isn't on a line too slow
      * for it (see #isSlowedAfterLongPlay)
@@ -279,6 +293,10 @@ public final class FormatAttempts {
      * kept up with at 52.6 Mbps (CX17FXZW #15). Read on the loads' threads too (see #getFormatAverageKbps).
      */
     private static final Map<String, Integer> sAverageKbps = new ConcurrentHashMap<>();
+    /**
+     * Of the same formats, by their id: how long each is, its media ending there (see #onFormats)
+     */
+    private static final Map<String, Integer> sFormatEndMs = new ConcurrentHashMap<>();
     /**
      * The responses ended for crawling lately, oldest first (see #onCrawlCut): a stall's (see #addStallDetails)
      */
@@ -396,6 +414,11 @@ public final class FormatAttempts {
          * Of the video format, from its size and length (see #onFormats): -1 when not known. What the throughput is to keep up with.
          */
         int videoAverageKbps = -1;
+        /**
+         * Where the media of its formats ends, -1 when not known (e.g. live, see #onFormats)
+         */
+        int videoEndMs = -1;
+        int audioEndMs = -1;
         String videoStatus = STATUS_UNKNOWN;
         String audioStatus = STATUS_UNKNOWN;
         String videoDecoder;
@@ -460,6 +483,19 @@ public final class FormatAttempts {
          * answered}
          */
         final ArrayDeque<long[]> headWaitRequests = new ArrayDeque<>();
+        /**
+         * Of each track, its head waits that ended last, with the media that ended them (see #describeEndedHeadWaits): {how many, when
+         * the first and the last of them were answered, when the media came}, null for none
+         */
+        @Nullable
+        long[] videoEndedHeadWaits;
+        @Nullable
+        long[] audioEndedHeadWaits;
+        /**
+         * When the first of the head waits going on was answered (see videoHeadWaits)
+         */
+        long videoHeadWaitsFromMs;
+        long audioHeadWaitsFromMs;
         boolean hasPlayed;
         boolean isVideoRendered;
         /**
@@ -614,6 +650,8 @@ public final class FormatAttempts {
         Attempt attempt = new Attempt(PlayerFailure.describeVideo(video), PlayerFailure.describeAudio(audio));
         attempt.videoBitrateKbps = getBitrateKbps(video);
         attempt.videoAverageKbps = getAverageKbps(video);
+        attempt.videoEndMs = getFormatEndMs(video);
+        attempt.audioEndMs = getFormatEndMs(audio);
         Attempt last = getLast();
 
         if (last != null && last.isSameFormats(attempt) && !sIsLastFailed) {
@@ -1138,9 +1176,9 @@ public final class FormatAttempts {
 
         if (!hasMedia) {
             if (isVideo) {
-                last.videoHeadWaits++;
+                last.videoHeadWaitsFromMs = last.videoHeadWaits++ == 0 ? sClock.now() : last.videoHeadWaitsFromMs;
             } else if (isAudio) {
-                last.audioHeadWaits++;
+                last.audioHeadWaitsFromMs = last.audioHeadWaits++ == 0 ? sClock.now() : last.audioHeadWaitsFromMs;
             }
 
             if (isVideo || isAudio) {
@@ -1156,6 +1194,7 @@ public final class FormatAttempts {
         }
 
         if (isVideo || isAudio) {
+            keepEndedHeadWaits(last, isVideo);
             forgetHeadWaitRequests(last, isVideo);
         }
 
@@ -1204,6 +1243,10 @@ public final class FormatAttempts {
                 .detail("audioLoadedAheadMs", last.audioLoadedToMs >= 0 ? last.audioLoadedToMs - positionMs : null)
                 .detail("videoLoadAgoMs", last.videoLoadedAt >= 0 ? now - last.videoLoadedAt : null)
                 .detail("audioLoadAgoMs", last.audioLoadedAt >= 0 ? now - last.audioLoadedAt : null)
+                // One track's may end before the other's: DWKAC7K4 #1 was opened at 4:07.8, past the end of the video's AV1 formats
+                // (4:04.7 of 4:14.7), and waited 21 s for a picture there wasn't. Only YouTube's formats, read a day later, told so.
+                .detail("videoMediaEndMs", last.videoEndMs > 0 ? last.videoEndMs : null)
+                .detail("audioMediaEndMs", last.audioEndMs > 0 ? last.audioEndMs : null)
                 .detail("recentThroughputKbps", throughputKbps >= 0 ? throughputKbps : null)
                 .detail("videoBitrateKbps", last.videoBitrateKbps > 0 ? last.videoBitrateKbps : null)
                 .detail("videoAverageBitrateKbps", last.videoAverageKbps > 0 ? last.videoAverageKbps : null);
@@ -1232,12 +1275,73 @@ public final class FormatAttempts {
             failure.detail("headWaitRequests", describeHeadWaitRequests(last, now));
         }
 
+        JSONArray endedHeadWaits = describeEndedHeadWaits(last, now);
+
+        if (endedHeadWaits != null) {
+            failure.detail("endedHeadWaits", endedHeadWaits);
+        }
+
         // A crawl ended lately: its rest was asked for again, and the stall came all the same
         JSONArray crawlCuts = describeCrawlCuts(now);
 
         if (crawlCuts != null) {
             failure.detail("crawlCuts", crawlCuts);
         }
+    }
+
+    /**
+     * The track's media came after answers that brought none: told with a stall recorded once it plays again (see
+     * #describeEndedHeadWaits)
+     */
+    private static void keepEndedHeadWaits(Attempt attempt, boolean isVideo) {
+        int waits = isVideo ? attempt.videoHeadWaits : attempt.audioHeadWaits;
+
+        if (waits == 0) {
+            return;
+        }
+
+        long lastAnsweredMs = -1;
+
+        for (long[] request : attempt.headWaitRequests) {
+            if (request[0] == 1 == isVideo) {
+                lastAnsweredMs = request[2];
+            }
+        }
+
+        long[] ended = {waits, isVideo ? attempt.videoHeadWaitsFromMs : attempt.audioHeadWaitsFromMs, lastAnsweredMs, sClock.now()};
+
+        if (isVideo) {
+            attempt.videoEndedHeadWaits = ended;
+        } else {
+            attempt.audioEndedHeadWaits = ended;
+        }
+    }
+
+    /**
+     * Of each track, the head waits its media ended within ENDED_HEAD_WAITS_MS, as {track, waits (how many), firstMsAgo and lastMsAgo
+     * (when the first and the last were answered), mediaMsAgo (when the media came)}: a health "stalls" record is made once it plays
+     * again, the next segment there, and the waits it stood for were gone with it. 8E2JHXFY #1 #2, 21XDDV6V #1, PT6MCVCH #1: live
+     * stalls of 6-11 s, and nothing told whether the stream's head stood still or its line did. Null for none.
+     */
+    @Nullable
+    private static JSONArray describeEndedHeadWaits(Attempt attempt, long now) {
+        JSONArray result = new JSONArray();
+
+        try {
+            for (int track = 0; track < 2; track++) {
+                long[] ended = track == 0 ? attempt.videoEndedHeadWaits : attempt.audioEndedHeadWaits;
+
+                if (ended != null && now - ended[3] <= ENDED_HEAD_WAITS_MS) {
+                    result.put(new JSONObject().put("track", track == 0 ? "video" : "audio").put("waits", ended[0])
+                            .put("firstMsAgo", now - ended[1]).put("lastMsAgo", ended[2] >= 0 ? now - ended[2] : JSONObject.NULL)
+                            .put("mediaMsAgo", now - ended[3]));
+                }
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result.length() > 0 ? result : null;
     }
 
     /**
@@ -1470,6 +1574,40 @@ public final class FormatAttempts {
     }
 
     /**
+     * A start's video reads SLOW_START_RATIO times slower than it plays or more: it would begin late, and stall soon after (see
+     * ErrorFixerController#checkSlowStart). Not when the line has proven as fast as it plays: its server is slow then, not the line (see
+     * CrawlCutDataSource). Nor in a response's first 2 s, which reads slowly on any line (see LoadsInFlight#getReadKbps). False when
+     * unknown.
+     */
+    public static boolean isStartTooSlow() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0 || last.hasPlayed || isLoadStopped()) {
+            return false;
+        }
+
+        long now = sClock.now();
+        long kbps = LoadsInFlight.getReadKbps(LOAD_VIDEO_CHUNK);
+
+        // Between two of its segments
+        if (kbps < 0 && getRecentVideoKbps(last, now) >= 0) {
+            kbps = getRecentThroughputKbps(last, now);
+        }
+
+        return kbps > 0 && kbps * SLOW_START_RATIO < neededKbps && getProvenLineKbps() < neededKbps && !isCrawlBeatenByLine();
+    }
+
+    /**
+     * How far past the position the audio is loaded, -1 when not known
+     */
+    public static long getAudioLoadedAheadMs(long positionMs) {
+        Attempt last = getLast();
+
+        return last != null && last.audioLoadedToMs >= 0 ? Math.max(-1, last.audioLoadedToMs - positionMs) : -1;
+    }
+
+    /**
      * The segments of the format tried came FAR_TOO_SLOW_RATIO times slower than it plays or more, as far as the last 30 s tell: a request
      * that seems to hang is more likely one that crawls (see ErrorFixerController#runLongBufferingAction). RK5CCPXB #1: a 4K60 start's
      * first video chunk was still loading at 15.4 s on 1.1 Mbps of a 26.5 Mbps format, reloaded as a stuck load, which loaded the same
@@ -1663,6 +1801,15 @@ public final class FormatAttempts {
     }
 
     /**
+     * How long the format tried plays on this much of its video, about: 0 when its bitrate isn't known
+     */
+    public static long getPlayedMsOf(long videoBytes) {
+        int neededKbps = getNeededKbps(getLast());
+
+        return neededKbps > 0 ? videoBytes * 8 / neededKbps : 0;
+    }
+
+    /**
      * The format tried's video plays on at this speed: a request of it that reads as fast (see LoadsInFlight#getReadKbps) is all it needs
      */
     public static boolean isFastEnough(long kbps) {
@@ -1754,6 +1901,25 @@ public final class FormatAttempts {
         float speed = PlaybackSpeed.get();
 
         return throughputKbps > 0 ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
+    }
+
+    /**
+     * As #getKeptUpKbps, of all the loads of the format tried rather than of the last 30 s, when they weren't faster than the margin
+     * times what it takes: a video loaded to its end has none lately (see ErrorFixerController#capAfterEnd). -1 when they were, or when
+     * it's unknown.
+     */
+    public static long getShortLineKbps(double margin) {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (neededKbps <= 0 || last.loadMs <= 0) {
+            return -1;
+        }
+
+        long throughputKbps = last.loadedBytes * 8 / last.loadMs;
+        float speed = PlaybackSpeed.get();
+
+        return throughputKbps > 0 && throughputKbps < neededKbps * margin ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
     }
 
     /**
@@ -2212,11 +2378,12 @@ public final class FormatAttempts {
     }
 
     /**
-     * The formats the player's stream is made of (e.g. the adaptive ones of SABR or DASH), null for none: their average bitrates, by
-     * itag. A format's id in the stream is its itag (see SabrManifestParser, YouTubeMPDBuilder#createRepresentationId).
+     * The formats the player's stream is made of (e.g. the adaptive ones of SABR or DASH), null for none: their average bitrates and how
+     * long they are, by itag. A format's id in the stream is its itag (see SabrManifestParser, YouTubeMPDBuilder#createRepresentationId).
      */
     public static void onFormats(@Nullable List<MediaFormat> formats) {
         sAverageKbps.clear();
+        sFormatEndMs.clear();
 
         if (formats == null) {
             return;
@@ -2229,6 +2396,10 @@ public final class FormatAttempts {
             if (format != null && format.getITag() != null && bytes > 0 && durationMs > 0) {
                 // Bytes per ms * 8 is kbit/s
                 sAverageKbps.put(format.getITag(), (int) (bytes * 8 / durationMs));
+            }
+
+            if (format != null && format.getITag() != null && durationMs > 0) {
+                sFormatEndMs.put(format.getITag(), durationMs);
             }
         }
     }
@@ -2695,6 +2866,16 @@ public final class FormatAttempts {
         String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
 
         return getFormatAverageKbps(id);
+    }
+
+    /**
+     * How long the format is (see #onFormats), -1 when not known
+     */
+    private static int getFormatEndMs(@Nullable FormatItem item) {
+        String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
+        Integer endMs = id != null ? sFormatEndMs.get(id) : null;
+
+        return endMs != null ? endMs : -1;
     }
 
     private static JSONObject toJson(Attempt attempt) throws JSONException {
