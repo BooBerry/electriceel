@@ -468,6 +468,8 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onPlay() {
         mIsStartPlayed = true;
+        // Sent back while paused, whose buffering isn't told: not the next one's
+        mIsSentBackFromEnd = false;
         setPlayEnabled(true);
 
         // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before. Not by a card's preview without
@@ -562,6 +564,7 @@ public class VideoStateController extends BasePlayerController {
         mIsRestoreActualLive = null;
         mIsRestoringActualLive = false;
         mIsStartPlayed = false;
+        mIsSentBackFromEnd = false;
         mEndedLiveVideo = null;
 
         resetEndedPosition(item);

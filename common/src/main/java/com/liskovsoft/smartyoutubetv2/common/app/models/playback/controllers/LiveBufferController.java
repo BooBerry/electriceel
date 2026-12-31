@@ -69,6 +69,11 @@ public class LiveBufferController extends BasePlayerController {
 
     @Override
     public void onNewVideo(Video item) {
+        // A card's preview: the live stream left in the background goes on with its buffer, and isn't told as new then
+        if (isEmbedPlayer()) {
+            return;
+        }
+
         // A reload goes on with the buffer it had
         if (item != null && Helpers.equals(item.videoId, mVideoId)) {
             return;

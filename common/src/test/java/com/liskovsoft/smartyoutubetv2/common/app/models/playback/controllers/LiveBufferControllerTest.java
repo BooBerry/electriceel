@@ -38,6 +38,7 @@ public class LiveBufferControllerTest {
     private long mPositionMs;
     private boolean mIsPlaying;
     private boolean mIsPinned;
+    private boolean mIsEmbed;
     private boolean mIsSabr;
     private boolean mIsStall;
     private boolean mIsTooSlow;
@@ -163,6 +164,49 @@ public class LiveBufferControllerTest {
     }
 
     /**
+     * A card's preview while the stream is left in the background: back to it, it isn't told as new
+     */
+    @Test
+    public void aCardsPreviewKeepsIt() {
+        stall(1_000);
+        stall(1_000);
+        Video live = mVideo;
+
+        mIsEmbed = true;
+        open("preview");
+        mIsEmbed = false;
+        mVideo = live;
+
+        assertEquals(10_000, getBufferMs());
+        assertEquals("2 / slow loading, 1.0s", LiveBufferController.getStalls());
+        open("live"); // a reload
+        assertEquals(10_000, getBufferMs());
+    }
+
+    /**
+     * Sent back from the end by its metadata while paused, whose buffering isn't told: not taken for a stall later
+     */
+    @Test
+    public void sentBackWhilePaused_theNextBufferingIsntAStall() {
+        mIsStall = false;
+
+        for (boolean isAnotherOpened : new boolean[] {false, true}) {
+            mPositionMs = DURATION_MS - 500;
+            mState.onMetadata(null);
+            assertTrue("sent back", mPositionMs < DURATION_MS - 500);
+
+            if (isAnotherOpened) {
+                open("other", false);
+            } else {
+                end();
+            }
+
+            stall(1_000);
+            assertNull(isAnotherOpened + "", LiveBufferController.getStalls());
+        }
+    }
+
+    /**
      * Caught up with the end of its window: FormatAttempts takes its way back for a seek. Not when the user sought there.
      */
     @Test
@@ -266,14 +310,22 @@ public class LiveBufferControllerTest {
     }
 
     private void open(String videoId) {
+        open(videoId, true);
+    }
+
+    private void open(String videoId, boolean isPlayed) {
         mVideo = new Video();
         mVideo.videoId = videoId;
         mVideo.isLive = true;
         mController.onNewVideo(mVideo);
         mState.setLiveSegmentDurationUs(videoId, 2_000_000);
+        mState.onSourceChanged(mVideo);
         mController.onSourceChanged(mVideo);
         mPositionMs = DURATION_MS - 6_000;
-        end();
+
+        if (isPlayed) {
+            end();
+        }
     }
 
     private void stall(long ms) {
@@ -325,6 +377,8 @@ public class LiveBufferControllerTest {
                         return mIsPlaying;
                     case "getPlayWhenReady":
                         return true;
+                    case "isEmbed":
+                        return mIsEmbed;
                     case "isRewindRefused":
                         return mIsPinned;
                 }
