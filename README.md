@@ -17,7 +17,7 @@
 - The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
 - The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > Time options > Top right corner date)
 - Buffer before playback: 5 or 10 seconds loaded before a video starts, for a box whose first seconds load too slowly; after 9 seconds it stops waiting for more than the player needs to start, and Shorts, live streams and card previews don't wait. A video that stalls refills as much once before its quality is lowered (Settings > Player > Video, 2.5 seconds by default)
-- Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live. A stream plays no nearer than its latency mode lets it: about 2 seconds for ultra low latency, 3 for low latency, 5 to 6 for normal (Settings > Player > Video, 5 seconds by default)
+- Live stream buffer: how far behind live a stream plays, by its latency mode (Auto: 15 seconds for normal latency, 6 for low, 3 for ultra low), or always 30, 15, 10, 5, 3 or 2 seconds. A stream plays no nearer than its latency mode lets it: about 2 seconds for ultra low latency, 3 for low latency, 5 to 6 for normal (Settings > Player > Video, Auto by default)
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
 - Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
@@ -28,7 +28,8 @@
 - Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
 - Reset progress in the menu of a video with progress on it: no progress bar, and it plays from the start, without leaving your history (can be turned off with the other context menu items)
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
-- The stats overlay shows the container of the video and the audio, e.g. "mp4 / webm"
+- The stats overlay is shorter: short values share a row (e.g. "OkHttp / SABR / IPv4/IPv6"), and a row without a value isn't shown, nor AFR's while it's off. It also shows the container of the video and the audio, e.g. "mp4 / webm"
+- On a live stream, the stats overlay shows its latency mode (and how long its segments are), how far behind live it plays, and how far the Live stream buffer sets it, e.g. "low (2s) / 6.4s / 6s (auto)"
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
 - Settings logging: records which settings change and what changed them, to find out why one doesn't stay as set. Kept on the device, never sent (Settings > Debugging, off by default)

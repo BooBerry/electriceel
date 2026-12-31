@@ -19,6 +19,12 @@ import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
@@ -28,6 +34,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -65,23 +72,34 @@ public class DebugInfoManagerRowsTest {
     }
 
     /**
-     * Without formats (e.g. while the next video loads) the video's rows are there, "none": they went, and the rows under them moved up
+     * A row without a value isn't there, e.g. the video's without formats. One that had a value stays (e.g. while the next video loads):
+     * it went, and the rows under it moved up.
      */
     @Test
-    public void noFormats_theVideoRowsAreThere() throws Exception {
+    public void aRowWithoutAValue_isThereOnlyOnceItHadOne() throws Exception {
         update();
 
-        assertEquals("none", valueOf("Video id"));
-        assertEquals("none", valueOf("Video resolution"));
+        for (String value : column("column2")) {
+            assertFalse(value, value.matches("(?i)none( / none)*"));
+        }
+
+        List<String> before = column("column1");
+        assertFalse(before.contains("Video resolution"));
+        assertFalse(before.contains("Boot resolution"));
+        assertEquals("none / none / 0s", valueOf("Dropped / Rendered / Buffer"));
+
+        Format audio = Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", 130_000, Format.NO_VALUE, 2, 48_000, null, null,
+                0, null);
+        ReflectionHelpers.setField(mPlayer, "audioFormat", audio);
+        update();
+        assertEquals("none / opus(251)", valueOf("Video / Audio codecs"));
+        assertEquals("48000 Hz / 2", valueOf("Audio sample rate / channels"));
+
+        ReflectionHelpers.setField(mPlayer, "audioFormat", null);
+        update();
         assertEquals("none / none", valueOf("Video / Audio codecs"));
-        assertEquals("none / none", valueOf("Video / Audio container"));
-        assertEquals("none / none", valueOf("Video / Audio bitrate"));
-        assertEquals("none", valueOf("Video decoder name"));
         assertEquals("none / none", valueOf("Audio sample rate / channels"));
-        assertEquals("none", valueOf("Transfer / Space / Range"));
-        assertEquals("none", valueOf("Dropped / Rendered frames"));
-        assertTrue(column("column1").contains("Buffer size (seconds)"));
-        assertTrue(column("column1").contains("Web player (Version / Type)"));
+        assertFalse(column("column1").contains("Video resolution"));
     }
 
     /**
@@ -122,30 +140,65 @@ public class DebugInfoManagerRowsTest {
         assertFalse(column("column1").contains("Second subtitles"));
     }
 
+    /**
+     * On a live stream only, under the buffer
+     */
+    @Test
+    public void theLiveRow() throws Exception {
+        Video video = new Video();
+        PlayerEventListener listener = (PlayerEventListener) Proxy.newProxyInstance(PlayerEventListener.class.getClassLoader(),
+                new Class<?>[] {PlayerEventListener.class}, (proxy, method, args) -> method.getReturnType() == boolean.class ? false : null);
+        ExoPlayerController controller = new ExoPlayerController(mActivity, listener) {
+            @Override
+            public Video getVideo() {
+                return video;
+            }
+        };
+        mManager.setPlayerController(controller);
+        String name = "Live (Type / Now / Set)";
+
+        update();
+        assertFalse(column("column1").contains(name));
+
+        video.isLive = true;
+        ReflectionHelpers.setStaticField(LiveEdge.class, "sLatency", "low (2s)");
+        update();
+        ReflectionHelpers.setStaticField(LiveEdge.class, "sLatency", null);
+        assertEquals(column("column1").indexOf("Dropped / Rendered / Buffer") + 1, column("column1").indexOf(name));
+        assertEquals("low (2s) / none", valueOf(name)); // nothing plays yet
+    }
+
     @Test
     public void theDeviceRows() throws Exception {
         update();
         List<String> names = column("column1");
 
+        for (String name : names) {
+            assertTrue(name, name.length() <= 28);
+        }
+
         int device = names.indexOf("Device name");
-        assertEquals(Arrays.asList("Device name", "Android (Version / SDK)", "Disk cache", "Memory (Use / Max)",
-                "System memory (Free / Total)"), names.subList(device, device + 5));
-        assertEquals(VERSION.RELEASE + " / " + VERSION.SDK_INT, valueOf("Android (Version / SDK)"));
-        assertTrue(valueOf("Disk cache"), valueOf("Disk cache").matches("…|\\d+mb"));
-        assertTrue(valueOf("Memory (Use / Max)"), valueOf("Memory (Use / Max)").matches("\\d+mb / \\d+mb"));
-        assertFalse(names.contains("Android SDK"));
+        String memory = "Memory (App / Free / Cache)";
+        String app = mActivity.getString(R.string.app_name) + " / Android";
+        assertEquals(Arrays.asList(app, "Device name", memory), names.subList(device - 1, device + 2));
+        assertTrue(valueOf(app), valueOf(app).endsWith(" / " + VERSION.RELEASE + " (" + VERSION.SDK_INT + ")"));
+        assertTrue(valueOf("Playback / Volume"), valueOf("Playback / Volume").matches("paused, idle / [\\d.]+ / [\\d.]+"));
+        assertTrue(valueOf(memory), valueOf(memory).matches("\\d+ of \\d+mb / (none|[\\d.]+ of [\\d.]+gb) / (…|\\d+mb)"));
+        assertTrue(valueOf("UI resolution / DPI"), valueOf("UI resolution / DPI").matches(".+ / \\d+"));
+        assertEquals("3840x2160@60", DebugInfoManager.describeResolution(3840, 2160, 60.000004f));
+        assertEquals("1920x1080@59.94", DebugInfoManager.describeResolution(1920, 1080, 59.940063f));
+        assertEquals("1920x1080@23.976", DebugInfoManager.describeResolution(1920, 1080, 23.976025f));
     }
 
     /**
-     * The network's kind of address on a row of its own, under the engine: not after the engine's name
+     * The network's kind of address after the engine and the protocol
      */
     @Test
-    public void theNetworkRowIsUnderTheEngine() throws Exception {
+    public void theEngineTheProtocolAndTheNetwork() throws Exception {
         update();
-        List<String> names = column("column1");
+        String value = valueOf("Engine / Protocol / Network");
 
-        assertEquals(names.indexOf("ExoPlayer") + 1, names.indexOf("Network"));
-        assertFalse(valueOf("ExoPlayer"), valueOf("ExoPlayer").contains("IPv6"));
+        assertTrue(value, value.matches("OkHttp / NONE / (none|IPv4|IPv6|IPv4/IPv6)"));
     }
 
     @Test

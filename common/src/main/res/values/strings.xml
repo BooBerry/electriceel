@@ -1225,8 +1225,14 @@
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="live_stream_buffer">Live stream buffer</string>
     <!-- E.g. "2 seconds (ultra low latency)" -->
+    <string name="live_stream_buffer_auto">Auto (by the stream\'s latency)</string>
+    <string name="live_stream_buffer_auto_desc">15 seconds behind on a normal stream, about 6 on a low latency one and 3 on an ultra low latency one</string>
+    <string name="live_stream_buffer_normal">%s (normal latency)</string>
+    <string name="live_stream_buffer_normal_desc">About as near as a normal stream plays, 5 to 6 seconds behind. Low latency streams play 5 seconds behind too</string>
+    <string name="live_stream_buffer_low">%s (low latency)</string>
+    <string name="live_stream_buffer_low_desc">About as near as a low latency stream plays. A normal one still plays 5 to 6 seconds behind</string>
     <string name="live_stream_buffer_nearest">%s (ultra low latency)</string>
-    <string name="live_stream_buffer_nearest_desc">As near as the stream plays: about 3 seconds behind on a low latency stream, 5 to 6 on a normal one</string>
+    <string name="live_stream_buffer_nearest_desc">About as near as an ultra low latency stream plays. Others play as near as they can: about 3 seconds behind on a low latency stream, 5 to 6 on a normal one</string>
     <!-- How much of a video is loaded before it starts to play -->
     <string name="start_buffer">Buffer before playback</string>
     <string name="start_buffer_default">Default (2.5 seconds)</string>

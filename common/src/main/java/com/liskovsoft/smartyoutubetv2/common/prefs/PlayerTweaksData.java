@@ -166,8 +166,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int CONTROLS_FOCUS_LAST = 2;
     /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
-     * its values at the end. Not saved yet, 5 s, whatever "Disable buffer on streams" there was. 15 s saved before the default was
-     * 5 s (no 2nd value), the default then: 5 s too. The account's, but not synced to
+     * its values at the end. Not saved yet, automatic, whatever "Disable buffer on streams" there was. 15 s saved without the
+     * 2nd value, the default then: automatic too. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
      */
     static final String LIVE_BUFFER_DATA = "live_buffer_data";
@@ -264,7 +264,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private final SettingsRecord mPlayerBadges;
     private final SettingsRecord mHoldStats;
     private final SettingsRecord mControlsFocus; // on the seekbar (before the choices), and the choice
-    private final SettingsRecord mLiveBuffer; // and whether it's chosen since the default is 5 s
+    private final SettingsRecord mLiveBuffer; // and whether it's saved since the default isn't 15 s
     private final SettingsRecord mStartBuffer;
     private final SettingsRecord mResumeBack;
     private final SettingsRecord mPlayerPlaces; // the chat on the right, the comments on the right
@@ -346,10 +346,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
                         ? new String[] {saved[0], String.valueOf(CONTROLS_FOCUS_SEEKBAR)} : saved;
             }
         };
-        mLiveBuffer = new SettingsRecord(mPrefs, LIVE_BUFFER_DATA, LiveEdge.DEFAULT_BUFFER_MS, true) {
+        mLiveBuffer = new SettingsRecord(mPrefs, LIVE_BUFFER_DATA, LiveEdge.AUTO_BUFFER, true) {
             @Override
             protected String[] convert(String[] saved) {
-                return Helpers.parseInt(saved, 0, 0) == LiveEdge.OLD_DEFAULT_BUFFER_MS && !Helpers.parseBoolean(saved, 1, false)
+                return Helpers.parseInt(saved, 0, 0) == LiveEdge.OFFICIAL_BUFFER_MS && !Helpers.parseBoolean(saved, 1, false)
                         ? null : new String[] {saved[0]};
             }
         };
@@ -1002,11 +1002,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * How far behind the end of its window a live stream is played (see LiveEdge): 5 s by default; 0, no buffer
+     * How far behind the end of its window a live stream is played (see LiveEdge): AUTO_BUFFER by default; 0, no buffer
      * (was "Disable buffer on streams")
      */
     public int getLiveBufferMs() {
-        return mLiveBuffer.getInt(0);
+        return Math.min(mLiveBuffer.getInt(0), LiveEdge.MAX_BUFFER_MS); // 60 s saved before
     }
 
     public void setLiveBufferMs(int bufferMs) {

@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config;
 import java.lang.reflect.Proxy;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * A live stream that has caught up with the end of its window goes back to the live position on buffering, but not before its start
@@ -45,7 +46,7 @@ public class LiveEndSeekTest {
     @After
     public void tearDown() {
         getStateService().clear();
-        getTweaksData().setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+        getTweaksData().setLiveBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -135,7 +136,7 @@ public class LiveEndSeekTest {
         controller.player.positionMs = DURATION_MS - 500;
         controller.onBuffering();
 
-        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.NORMAL_LATENCY_BUFFER_MS, controller.player.positionMs);
     }
 
     /**
@@ -156,52 +157,71 @@ public class LiveEndSeekTest {
         assertEquals(DURATION_MS - 2_000, controller.player.positionMs);
     }
 
+    /**
+     * Automatic: by its segments, three behind the end
+     */
     @Test
-    public void aStreamWithSixtySecondsIsJoinedSixtySecondsBehindTheEnd() {
-        getTweaksData().setLiveBufferMs(60_000);
+    public void automaticIsJoinedThreeSegmentsBehindTheEnd() {
+        getTweaksData().setLiveBufferMs(LiveEdge.AUTO_BUFFER);
+
+        for (long segmentMs : new long[] {5_000, 2_000, 1_000}) {
+            TestStateController controller = new TestStateController();
+            controller.setLiveSegmentDurationUs(LIVE_ID, segmentMs * 1_000);
+
+            controller.open(live());
+
+            // From the start of a segment, up to one farther
+            long behindMs = DURATION_MS - controller.player.positionMs;
+            assertTrue("behind " + behindMs, behindMs >= 3 * segmentMs - 100 && behindMs < 4 * segmentMs);
+        }
+    }
+
+    @Test
+    public void aStreamWithThirtySecondsIsJoinedThirtySecondsBehindTheEnd() {
+        getTweaksData().setLiveBufferMs(30_000);
         TestStateController controller = new TestStateController();
 
         controller.open(live());
 
-        assertEquals(DURATION_MS - 60_000, controller.player.positionMs);
+        assertEquals(DURATION_MS - 30_000, controller.player.positionMs);
     }
 
     /**
      * Remember position of live streams: a position saved within the buffer and its 5 s past the end is the live one, joined again.
-     * At 60 s, 62 s behind the end is (past the 60 s of RESTORE_LIVE_BUFFER_MS).
+     * At 30 s, 32 s behind the end is.
      */
     @Test
-    public void aSavedPositionWithinSixtySecondsAndItsMarginIsJoinedAgain() {
-        getTweaksData().setLiveBufferMs(60_000);
+    public void aSavedPositionWithinThirtySecondsAndItsMarginIsJoinedAgain() {
+        getTweaksData().setLiveBufferMs(30_000);
         boolean savedRemember = getTweaksData().isRememberPositionOfLiveVideosEnabled();
         getTweaksData().setRememberPositionOfLiveVideosEnabled(true);
 
         try {
             Video live = live();
-            getStateService().save(new VideoStateService.State(live, DURATION_MS - 62_000, DURATION_MS));
+            getStateService().save(new VideoStateService.State(live, DURATION_MS - 32_000, DURATION_MS));
             TestStateController controller = new TestStateController();
 
             controller.open(live);
 
-            assertEquals(DURATION_MS - 60_000, controller.player.positionMs);
+            assertEquals(DURATION_MS - 30_000, controller.player.positionMs);
         } finally {
             getTweaksData().setRememberPositionOfLiveVideosEnabled(savedRemember);
         }
     }
 
     /**
-     * A stream without a history (a window of 30 s): 60 s behind its end is before its start, not sought (see
+     * A stream without a history (a window of 30 s): 30 s behind its end is its start, not sought (see
      * ExoPlayerController#canSeekTo). Half its window, not less than 15 s (the official app's).
      */
     @Test
-    public void sixtySecondsOfAShortWindowAreFifteen() {
-        getTweaksData().setLiveBufferMs(60_000);
+    public void thirtySecondsOfAShortWindowAreFifteen() {
+        getTweaksData().setLiveBufferMs(30_000);
         TestStateController controller = new TestStateController();
         controller.player.durationMs = 30_000;
 
         controller.open(live());
 
-        assertEquals(30_000 - LiveEdge.OLD_DEFAULT_BUFFER_MS, controller.player.positionMs);
+        assertEquals(30_000 - LiveEdge.OFFICIAL_BUFFER_MS, controller.player.positionMs);
     }
 
     /**
@@ -216,7 +236,7 @@ public class LiveEndSeekTest {
 
         controller.onLiveClicked();
 
-        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.NORMAL_LATENCY_BUFFER_MS, controller.player.positionMs);
     }
 
     @Test
@@ -229,7 +249,7 @@ public class LiveEndSeekTest {
 
         controller.onLiveClicked();
 
-        assertEquals(controller.player.durationMs - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+        assertEquals(controller.player.durationMs - LiveEdge.NORMAL_LATENCY_BUFFER_MS, controller.player.positionMs);
     }
 
     @Test
@@ -253,13 +273,13 @@ public class LiveEndSeekTest {
         TestStateController controller = new TestStateController();
         controller.open(live());
         controller.onPlay();
-        controller.player.positionMs = DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000;
+        controller.player.positionMs = DURATION_MS - LiveEdge.NORMAL_LATENCY_BUFFER_MS - 4_000;
         int seeks = controller.player.seeks;
 
         controller.onLiveClicked();
 
         assertEquals(seeks, controller.player.seeks);
-        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000, controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.NORMAL_LATENCY_BUFFER_MS - 4_000, controller.player.positionMs);
     }
 
     @Test

@@ -43,7 +43,7 @@ public class LiveButtonTest {
     @After
     public void tearDown() {
         getStateService().clear();
-        getTweaksData().setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+        getTweaksData().setLiveBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS);
         getTweaksData().setRememberPositionOfLiveVideosEnabled(mIsRememberLivePositionEnabled);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -55,7 +55,7 @@ public class LiveButtonTest {
 
         controller.onLiveClicked();
 
-        assertEquals(DURATION_MS - LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, DURATION_MS), controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.getBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS, DURATION_MS), controller.player.positionMs);
     }
 
     /**
@@ -72,7 +72,7 @@ public class LiveButtonTest {
 
         controller.onLiveClicked();
 
-        assertEquals(DURATION_MS - LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, DURATION_MS), controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.getBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS, DURATION_MS), controller.player.positionMs);
     }
 
     /**
@@ -95,7 +95,7 @@ public class LiveButtonTest {
     @Test
     public void aStreamAtItsLivePositionStaysWhereItIs() {
         TestStateController controller = playing(live());
-        long positionMs = DURATION_MS - LiveEdge.getThresholdMs(LiveEdge.DEFAULT_BUFFER_MS, DURATION_MS);
+        long positionMs = DURATION_MS - LiveEdge.getThresholdMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS, DURATION_MS);
         controller.player.positionMs = positionMs;
         int seeks = controller.player.seeks;
 

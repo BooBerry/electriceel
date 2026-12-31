@@ -26,7 +26,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
 /**
- * Live stream buffer is a list in Player > Video, under the video buffer: 5 s picked by default. Disable buffer on streams, no more.
+ * Live stream buffer is a list in Player > Video, under the video buffer: automatic by default. Disable buffer on streams, no more.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -38,7 +38,7 @@ public class PlayerSettingsLiveBufferTest {
     public void setUp() {
         mData = PlayerTweaksData.instance(getContext());
         mSavedBufferMs = mData.getLiveBufferMs();
-        mData.setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+        mData.setLiveBufferMs(LiveEdge.AUTO_BUFFER);
     }
 
     @After
@@ -53,13 +53,18 @@ public class PlayerSettingsLiveBufferTest {
 
         assertEquals(OptionCategory.TYPE_RADIO_LIST, categories.get(index).type);
         assertEquals(AppDialogUtil.createVideoBufferCategory(getContext()).title.toString(), categories.get(index - 1).title.toString());
-        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds",
-                "2 seconds (ultra low latency)"), titles(categories.get(index)));
+        assertEquals(Arrays.asList("Auto (by the stream's latency)", "30 seconds", "15 seconds", "10 seconds", "5 seconds (normal latency)",
+                "3 seconds (low latency)", "2 seconds (ultra low latency)"), titles(categories.get(index)));
+
+        // Each latency mode is described
+        for (OptionItem item : categories.get(index).options) {
+            assertEquals(String.valueOf(item.getTitle()).contains("latency"), item.getDescription() != null);
+        }
     }
 
     @Test
-    public void fiveSecondsPickedByDefault() {
-        assertEquals(Arrays.asList("5 seconds"), selected(liveBuffer()));
+    public void automaticPickedByDefault() {
+        assertEquals(Arrays.asList("Auto (by the stream's latency)"), selected(liveBuffer()));
     }
 
     @Test
@@ -74,9 +79,13 @@ public class PlayerSettingsLiveBufferTest {
             assertEquals(Arrays.asList("2 seconds (ultra low latency)"), selected(liveBuffer()));
         }
 
-        pick("60 seconds");
-        assertEquals(60_000, mData.getLiveBufferMs());
-        assertEquals(Arrays.asList("60 seconds"), selected(liveBuffer()));
+        pick("3 seconds (low latency)");
+        assertEquals(3_000, mData.getLiveBufferMs());
+        assertEquals(Arrays.asList("3 seconds (low latency)"), selected(liveBuffer()));
+
+        // 60 s, a choice before
+        mData.setLiveBufferMs(60_000);
+        assertEquals(Arrays.asList("30 seconds"), selected(liveBuffer()));
     }
 
     /**

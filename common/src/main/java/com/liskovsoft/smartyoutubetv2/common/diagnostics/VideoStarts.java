@@ -1643,9 +1643,8 @@ public final class VideoStarts {
      * E.g. "ultra low" of MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_ULTRA_LOW: what follows its LATENCY_, the whole of one without it.
      * Null for none.
      */
-    @VisibleForTesting
     @Nullable
-    static String describeLatencyClass(@Nullable String latencyClass) {
+    public static String describeLatencyClass(@Nullable String latencyClass) {
         if (latencyClass == null) {
             return null;
         }

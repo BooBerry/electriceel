@@ -20,7 +20,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Live stream buffer is Electric Eel's: 5 s by default, kept apart from the tweaks SmartTube adds its values to the end of, where it's
+ * Live stream buffer is Electric Eel's: automatic by default, kept apart from the tweaks SmartTube adds its values to the end of, where it's
  * still "Disable buffer on streams" (no buffer), as it follows. The account's, not synced.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -42,20 +42,19 @@ public class PlayerTweaksDataLiveBufferTest {
     }
 
     @Test
-    public void fiveSecondsByDefault() {
-        assertEquals(LiveEdge.DEFAULT_BUFFER_MS, getData().getLiveBufferMs());
-        assertEquals(5_000, getData().getLiveBufferMs());
+    public void automaticByDefault() {
+        assertEquals(LiveEdge.AUTO_BUFFER, getData().getLiveBufferMs());
     }
 
     /**
-     * 15 s saved while it was the default: 5 s now
+     * 15 s saved while it was the default: automatic now
      */
     @Test
     public void theOldDefaultSavedIsTheNewOne() {
         getPrefs().setProfileData(PlayerTweaksData.LIVE_BUFFER_DATA, Helpers.mergeData(15_000));
         PlayerTweaksData.resetInstanceForTesting();
 
-        assertEquals(5_000, getData().getLiveBufferMs());
+        assertEquals(LiveEdge.AUTO_BUFFER, getData().getLiveBufferMs());
     }
 
     /**
@@ -70,6 +69,17 @@ public class PlayerTweaksDataLiveBufferTest {
         assertEquals(15_000, getData().getLiveBufferMs());
     }
 
+    /**
+     * 60 s, a choice before: the longest there is
+     */
+    @Test
+    public void sixtySecondsSavedAreThirty() {
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUFFER_DATA, Helpers.mergeData(60_000, true));
+        PlayerTweaksData.resetInstanceForTesting();
+
+        assertEquals(30_000, getData().getLiveBufferMs());
+    }
+
     @Test
     public void keptOverARestart() {
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
@@ -80,6 +90,12 @@ public class PlayerTweaksDataLiveBufferTest {
 
             assertEquals(bufferMs, getData().getLiveBufferMs());
         }
+
+        // Back to automatic
+        getData().setLiveBufferMs(LiveEdge.AUTO_BUFFER);
+        ShadowLooper.shadowMainLooper().idle();
+        PlayerTweaksData.resetInstanceForTesting();
+        assertEquals(LiveEdge.AUTO_BUFFER, getData().getLiveBufferMs());
     }
 
     /**
@@ -90,7 +106,7 @@ public class PlayerTweaksDataLiveBufferTest {
         getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, tweaksWithBufferDisabled(true));
         PlayerTweaksData.resetInstanceForTesting();
 
-        assertEquals(LiveEdge.DEFAULT_BUFFER_MS, getData().getLiveBufferMs());
+        assertEquals(LiveEdge.AUTO_BUFFER, getData().getLiveBufferMs());
     }
 
     /**
@@ -113,7 +129,7 @@ public class PlayerTweaksDataLiveBufferTest {
         getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, tweaksWithBufferDisabled(false));
         PlayerTweaksData.resetInstanceForTesting();
 
-        assertEquals(LiveEdge.DEFAULT_BUFFER_MS, getData().getLiveBufferMs());
+        assertEquals(LiveEdge.AUTO_BUFFER, getData().getLiveBufferMs());
     }
 
     /**
@@ -196,7 +212,7 @@ public class PlayerTweaksDataLiveBufferTest {
      * The tweaks as saved before there was a choice: no live buffer saved
      */
     private static String tweaksWithBufferDisabled(boolean disabled) {
-        getData().setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+        getData().setLiveBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS);
         ShadowLooper.shadowMainLooper().idle(); // saved
         String[] tweaks = Helpers.splitData(getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA));
         tweaks[DISABLE_BUFFER_INDEX] = String.valueOf(disabled);

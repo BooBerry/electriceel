@@ -756,16 +756,39 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     private void appendLiveBufferCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
+        int savedMs = mPlayerTweaksData.getLiveBufferMs();
+        options.add(UiOptionItem.from(getContext().getString(R.string.live_stream_buffer_auto),
+                getContext().getString(R.string.live_stream_buffer_auto_desc),
+                option -> mPlayerTweaksData.setLiveBufferMs(LiveEdge.AUTO_BUFFER),
+                savedMs == LiveEdge.AUTO_BUFFER));
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
             int sec = bufferMs / 1_000;
-            boolean isNearest = bufferMs == LiveEdge.NEAREST_BUFFER_MS;
+            // The latency modes whose streams play no nearer than it
+            int titleResId = 0;
+            int descResId = 0;
+
+            switch (bufferMs) {
+                case LiveEdge.NORMAL_LATENCY_BUFFER_MS:
+                    titleResId = R.string.live_stream_buffer_normal;
+                    descResId = R.string.live_stream_buffer_normal_desc;
+                    break;
+                case LiveEdge.LOW_LATENCY_BUFFER_MS:
+                    titleResId = R.string.live_stream_buffer_low;
+                    descResId = R.string.live_stream_buffer_low_desc;
+                    break;
+                case LiveEdge.NEAREST_BUFFER_MS:
+                    titleResId = R.string.live_stream_buffer_nearest;
+                    descResId = R.string.live_stream_buffer_nearest_desc;
+                    break;
+            }
+
             String title = getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec));
-            options.add(UiOptionItem.from(isNearest ? getContext().getString(R.string.live_stream_buffer_nearest, title) : title,
-                    isNearest ? getContext().getString(R.string.live_stream_buffer_nearest_desc) : null,
+            options.add(UiOptionItem.from(titleResId != 0 ? getContext().getString(titleResId, title) : title,
+                    descResId != 0 ? getContext().getString(descResId) : null,
                     option -> mPlayerTweaksData.setLiveBufferMs(bufferMs),
                     // 1 s or no buffer, saved before
-                    Math.max(mPlayerTweaksData.getLiveBufferMs(), LiveEdge.NEAREST_BUFFER_MS) == bufferMs));
+                    savedMs != LiveEdge.AUTO_BUFFER && Math.max(savedMs, LiveEdge.NEAREST_BUFFER_MS) == bufferMs));
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.live_stream_buffer), options);

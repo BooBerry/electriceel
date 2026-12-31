@@ -1610,8 +1610,9 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (mVideoStateController != null) {
             boolean isMadeOfFormats = PlayerFailure.PROTOCOL_SABR.equals(protocol) || PlayerFailure.PROTOCOL_DASH.equals(protocol);
-            mVideoStateController.setLiveSegmentDurationUs(getVideo().videoId,
-                    formatInfo.isLive() && isMadeOfFormats ? formatInfo.getSegmentDurationUs() : -1);
+            long segmentDurationUs = formatInfo.isLive() && isMadeOfFormats ? formatInfo.getSegmentDurationUs() : -1;
+            mVideoStateController.setLiveSegmentDurationUs(getVideo().videoId, segmentDurationUs);
+            LiveEdge.setLatency(VideoStarts.describeLatencyClass(formatInfo.getLiveLatencyClass()), segmentDurationUs / 1_000);
         }
     }
 

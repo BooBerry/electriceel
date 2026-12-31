@@ -67,7 +67,7 @@ public class SettingsRecordTest {
             new Setting(PlayerTweaksData.HOLD_STATS_DATA, 2, 1, v -> tweaks().setHoldStatsKey(v), () -> tweaks().getHoldStatsKey()),
             new Setting(PlayerTweaksData.SEEKBAR_FOCUS_DATA, PlayerTweaksData.CONTROLS_FOCUS_LAST, PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
                     v -> tweaks().setControlsFocus(v), () -> tweaks().getControlsFocus()),
-            new Setting(PlayerTweaksData.LIVE_BUFFER_DATA, 60_000, 15_000, v -> tweaks().setLiveBufferMs(v),
+            new Setting(PlayerTweaksData.LIVE_BUFFER_DATA, 30_000, 15_000, v -> tweaks().setLiveBufferMs(v),
                     () -> tweaks().getLiveBufferMs()),
             new Setting(PlayerTweaksData.START_BUFFER_DATA, 10_000, 5_000, v -> tweaks().setStartBufferMs(v),
                     () -> tweaks().getStartBufferMs()),

@@ -26,21 +26,21 @@ import static org.junit.Assert.assertEquals;
 @Config(sdk = 28)
 public class LiveStartPlaceTest {
     private static final String LIVE_ID = "jfKfPfyJRdk";
-    private static final long WINDOW_MS = 80_000;
+    private static final long WINDOW_MS = 40_000;
     private long mStartMs;
 
     @Before
     public void setUp() {
         LiveEdge.resetSegmentForTesting();
         VideoStateService.instance(RuntimeEnvironment.getApplication()).clear();
-        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setLiveBufferMs(60_000);
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setLiveBufferMs(30_000);
     }
 
     @After
     public void tearDown() {
         LiveEdge.resetSegmentForTesting();
         VideoStateService.instance(RuntimeEnvironment.getApplication()).clear();
-        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setLiveBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -51,7 +51,7 @@ public class LiveStartPlaceTest {
 
     @Test
     public void halfItsWindowBehind_playerWithTheOneBefore() {
-        assertEquals(WINDOW_MS / 2, open(35_000), 6_000);
+        assertEquals(WINDOW_MS / 2, open(100_000), 6_000);
     }
 
     /**

@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class LiveEdgeTest {
@@ -18,10 +19,46 @@ public class LiveEdgeTest {
     }
 
     @Test
-    public void playedFiveSecondsBehindByDefaultAndFromTheEndWithoutIt() {
-        assertEquals(5_000, LiveEdge.DEFAULT_BUFFER_MS);
-        assertEquals(5_000, LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, WINDOW_MS));
+    public void playedFiveSecondsBehindAndFromTheEndWithoutIt() {
+        assertEquals(5_000, LiveEdge.NORMAL_LATENCY_BUFFER_MS);
+        assertEquals(5_000, LiveEdge.getBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS, WINDOW_MS));
         assertEquals(0, LiveEdge.getBufferMs(0, WINDOW_MS));
+    }
+
+    /**
+     * As the stats overlay tells it
+     */
+    @Test
+    public void theLatencyOfTheStatsOverlay() {
+        assertNull(LiveEdge.getLatency());
+        LiveEdge.setLatency("ultra low", 1_000);
+        assertEquals("ultra low (1s)", LiveEdge.getLatency());
+        LiveEdge.setLatency(null, 2_002);
+        assertEquals("unknown (2.0s)", LiveEdge.getLatency());
+        LiveEdge.setLatency("normal", 0);
+        assertEquals("normal", LiveEdge.getLatency());
+        LiveEdge.setLatency(null, -1);
+        assertNull(LiveEdge.getLatency());
+
+        LiveEdge.setSegmentDurationMs(2_000);
+        assertEquals("6.4s / 6s (auto)", LiveEdge.describeBehind(WINDOW_MS, WINDOW_MS - 6_400, LiveEdge.AUTO_BUFFER));
+        assertEquals("3.0s / 3s", LiveEdge.describeBehind(WINDOW_MS, WINDOW_MS - 3_000, LiveEdge.NEAREST_BUFFER_MS));
+    }
+
+    /**
+     * Automatic: three segments, as the official app on a normal stream (or one not known). The indicator goes by the same.
+     */
+    @Test
+    public void automaticByTheStreamsSegments() {
+        long[][] expected = {{5_000, 15_000}, {2_000, 6_000}, {1_000, 3_000}, {500, 2_000}, {10_000, 15_000}, {0, 15_000}};
+        assertEquals(15_000, LiveEdge.getBufferMs(LiveEdge.AUTO_BUFFER, WINDOW_MS)); // none opened yet
+
+        for (long[] each : expected) {
+            LiveEdge.setSegmentDurationMs(each[0]);
+            assertEquals(each[1], LiveEdge.getBufferMs(LiveEdge.AUTO_BUFFER, WINDOW_MS));
+            assertEquals(each[1] + 5_000, LiveEdge.getThresholdMs(LiveEdge.AUTO_BUFFER, WINDOW_MS));
+            assertEquals(30_000, LiveEdge.getPastBufferMs(30_000, LiveEdge.AUTO_BUFFER, WINDOW_MS));
+        }
     }
 
     /**
@@ -47,6 +84,7 @@ public class LiveEdgeTest {
 
         LiveEdge.setSegmentDurationMs(2_000);
         assertEquals(3_000, LiveEdge.getBufferMs(LiveEdge.NEAREST_BUFFER_MS, WINDOW_MS));
+        assertEquals(3_000, LiveEdge.getBufferMs(LiveEdge.LOW_LATENCY_BUFFER_MS, WINDOW_MS));
         LiveEdge.setSegmentDurationMs(1_000);
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
@@ -59,7 +97,7 @@ public class LiveEdgeTest {
      */
     @Test
     public void theChoicesOfTheBuffer() {
-        assertEquals("[60000, 30000, 15000, 10000, 5000, 2000]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
+        assertEquals("[30000, 15000, 10000, 5000, 3000, 2000]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
             assertEquals(bufferMs, LiveEdge.getBufferMs(bufferMs, WINDOW_MS));
@@ -128,7 +166,7 @@ public class LiveEdgeTest {
         long positionMs = WINDOW_MS - 60_000;
 
         assertFalse(LiveEdge.isRewindRefused(true, positionMs + 1, positionMs));
-        assertFalse(LiveEdge.isRewindRefused(true, WINDOW_MS - LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, WINDOW_MS), positionMs));
+        assertFalse(LiveEdge.isRewindRefused(true, WINDOW_MS - LiveEdge.getBufferMs(LiveEdge.NORMAL_LATENCY_BUFFER_MS, WINDOW_MS), positionMs));
         assertFalse(LiveEdge.isRewindRefused(true, WINDOW_MS, positionMs));
     }
 
@@ -143,8 +181,8 @@ public class LiveEdgeTest {
     @Test
     public void unknownDurationOrPositionIsntBehind() {
         // Not prepared yet: the controls show -1 for both
-        assertFalse(LiveEdge.isBehind(-1, -1, LiveEdge.DEFAULT_BUFFER_MS));
-        assertFalse(LiveEdge.isBehind(-1, 0, LiveEdge.DEFAULT_BUFFER_MS));
+        assertFalse(LiveEdge.isBehind(-1, -1, LiveEdge.NORMAL_LATENCY_BUFFER_MS));
+        assertFalse(LiveEdge.isBehind(-1, 0, LiveEdge.NORMAL_LATENCY_BUFFER_MS));
         assertFalse(LiveEdge.isBehind(-1, 0, 60_000));
     }
 
@@ -192,7 +230,7 @@ public class LiveEdgeTest {
         assertFalse(LiveEdge.isNearHead(hour, hour - 90_000, 60_000, near));
         assertTrue(LiveEdge.isBehind(hour, hour - 90_000, 60_000));
         // Smaller buffers keep the old 60 s reach
-        assertTrue(LiveEdge.isNearHead(hour, hour - 59_999, LiveEdge.DEFAULT_BUFFER_MS, near));
-        assertFalse(LiveEdge.isNearHead(hour, hour - 60_000, LiveEdge.DEFAULT_BUFFER_MS, near));
+        assertTrue(LiveEdge.isNearHead(hour, hour - 59_999, LiveEdge.NORMAL_LATENCY_BUFFER_MS, near));
+        assertFalse(LiveEdge.isNearHead(hour, hour - 60_000, LiveEdge.NORMAL_LATENCY_BUFFER_MS, near));
     }
 }

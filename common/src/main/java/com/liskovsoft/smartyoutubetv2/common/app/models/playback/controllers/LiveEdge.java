@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+
+import java.util.Locale;
 
 /**
  * The live position of a live stream: how far behind the end of its window it's played, and when it falls behind it.<br/>
@@ -9,22 +12,36 @@ import androidx.annotation.VisibleForTesting;
  */
 public final class LiveEdge {
     /**
-     * The default of Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     * The default of Live stream buffer (see PlayerTweaksData#getLiveBufferMs): by the stream's latency mode (see #getChosenMs)
      */
-    public static final int DEFAULT_BUFFER_MS = 5_000;
+    public static final int AUTO_BUFFER = -1;
+    private static final int AUTO_SEGMENTS = 3;
     /**
-     * The official app's, the default before: one above it is capped to half the window, not below it (see #getBufferMs)
+     * About as near as a stream of normal latency plays (see NEAREST_BUFFER_MS), the default before
      */
-    public static final int OLD_DEFAULT_BUFFER_MS = 15_000;
+    public static final int NORMAL_LATENCY_BUFFER_MS = 5_000;
+    /**
+     * The official app's: one above it is capped to half the window, not below it (see #getBufferMs)
+     */
+    public static final int OFFICIAL_BUFFER_MS = 15_000;
     /**
      * As near as each stream plays (see #getBufferMs): 2 s behind of 1 s segments (ultra low latency), 3 s of 2 s ones (low latency), 6 s
      * of 5 s ones. 1 s and no buffer were choices too, and played the same.
      */
     public static final int NEAREST_BUFFER_MS = 2_000;
     /**
-     * The choices of Live stream buffer, the default among them
+     * As near as a low latency stream plays (see NEAREST_BUFFER_MS)
      */
-    public static final int[] BUFFER_CHOICES_MS = {60_000, 30_000, 15_000, 10_000, DEFAULT_BUFFER_MS, NEAREST_BUFFER_MS};
+    public static final int LOW_LATENCY_BUFFER_MS = 3_000;
+    /**
+     * 60 s was a choice too: it's this one now (see PlayerTweaksData#getLiveBufferMs)
+     */
+    public static final int MAX_BUFFER_MS = 30_000;
+    /**
+     * The choices of Live stream buffer in seconds, beside AUTO_BUFFER
+     */
+    public static final int[] BUFFER_CHOICES_MS = {MAX_BUFFER_MS, 15_000, 10_000, NORMAL_LATENCY_BUFFER_MS, LOW_LATENCY_BUFFER_MS,
+            NEAREST_BUFFER_MS};
     /**
      * The least of the buffer, past the stream's newest segment: played nearer to the end of the window than a segment and this, a live
      * stream has no whole segment to load. A4XC89JA OQgUvDIu1Q4: joined 95 ms before the end, it loaded nothing for 11.7 s,
@@ -39,6 +56,10 @@ public final class LiveEdge {
      * How long the segments of the live stream opened last are, 0 before the first (see #setSegmentDurationMs)
      */
     private static volatile long sSegmentMs;
+    /**
+     * The latency mode of the live stream opened last, for the stats overlay (see #setLatency)
+     */
+    private static volatile String sLatency;
     /**
      * Past the buffer a stream still counts as live: the playback drifts a few seconds behind it (buffering, a short pause)
      */
@@ -57,9 +78,51 @@ public final class LiveEdge {
         sSegmentMs = durationMs > 0 ? durationMs : DEFAULT_SEGMENT_MS;
     }
 
+    /**
+     * Of the stream being opened, e.g. "low (2s)": its mode as YouTube names it, and its segments
+     *
+     * @param mode null when YouTube doesn't say
+     * @param segmentMs 0 or less when not known (e.g. an HLS URL's)
+     */
+    static void setLatency(@Nullable String mode, long segmentMs) {
+        sLatency = segmentMs > 0 ? (mode != null ? mode : "unknown") + " (" + formatSeconds(segmentMs) + ")" : mode;
+    }
+
+    /**
+     * Null when not known
+     */
+    @Nullable
+    public static String getLatency() {
+        return sLatency;
+    }
+
+    /**
+     * For the stats overlay: how far behind live it is and how far it's meant to be, e.g. "6.4s / 6s (auto)"
+     */
+    public static String describeBehind(long durationMs, long positionMs, long bufferMs) {
+        return String.format(Locale.US, "%.1fs / %s%s", Math.max(durationMs - positionMs, 0) / 1_000f,
+                formatSeconds(getBufferMs(bufferMs, durationMs)), bufferMs == AUTO_BUFFER ? " (auto)" : "");
+    }
+
+    private static String formatSeconds(long ms) {
+        return ms % 1_000 == 0 ? ms / 1_000 + "s" : String.format(Locale.US, "%.1fs", ms / 1_000f);
+    }
+
     @VisibleForTesting
     static void resetSegmentForTesting() {
         sSegmentMs = 0;
+        sLatency = null;
+    }
+
+    /**
+     * The buffer chosen, in ms. AUTO_BUFFER is three segments of the stream opened last: 15 s of a normal one, as the official app, 6 s
+     * of a low latency one, 3 s of an ultra low latency one.
+     */
+    static long getChosenMs(long bufferMs) {
+        long segmentMs = sSegmentMs;
+
+        return bufferMs != AUTO_BUFFER ? bufferMs : segmentMs <= 0 ? OFFICIAL_BUFFER_MS
+                : Math.max(NEAREST_BUFFER_MS, Math.min(segmentMs * AUTO_SEGMENTS, OFFICIAL_BUFFER_MS));
     }
 
     /**
@@ -71,10 +134,11 @@ public final class LiveEdge {
      * @param windowMs the stream's window, the end of it; 0 or less when not known
      */
     public static long getBufferMs(long bufferMs, long windowMs) {
+        bufferMs = getChosenMs(bufferMs);
         long segmentMs = sSegmentMs;
-        long leastMs = segmentMs > 0 ? Math.min(segmentMs + SEGMENT_MARGIN_MS, OLD_DEFAULT_BUFFER_MS) : 0;
+        long leastMs = segmentMs > 0 ? Math.min(segmentMs + SEGMENT_MARGIN_MS, OFFICIAL_BUFFER_MS) : 0;
 
-        return windowMs > 0 && bufferMs > OLD_DEFAULT_BUFFER_MS ? Math.min(bufferMs, Math.max(windowMs / 2, OLD_DEFAULT_BUFFER_MS))
+        return windowMs > 0 && bufferMs > OFFICIAL_BUFFER_MS ? Math.min(bufferMs, Math.max(windowMs / 2, OFFICIAL_BUFFER_MS))
                 : Math.max(bufferMs, leastMs);
     }
 
@@ -95,7 +159,7 @@ public final class LiveEdge {
      * @param windowMs the stream's window, the end of it; 0 or less when not known
      */
     public static long getPastBufferMs(long ms, long bufferMs, long windowMs) {
-        return ms + Math.max(0, getBufferMs(bufferMs, windowMs) - OLD_DEFAULT_BUFFER_MS);
+        return ms + Math.max(0, getBufferMs(bufferMs, windowMs) - OFFICIAL_BUFFER_MS);
     }
 
     /**

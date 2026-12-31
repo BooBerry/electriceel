@@ -1269,7 +1269,7 @@ public class VideoStateController extends BasePlayerController {
         long nextJoinMs = (segmentStartUs + segmentUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
         long aheadMs = nextJoinMs - positionMs;
         // As near as the stream can be played (see LiveEdge#getBufferMs), with the buffer on streams off or lower than that
-        long minBufferMs = getPlayerTweaksData().getLiveBufferMs() < getLiveBuffer(durationMs)
+        long minBufferMs = LiveEdge.getChosenMs(getPlayerTweaksData().getLiveBufferMs()) < getLiveBuffer(durationMs)
                 ? segmentUs / 1_000 - LIVE_JOIN_PAST_SEGMENT_MS : LIVE_JOIN_MIN_BUFFER_MS;
 
         return aheadMs > 0 && aheadMs <= LIVE_JOIN_MAX_AHEAD_MS && getLiveBuffer(durationMs) - aheadMs >= minBufferMs

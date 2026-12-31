@@ -7392,19 +7392,19 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * Live stream buffer of 60 s, a 10 min window: played 60 s behind, a stall there waiting for the next segment is the head's, held
+     * Live stream buffer of 30 s, a 10 min window: played 30 s behind, a stall there waiting for the next segment is the head's, held
      * in place. It was taken for a stand far behind (past 30 s): sent to the end, or its formats fetched again.
      */
     @Test
-    public void aLiveStallAtTheHeadOfASixtySecondBufferWaitsInPlace() throws Exception {
+    public void aLiveStallAtTheHeadOfAThirtySecondBufferWaitsInPlace() throws Exception {
         int savedBufferMs = getTweaks().getLiveBufferMs();
-        getTweaks().setLiveBufferMs(60_000);
+        getTweaks().setLiveBufferMs(30_000);
 
         try {
             Video live = video("pfsI290BV4U");
             live.isLive = true;
             List<Long> sought = new ArrayList<>();
-            TestController controller = new TestController(live, null, livePlayerStub(atMs(600_000 - 62_000, 600_000), sought));
+            TestController controller = new TestController(live, null, livePlayerStub(atMs(600_000 - 32_000, 600_000), sought));
             controller.onPlay();
 
             stallAtHead(controller);
@@ -7419,12 +7419,12 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * Live stream buffer of 60 s: a stand far behind the end (SQYN4WQX's) is still sent to 60 s behind it
+     * Live stream buffer of 30 s: a stand far behind the end (SQYN4WQX's) is still sent to 30 s behind it
      */
     @Test
-    public void aLiveStallFarBehindWithASixtySecondBufferIsStillSentToItsBuffer() throws Exception {
+    public void aLiveStallFarBehindWithAThirtySecondBufferIsStillSentToItsBuffer() throws Exception {
         int savedBufferMs = getTweaks().getLiveBufferMs();
-        getTweaks().setLiveBufferMs(60_000);
+        getTweaks().setLiveBufferMs(30_000);
 
         try {
             Video live = video("SQYN4WQXl1v");
@@ -7436,7 +7436,7 @@ public class ErrorFixerControllerTest {
             stallAtHead(controller);
 
             assertEquals(Collections.singletonList("seek_live_end"), getActions(mLog.readAll().get(0)));
-            assertEquals(Collections.singletonList(9_189_000L - 60_000), sought);
+            assertEquals(Collections.singletonList(9_189_000L - 30_000), sought);
         } finally {
             getTweaks().setLiveBufferMs(savedBufferMs);
         }

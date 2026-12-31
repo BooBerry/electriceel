@@ -53,6 +53,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
@@ -64,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.app.models.AppInfo;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
@@ -72,9 +74,13 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 // NOTE: original file taken from
 // https://github.com/google/ExoPlayer/blob/release-v2/library/ui/src/main/java/com/google/android/exoplayer2/ui/DebugTextViewHelper.java
@@ -91,7 +97,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     private static final long CACHE_SIZE_INTERVAL_MS = 30_000;
     private static final String NOT_AVAILABLE = "none";
-    private static final String DISABLED = "Disabled";
+    private static final String DISPLAY_ROW = "UI resolution / DPI";
     private static final long MB = 1024 * 1024;
     private static final double GB = 1024.0 * 1024 * 1024;
     /**
@@ -132,14 +138,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private int mMatchContentPreference = -1;
     private boolean mHasSeamlessRates;
     /**
-     * The display's mode as the overlay read it last (see updateDisplayModeId), for the AFR status too: not read again for it
+     * The display's mode as the overlay read it last (see updateDisplayInfo), for the AFR status too: not read again for it
      */
     @Nullable
     private Mode mCurrentMode;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
-    private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
     private final String mAppVersion;
+    /**
+     * The rows that had a value since the overlay is shown (see isRowShown)
+     */
+    private final Set<String> mShownRows = new HashSet<>();
 
     /**
      * @param debugViewGroup The container that should be updated to display the information.
@@ -152,7 +161,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mPlayer = player;
         mPlayerInitializer = playerInitializer;
         mTextSize = mContext.getResources().getDimension(R.dimen.debug_text_size);
-        mAppVersion = String.format("%s version", mContext.getString(R.string.app_name));
+        mAppVersion = String.format("%s / Android", mContext.getString(R.string.app_name));
         inflate();
     }
 
@@ -201,6 +210,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
 
         mStarted = true;
+        mShownRows.clear();
         mDebugViewGroup.setVisibility(View.VISIBLE);
         mUhdHelper = new UhdHelper(mContext);
         // FIX: read from the system once, not each second while the overlay shows
@@ -287,25 +297,24 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         updateRareChangedValues();
 
-        // Each row is there in every state, "none" when its value isn't known (e.g. no formats while the next video loads): rows that came
-        // and went moved the ones under them
+        // FIX (fork): a row whose value isn't known isn't there (see isRowShown), e.g. a box without a boot resolution. One that had a
+        // value stays, "none" (e.g. no formats while the next video loads): rows that came and went moved the ones under them.
+        // Only short values share a row: together no wider than the widest of the others.
         appendVideoId();
         appendVideoInfo();
         appendRuntimeInfo();
         appendPlayerState();
         appendDisplayInfo();
-        appendDisplayModeId();
         //appendPlayerWindowIndex();
         appendVersion();
-        appendDeviceNameSDKCache();
+        appendDeviceName();
         appendMemoryInfo();
         //appendWebViewInfo();
         //appendClientType();
         appendWebClientInfo();
         appendPlayerVersion();
         appendAccountInfo();
-        // Near the end, its status first: turning the AFR on or off adds or takes away the rows under it only. The rows above stay where
-        // they are.
+        // Near the end: turning the AFR on or off moves no row above
         appendAfrInfo();
         // Last: they're there only while subtitles show, and turning them on or off moves no other row
         appendSubtitles();
@@ -319,7 +328,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
     private void updateRareChangedValues() {
         updateVideoInfo();
-        updateDisplayModeId();
         updateDisplayInfo();
     }
 
@@ -338,7 +346,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * Each row there without formats too (e.g. while the next video loads, or a start buffers): "none" for what isn't known. The rows
+     * Told without formats too (e.g. while the next video loads, or a start buffers): "none" for what isn't known. The rows
      * went when the video's or the audio's format wasn't known, and the rows under them moved up.
      */
     private void updateVideoInfo() {
@@ -422,19 +430,37 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * Both rows without a video renderer's counters too (e.g. while the next video loads): its frames "none" then
+     * The row without a video renderer's counters too (e.g. while the next video loads): its frames "none" then
      */
     private void appendRuntimeInfo() {
         DecoderCounters counters = mPlayer.getVideoDecoderCounters();
-        String frames = NOT_AVAILABLE;
+        String frames = NOT_AVAILABLE + " / " + NOT_AVAILABLE;
 
         if (counters != null) {
             counters.ensureUpdated();
             frames = counters.droppedBufferCount + " / " + counters.renderedOutputBufferCount;
         }
 
-        appendRow("Dropped / Rendered frames", frames);
-        appendRow("Buffer size (seconds)", (int)(mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1_000);
+        // E.g. 0 / 17104 / 3s
+        appendRow("Dropped / Rendered / Buffer", frames + " / " + (mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1_000 + "s");
+        appendLiveInfo();
+    }
+
+    /**
+     * One row, on a live stream only: its latency mode, and how far behind live it plays beside the Live stream buffer in use (see LiveEdge)
+     */
+    private void appendLiveInfo() {
+        Video video = mPlayerController != null ? mPlayerController.getVideo() : null;
+
+        if (video == null || !video.isLive) {
+            return;
+        }
+
+        String latency = LiveEdge.getLatency();
+        long durationMs = mPlayer.getDuration();
+        appendRow("Live (Type / Now / Set)", (latency != null ? latency : NOT_AVAILABLE) + " / "
+                + (durationMs > 0 ? LiveEdge.describeBehind(durationMs, mPlayer.getCurrentPosition(),
+                PlayerTweaksData.instance(mContext).getLiveBufferMs()) : NOT_AVAILABLE));
     }
 
     private void appendPlayerState() {
@@ -460,54 +486,55 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
         //appendRow("Playback state", state);
         float boost = mPlayerInitializer.getVolumeBoost();
-        appendRow("Playback info", String.format("paused=%s, state=%s", !mPlayer.getPlayWhenReady(), state));
-        appendRow("Volume",
-                String.format("original=%s, normalized=%s", PlayerData.instance(mContext).getPlayerVolume(), Helpers.formatFloat(boost * mPlayer.getVolume())));
+        // The volume of the settings and as it plays, normalized, e.g. "playing, ready / 1.0 / 0.85"
+        appendRow("Playback / Volume", String.format("%s, %s / %s / %s", mPlayer.getPlayWhenReady() ? "playing" : "paused", state,
+                PlayerData.instance(mContext).getPlayerVolume(), Helpers.formatFloat(boost * mPlayer.getVolume())));
     }
 
-    private void appendDisplayModeId() {
-        for (Pair<String, String> pair : mDisplayModeId) {
-            appendRow(pair.first, pair.second);
-        }
-    }
+    /**
+     * E.g. "3840x2160@59.94 / 320", and the id of the display's mode and how many it has, e.g. "1264 / 33"
+     */
+    private void updateDisplayInfo() {
+        mDisplayInfo.clear();
+        String dpi = String.valueOf(Helpers.getDeviceDpi(mContext));
 
-    private void updateDisplayModeId() {
         if (mUhdHelper == null) {
+            mDisplayInfo.add(new Pair<>(DISPLAY_ROW, NOT_AVAILABLE + " / " + dpi));
             return;
         }
-
-        mDisplayModeId.clear();
 
         Mode currentMode = mUhdHelper.getCurrentMode();
         mCurrentMode = currentMode;
         Mode[] supportedModes = mUhdHelper.getSupportedModes();
 
         String bootResolution = AppPrefs.instance(mContext).getBootResolution();
-        String currentResolution = UhdHelper.toResolution(currentMode);
 
-        mDisplayModeId.add(new Pair<>("UI resolution", currentResolution != null ? currentResolution : NOT_AVAILABLE));
-        mDisplayModeId.add(new Pair<>("Boot resolution", bootResolution != null ? bootResolution : NOT_AVAILABLE));
-
-        //mDisplayModeId.add(new Pair<>("Display mode ID", currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE));
-        //mDisplayModeId.add(new Pair<>("Display modes length", supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE));
         String modeId = currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE;
         String modeLength = supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE;
-        mDisplayModeId.add(new Pair<>("Display mode (ID / Length)", modeId + " / " + modeLength));
+        mDisplayInfo.add(new Pair<>(DISPLAY_ROW, (currentMode != null ? describeResolution(currentMode.getPhysicalWidth(),
+                currentMode.getPhysicalHeight(), currentMode.getRefreshRate()) : NOT_AVAILABLE) + " / " + dpi));
+        mDisplayInfo.add(new Pair<>("Boot resolution", bootResolution != null ? bootResolution : NOT_AVAILABLE));
+        mDisplayInfo.add(new Pair<>("Display mode (ID / Length)", modeId + " / " + modeLength));
+    }
+
+    /**
+     * E.g. 3840x2160@60 of a mode of 60.000004 Hz, 3840x2160@59.94 of 59.940063
+     */
+    @VisibleForTesting
+    static String describeResolution(int width, int height, float refreshRate) {
+        return width + "x" + height + "@" + new DecimalFormat("#.###", DecimalFormatSymbols.getInstance(Locale.US)).format(refreshRate);
     }
 
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at. With the AFR turned off its status alone: the app does nothing for the display then, nothing
-     * is worked out for the other rows. The status first, the rows the AFR adds under it (see updateAndPost).
+     * the frame rate the video plays at. No row with the AFR turned off: the app does nothing for the display then.
      */
     private void appendAfrInfo() {
         if (!PlayerData.instance(mContext).isAfrEnabled()) {
-            appendRow("AFR status", DISABLED);
             return;
         }
 
-        // First, where it is with the AFR off too
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
 
@@ -619,12 +646,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
     }
 
-    private void updateDisplayInfo() {
-        mDisplayInfo.clear();
-
-        mDisplayInfo.add(new Pair<>("Display DPI", String.valueOf(Helpers.getDeviceDpi(mContext))));
-    }
-
     private void appendPlayerWindowIndex() {
         appendRow("Window index", mPlayer.getCurrentWindowIndex());
     }
@@ -643,15 +664,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         } else {
             protocol = "HLS";
         }
-        appendRow("ExoPlayer", "engine=" + engine + ", protocol=" + protocol);
-        appendRow("Network", getNetworkType());
+        // E.g. OkHttp / SABR / IPv4/IPv6
+        appendRow("Engine / Protocol / Network", engine + " / " + protocol + " / " + getNetworkType());
         //appendRow("Cronet version", ApiVersion.getCronetVersion());
         //appendRow("OkHttp version", Version.userAgent());
-        appendRow(mAppVersion, AppInfoHelpers.getAppVersionName(mContext));
+        String appVersion = AppInfoHelpers.getAppVersionName(mContext);
+        // E.g. 33.07.2 / 14 (34)
+        appendRow(mAppVersion, (appVersion != null ? appVersion : NOT_AVAILABLE) + " / " + VERSION.RELEASE + " (" + VERSION.SDK_INT + ")");
     }
 
     /**
-     * Without IPv6 the engine is OkHttp too: that IPv6 is off is told by the Network row (see getNetworkType), not after the engine's name
+     * Without IPv6 the engine is OkHttp too: that IPv6 is off is told by the network after it (see getNetworkType), not after the engine's name
      */
     private static String getEngineLabel(String engineId) {
         switch (engineId) {
@@ -721,12 +744,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
     }
 
-    private void appendDeviceNameSDKCache() {
+    private void appendDeviceName() {
         appendRow("Device name", getDeviceName());
-        // E.g. 11 / 30
-        appendRow("Android (Version / SDK)", VERSION.RELEASE + " / " + VERSION.SDK_INT);
-        appendRow("Disk cache", mCacheSizeMb >= 0 ? mCacheSizeMb + "mb" : "…");
-        readCacheSizeIfDue();
     }
 
     /**
@@ -775,16 +794,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * The app's heap in use and its limit, e.g. 166mb / 512mb, and the device's memory free and its whole, e.g. 1.1gb / 2.9gb. The heap in
-     * use, not its size (see DeviceHelpers#getAllocatedHeapMemoryMB), whose free part counted too.
+     * The app's heap in use and its limit, the device's memory free and its whole, and the disk cache's size, e.g. "166 of 512mb / 1.1 of
+     * 2.9gb / 45mb". The heap in use, not its size (see DeviceHelpers#getAllocatedHeapMemoryMB), whose free part counted too.
      */
     private void appendMemoryInfo() {
         //appendRow("Max heap memory (MB)", DeviceHelpers.getMaxHeapMemoryMB()); // Growth Limit
         //appendRow("Allocated heap memory (MB)", DeviceHelpers.getAllocatedHeapMemoryMB());
         Runtime runtime = Runtime.getRuntime();
         long usedMb = (runtime.totalMemory() - runtime.freeMemory()) / MB;
-        appendRow("Memory (Use / Max)", usedMb + "mb / " + DeviceHelpers.getMaxHeapMemoryMB() + "mb");
-        appendRow("System memory (Free / Total)", getSystemMemory());
+        appendRow("Memory (App / Free / Cache)", usedMb + " of " + DeviceHelpers.getMaxHeapMemoryMB() + "mb / "
+                + getSystemMemory().replace("gb / ", " of ") + " / " + (mCacheSizeMb >= 0 ? mCacheSizeMb + "mb" : "…"));
+        readCacheSizeIfDue();
     }
 
     /**
@@ -1005,12 +1025,34 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
     }
 
+    /**
+     * Not one whose value was never known since the overlay is shown: "none", or "none / none" of more than one
+     */
+    private boolean isRowShown(String name, CharSequence val) {
+        for (String part : val.toString().split(" / ")) {
+            if (!NOT_AVAILABLE.equalsIgnoreCase(part)) {
+                mShownRows.add(name);
+                break;
+            }
+        }
+
+        return mShownRows.contains(name);
+    }
+
     private void appendRow(String name, boolean val) {
         appendNameColumn(createTextView(name));
         appendValueColumn(createTextView(val));
     }
 
-    private void appendRow(String name, CharSequence val) {
+    private void appendRow(String name, @Nullable CharSequence val) {
+        if (val == null) {
+            val = NOT_AVAILABLE;
+        }
+
+        if (!isRowShown(name, val)) {
+            return;
+        }
+
         appendNameColumn(createTextView(name));
         appendValueColumn(createTextView(val));
     }

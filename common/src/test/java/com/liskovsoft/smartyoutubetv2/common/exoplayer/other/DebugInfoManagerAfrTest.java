@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 
 import android.app.Activity;
 import android.view.ViewGroup;
@@ -52,28 +54,30 @@ public class DebugInfoManagerAfrTest {
     }
 
     @Test
-    public void afrOff_itsStatusAlone() throws Exception {
+    public void afrOff_noRow() throws Exception {
         PlayerData.instance(mActivity).setAfrEnabled(false);
 
         appendAfrInfo();
 
-        assertEquals(Arrays.asList("AFR status"), column("column1"));
-        assertEquals(Arrays.asList("Disabled"), column("column2"));
+        assertTrue(column("column1").isEmpty());
     }
 
     @Test
-    public void afrOn_allItsRows() throws Exception {
+    public void afrOn_itsRowsWithAValue() throws Exception {
         PlayerData.instance(mActivity).setAfrEnabled(true);
 
         appendAfrInfo();
 
-        assertEquals(Arrays.asList("AFR status", "AFR backend", "Match content frame rate", "AFR mode switch", "AFR frame rate",
-                "Surface frame rate", "Rate when panels close"), column("column1"));
+        List<String> all = Arrays.asList("AFR status", "AFR backend", "Match content frame rate", "AFR mode switch", "AFR frame rate",
+                "Surface frame rate", "Rate when panels close");
+        List<String> rows = column("column1");
+        assertTrue(rows.toString(), rows.contains("Match content frame rate"));
+        assertTrue(rows.toString(), all.containsAll(rows));
+        assertFalse(column("column2").toString(), column("column2").contains("none"));
     }
 
     /**
-     * Turning the AFR on or off adds or takes away rows at the overlay's end only: the ones above, and the AFR status, stay where they
-     * are. In the middle, the AFR status and the rows under it moved by up to six rows each time.
+     * Turning the AFR on or off adds or takes away rows at the overlay's end only: the ones above stay where they are
      */
     @Test
     public void afrOnOrOff_noRowAboveTheAddedOnesMoves() throws Exception {
@@ -85,7 +89,7 @@ public class DebugInfoManagerAfrTest {
         update();
         List<String> on = column("column1");
 
-        assertEquals("AFR status", off.get(off.size() - 1));
+        assertTrue(on.size() > off.size());
         assertEquals(off, on.subList(0, off.size()));
     }
 
