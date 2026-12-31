@@ -474,9 +474,12 @@ public final class SyncedSettings {
                 "Play only the playlist's videos", PlayerData.PLAYBACK_MODE_REVERSE_LIST, "Playlist or channel in reverse order",
                 PlayerData.PLAYBACK_MODE_PAUSE, "Pause after each video", PlayerData.PLAYBACK_MODE_CLOSE, "Stop after one video");
         choices("player.seekUiHideTimeoutMs", seekUiHideTimeoutChoices());
-        // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others
-        choices("ui.colorScheme", 8, "Electric Blue", 0, "Teal", 4, "Teal (OLED)", 2, "Red", 1, "Dark Grey", 3, "Dark Grey (OLED)",
-                5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)", 47, "Black",
+        // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others. The accent
+        // too where two have the same name: there's no description here to tell them apart.
+        choices("ui.colorScheme", 8, "Navy / Dark Blue (Electric Blue)", 0, "Dark Grey / Teal", 4, "Black / Teal (OLED)",
+                2, "Dark Grey / Red", 1, "Black / Dark Grey, red accent", 3, "Black / Dark Grey (OLED), red accent", 5, "Dark Grey / Grey",
+                6, "Black / Dark Grey, aqua accent", 7, "Black / Dark Grey (OLED), aqua accent", 48, "Black / Red",
+                47, "Black",
                 20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
                 26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
                 32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 46, "Electric Blue Gradient", 36, "Mint Apple",
@@ -502,7 +505,7 @@ public final class SyncedSettings {
     }
 
     /**
-     * As the Auto-hide UI panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
+     * As the Auto-hide options panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
      */
     private static Object[] seekUiHideTimeoutChoices() {
         List<Object> pairs = new ArrayList<>();

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
+import androidx.core.util.Consumer;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
@@ -111,15 +112,23 @@ public final class SettingsCatalog {
      * out: nothing opened
      */
     public static boolean open(Context context, SettingEntry entry) {
+        return open(context, entry, null);
+    }
+
+    /**
+     * @param onPanel told right before a panel opens where it is, e.g. "Settings - Debugging" (see AppDialogPresenter.setTitlePath): a
+     *                panel can be shown later, e.g. once its data is loaded
+     */
+    public static boolean open(Context context, SettingEntry entry, @Nullable Consumer<CharSequence> onPanel) {
         try {
-            return openCard(context, entry);
+            return openCard(context, entry, onPanel);
         } catch (RuntimeException e) {
             Log.e(TAG, "Can't open " + entry + ": " + e);
             return false;
         }
     }
 
-    private static boolean openCard(Context context, SettingEntry entry) {
+    private static boolean openCard(Context context, SettingEntry entry, @Nullable Consumer<CharSequence> onPanel) {
         List<SettingsItem> cards = AppDataSourceManager.instance().getSettingItems(context);
         List<SettingsCardsPresenter.Cards> sections = new ArrayList<>();
         List<Integer> openers = new ArrayList<>();
@@ -203,11 +212,16 @@ public final class SettingsCatalog {
         dialog.setTitlePrefix(sections.isEmpty() ? null : sections.get(sections.size() - 1).getTitle(context));
         dialog.enableNestedTitles(true);
         // Where it is, for a page (see ModernDialogPageView): "Settings - <Sections> - <Card>"
-        dialog.setTitlePath(SettingsCardsPresenter.getPath(context, sections, card.title));
+        String path = SettingsCardsPresenter.getPath(context, sections, card.title);
+        dialog.setTitlePath(path);
         // As its card opens it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
         dialog.setRebuild(card.isRebuildable() ? card.onClick : null);
 
         try {
+            if (onPanel != null) {
+                onPanel.accept(path);
+            }
+
             card.onClick.run();
         } finally {
             // Only the panel opened right away

@@ -622,6 +622,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
+        // No restart: a video that starts is left with it. Not one in the screen that took this one's place (e.g. the app was closed and
+        // opened again): this one may be stopped seconds later.
+        if (mPlayer != null && !mPlaybackPresenter.isReplacedView(this)) {
+            VideoStarts.onEngineLetGo();
+        }
+
         releasePlayer(why);
     }
 

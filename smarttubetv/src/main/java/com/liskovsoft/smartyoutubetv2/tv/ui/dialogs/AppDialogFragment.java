@@ -1,10 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs;
 
+import android.annotation.SuppressLint;
 import android.app.Fragment;
 import android.app.FragmentManager;
 import android.app.FragmentTransaction;
 import android.content.Context;
 import android.os.Bundle;
+import android.transition.Transition;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,11 +14,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.leanback.preference.LeanbackPreferenceFragment;
 import androidx.leanback.preference.LeanbackSettingsFragment;
+import androidx.leanback.widget.VerticalGridView;
 import androidx.preference.DialogPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragment;
+import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -36,6 +40,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ReorderListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ReorderListPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreferenceDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.UnfocusableRows;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.preference.LeanbackListPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -430,11 +435,45 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             }
         }
 
-        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+        refreshSelections(findShownList());
+    }
 
-        if (shown instanceof LeanbackListPreferenceDialogFragment) {
-            ((LeanbackListPreferenceDialogFragment) shown).refreshSelections();
+    private void refreshSelections(Fragment list) {
+        if (list instanceof LeanbackListPreferenceDialogFragment) {
+            ((LeanbackListPreferenceDialogFragment) list).refreshSelections();
         }
+    }
+
+    private Fragment findShownList() {
+        return getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+    }
+
+    /**
+     * The views of the list shown are made again, in the activity's new theme (see AppDialogActivity.onThemePickedHere): on the
+     * same row, checked as its preference is now
+     */
+    public void recreateList() {
+        Fragment list = findShownList();
+
+        if (list == null) {
+            return;
+        }
+
+        // At once: they don't slide out and in, as those of a list closed and another opened
+        Transition enter = list.getEnterTransition();
+        Transition exit = list.getExitTransition();
+        list.setEnterTransition(null);
+        list.setExitTransition(null);
+
+        // Two transactions: a single one would keep the views
+        getChildFragmentManager().beginTransaction().detach(list).commitNowAllowingStateLoss();
+        getChildFragmentManager().beginTransaction().attach(list).commitNowAllowingStateLoss();
+
+        list.setEnterTransition(enter);
+        list.setExitTransition(exit);
+
+        // It keeps the values it was opened with
+        refreshSelections(list);
     }
 
     /**
@@ -442,7 +481,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
      */
     @Override
     public boolean isListShown(OptionCategory category) {
-        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+        Fragment shown = findShownList();
 
         if (!(shown instanceof LeanbackListPreferenceDialogFragment)) {
             return false;
@@ -490,6 +529,20 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             }
 
             return view;
+        }
+
+        /**
+         * A greyed out setting never has the focus here
+         */
+        @SuppressLint("RestrictedApi")
+        @Override
+        public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+
+            UnfocusableRows.keepInSight((VerticalGridView) getListView(), 0, position -> {
+                Preference preference = ((PreferenceGroupAdapter) getListView().getAdapter()).getItem(position);
+                return preference != null && preference.isEnabled() && preference.isSelectable();
+            });
         }
 
         private void initPrefs() {

@@ -64,7 +64,8 @@
         android:textSize="17sp"
         android:visibility="gone" />
 
-    <ListView
+    <!-- As high as its rows, up to settings_search_results_height -->
+    <com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchList
         android:id="@+id/settings_search_results"
         android:layout_width="@dimen/settings_search_width"
         android:layout_height="wrap_content"

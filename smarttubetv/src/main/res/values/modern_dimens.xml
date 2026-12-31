@@ -112,6 +112,8 @@
     <dimen name="modern_settings_preview_icon">72dp</dimen>
     <dimen name="modern_settings_preview_circle">120dp</dimen>
     <dimen name="modern_settings_preview_title">30sp</dimen>
+    <!-- From the divider to the rows of a page (modern_dialog_page_details_x less modern_dialog_page_divider_x) -->
+    <dimen name="modern_settings_preview_title_margin">24dp</dimen>
     <!-- Between the title and the description of the focused card, as in a dialog page preview -->
     <dimen name="modern_settings_preview_description_top">12dp</dimen>
 

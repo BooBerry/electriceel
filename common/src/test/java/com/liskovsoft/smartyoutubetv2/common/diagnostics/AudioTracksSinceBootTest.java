@@ -74,9 +74,9 @@ public class AudioTracksSinceBootTest {
         assertEquals(5, counts.getLong("built"));
         assertEquals(2, counts.getLong("refused"));
         assertEquals(2, counts.getLong("failed"));
-        // The first failure of the boot, and the tracks before it
-        assertEquals(40_000, counts.getLong("firstFailureMsAgo"));
-        assertEquals(3, counts.getLong("builtBeforeFirstFailure"));
+        // The first failure since the last track was built, and the tracks before it
+        assertEquals(0, counts.getLong("firstFailureMsAgo"));
+        assertEquals(5, counts.getLong("builtBeforeFirstFailure"));
         assertEquals(10_000, counts.getLong("lastBuiltMsAgo"));
     }
 

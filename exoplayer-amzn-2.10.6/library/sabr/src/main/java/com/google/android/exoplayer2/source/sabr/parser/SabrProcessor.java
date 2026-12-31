@@ -728,6 +728,39 @@ public class SabrProcessor {
         }
     }
 
+    /**
+     * What the server told the stream to send with its requests from now on: the contexts, and its last policy's cookie. For another
+     * stream of the same session and track (see SabrHeldStart).
+     */
+    public static final class SessionState {
+        private final Map<Integer, SabrContextUpdate> contextUpdates;
+        private final Set<Integer> contextsToSend;
+        @Nullable
+        private final NextRequestPolicy policy;
+
+        private SessionState(Map<Integer, SabrContextUpdate> contextUpdates, Set<Integer> contextsToSend,
+                             @Nullable NextRequestPolicy policy) {
+            this.contextUpdates = new HashMap<>(contextUpdates);
+            this.contextsToSend = new HashSet<>(contextsToSend);
+            this.policy = policy;
+        }
+    }
+
+    public SessionState getSessionState() {
+        // Not its wait: it's of the answer it came in
+        return new SessionState(sabrContextUpdates, sabrContextsToSend,
+                nextRequestPolicy != null ? nextRequestPolicy.toBuilder().clearBackoffTimeMs().build() : null);
+    }
+
+    /**
+     * Before the stream's first request
+     */
+    public void setSessionState(SessionState state) {
+        sabrContextUpdates.putAll(state.contextUpdates);
+        sabrContextsToSend.addAll(state.contextsToSend);
+        nextRequestPolicy = state.policy;
+    }
+
     public boolean isLive() {
         return liveMetadata != null || isLive;
     }
@@ -887,6 +920,20 @@ public class SabrProcessor {
                 : getSelectedFormat(iTag);
 
         return format != null && format.totalSegments > 0 ? format.totalSegments : -1;
+    }
+
+    /**
+     * Where the format's media ends, in the media's time, as its server said with its init segment (FormatInitializationMetadata's end
+     * time and duration, the shorter): -1 when not told
+     */
+    public long getEndTimeMs(int iTag) {
+        SelectedFormat format = getSelectedFormat(iTag);
+
+        if (format == null || format.durationMs <= 0 || format.endTimeMs <= 0) {
+            return format != null ? Math.max(-1, Math.max(format.durationMs, format.endTimeMs)) : -1;
+        }
+
+        return Math.min(format.durationMs, format.endTimeMs);
     }
 
     public @NonNull Map<Integer, MediaHeader> getInitializedFormats() {

@@ -58,8 +58,25 @@ public class AppDialogActivity extends MotherActivity {
     @Override
     protected boolean isRecreatedOnThemeOrLocaleChange() {
         // The destroyed fragment clears the dialog's data (AppDialogPresenter.onViewDestroyed), so it would come back empty.
-        // The dialog keeps the old colors and language until it's closed, then the activity below it is recreated.
+        // The dialog keeps the old language until it's closed, then the activity below it is recreated. A color scheme picked on
+        // it is taken in place (see onThemePickedHere).
         return false;
+    }
+
+    /**
+     * The panel in the color scheme picked on it, in the same window: its list is made again
+     */
+    @Override
+    protected void onThemePickedHere() {
+        // After the pick's own callback, which runs on the list
+        getWindow().getDecorView().post(() -> {
+            if (isFinishing() || isDestroyed() || !(mFragment instanceof AppDialogFragment)) {
+                return;
+            }
+
+            reapplyTheme();
+            ((AppDialogFragment) mFragment).recreateList();
+        });
     }
 
     private void setupActivity() {

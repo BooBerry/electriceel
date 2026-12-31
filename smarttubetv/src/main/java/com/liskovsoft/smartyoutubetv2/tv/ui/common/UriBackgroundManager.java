@@ -46,16 +46,31 @@ public class UriBackgroundManager {
 
     private void prepareBackgroundManager() {
         // Read before the background manager takes the window over
-        mDefaultBackground = windowGradient();
+        mDefaultBackground = createDefaultBackground();
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
 
-        if (mDefaultBackground == null) {
-            mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
-        }
         mBackgroundTask = new UpdateBackgroundTask();
         mMetrics = new DisplayMetrics();
         mActivity.getWindowManager().getDefaultDisplay().getMetrics(mMetrics);
+    }
+
+    private Drawable createDefaultBackground() {
+        Drawable gradient = windowGradient();
+
+        return gradient != null ? gradient : ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+    }
+
+    /**
+     * The activity took another theme in place (see MotherActivity#recreateContent): its background at once, not faded in over
+     * the old one, and the next time the activity is started
+     */
+    public void onThemeChanged() {
+        // The window has its own until the background manager takes it over again, on start
+        mBackgroundManager.release();
+        mActivity.getWindow().setBackgroundDrawable(createDefaultBackground());
+        mDefaultBackground = createDefaultBackground();
+        setDefaultBackground();
     }
 
     /**

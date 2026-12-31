@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OLED color schemes: modern_player_scrim_controls.xml with a black background -->
+<!-- The color schemes with a black background: modern_player_scrim_controls.xml ending in it -->
 <!-- Base dim plus a bottom gradient: transparent until 45%, 44% at 63%, opaque at the bottom -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>

@@ -294,6 +294,10 @@ public final class FormatAttempts {
      */
     private static final Map<String, Integer> sAverageKbps = new ConcurrentHashMap<>();
     /**
+     * Of the same formats, by their id: how long each is, its media ending there (see #onFormats)
+     */
+    private static final Map<String, Integer> sFormatEndMs = new ConcurrentHashMap<>();
+    /**
      * The responses ended for crawling lately, oldest first (see #onCrawlCut): a stall's (see #addStallDetails)
      */
     private static final ArrayDeque<CrawlCut> sCrawlCuts = new ArrayDeque<>();
@@ -410,6 +414,11 @@ public final class FormatAttempts {
          * Of the video format, from its size and length (see #onFormats): -1 when not known. What the throughput is to keep up with.
          */
         int videoAverageKbps = -1;
+        /**
+         * Where the media of its formats ends, -1 when not known (e.g. live, see #onFormats)
+         */
+        int videoEndMs = -1;
+        int audioEndMs = -1;
         String videoStatus = STATUS_UNKNOWN;
         String audioStatus = STATUS_UNKNOWN;
         String videoDecoder;
@@ -641,6 +650,8 @@ public final class FormatAttempts {
         Attempt attempt = new Attempt(PlayerFailure.describeVideo(video), PlayerFailure.describeAudio(audio));
         attempt.videoBitrateKbps = getBitrateKbps(video);
         attempt.videoAverageKbps = getAverageKbps(video);
+        attempt.videoEndMs = getFormatEndMs(video);
+        attempt.audioEndMs = getFormatEndMs(audio);
         Attempt last = getLast();
 
         if (last != null && last.isSameFormats(attempt) && !sIsLastFailed) {
@@ -1232,6 +1243,10 @@ public final class FormatAttempts {
                 .detail("audioLoadedAheadMs", last.audioLoadedToMs >= 0 ? last.audioLoadedToMs - positionMs : null)
                 .detail("videoLoadAgoMs", last.videoLoadedAt >= 0 ? now - last.videoLoadedAt : null)
                 .detail("audioLoadAgoMs", last.audioLoadedAt >= 0 ? now - last.audioLoadedAt : null)
+                // One track's may end before the other's: DWKAC7K4 #1 was opened at 4:07.8, past the end of the video's AV1 formats
+                // (4:04.7 of 4:14.7), and waited 21 s for a picture there wasn't. Only YouTube's formats, read a day later, told so.
+                .detail("videoMediaEndMs", last.videoEndMs > 0 ? last.videoEndMs : null)
+                .detail("audioMediaEndMs", last.audioEndMs > 0 ? last.audioEndMs : null)
                 .detail("recentThroughputKbps", throughputKbps >= 0 ? throughputKbps : null)
                 .detail("videoBitrateKbps", last.videoBitrateKbps > 0 ? last.videoBitrateKbps : null)
                 .detail("videoAverageBitrateKbps", last.videoAverageKbps > 0 ? last.videoAverageKbps : null);
@@ -1786,6 +1801,15 @@ public final class FormatAttempts {
     }
 
     /**
+     * How long the format tried plays on this much of its video, about: 0 when its bitrate isn't known
+     */
+    public static long getPlayedMsOf(long videoBytes) {
+        int neededKbps = getNeededKbps(getLast());
+
+        return neededKbps > 0 ? videoBytes * 8 / neededKbps : 0;
+    }
+
+    /**
      * The format tried's video plays on at this speed: a request of it that reads as fast (see LoadsInFlight#getReadKbps) is all it needs
      */
     public static boolean isFastEnough(long kbps) {
@@ -1877,6 +1901,25 @@ public final class FormatAttempts {
         float speed = PlaybackSpeed.get();
 
         return throughputKbps > 0 ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
+    }
+
+    /**
+     * As #getKeptUpKbps, of all the loads of the format tried rather than of the last 30 s, when they weren't faster than the margin
+     * times what it takes: a video loaded to its end has none lately (see ErrorFixerController#capAfterEnd). -1 when they were, or when
+     * it's unknown.
+     */
+    public static long getShortLineKbps(double margin) {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (neededKbps <= 0 || last.loadMs <= 0) {
+            return -1;
+        }
+
+        long throughputKbps = last.loadedBytes * 8 / last.loadMs;
+        float speed = PlaybackSpeed.get();
+
+        return throughputKbps > 0 && throughputKbps < neededKbps * margin ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
     }
 
     /**
@@ -2335,11 +2378,12 @@ public final class FormatAttempts {
     }
 
     /**
-     * The formats the player's stream is made of (e.g. the adaptive ones of SABR or DASH), null for none: their average bitrates, by
-     * itag. A format's id in the stream is its itag (see SabrManifestParser, YouTubeMPDBuilder#createRepresentationId).
+     * The formats the player's stream is made of (e.g. the adaptive ones of SABR or DASH), null for none: their average bitrates and how
+     * long they are, by itag. A format's id in the stream is its itag (see SabrManifestParser, YouTubeMPDBuilder#createRepresentationId).
      */
     public static void onFormats(@Nullable List<MediaFormat> formats) {
         sAverageKbps.clear();
+        sFormatEndMs.clear();
 
         if (formats == null) {
             return;
@@ -2352,6 +2396,10 @@ public final class FormatAttempts {
             if (format != null && format.getITag() != null && bytes > 0 && durationMs > 0) {
                 // Bytes per ms * 8 is kbit/s
                 sAverageKbps.put(format.getITag(), (int) (bytes * 8 / durationMs));
+            }
+
+            if (format != null && format.getITag() != null && durationMs > 0) {
+                sFormatEndMs.put(format.getITag(), durationMs);
             }
         }
     }
@@ -2818,6 +2866,16 @@ public final class FormatAttempts {
         String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
 
         return getFormatAverageKbps(id);
+    }
+
+    /**
+     * How long the format is (see #onFormats), -1 when not known
+     */
+    private static int getFormatEndMs(@Nullable FormatItem item) {
+        String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
+        Integer endMs = id != null ? sFormatEndMs.get(id) : null;
+
+        return endMs != null ? endMs : -1;
     }
 
     private static JSONObject toJson(Attempt attempt) throws JSONException {

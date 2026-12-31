@@ -6,7 +6,7 @@ Writes:
   smarttubetv/src/main/res/values/modern_schemes_gradient.xml
   smarttubetv/src/main/res/values/modern_schemes_custom.xml
   smarttubetv/.../ui/modern/common/CustomSchemeOverlays.java
-and prints the strings and the ModernColorScheme switch cases.
+and prints the strings and the ModernColorScheme switch cases. Each theme has a description too (<its string>_desc), by hand.
 """
 import colorsys
 import json
@@ -140,6 +140,10 @@ public final class GradientThemes {
     public static final class GradientTheme {
         public final int id;
         public final int nameResId;
+        /**
+         * Its colors in a few words (see MainUIData.ColorScheme#getDescriptionResId). 0 for one that isn't in the settings.
+         */
+        public final int descriptionResId;
         public final boolean light;
         /**
          * As CSS's linear-gradient: 0 points up, 90 to the right
@@ -161,8 +165,14 @@ public final class GradientThemes {
         }
 
         public GradientTheme(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, int imageResId) {
+            this(id, nameResId, 0, light, angle, colors, positions, imageResId);
+        }
+
+        public GradientTheme(int id, int nameResId, int descriptionResId, boolean light, float angle, int[] colors, float[] positions,
+                             int imageResId) {
             this.id = id;
             this.nameResId = nameResId;
+            this.descriptionResId = descriptionResId;
             this.light = light;
             this.angle = angle;
             this.colors = colors;
@@ -178,15 +188,16 @@ for r in rows:
     colors = ", ".join('Color.parseColor("%s")' % c.upper() for c, _ in r["stops"])
     positions = ", ".join("%sf" % round(p / 100, 4) for _, p in r["stops"])
     image = "R.drawable." + r["image"] if "image" in r else "0"
-    java.append('        // %s\n        add(%d, R.string.%s, %s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %s);'
-                % (r["name"], r["id"], r["res"], "true" if r["light"] else "false", r["angle"], colors, positions, image))
+    java.append('        // %s\n        add(%d, R.string.%s, R.string.%s_desc, %s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %s);'
+                % (r["name"], r["id"], r["res"], r["res"], "true" if r["light"] else "false", r["angle"], colors, positions, image))
 java.append("""    }
 
     private GradientThemes() {
     }
 
-    private static void add(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, int imageResId) {
-        sThemes.add(new GradientTheme(id, nameResId, light, angle, colors, positions, imageResId));
+    private static void add(int id, int nameResId, int descriptionResId, boolean light, float angle, int[] colors, float[] positions,
+                            int imageResId) {
+        sThemes.add(new GradientTheme(id, nameResId, descriptionResId, light, angle, colors, positions, imageResId));
     }
 
     /**

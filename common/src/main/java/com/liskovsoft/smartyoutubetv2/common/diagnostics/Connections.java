@@ -126,6 +126,10 @@ public final class Connections {
      */
     public static final String TRACK_SUBTITLE = "subtitle";
     /**
+     * What a video load's name begins with (see describeLoad): its init chunk, or its chunks
+     */
+    public static final String TRACK_VIDEO = "video";
+    /**
      * Package-private in ExoPlayer: told by its name
      */
     private static final String SINGLE_SAMPLE_LOADABLE = "com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable";
@@ -1078,6 +1082,39 @@ public final class Connections {
     }
 
     /**
+     * Of the load's requests made at sinceMs or after (in the clock's time): one has its connection, or found none in the pool and makes
+     * its own (its name's lookup began). Told by OkHttp alone.
+     */
+    public static synchronized boolean isOwnConnectionBegun(@Nullable Loader.Loadable loadable, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        return load != null && (hasOfLoad(sConnections, load, sinceMs) || isRequestSent(load, sinceMs));
+    }
+
+    private static boolean hasOfLoad(ArrayDeque<Connection> connections, String load, long sinceMs) {
+        for (Connection connection : connections) {
+            if (connection.startMs >= sinceMs && load.equals(connection.load)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * On whichever connection it took: one from the pool isn't among the new ones
+     */
+    private static boolean isRequestSent(String load, long sinceMs) {
+        for (TimedRequest response : sResponses) {
+            if (response.startMs >= sinceMs && load.equals(response.load)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Of a request whose first try wasn't sent again before its wait ended (see the app's SabrInitRetryDataSource), why its connection
      * didn't make it: e.g. "its connection made in 84 ms, no answer", "its connect 900 ms, under the late 1000 ms (usual not known yet:
      * 3 of 5 connects)", "no new connection of its own (reused, or the engine's own)". 07GRPCHC 7h-qPDLZfNk and KPPJA1QV 17:25:31: both
@@ -2001,7 +2038,7 @@ public final class Connections {
 
         switch (trackType) {
             case C.TRACK_TYPE_VIDEO:
-                return "video";
+                return TRACK_VIDEO;
             case C.TRACK_TYPE_AUDIO:
                 return "audio";
             case C.TRACK_TYPE_TEXT:

@@ -93,6 +93,14 @@ final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnecti
         mClients = clients;
     }
 
+    /**
+     * Its requests take their connection from the one pool, the first asked the idle one
+     */
+    @Override
+    public boolean isAfterOwn() {
+        return true;
+    }
+
     @Override
     public void open(Uri requestUri) {
         HttpUrl url = toUrl(requestUri);

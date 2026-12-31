@@ -20,6 +20,7 @@
 <!-- MOD: only has effect on nested dialogs -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_frame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -37,8 +38,9 @@
         android:elevation="@dimen/lb_preference_decor_title_container_elevation"
         android:transitionGroup="false"
         >
-        <!-- Change TextView to TitleMarqueeTextViewCompat if you need scrolled header in dialogs -->
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+        <!-- Its size where it fits in two lines, smaller where it doesn't: never cut. On Android 7 too, which only AppCompat's view
+             does. -->
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/decor_title"
             android:layout_width="match_parent"
             android:layout_height="@dimen/lb_preference_decor_title_text_height"
@@ -53,8 +55,12 @@
             android:textColor="?android:attr/textColorPrimary"
 
             android:singleLine="false"
-            android:maxLines="2"
+            android:maxLines="3"
             android:ellipsize="end"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="@dimen/decor_title_min_text_size"
+            app:autoSizeMaxTextSize="@dimen/lb_preference_decor_title_text_size"
+            app:autoSizeStepGranularity="1sp"
             />
     </FrameLayout>
 
@@ -70,8 +76,10 @@
         android:paddingEnd="56dp"
         android:visibility="gone" />
 
+    <!-- MOD: its last row ends as far above the bottom of the screen as a panel's (see leanback_preferences_list) -->
     <androidx.leanback.widget.VerticalGridView
         android:id="@android:id/list"
+        style="@style/PreferenceFragmentList.Leanback"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:transitionGroup="true"/>

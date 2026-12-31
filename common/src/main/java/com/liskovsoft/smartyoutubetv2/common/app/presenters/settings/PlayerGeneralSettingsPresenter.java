@@ -35,7 +35,7 @@ public class PlayerGeneralSettingsPresenter extends BasePresenter<Void> implemen
     @Override
     public List<SettingsItem> getItems(Context context) {
         List<SettingsItem> items = new ArrayList<>();
-        items.add(new SettingsItem(context.getString(R.string.player_ui_hide_behavior),
+        items.add(new SettingsItem(context.getString(R.string.settings_auto_hide_options),
                 () -> PlayerSettingsPresenter.instance(context).showUIAutoHide(), R.drawable.settings_auto_hide_ui)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendUIAutoHideRows(rows)));
         items.add(new SettingsItem(context.getString(R.string.settings_button_options),

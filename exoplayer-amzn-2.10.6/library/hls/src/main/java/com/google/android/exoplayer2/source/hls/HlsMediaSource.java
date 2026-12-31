@@ -67,6 +67,7 @@ public final class HlsMediaSource extends BaseMediaSource
     private CompositeSequenceableLoaderFactory compositeSequenceableLoaderFactory;
     private LoadErrorHandlingPolicy loadErrorHandlingPolicy;
     private boolean allowChunklessPreparation;
+    private boolean ignoreAudioRenditions;
     @HlsMetadataType private int metadataType;
     private boolean useSessionKeys;
     private boolean isCreateCalled;
@@ -240,6 +241,21 @@ public final class HlsMediaSource extends BaseMediaSource
     }
 
     /**
+     * MOD: Sets whether the audio renditions of the master playlist are left out, e.g. when the source
+     * is merged with another one that plays the sound: their playlists and segments aren't loaded, and
+     * they aren't among the tracks.
+     *
+     * @param ignoreAudioRenditions Whether they're left out.
+     * @return This factory, for convenience.
+     * @throws IllegalStateException If one of the {@code create} methods has already been called.
+     */
+    public Factory setIgnoreAudioRenditions(boolean ignoreAudioRenditions) {
+      Assertions.checkState(!isCreateCalled);
+      this.ignoreAudioRenditions = ignoreAudioRenditions;
+      return this;
+    }
+
+    /**
      * Sets the type of metadata to extract from the HLS source (defaults to {@link
      * HlsMetadataType#ID3}).
      *
@@ -301,6 +317,7 @@ public final class HlsMediaSource extends BaseMediaSource
           allowChunklessPreparation,
           metadataType,
           useSessionKeys,
+          ignoreAudioRenditions,
           tag);
     }
 
@@ -335,6 +352,7 @@ public final class HlsMediaSource extends BaseMediaSource
   private final boolean allowChunklessPreparation;
   private final @HlsMetadataType int metadataType;
   private final boolean useSessionKeys;
+  private final boolean ignoreAudioRenditions;
   private final HlsPlaylistTracker playlistTracker;
   private final @Nullable Object tag;
 
@@ -350,6 +368,7 @@ public final class HlsMediaSource extends BaseMediaSource
       boolean allowChunklessPreparation,
       @HlsMetadataType int metadataType,
       boolean useSessionKeys,
+      boolean ignoreAudioRenditions,
       @Nullable Object tag) {
     this.manifestUri = manifestUri;
     this.dataSourceFactory = dataSourceFactory;
@@ -360,6 +379,7 @@ public final class HlsMediaSource extends BaseMediaSource
     this.allowChunklessPreparation = allowChunklessPreparation;
     this.metadataType = metadataType;
     this.useSessionKeys = useSessionKeys;
+    this.ignoreAudioRenditions = ignoreAudioRenditions;
     this.tag = tag;
   }
 
@@ -395,7 +415,8 @@ public final class HlsMediaSource extends BaseMediaSource
         compositeSequenceableLoaderFactory,
         allowChunklessPreparation,
         metadataType,
-        useSessionKeys);
+        useSessionKeys,
+        ignoreAudioRenditions);
   }
 
   @Override

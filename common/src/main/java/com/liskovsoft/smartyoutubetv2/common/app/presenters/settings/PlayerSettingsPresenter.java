@@ -119,10 +119,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Auto-hide UI card of the Player settings, in General (was in the General panel)
+     * The Auto-hide options card of the Player settings, in General (was in the General panel)
      */
     public void showUIAutoHide() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_ui_hide_behavior),
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_auto_hide_options),
                 this::appendUIAutoHideRows, mOnFinish);
     }
 
@@ -605,7 +605,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));
 
-        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio_options), options);
     }
 
     private void appendOKButtonCategory(SettingsRows settingsPresenter) {

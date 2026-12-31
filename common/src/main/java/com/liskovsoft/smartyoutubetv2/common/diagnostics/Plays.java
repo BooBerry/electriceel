@@ -1248,8 +1248,12 @@ public final class Plays {
                 result.put("end", play.end);
             }
 
-            if (play.positionMs >= 0) {
-                result.put("endPositionMs", play.positionMs);
+            // Of one still playing: where it is now, as its time played is now's, not where it was at its last change (NM059WHK: "played
+            // 14m54s, going on at 1:32.5" at 2x, near 28 min)
+            long positionMs = estimatePosition(play);
+
+            if (positionMs >= 0) {
+                result.put("endPositionMs", positionMs);
             }
 
             if (!play.pauseCounts.isEmpty()) {

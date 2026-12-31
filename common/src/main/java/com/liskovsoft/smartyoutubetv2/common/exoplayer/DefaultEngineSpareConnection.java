@@ -51,6 +51,15 @@ final class DefaultEngineSpareConnection implements SabrInitRetryDataSource.Spar
         mSslSocketFactory = sslSocketFactory;
     }
 
+    /**
+     * Its pool gives the idle connection to the first asked. The engine doesn't tell when the init request has its own: it's waited for
+     * for a set time.
+     */
+    @Override
+    public boolean isAfterOwn() {
+        return true;
+    }
+
     @Override
     public void open(Uri requestUri) {
         String url = toUrl(requestUri);

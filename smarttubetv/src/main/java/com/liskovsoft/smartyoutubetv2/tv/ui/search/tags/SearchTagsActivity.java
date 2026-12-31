@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
@@ -19,11 +20,20 @@ public class SearchTagsActivity extends LeanbackActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        // If there are no results found, press the left key to reselect the microphone
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !mFragment.hasResults()) {
+        // If there are no results found, press the key toward the microphone to reselect it
+        if (keyCode == micKey(getWindow().getDecorView()) && !mFragment.hasResults()) {
             mFragment.focusOnSearchField();
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    /**
+     * The key toward the microphone, at the start of the search bar: Left, Right in a right-to-left language, where the
+     * bar is mirrored (#295)
+     */
+    static int micKey(View view) {
+        boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        return rtl ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
     }
 
     @Override

@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.DependentListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.RadioListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreference;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.UnfocusableRows;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.clickable.LineMovementMethod;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.clickable.LinkifyCompat;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler;
@@ -186,7 +187,13 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
 
         verticalGridView.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
         verticalGridView.setFocusScrollStrategy(VerticalGridView.FOCUS_SCROLL_ALIGNED);
-        verticalGridView.setAdapter(onCreateAdapter());
+        final RecyclerView.Adapter<ViewHolder> adapter = onCreateAdapter();
+        verticalGridView.setAdapter(adapter);
+        // MOD: the ones at the list's start and end are in sight too
+        UnfocusableRows.keepInSight(verticalGridView, 0, position -> {
+            int viewType = adapter.getItemViewType(position);
+            return viewType != VIEW_TYPE_NOTE && viewType != VIEW_TYPE_SEPARATOR && viewType != VIEW_TYPE_LABEL;
+        });
         verticalGridView.requestFocus();
 
         // MOD: a row focused (see setFocusedValue)

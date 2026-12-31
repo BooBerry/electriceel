@@ -1007,7 +1007,11 @@ public final class PlaybackHealth {
             // format was lowered for the rest of the video.
             boolean isYetToShow = mCatchUpDropped >= 0 && sample.droppedFrames == mCatchUpDropped
                     && sample.renderedFrames == mCatchUpRendered && sample.nowMs < mCatchUpMaxMs;
-            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping || isYetToShow);
+            // Its decoder's first count: no sample before it to tell what it drops now. 88RS45A5 #1: the picture turned on, the first
+            // count came 5 ms past the catch-up's time (2 shown, 14 dropped), 67 of 80 dropped half a second later were counted as frame
+            // drops, and the format was lowered.
+            boolean isFirstCount = mCatchUpDropped < 0 && sample.nowMs < mCatchUpMaxMs;
+            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping || isYetToShow || isFirstCount);
             mCatchUpDropped = sample.droppedFrames;
             mCatchUpRendered = sample.renderedFrames;
             mCatchUpEndMs = isCatchingUp ? mCatchUpEndMs : -1;
@@ -1910,6 +1914,13 @@ public final class PlaybackHealth {
      */
     public long getPauseFrozenMs() {
         return mPauseFrozenMs;
+    }
+
+    /**
+     * Of the freeze just reported as the kind: how long the picture or the position had stood still
+     */
+    public long getFreezeMs(String kind) {
+        return KIND_START_FROZEN.equals(kind) ? mStartFrozenMs : Math.max(Math.max(mFrozenMs, mClockStillMs), mPauseFrozenMs);
     }
 
     /**

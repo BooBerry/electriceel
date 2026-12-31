@@ -3,6 +3,8 @@
      fragment goes in settings_cards_grid: it fills the screen down to the description, its padding places the cards (see
      Widget.Leanback.GridItems.VerticalGridView). The title sits in the top padding. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -19,22 +21,45 @@
             android:layout_weight="1" />
 
         <!-- What the focused card is about (see SettingsItem.getDescription). Always two lines high, empty for a card without
-             one, so the cards land on the same pixels whichever has the focus. Ends as far from the bottom of the screen as
-             the title starts from the top. The open sidebar slides the content right by browseRowsMarginStart without
-             narrowing it: the end margin keeps the lines on screen and the same with the sidebar open or closed (as
-             grid_message of fragment_grid). -->
-        <TextView
-            android:id="@+id/settings_cards_description"
+             one, so the cards land on the same pixels whichever has the focus: as high as two lines without a text
+             (settings_cards_description_lines). A text that takes more is smaller, in three lines once they fit there, never cut.
+             Ends as far from the bottom of the screen as the title starts from the top. The open sidebar slides the content right
+             by browseRowsMarginStart without narrowing it: the end margin keeps the lines on screen and the same with the sidebar
+             open or closed (as grid_message of fragment_grid). -->
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAlignment="viewStart"
-            android:layout_marginEnd="?attr/browseRowsMarginStart"
-            android:paddingStart="?attr/browsePaddingStart"
-            android:paddingEnd="?attr/browsePaddingEnd"
-            android:paddingBottom="?attr/browsePaddingTop"
-            android:lines="2"
-            android:ellipsize="end"
-            android:textAppearance="@style/TextAppearance.Leanback.Row.Header.Description" />
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/settings_cards_description_lines"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingBottom="?attr/browsePaddingTop"
+                android:lines="2"
+                android:textAppearance="@style/TextAppearance.Leanback.Row.Header.Description"
+                android:visibility="invisible" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/settings_cards_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@id/settings_cards_description_lines"
+                android:layout_alignBottom="@id/settings_cards_description_lines"
+                android:textAlignment="viewStart"
+                android:layout_marginEnd="?attr/browseRowsMarginStart"
+                android:paddingStart="?attr/browsePaddingStart"
+                android:paddingEnd="?attr/browsePaddingEnd"
+                android:paddingBottom="?attr/browsePaddingTop"
+                android:ellipsize="end"
+                android:fallbackLineSpacing="false"
+                android:maxLines="3"
+                android:textAppearance="@style/TextAppearance.Leanback.Row.Header.Description"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="@dimen/lb_browse_header_description_text_size"
+                app:autoSizeStepGranularity="1sp"
+                tools:targetApi="p" />
+        </RelativeLayout>
     </LinearLayout>
 
     <!-- Starts where the first card starts -->

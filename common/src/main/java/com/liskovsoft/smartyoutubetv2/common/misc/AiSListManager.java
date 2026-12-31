@@ -30,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.reactivex.Completable;
 import io.reactivex.Observable;
+import io.reactivex.Scheduler;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import io.reactivex.subjects.BehaviorSubject;
@@ -967,10 +968,18 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * Completes once the first download ended (see AiSListLookups), right away after that
+     * Completes once the first download ended (see AiSListLookups), right away after that. Each page that waited goes on in a message
+     * of its own on the main thread, so the frames between them are drawn: all of them going on inside the one that brought the lists
+     * held it 0.7 s, and the video starting then dropped 36 frames (JR8FJB4K #1; QZYS3XHS #1, #2).
+     *
+     * @param scheduler the main thread's
      */
-    public Observable<Boolean> awaitLists() {
-        return mFirstLoadEnded.take(1);
+    Observable<Boolean> awaitLists(Scheduler scheduler) {
+        if (mFirstLoadEnded.hasValue()) {
+            return mFirstLoadEnded.take(1);
+        }
+
+        return mFirstLoadEnded.take(1).observeOn(scheduler);
     }
 
     /**

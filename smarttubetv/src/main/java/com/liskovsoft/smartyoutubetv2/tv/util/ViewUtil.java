@@ -91,6 +91,20 @@ public class ViewUtil {
     }
 
     /**
+     * The text in exactly this many lines, cut with "…" past them: the view keeps its height whatever the text. 0: as many as it takes.
+     */
+    public static void setFixedLines(TextView view, int lines) {
+        view.setMinLines(lines);
+        view.setMaxLines(lines > 0 ? lines : Integer.MAX_VALUE);
+        view.setEllipsize(lines > 0 ? TruncateAt.END : null);
+
+        // The lines of a font with higher ones (e.g. Georgian) as high as the empty ones
+        if (VERSION.SDK_INT >= 28) {
+            view.setFallbackLineSpacing(lines == 0);
+        }
+    }
+
+    /**
      * Only for {@link MarqueeTextViewCompat}: it scrolls a text of either direction itself, from where the still text has it. Its own
      * directions aren't changed for that: a title in another one than the app's language would jump to the other side of its card.<br/>
      * <a href="https://stackoverflow.com/questions/3332924/textview-marquee-not-working">More info</a>

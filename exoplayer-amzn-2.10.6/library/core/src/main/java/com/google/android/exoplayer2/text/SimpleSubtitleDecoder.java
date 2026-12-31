@@ -67,6 +67,15 @@ public abstract class SimpleSubtitleDecoder extends
     return name;
   }
 
+  /**
+   * MOD: It holds nothing but memory: the thread ends by itself, after the file it's decoding. Waited for on the playback thread,
+   * the picture and the sound stood still with it: 2.5 s at each change of a 5 h video's subtitles (F3J3SVVA #17, #20).
+   */
+  @Override
+  protected boolean waitsForThreadOnRelease() {
+    return false;
+  }
+
   @Override
   public void setPositionUs(long timeUs) {
     // Do nothing

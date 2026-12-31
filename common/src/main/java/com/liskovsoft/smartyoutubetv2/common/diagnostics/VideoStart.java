@@ -719,6 +719,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_LIVE_STATE:
             case VideoStarts.STAGE_CLIENT_REASON:
             case VideoStarts.STAGE_POSITION_MOVED:
+            case VideoStarts.STAGE_TOLD_LATE:
             case VideoStarts.STAGE_PLAYER_STATE:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:

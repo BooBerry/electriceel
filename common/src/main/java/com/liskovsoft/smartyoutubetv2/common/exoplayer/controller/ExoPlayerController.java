@@ -81,6 +81,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.HlsMergeTimes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
@@ -129,6 +130,11 @@ public class ExoPlayerController implements Player.EventListener {
      * renderers feed the decoder on it, so a hold there makes the frames late directly.
      */
     private static final long DROPS_PLAYBACK_HOLD_MS = 400;
+    /**
+     * Of a freeze's report, the playback thread's holds from this long before the picture stood still too: what stopped it, and the
+     * health sample that found it is up to a second late (see #getHoldsWindowMs)
+     */
+    private static final long HOLDS_BEFORE_MS = 2_000;
     /**
      * A shorter hold than those counts when the frames dropped are no more than were due while it lasted, and this much more (see
      * #isDropsAtHold)
@@ -1055,6 +1061,23 @@ public class ExoPlayerController implements Player.EventListener {
                 || PlaybackHealth.KIND_FRAME_DROPS.equals(kind);
     }
 
+    /**
+     * How long before a picture kind's report (see #isPictureKind) what it's of began: the playback thread's holds told with it are from
+     * there on. As far as they're kept (see PlaybackThreadHolds#SECONDS_KEPT).
+     */
+    private long getHoldsWindowMs(String kind, PlaybackHealth.Sample sample) {
+        switch (kind) {
+            case PlaybackHealth.KIND_FRAME_DROPS:
+                return mHealth.getDropsWindowMs(sample.nowMs);
+            case PlaybackHealth.KIND_CLOCK_CRAWL:
+                return Math.max(0, mHealth.getCrawlMs()) + HOLDS_BEFORE_MS;
+            case PlaybackHealth.KIND_NO_VIDEO:
+                return Math.max(0, sample.playedMs) + HOLDS_BEFORE_MS;
+            default:
+                return Math.max(0, mHealth.getFreezeMs(kind)) + HOLDS_BEFORE_MS;
+        }
+    }
+
     private void recordHealthFailure(String kind, PlaybackHealth.Sample sample) {
         PlayerFailure failure = PlayerFailure.create(mContext, kind)
                 .video(getVideo())
@@ -1097,9 +1120,10 @@ public class ExoPlayerController implements Player.EventListener {
         addSamplingDetails(failure, sample);
 
         // And the playback thread's, with the collections that ran, over the drops' window: a renderer that stood still while a chunk
-        // landed on its thread, or the collector, isn't a decoder that can't keep up (8GM3WZN2)
-        if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind)) {
-            PlaybackThreadHolds.addDetails(failure, mHealth.getDropsWindowMs(sample.nowMs));
+        // landed on its thread, or the collector, isn't a decoder that can't keep up (8GM3WZN2). Of a picture that stood still too: a
+        // held thread stops it as well as a stuck decoder does (F3J3SVVA #17, #20 couldn't tell).
+        if (isPictureKind(kind)) {
+            PlaybackThreadHolds.addDetails(failure, getHoldsWindowMs(kind, sample));
         }
 
         // The clock crawled: how long, how far it moved meanwhile and the frames shown (see PlaybackHealth#KIND_CLOCK_CRAWL)
@@ -1592,13 +1616,13 @@ public class ExoPlayerController implements Player.EventListener {
 
     public void openMerged(MediaItemFormatInfo formatInfo, String hlsPlaylistUrl) {
         MediaSource dashMediaSource = buildSource(() -> mMediaSourceFactory.fromDashFormatInfo(formatInfo));
-        MediaSource hlsMediaSource = buildSource(() -> mMediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl));
+        MediaSource hlsMediaSource = buildSource(() -> mMediaSourceFactory.fromMergedHlsPlaylist(hlsPlaylistUrl));
         openMediaSource(new MergingMediaSource(dashMediaSource, hlsMediaSource));
     }
 
     public void openMerged(InputStream dashManifest, String hlsPlaylistUrl) {
         MediaSource dashMediaSource = buildSource(() -> mMediaSourceFactory.fromDashManifest(dashManifest));
-        MediaSource hlsMediaSource = buildSource(() -> mMediaSourceFactory.fromHlsPlaylist(hlsPlaylistUrl));
+        MediaSource hlsMediaSource = buildSource(() -> mMediaSourceFactory.fromMergedHlsPlaylist(hlsPlaylistUrl));
         openMediaSource(new MergingMediaSource(dashMediaSource, hlsMediaSource));
     }
 
@@ -1644,6 +1668,11 @@ public class ExoPlayerController implements Player.EventListener {
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
         VideoStarts.timeOpenStep(VideoStarts.STAGE_SOURCE_CHANGED, null, () -> mEventListener.onSourceChanged(video));
+        // Not a card's preview's: it may open one meanwhile
+        if (!mIsEmbed) {
+            HlsMergeTimes.onOpened(mContext, video != null ? video.videoId : null, mediaSource instanceof MergingMediaSource,
+                    DeviceCapabilities.getNetworkTransport(mContext));
+        }
         // The engine its factory was built with: the settings may give another by now (see ExoMediaSourceFactory#getBuiltEngine)
         VideoStarts.onPrepare(mMediaSourceFactory.getBuiltEngine());
         FormatAttempts.onPrepare();
@@ -2618,6 +2647,10 @@ public class ExoPlayerController implements Player.EventListener {
         if (mOnSourceChanged) {
             mOnSourceChanged = false;
 
+            if (!mIsEmbed) {
+                HlsMergeTimes.onPrepared(mContext);
+            }
+
             mEventListener.onVideoLoaded(getVideo());
 
             if (mOnVideoLoaded != null) {
@@ -3009,6 +3042,7 @@ public class ExoPlayerController implements Player.EventListener {
         try {
             if (!mIsEmbed) {
                 PlaybackThreadHolds.stop();
+                HlsMergeTimes.onReleased(mContext);
             }
 
             mPlayer.removeListener(this);

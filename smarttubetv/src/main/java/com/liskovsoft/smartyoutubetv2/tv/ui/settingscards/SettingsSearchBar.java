@@ -16,7 +16,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -51,17 +50,13 @@ import java.util.List;
 public class SettingsSearchBar {
     private static final String TAG = SettingsSearchBar.class.getSimpleName();
     private static final int MAX_MATCHES = 50;
-    /**
-     * More rows than this: the list is as high as settings_search_results_height, and scrolls
-     */
-    private static final int MAX_ROWS_SHOWN = 5;
     private final Context mContext;
     private final View mRoot;
     private final View mContainer;
     private final TextView mTitleView;
     private final EditText mField;
     private final TextView mEmptyView;
-    private final ListView mResults;
+    private final SettingsSearchList mResults;
     private final ResultsAdapter mAdapter;
     private final View mHistoryButton;
     private final HistoryAdapter mHistoryAdapter;
@@ -74,6 +69,8 @@ public class SettingsSearchBar {
      */
     private String mSearchedText = "";
     private final Consumer<Runnable> mRunWithPassword;
+    @Nullable
+    private Consumer<CharSequence> mOnPanel;
     /**
      * The focus was out of the bar and the list since the settings were listed
      */
@@ -84,6 +81,7 @@ public class SettingsSearchBar {
      * Between the title's text and the bar under it
      */
     private final int mTitleGap;
+    private final int mBottomMargin;
     private final ViewTreeObserver.OnPreDrawListener mOnPreDraw = () -> {
         alignWithTitle();
         return true;
@@ -121,6 +119,7 @@ public class SettingsSearchBar {
         mHistoryButton = root.findViewById(R.id.settings_search_history_button);
         mHistoryAdapter = new HistoryAdapter(mContext);
         mTitleGap = mContext.getResources().getDimensionPixelSize(R.dimen.settings_search_title_gap);
+        mBottomMargin = mContext.getResources().getDimensionPixelSize(R.dimen.settings_bottom_margin);
     }
 
     /**
@@ -138,6 +137,13 @@ public class SettingsSearchBar {
         SettingsCatalog.prefetch(bar.mContext);
 
         return bar;
+    }
+
+    /**
+     * Told right before a setting found opens a panel where that is (see SettingsCatalog.open)
+     */
+    public void setOnPanel(Consumer<CharSequence> onPanel) {
+        mOnPanel = onPanel;
     }
 
     /**
@@ -333,6 +339,8 @@ public class SettingsSearchBar {
         mSearchedText = text;
         // Typed in, or a text of the history picked
         showResults();
+        // From the first one, wherever the settings found before were scrolled to
+        mResults.setSelection(0);
     }
 
     /**
@@ -346,7 +354,6 @@ public class SettingsSearchBar {
         }
 
         mEmptyView.setText(mContext.getString(com.liskovsoft.smartyoutubetv2.common.R.string.find_setting_none, mSearchedText));
-        fitList(mAdapter.getCount());
         updateResultsShown();
     }
 
@@ -362,7 +369,6 @@ public class SettingsSearchBar {
         }
 
         mEmptyView.setText(com.liskovsoft.smartyoutubetv2.common.R.string.settings_search_history_empty);
-        fitList(mHistoryAdapter.getCount());
         updateResultsShown();
 
         if (mHistoryAdapter.getCount() > 0) {
@@ -415,16 +421,6 @@ public class SettingsSearchBar {
     }
 
     /**
-     * Scrolls past a few rows, as high as its rows otherwise
-     */
-    private void fitList(int rows) {
-        ViewGroup.LayoutParams params = mResults.getLayoutParams();
-        params.height = rows > MAX_ROWS_SHOWN ?
-                mContext.getResources().getDimensionPixelSize(R.dimen.settings_search_results_height) : ViewGroup.LayoutParams.WRAP_CONTENT;
-        mResults.setLayoutParams(params);
-    }
-
-    /**
      * Listed on the first search, then kept while the focus stays in the bar and the list (see SettingsCatalog.get)
      */
     @Nullable
@@ -452,7 +448,7 @@ public class SettingsSearchBar {
         mRunWithPassword.accept(() -> {
             addToHistory();
 
-            if (!SettingsCatalog.open(mContext, entry)) {
+            if (!SettingsCatalog.open(mContext, entry, mOnPanel)) {
                 // The settings changed since they were listed
                 mIsStale = true;
                 MessageHelpers.showMessage(mContext, com.liskovsoft.smartyoutubetv2.common.R.string.find_setting_gone);
@@ -512,6 +508,11 @@ public class SettingsSearchBar {
         if (mContainer.getTranslationY() != translationY) {
             mContainer.setTranslationY(translationY);
         }
+
+        // The list under the bar ends above the bottom of the screen, however high the title and the bar are
+        int listTop = mTitleView.getBottom() - mTitleView.getPaddingBottom() + mTitleGap + ((View) mField.getParent()).getHeight()
+                + ((ViewGroup.MarginLayoutParams) mResults.getLayoutParams()).topMargin;
+        mResults.setRoom(mRoot.getHeight() - listTop - mBottomMargin);
 
         // Where the text is drawn in the title: after its padding, at the start of the line in its language
         float textLeft = Float.MAX_VALUE;

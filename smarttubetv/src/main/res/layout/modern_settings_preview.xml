@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The focused card's preview on the right of the settings screens (modern_settings_page), and the focused menu's on a page of
      menus only (modern_dialog_page): the same pixels on both -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsPreview xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/modern_settings_preview"
     android:layout_width="match_parent"
@@ -30,7 +30,9 @@
         android:id="@+id/modern_settings_preview_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/modern_settings_preview_title_margin"
         android:layout_marginTop="@dimen/modern_signin_list_top"
+        android:layout_marginEnd="@dimen/modern_settings_preview_title_margin"
         android:gravity="center"
         android:includeFontPadding="false"
         android:textColor="?attr/modernTextPrimary"
@@ -39,8 +41,8 @@
 
     <!-- What the focused card is about (see SettingsItem.getDescription), as the summary of a dialog page preview, or a page's
          menu's value. Three lines high at the least, empty for a card without one: the icon and the title stay on the same pixels
-         whichever card has the focus. Never cut: a longer one takes the lines it needs. As wide as the preview less a title margin on
-         each side, so they stay centered. -->
+         whichever card has the focus. Never cut: a longer one goes on under them, smaller when the screen ends before it (see
+         ModernSettingsPreview). As wide as the preview less a title margin on each side, so they stay centered. -->
     <TextView
         android:id="@+id/modern_settings_preview_description"
         android:layout_width="match_parent"
@@ -52,4 +54,4 @@
         android:minLines="3"
         android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
-</LinearLayout>
+</com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsPreview>
