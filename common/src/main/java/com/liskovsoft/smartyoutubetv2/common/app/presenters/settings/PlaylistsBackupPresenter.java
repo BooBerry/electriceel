@@ -24,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BackupAndRestoreHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaStoreFile;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
@@ -73,7 +74,6 @@ public class PlaylistsBackupPresenter extends BasePresenter<Void> {
     public void exportPlaylists() {
         RxHelper.disposeActions(mAction);
 
-        // No playlists (null) is no result
         List<MediaItem> playlists = new ArrayList<>();
         mAction = RxHelper.execute(getContentService().getPlaylistsObserve(),
                 group -> {
@@ -81,7 +81,14 @@ public class PlaylistsBackupPresenter extends BasePresenter<Void> {
                         playlists.addAll(group.getMediaItems());
                     }
                 },
-                this::showError,
+                error -> {
+                    // No playlists (null) is no result, e.g. signed out with none kept on this device
+                    if (ErrorMessages.isEmptyResult(error)) {
+                        showExportDialog(playlists);
+                    } else {
+                        showError(error);
+                    }
+                },
                 () -> showExportDialog(playlists));
     }
 
