@@ -250,14 +250,13 @@ import java.util.Arrays;
         short pVal = samples[position + period + i];
         diff += Math.abs(sVal - pVal);
       }
-      // Note that the highest number of samples we add into diff will be less than 256, since we
-      // skip samples. Thus, diff is a 24 bit number, and we can safely multiply by numSamples
-      // without overflow.
-      if (diff * bestPeriod < minDiff * period) {
+      // FIX (fork): longs. The second search doesn't skip samples: up to 738 of them at 48 kHz, whose products overflow an int. A loud low
+      // tone took a wrong period for its best one, and its pitch wavered.
+      if ((long) diff * bestPeriod < (long) minDiff * period) {
         minDiff = diff;
         bestPeriod = period;
       }
-      if (diff * worstPeriod > maxDiff * period) {
+      if ((long) diff * worstPeriod > (long) maxDiff * period) {
         maxDiff = diff;
         worstPeriod = period;
       }

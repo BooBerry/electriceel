@@ -5,6 +5,7 @@ import android.os.Build.VERSION;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.audio.AudioListener;
@@ -53,7 +54,6 @@ public class VolumeBooster implements AudioListener, TickleListener {
 
         try {
             mBooster = new LoudnessEnhancer(audioSessionId);
-            mBooster.setEnabled(mIsEnabled);
 
             //double log2 = Math.log(mVolume) / Math.log(2);
             //double gainMb = 10 * log2 * 100;
@@ -61,6 +61,8 @@ public class VolumeBooster implements AudioListener, TickleListener {
 
             mGainMb = toGainMb(mVolume);
             mBooster.setTargetGain(mGainMb);
+            // After its gain is set: no step from none to it
+            mBooster.setEnabled(mIsEnabled);
 
             //mBooster.setTargetGain((int) (1000 * mVolume));
 
@@ -75,8 +77,15 @@ public class VolumeBooster implements AudioListener, TickleListener {
         }
     }
 
-    private static int toGainMb(float volume) {
-        return (int) (20 * Math.log10(volume * 3) * 100);
+    /**
+     * FIX (fork): from none at 100% evenly up to 200%'s, 0.8 dB each 5%. 105% was 10 dB at once. From 200% on (where the automatic volume
+     * plays at 100%) as before.
+     */
+    @VisibleForTesting
+    static int toGainMb(float volume) {
+        double gainMb = 20 * Math.log10(Math.max(volume, 2) * 3) * 100;
+
+        return (int) (volume < 2 ? gainMb * Math.max(volume - 1, 0) : gainMb);
     }
 
     /**
