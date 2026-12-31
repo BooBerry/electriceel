@@ -299,6 +299,7 @@
     <string name="start_graph_legend_decoder">декодер</string>
     <string name="start_graph_legend_mode_switch">зміна режиму</string>
     <string name="settings_audio">Аудіо</string>
+    <string name="settings_audio_options">Параметри аудіо</string>
     <string name="settings_show_options">Параметри відображення</string>
     <string name="settings_places">Розміщення ліворуч</string>
     <string name="settings_dns">DNS</string>

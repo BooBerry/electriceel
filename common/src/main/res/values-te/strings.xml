@@ -271,6 +271,7 @@
     <string name="start_graph_legend_decoder">డీకోడర్</string>
     <string name="start_graph_legend_mode_switch">మోడ్ మార్పు</string>
     <string name="settings_audio">ఆడియో</string>
+    <string name="settings_audio_options">ఆడియో ఎంపికలు</string>
     <string name="settings_show_options">చూపించే ఎంపికలు</string>
     <string name="settings_places">ఎడమవైపు ఉంచండి</string>
     <string name="settings_dns">DNS</string>

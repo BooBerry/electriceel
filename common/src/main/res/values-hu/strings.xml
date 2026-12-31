@@ -274,6 +274,7 @@
   <string name="start_graph_legend_decoder">dekóder</string>
   <string name="start_graph_legend_mode_switch">módváltás</string>
   <string name="settings_audio">Hang</string>
+  <string name="settings_audio_options">Hang beállításai</string>
   <string name="settings_show_options">Megjelenítés beállításai</string>
   <string name="settings_places">Elhelyezés balra</string>
   <string name="settings_dns">DNS</string>

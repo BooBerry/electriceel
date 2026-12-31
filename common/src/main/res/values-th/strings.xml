@@ -281,6 +281,7 @@
     <string name="start_graph_legend_decoder">ตัวถอดรหัส</string>
     <string name="start_graph_legend_mode_switch">สลับโหมด</string>
     <string name="settings_audio">เสียง</string>
+    <string name="settings_audio_options">ตัวเลือกเสียง</string>
     <string name="settings_show_options">ตัวเลือกการแสดง</string>
     <string name="settings_places">วางไว้ทางซ้าย</string>
     <string name="settings_dns">DNS</string>

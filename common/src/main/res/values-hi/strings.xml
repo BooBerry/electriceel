@@ -278,6 +278,7 @@
   <string name="start_graph_legend_decoder">डिकोडर</string>
   <string name="start_graph_legend_mode_switch">मोड बदलना</string>
   <string name="settings_audio">ऑडियो</string>
+  <string name="settings_audio_options">ऑडियो विकल्प</string>
   <string name="settings_show_options">दिखाने के विकल्प</string>
   <string name="settings_places">बाईं ओर रखें</string>
   <string name="settings_dns">DNS</string>

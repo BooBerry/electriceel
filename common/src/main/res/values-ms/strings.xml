@@ -293,6 +293,7 @@
     <string name="start_graph_legend_decoder">penyahkod</string>
     <string name="start_graph_legend_mode_switch">tukar mod</string>
     <string name="settings_audio">Audio</string>
+    <string name="settings_audio_options">Pilihan audio</string>
     <string name="settings_show_options">Pilihan paparan</string>
     <string name="settings_places">Letak di kiri</string>
     <string name="settings_dns">DNS</string>

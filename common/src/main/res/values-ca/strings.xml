@@ -285,6 +285,7 @@
   <string name="start_graph_legend_decoder">descodificador</string>
   <string name="start_graph_legend_mode_switch">canvi de mode</string>
   <string name="settings_audio">Àudio</string>
+  <string name="settings_audio_options">Opcions d\'àudio</string>
   <string name="settings_show_options">Opcions de visualització</string>
   <string name="settings_places">Col·loca a l\'esquerra</string>
   <string name="settings_dns">DNS</string>

@@ -432,6 +432,7 @@
   <string name="start_graph_legend_decoder">dekoder</string>
   <string name="start_graph_legend_mode_switch">tilstandsskift</string>
   <string name="settings_audio">Lyd</string>
+  <string name="settings_audio_options">Lydindstillinger</string>
   <string name="settings_show_options">Visningsindstillinger</string>
   <string name="settings_places">Placer til venstre</string>
   <string name="settings_dns">DNS</string>

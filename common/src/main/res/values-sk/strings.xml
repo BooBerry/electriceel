@@ -299,6 +299,7 @@
     <string name="start_graph_legend_decoder">dekodér</string>
     <string name="start_graph_legend_mode_switch">prepnutie režimu</string>
     <string name="settings_audio">Zvuk</string>
+    <string name="settings_audio_options">Možnosti zvuku</string>
     <string name="settings_show_options">Možnosti zobrazenia</string>
     <string name="settings_places">Umiestniť vľavo</string>
     <string name="settings_dns">DNS</string>
