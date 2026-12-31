@@ -80,12 +80,20 @@ public class HQDialogController extends BasePlayerController {
         FormatItem playing = getPlayer().getAudioFormat();
         List<FormatItem> formats = getPlayer().getAudioFormats();
         // Else what plays is shown: a format picked, for every video or this one
-        boolean isActive = (AutoAudio.isAuto(getPlayerData().getSavedAudioFormat()) || getPlayerData().hasChannelAudio())
+        PlaybackRules rules = PlaybackRules.instance(getContext());
+        FormatItem saved = getPlayerData().getSavedAudioFormat();
+        boolean isActive = (AutoAudio.isAuto(saved) || getPlayerData().hasChannelAudio() || rules.isStableVolumePlaying())
                 && getPlayerData().getTempAudioFormat() == null;
+        // Automatic plays for Night mode only, over a normal track saved
+        boolean isNightOnly = isActive && !AutoAudio.isAuto(saved) && !getPlayerData().hasChannelAudio()
+                && AutoAudio.getVariant(AutoAudio.getFormat(saved)) == AutoAudio.VARIANT_NONE;
         Format format = AutoAudio.getFormat(playing);
         List<OptionItem> switches = AppDialogUtil.createAudioSwitches(getContext(),
                 isActive ? getPlayerData().getPlayingAudioVariant() : AutoAudio.getVariant(format),
-                isActive ? getPlayerData().isPlayingSurroundSound() : AutoAudio.isSurround(format), true, this::applyAutoAudio);
+                isActive ? getPlayerData().isPlayingSurroundSound() : AutoAudio.isSurround(format), true,
+                // Stable volume off, with nothing Automatic is needed for: the track saved
+                () -> applyAutoAudio(isNightOnly && getPlayerData().getAudioVariant() == AutoAudio.VARIANT_NONE
+                        && !getPlayerData().isSurroundSoundEnabled()));
         boolean[] isAvailable = {
                 AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_VOICE_BOOST),
                 AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_STABLE_VOLUME),
@@ -110,19 +118,22 @@ public class HQDialogController extends BasePlayerController {
                 AppDialogUtil.saveAudioSwitches(getContext(), switches);
             }
 
-            applyAutoAudio();
+            applyAutoAudio(isNightOnly && rules.isStableVolumePlaying());
         }));
         mAppDialogPresenter.appendCategory(createAudioLanguageCategory());
         mAppDialogPresenter.showDialog(getContext().getString(R.string.settings_audio));
     }
 
-    private void applyAutoAudio() {
+    /**
+     * @param isSavedKept the format saved stays, for when Night mode is over
+     */
+    private void applyAutoAudio(boolean isSavedKept) {
         if (getPlayer() == null) {
             return;
         }
 
         // Over a format picked for this video
-        if (getPlayerData().hasChannelAudio()) {
+        if (isSavedKept || getPlayerData().hasChannelAudio()) {
             getPlayerData().setTempAudioFormat(null); // the other channels' stays
         } else {
             getPlayerData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
@@ -135,7 +146,6 @@ public class HQDialogController extends BasePlayerController {
      * The one the settings ask for now
      */
     private void playAudioFormat() {
-
         if (getPlayerData().isSoundOff()) {
             getPlayerData().setSoundOff(false);
         }

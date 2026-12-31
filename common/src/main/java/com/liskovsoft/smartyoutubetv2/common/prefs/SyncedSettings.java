@@ -313,6 +313,9 @@ public final class SyncedSettings {
         section("Player tweaks", PlayerTweaksData.SEEKBAR_FOCUS_DATA, true);
         add("tweaks.seekbarFocus", 0, Type.BOOL, "Controls open on the seekbar");
         add("tweaks.controlsFocus", 1, Type.INT, "Controls open on (play/pause, seekbar, last focused button)");
+        // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.RESUME_BACK_DATA, true);
+        add("tweaks.resumeBack", 0, Type.INT, "Go back on resume");
         // The order of the buttons of each player (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
@@ -463,6 +466,8 @@ public final class SyncedSettings {
                 GeneralData.ACTION_NEXT_PREVIOUS, "Next / previous video");
         choices("tweaks.holdStats", PlayerTweaksData.HOLD_STATS_OFF, "Off", PlayerTweaksData.HOLD_STATS_OK, "OK",
                 PlayerTweaksData.HOLD_STATS_PLAY_PAUSE, "Play/pause");
+        choices("tweaks.resumeBack", 0, "Off", 5_000, "5 seconds", 10_000, "10 seconds", PlayerTweaksData.RESUME_BACK_BY_TIME,
+                "By how long ago it was left");
         choices("tweaks.controlsFocus", PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, "Play/pause", PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
                 "Seekbar", PlayerTweaksData.CONTROLS_FOCUS_LAST, "Last focused button");
         choices("player.okButtonBehavior", PlayerData.OK_ONLY_UI, "Only the controls", PlayerData.OK_UI_AND_PAUSE, "Controls and pause",

@@ -5,7 +5,9 @@ import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.audio.AudioListener;
 import com.google.android.exoplayer2.audio.AudioProcessor;
+import com.google.android.exoplayer2.audio.AudioRendererEventListener;
 import com.google.android.exoplayer2.audio.AudioSink;
 import com.google.android.exoplayer2.audio.DefaultAudioSink;
 import com.google.android.exoplayer2.util.MimeTypes;
@@ -20,6 +22,7 @@ import org.robolectric.util.ReflectionHelpers;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -109,6 +112,32 @@ public class VolumeBoosterSessionTest {
             assertEquals(3, sessions.size());
         } finally {
             sink.reset();
+        }
+    }
+
+    /**
+     * And the player passes it on
+     */
+    @Test
+    public void thePlayerTellsASessionUsedAgain() {
+        List<Integer> sessions = new ArrayList<>();
+        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(RuntimeEnvironment.getApplication());
+
+        try {
+            player.addAudioListener(new AudioListener() {
+                @Override
+                public void onAudioSessionId(int audioSessionId) {
+                    sessions.add(audioSessionId);
+                }
+            });
+            AudioRendererEventListener events = ReflectionHelpers.getField(player, "componentListener");
+            events.onAudioSessionId(7);
+            events.onAudioSessionId(7);
+            events.onAudioSessionId(8);
+
+            assertEquals(Arrays.asList(7, 7, 8), sessions);
+        } finally {
+            player.release();
         }
     }
 

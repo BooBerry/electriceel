@@ -112,6 +112,47 @@ public class HoldStatsSettingsTest {
         assertTrue(field.isAccount);
     }
 
+    /**
+     * Go back on resume too
+     */
+    @Test
+    public void resumeBackIsSynced() {
+        TestAccounts.clearSaved(getPrefs(), PlayerTweaksData.RESUME_BACK_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+
+        try {
+            assertEquals(0, tweaks().getResumeBackMs());
+            getPrefs().setProfileData(PlayerTweaksData.RESUME_BACK_DATA, Helpers.mergeData(PlayerTweaksData.RESUME_BACK_BY_TIME));
+            tweaks().onProfileDataSynced(Collections.singleton(PlayerTweaksData.RESUME_BACK_DATA));
+            assertEquals(PlayerTweaksData.RESUME_BACK_BY_TIME, tweaks().getResumeBackMs());
+
+            SyncedSettings.Field field = null;
+
+            for (SyncedSettings.Field each : SyncedSettings.all()) {
+                if (PlayerTweaksData.RESUME_BACK_DATA.equals(each.dataKey)) {
+                    field = each;
+                }
+            }
+
+            assertNotNull(field);
+            assertEquals(SyncedSettings.Type.INT, field.type);
+            assertTrue(field.isAccount);
+        } finally {
+            TestAccounts.clearSaved(getPrefs(), PlayerTweaksData.RESUME_BACK_DATA);
+        }
+    }
+
+    /**
+     * The new default buttons of the second field wait while it isn't saved
+     */
+    @Test
+    public void newButtonsOfTheSecondFieldWait() {
+        long both = 1L << 40 | 1L << 29;
+        assertEquals(both, PlayerTweaksData.getNewButtons(both, 0, false));
+        assertEquals(1L << 29, PlayerTweaksData.getNewButtons(both, 0, true));
+        assertEquals(1L << 40, PlayerTweaksData.getNewButtons(both, 1L << 29, false));
+    }
+
     @Test
     public void aChoiceAfterOKButtonBehavior_offOKPlayPause() {
         List<OptionCategory> rows = new ArrayList<>();

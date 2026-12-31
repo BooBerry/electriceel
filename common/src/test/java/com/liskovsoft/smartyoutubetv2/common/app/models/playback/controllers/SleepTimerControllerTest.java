@@ -218,6 +218,29 @@ public class SleepTimerControllerTest {
         assertEquals(0.8f, mVolume, 0);
     }
 
+    /**
+     * A card's preview, while it would fade: as loud as set, and the player's volume is back
+     */
+    @Test
+    public void aPreviewIsNotFaded() {
+        mTimer.setOption(15);
+        pass(15 * MINUTE - 10);
+        assertTrue(mVolume < 0.2f);
+
+        mIsEmbed = true;
+        mStates.restoreVolume();
+        assertEquals(1, mVolume, 0);
+        pass(2);
+        assertEquals("the volume before the fade", 0.8f, mVolume, 0);
+        mVolume = 0.5f;
+        pass(5);
+        assertEquals(0.5f, mVolume, 0);
+
+        mIsEmbed = false;
+        pass(1);
+        assertTrue(mVolume < 0.1f);
+    }
+
     @Test
     public void endOfTheVideo_fadesByItsPositionAndSpeed() {
         mTimer.setOption(SleepTimerController.END_OF_VIDEO);

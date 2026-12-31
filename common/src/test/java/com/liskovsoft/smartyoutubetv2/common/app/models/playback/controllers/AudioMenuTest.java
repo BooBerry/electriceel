@@ -218,6 +218,58 @@ public class AudioMenuTest {
         }
     }
 
+    /**
+     * Automatic plays for Night mode only: shown as it is, and the format saved stays unless Automatic is asked for
+     */
+    @Test
+    public void atNight_overAFormatSaved() {
+        PlaybackRules rules = PlaybackRules.instance(getContext());
+
+        try {
+            getData().setFormat(OPUS);
+            startNight(rules);
+            mFormats = Arrays.asList(OPUS, OPUS_VB); // no stable volume: on all the same
+            List<OptionCategory> menu = open();
+            assertTrue(item(menu, STABLE_VOLUME).isSelected());
+            assertTrue(item(menu, CODEC_ORDER).isSelected());
+
+            menu.get(CODEC_ORDER).options.get(1).onSelect(true);
+            assertEquals(AutoAudio.ORDER_AAC_OPUS, getData().getAudioCodecOrder());
+            assertTrue(rules.isStableVolumePlaying());
+            assertTrue(AutoAudio.isAuto(mSet));
+            assertEquals(OPUS, getData().getSavedAudioFormat());
+
+            item(menu, STABLE_VOLUME).onSelect(false);
+            assertFalse(rules.isStableVolumePlaying());
+            assertEquals(OPUS, mSet);
+            assertEquals(OPUS, getData().getSavedAudioFormat());
+
+            // Automatic's own
+            startNight(rules);
+            item(open(), SURROUND).onSelect(true);
+            assertTrue(AutoAudio.isAuto(getData().getSavedAudioFormat()));
+            assertTrue(getData().isPlayingSurroundSound());
+
+            // The format saved has the stable volume: turned off, not played again
+            getData().setSurroundSoundEnabled(false);
+            getData().setFormat(OPUS_DRC);
+            startNight(rules);
+            item(open(), STABLE_VOLUME).onSelect(false);
+            assertTrue(AutoAudio.isAuto(mSet));
+        } finally {
+            rules.setNightEnabled(false);
+            rules.onNewVideo(false);
+        }
+    }
+
+    private static void startNight(PlaybackRules rules) {
+        rules.setNightEnabled(true);
+        rules.setNightStart(0);
+        rules.setNightEnd(0);
+        rules.onNewVideo(false);
+        rules.setVideo("video", null, null);
+    }
+
     private List<OptionCategory> open() {
         HQDialogController controller = new HQDialogController() {
             private final PlaybackView mView = createPlayer();

@@ -176,7 +176,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String START_BUFFER_DATA = "start_buffer_data";
     /**
-     * How far a resumed video goes back (see #getResumeBackMs), Electric Eel's, not synced
+     * How far a resumed video goes back (see #getResumeBackMs), Electric Eel's
      */
     static final String RESUME_BACK_DATA = "resume_back_data";
     /**
@@ -1694,7 +1694,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         }
 
         long added = toLong(Helpers.parseInt(added1, 0), Helpers.parseInt(added2, 0));
-        long newButtons = PLAYER_BUTTONS_NEW_DEFAULT & ~added;
+        long newButtons = getNewButtons(PLAYER_BUTTONS_NEW_DEFAULT, added, mIsButtonsMovePutOff);
 
         if (newButtons == 0) {
             return;
@@ -1717,6 +1717,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
         if ((int) (newButtons >>> 32) != 0) {
             mPrefs.setProfileData(PLAYER_BUTTONS2_ADDED_DATA, String.valueOf((int) (added >>> 32)));
         }
+    }
+
+    /**
+     * FIX (fork): not the second field's while it isn't saved (see mIsButtonsMovePutOff): marked as added, it would be lost
+     */
+    @VisibleForTesting
+    static long getNewButtons(long newDefaults, long added, boolean isSecondFieldPutOff) {
+        long newButtons = newDefaults & ~added;
+
+        return isSecondFieldPutOff ? newButtons & 0xFFFFFFFFL : newButtons;
     }
 
     @Override
@@ -1749,7 +1759,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
                 || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
                 || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA) || keys.contains(AUDIO_BUTTON_DATA)
-                || keys.contains(PLAYER_PLACES_DATA)) {
+                || keys.contains(PLAYER_PLACES_DATA) || keys.contains(RESUME_BACK_DATA)) {
             // The same account's: its changes not saved yet stay
             restoreKeepingEdits(this::onProfileChanged);
         }

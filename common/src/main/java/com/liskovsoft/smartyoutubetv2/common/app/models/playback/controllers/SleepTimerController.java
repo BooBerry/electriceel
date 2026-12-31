@@ -9,6 +9,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.lang.ref.WeakReference;
+
 /**
  * FIX (fork): pauses the playback once, after some minutes or at the end of the video, whatever keys are pressed till then (the other
  * sleep timer counts from the last key press, see VideoStateController#checkSleepTimer). The volume fades out before it. A key pressed
@@ -43,6 +45,10 @@ public class SleepTimerController extends BasePlayerController {
      * The player's before the fade
      */
     private float mVolume;
+    /**
+     * The one faded: its volume is back once a card's preview plays instead
+     */
+    private WeakReference<PlaybackView> mFadedPlayer = new WeakReference<>(null);
     /**
      * The title says so till a key is pressed
      */
@@ -82,9 +88,14 @@ public class SleepTimerController extends BasePlayerController {
      * The volume set now, as the fade has it
      */
     float fade(float volume) {
-        mVolume = Math.min(volume, 1);
+        if (mFade == 1 || isEmbedPlayer()) {
+            return volume;
+        }
 
-        return mFade < 1 ? getFadedVolume() : volume;
+        mVolume = Math.min(volume, 1);
+        mFadedPlayer = new WeakReference<>(getPlayer());
+
+        return getFadedVolume();
     }
 
     private void tick() {
@@ -99,7 +110,8 @@ public class SleepTimerController extends BasePlayerController {
             return;
         }
 
-        setFade(leftMs < FADE_MS ? Math.max(leftMs, 0) / (float) FADE_MS : 1);
+        // Not paused either (see onTimeOut)
+        setFade(leftMs < FADE_MS && !isEmbedPlayer() ? Math.max(leftMs, 0) / (float) FADE_MS : 1);
 
         Utils.postDelayed(mTick, mFade < 1 ? FADE_STEP_MS : mOption == END_OF_VIDEO ? POSITION_CHECK_MS
                 : Math.min(Math.max(leftMs - FADE_MS, FADE_STEP_MS), MAX_DELAY_MS));
@@ -169,6 +181,12 @@ public class SleepTimerController extends BasePlayerController {
         }
 
         mFade = fade;
+
+        if (fade < 1) {
+            mFadedPlayer = new WeakReference<>(player);
+        } else {
+            player = mFadedPlayer.get();
+        }
 
         if (player != null) {
             player.setVolume(fade < 1 ? getFadedVolume() : mVolume);

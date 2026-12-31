@@ -1361,6 +1361,10 @@ public class SimpleExoPlayer extends BasePlayer
     @Override
     public void onAudioSessionId(int sessionId) {
       if (audioSessionId == sessionId) {
+        // FIX (fork): a new track on the same session, it may have other channels (see DefaultAudioSink#initialize)
+        for (AudioListener audioListener : audioListeners) {
+          audioListener.onAudioSessionId(sessionId);
+        }
         return;
       }
       audioSessionId = sessionId;
