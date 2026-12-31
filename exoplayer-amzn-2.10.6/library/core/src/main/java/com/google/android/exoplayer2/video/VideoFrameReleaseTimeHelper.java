@@ -66,6 +66,7 @@ public final class VideoFrameReleaseTimeHelper {
   private long syncUnadjustedReleaseTimeNs;
   private long syncFramePresentationTimeNs;
   private long frameCount;
+  private float playbackSpeed = 1f;
 
   /**
    * Constructs an instance that smooths frame release timestamps but does not align them with
@@ -126,6 +127,17 @@ public final class VideoFrameReleaseTimeHelper {
   }
 
   /**
+   * MOD: The frames are this much closer to each other than their presentation times. Another speed starts a new sync. Must be called
+   * from the playback thread.
+   */
+  public void setPlaybackSpeed(float playbackSpeed) {
+    if (playbackSpeed > 0 && this.playbackSpeed != playbackSpeed) {
+      this.playbackSpeed = playbackSpeed;
+      haveSync = false;
+    }
+  }
+
+  /**
    * Adjusts a frame release timestamp. Must be called from the playback thread.
    *
    * @param framePresentationTimeUs The frame's presentation time, in microseconds.
@@ -135,7 +147,8 @@ public final class VideoFrameReleaseTimeHelper {
    *     {@link System#nanoTime()}.
    */
   public long adjustReleaseTime(long framePresentationTimeUs, long unadjustedReleaseTimeNs) {
-    long framePresentationTimeNs = framePresentationTimeUs * 1000;
+    long framePresentationTimeNs = playbackSpeed == 1f
+        ? framePresentationTimeUs * 1000 : (long) (framePresentationTimeUs * 1000 / (double) playbackSpeed);
 
     // Until we know better, the adjustment will be a no-op.
     long adjustedFrameTimeNs = framePresentationTimeNs;

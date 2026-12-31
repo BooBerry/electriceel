@@ -40,6 +40,11 @@ public class QualityBadgesTest {
         assertEquals("144p", QualityBadges.resolution(video(256, 144)));
         assertEquals("a wide video by its width", "4K", QualityBadges.resolution(video(3840, 1600)));
         assertEquals("1080p", QualityBadges.resolution(video(1920, 800)));
+        assertEquals("a vertical one by its short side", "1080p", QualityBadges.resolution(video(1080, 1920)));
+        assertEquals("720p", QualityBadges.resolution(video(720, 1280)));
+        assertEquals("4K", QualityBadges.resolution(video(2160, 3840)));
+        assertEquals("1080p", TrackSelectorUtil.getResolutionLabel(video(1080, 1920)));
+        assertEquals("(4K) 2160p", TrackSelectorUtil.getResolutionLabel(video(3840, 2160)));
         assertNull("no size told", QualityBadges.resolution(video(Format.NO_VALUE, Format.NO_VALUE)));
     }
 
@@ -92,6 +97,18 @@ public class QualityBadgesTest {
         assertTrue("PQ", QualityBadges.isHdr(video(C.COLOR_TRANSFER_ST2084)));
         assertTrue("HLG", QualityBadges.isHdr(video(C.COLOR_TRANSFER_HLG)));
 
+        // An HLS variant's id is its place in the list: what the selection asks too
+        for (String codecs : new String[] {"vp09.02.51.10.01.09.16.09.00", "vp09.02.51.10.01.09.18.09.00,mp4a.40.2",
+                "av01.0.13M.10.0.110.09.16.09.0"}) {
+            assertTrue(codecs, TrackSelectorUtil.isHdrFormat(video("0", null, codecs, 3840, 2160, 60f)));
+            assertTrue(codecs, TrackSelectorUtil.isHdrFormat("0", codecs));
+        }
+
+        for (String codecs : new String[] {"vp09.00.51.08.01.01.01.01.00", "vp09.02.51.10", "av01.0.13M.08.0.110.01.01.01.0", "avc1.640028", ""}) {
+            assertTrue(codecs, !TrackSelectorUtil.isHdrFormat("0", codecs));
+        }
+
+        assertTrue(TrackSelectorUtil.isHdrFormat(video(C.COLOR_TRANSFER_ST2084)));
         assertTrue("SDR", !QualityBadges.isHdr(video("313", MimeTypes.VIDEO_VP9, "vp9", 3840, 2160, 30f)));
         assertTrue(!QualityBadges.isHdr(video(C.COLOR_TRANSFER_SDR)));
         assertTrue("no color told", !QualityBadges.isHdr(video(null, MimeTypes.VIDEO_H264, "avc1.640028", 1920, 1080, 30f)));

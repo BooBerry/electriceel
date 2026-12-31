@@ -850,7 +850,8 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       return true;
     }
 
-    long earlyUs = bufferPresentationTimeUs - positionUs;
+    // FIX (fork): in real time, as what it's compared with: 40 ms of the video are 20 ms at 2x
+    long earlyUs = toPlayoutTimeUs(bufferPresentationTimeUs - positionUs);
     if (surface == dummySurface) {
       // Skip frames in sync with playback, so we'll be at the right frame if the mode changes.
       if (isBufferLate(earlyUs)) {
@@ -889,6 +890,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     long unadjustedFrameReleaseTimeNs = systemTimeNs + (earlyUs * 1000);
 
     // Apply a timestamp adjustment, if there is one.
+    frameReleaseTimeHelper.setPlaybackSpeed(getRendererOperatingRate());
     long adjustedReleaseTimeNs = frameReleaseTimeHelper.adjustReleaseTime(
         bufferPresentationTimeUs, unadjustedFrameReleaseTimeNs);
     earlyUs = (adjustedReleaseTimeNs - systemTimeNs) / 1000;
@@ -930,6 +932,14 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
 
     // We're either not playing, or it's not time to render the frame yet.
     return false;
+  }
+
+  /**
+   * MOD: How long the given duration of the video plays at the current speed
+   */
+  protected final long toPlayoutTimeUs(long mediaDurationUs) {
+    float speed = getRendererOperatingRate();
+    return speed > 0 && speed != 1f ? (long) (mediaDurationUs / (double) speed) : mediaDurationUs;
   }
 
   private void processOutputFormat(MediaCodec codec, int width, int height) {

@@ -144,11 +144,14 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
             return;
         }
 
-        if (mVideoSurfaceWrapper instanceof TextureViewWrapper) {
-            mVideoSurfaceRoot.setRotation(angle);
-        } else {
-            replaceSurface(new TextureViewWrapper(getContext(), (ViewGroup) getView()));
-            mVideoSurfaceRoot.setRotation(angle);
+        mVideoSurfaceRoot.setRotation(angle);
+
+        // FIX (fork): and back to the SurfaceView at 0, as the mirror turned off
+        boolean isTextureViewNeeded = isTextureViewKept() || mVideoSurfaceRoot.getScaleX() < 0;
+
+        if (isTextureViewNeeded != isTextureView()) {
+            replaceSurface(isTextureViewNeeded ? new TextureViewWrapper(getContext(), (ViewGroup) getView())
+                    : new SurfaceViewWrapper(getContext(), (ViewGroup) getView()));
 
             ((PlayerEngine) this).restartEngine();
         }

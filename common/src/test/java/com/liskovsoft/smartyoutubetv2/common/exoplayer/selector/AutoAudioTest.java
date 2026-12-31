@@ -236,6 +236,38 @@ public class AutoAudioTest {
     }
 
     /**
+     * The regular one isn't for the device: the description plays, in any order. Both do: the regular one.
+     */
+    @Test
+    public void theAudioDescriptionOverATrackTheDeviceDoesNotPlay() throws Exception {
+        Format regular = audio("380", MimeTypes.AUDIO_AC3, "ac-3", 384_000, 6, "en (original)", false, false);
+        Format descriptive = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, 2, "en (descriptive)", false, false);
+        Map<Object, Object> cache = ReflectionHelpers.getStaticField(MediaCodecUtil.class, "decoderInfosCache");
+        Map<Object, Object> saved = new HashMap<>(cache);
+
+        try {
+            for (Format[][] groups : new Format[][][] {{{regular, descriptive}}, {{descriptive, regular}}, {{regular}, {descriptive}},
+                    {{descriptive}, {regular}}}) {
+                getData().setAudioLanguage("en");
+                cache.put(key(MimeTypes.AUDIO_AAC), Collections.singletonList(MediaCodecInfo.newPassthroughInstance("aac")));
+                cache.put(key(MimeTypes.AUDIO_AC3), Collections.emptyList());
+                assertSame(descriptive, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+
+                cache.put(key(MimeTypes.AUDIO_AC3), Collections.singletonList(MediaCodecInfo.newPassthroughInstance("ac3")));
+                assertSame(regular, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+            }
+
+            // Neither plays: the regular one
+            Format dolby = audio("380", MimeTypes.AUDIO_AC3, "ac-3", 448_000, 6, "en (descriptive)", false, false);
+            cache.put(key(MimeTypes.AUDIO_AC3), Collections.emptyList());
+            assertSame(regular, select(false, FormatItem.AUDIO_AUTO_QUALITY, new Format[][] {{dolby, regular}}));
+        } finally {
+            cache.clear();
+            cache.putAll(saved);
+        }
+    }
+
+    /**
      * A 5.1 track isn't for an output that takes its codec in stereo only
      */
     @Test

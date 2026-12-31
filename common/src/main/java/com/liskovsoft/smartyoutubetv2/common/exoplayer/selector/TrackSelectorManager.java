@@ -1101,16 +1101,28 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     /**
      * FIX (fork): "en" is "en (descriptive)" too: the audio description played over the regular sound for its higher bitrate. Only when
-     * it's the one picked, or there's nothing else in the language.
+     * it's the one picked, or there's nothing else in the language the device plays (e.g. the regular one in Dolby only).
      */
-    private static MediaTrack[][] preferRegular(MediaTrack[][] trackGroupList, String language) {
+    private MediaTrack[][] preferRegular(MediaTrack[][] trackGroupList, String language) {
         if (Helpers.contains(language, DESCRIPTIVE_LANGUAGE)) {
             return trackGroupList;
         }
 
         MediaTrack[][] regularTracks = excludeByLanguage(trackGroupList, DESCRIPTIVE_LANGUAGE);
 
-        return regularTracks.length > 0 ? regularTracks : trackGroupList;
+        return hasPlayableAudio(regularTracks) || regularTracks.length > 0 && !hasPlayableAudio(trackGroupList) ? regularTracks : trackGroupList;
+    }
+
+    private boolean hasPlayableAudio(MediaTrack[][] trackGroupList) {
+        for (MediaTrack[] trackGroup : trackGroupList) {
+            for (MediaTrack mediaTrack : trackGroup) {
+                if (mediaTrack != null && mediaTrack.format != null && !TrackSelectorUtil.isAudioUnplayable(mContext, mediaTrack.format)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static boolean isPickedWithoutLanguage(MediaTrack originTrack) {

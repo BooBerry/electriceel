@@ -585,7 +585,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
         // Decoded, and held for its time: the picture stays till then (see #getNextFrameDueInMs)
         if (!isDecodeOnlyBuffer) {
-            mHeldFrameEarlyUs = bufferPresentationTimeUs - positionUs;
+            mHeldFrameEarlyUs = toPlayoutTimeUs(bufferPresentationTimeUs - positionUs);
             mHeldFrameAtMs = SystemClock.elapsedRealtime();
         }
 

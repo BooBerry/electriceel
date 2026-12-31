@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.util.MimeTypes;
 
@@ -36,10 +35,10 @@ public final class QualityBadges {
     }
 
     /**
-     * As the quality list names it (see TrackSelectorUtil#getRealHeight): a wide video by its width
+     * As the quality list names it (see TrackSelectorUtil#getLabelHeight): a wide video by its width
      */
     static String resolution(Format video) {
-        int height = TrackSelectorUtil.getRealHeight(video);
+        int height = TrackSelectorUtil.getLabelHeight(video);
 
         if (height <= 0) {
             return null;
@@ -60,12 +59,7 @@ public final class QualityBadges {
      * YouTube's HDR formats (see TrackSelectorUtil#isHdrFormat), or a stream that says it's PQ or HLG
      */
     static boolean isHdr(Format video) {
-        if (TrackSelectorUtil.isHdrFormat(video)) {
-            return true;
-        }
-
-        return video.colorInfo != null
-                && (video.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084 || video.colorInfo.colorTransfer == C.COLOR_TRANSFER_HLG);
+        return TrackSelectorUtil.isHdrFormat(video);
     }
 
     /**

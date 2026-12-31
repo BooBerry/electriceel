@@ -242,11 +242,34 @@ public class TrackSelectorUtil {
             return false;
         }
 
-        return isHdrFormat(format.id, format.codecs);
+        // FIX (fork): a stream that says it's PQ or HLG too
+        return isHdrFormat(format.id, format.codecs) || format.colorInfo != null
+                && (format.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084 || format.colorInfo.colorTransfer == C.COLOR_TRANSFER_HLG);
     }
 
     public static boolean isHdrFormat(String id, String codecs) {
-        return id != null ? isHdrFormat(id) : isHdrCodec(codecs);
+        return (id != null ? isHdrFormat(id) : isHdrCodec(codecs)) || isHdrTransfer(codecs);
+    }
+
+    /**
+     * FIX (fork): the codecs say it's PQ (16) or HLG (18), whatever the id: an HLS variant's is its place in the list. E.g.
+     * "vp09.02.51.10.01.09.16.09.00", "av01.0.13M.10.0.110.09.16.09.0".
+     */
+    private static boolean isHdrTransfer(@Nullable String codecs) {
+        if (codecs == null) {
+            return false;
+        }
+
+        for (String codec : codecs.split(",")) {
+            String[] parts = codec.trim().split("\\.");
+            int index = parts[0].equals("vp09") ? 6 : parts[0].equals("av01") ? 7 : -1;
+
+            if (index != -1 && parts.length > index && (parts[index].equals("16") || parts[index].equals("18"))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean isHdrCodec(String codec) {
@@ -774,6 +797,14 @@ public class TrackSelectorUtil {
         return Math.max(getOriginHeight(Math.min(width, height)), getHeightByWidth(Math.max(width, height)));
     }
 
+    /**
+     * FIX (fork): as shown: a vertical video by its short side, as YouTube names it (1080p for 1080x1920, it was 4K)
+     */
+    public static int getLabelHeight(Format format) {
+        return format != null && format.width > 0 && format.height > format.width ? getQualityHeight(format.width, format.height)
+                : getRealHeight(format);
+    }
+
     private static String getResolutionPrefix(int originHeight) {
         String prefix = null;
 
@@ -789,7 +820,7 @@ public class TrackSelectorUtil {
     }
 
     private static Pair<String, String> getResolutionPrefixAndHeight(Format format) {
-        int originHeight = getRealHeight(format);
+        int originHeight = getLabelHeight(format);
 
         if (originHeight == -1) {
             return null;

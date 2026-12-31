@@ -39,6 +39,9 @@ public class VolumeBooster implements AudioListener, TickleListener {
 
         // NOTE: 5.1 audio cannot be boosted (format isn't supported error)
         if (mPlayer != null && mPlayer.getAudioFormat() != null && mPlayer.getAudioFormat().channelCount > 2) {
+            // FIX (fork): the stereo track's before it, on the same session or another
+            release();
+            mIsSupported = false;
             return;
         }
 
@@ -73,6 +76,7 @@ public class VolumeBooster implements AudioListener, TickleListener {
             mTickleCount = 0;
         } catch (RuntimeException | UnsatisfiedLinkError | NoClassDefFoundError | NoSuchFieldError e) { // Cannot initialize effect engine
             e.printStackTrace();
+            release(); // tried again with the next track
             mIsSupported = false;
         }
     }

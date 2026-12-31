@@ -592,7 +592,9 @@ public final class DefaultAudioSink implements AudioSink {
         }
       }
     }
-    if (this.audioSessionId != audioSessionId) {
+    // FIX (fork): a session used again is told too: the track may have other channels (see the app's VolumeBooster). A tunneled one
+    // isn't, as before.
+    if (this.audioSessionId != audioSessionId || !tunneling) {
       this.audioSessionId = audioSessionId;
       if (listener != null) {
         listener.onAudioSessionId(audioSessionId);
