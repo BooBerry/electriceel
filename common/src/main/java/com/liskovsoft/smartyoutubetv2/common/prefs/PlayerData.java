@@ -178,10 +178,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsNumberKeySeekEnabled;
     private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
-    private boolean mIsAfrKeepModeEnabled;
-    private int mAfrKeepModeMinRate;
-    private final List<Integer> mAfrSkipFrameRates = new ArrayList<>();
-    private final List<Integer> mAfrSkipRefreshRates = new ArrayList<>();
+    private final SettingsRecord mAfrKeepMode; // on, the lowest rate
+    private final SettingsRecord mAfrSkipRates; // the lists of the frame rates, of the refresh rates
+    private boolean mIsSameAccount; // read again (see restoreKeepingAutoEdits)
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
     private List<String> mEnabledSubtitlesPerChannel;
@@ -224,6 +223,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private PlayerData(Context context) {
         mPrefs = AppPrefs.instance(context);
+        mAfrKeepMode = new SettingsRecord(mPrefs, AFR_KEEP_MODE_DATA, false, 0);
+        mAfrSkipRates = new SettingsRecord(mPrefs, AFR_SKIP_RATES_DATA, Helpers.mergeList(new ArrayList<>()),
+                Helpers.mergeList(new ArrayList<>()));
         mPrefs.addListener(this);
         initSubtitleStyles();
         initDefaultFormats();
@@ -443,7 +445,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         int hdrCodecOrder = mAutoHdrCodecOrder;
         int maxSize = mAutoMaxSize;
         int edits = mAutoEdits;
+        mIsSameAccount = true;
         restore.run();
+        mIsSameAccount = false;
 
         mAutoEdits = edits;
         mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
@@ -1180,12 +1184,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * AFR: the app's other screens keep the video's display mode after the player (see ModeSyncManager#keepMode)
      */
     public boolean isAfrKeepModeEnabled() {
-        return mIsAfrKeepModeEnabled;
+        return mAfrKeepMode.getBoolean(0);
     }
 
     public void setAfrKeepModeEnabled(boolean enable) {
-        mIsAfrKeepModeEnabled = enable;
-        persistKeepMode();
+        mAfrKeepMode.set(0, enable);
+        mAfrKeepMode.save();
     }
 
     /**
@@ -1193,16 +1197,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * it lets the display go back to its own.
      */
     public int getAfrKeepModeMinRate() {
-        return mAfrKeepModeMinRate;
+        return mAfrKeepMode.getInt(1);
     }
 
     public void setAfrKeepModeMinRate(int minRateHz) {
-        mAfrKeepModeMinRate = Math.max(minRateHz, 0);
-        persistKeepMode();
-    }
-
-    private void persistKeepMode() {
-        mPrefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(mIsAfrKeepModeEnabled, mAfrKeepModeMinRate));
+        mAfrKeepMode.set(1, Math.max(minRateHz, 0));
+        mAfrKeepMode.save();
     }
 
     /**
@@ -1210,12 +1210,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * see AutoFrameRateController#isListedFrameRate). For a device that can't show them well (e.g. a black screen at 48 fps).
      */
     public List<Integer> getAfrSkipFrameRates() {
-        return Collections.unmodifiableList(mAfrSkipFrameRates);
+        return getSkipRates(0);
     }
 
     public void setAfrSkipFrameRate(int rateMilli, boolean skip) {
-        setListed(mAfrSkipFrameRates, rateMilli, skip);
-        persistSkipRates();
+        List<Integer> rates = new ArrayList<>(getAfrSkipFrameRates());
+        setListed(rates, rateMilli, skip);
+        setSkipRates(0, rates);
     }
 
     /**
@@ -1224,20 +1225,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * AutoFrameRateController#getRefreshRateSkipped). Nor is a mode at one kept after the player (see ModeSyncManager#isKeptRate).
      */
     public List<Integer> getAfrSkipRefreshRates() {
-        return Collections.unmodifiableList(mAfrSkipRefreshRates);
+        return getSkipRates(1);
     }
 
     public void setAfrSkipRefreshRate(int rateMilli, boolean skip) {
+        List<Integer> rates = new ArrayList<>(getAfrSkipRefreshRates());
+
         // FIX (fork): and the ones it's the same as (see UhdHelper#isSameRate): the display may tell 59.94 Hz as 59.939 since, which was
         // shown not skipped, and couldn't be let go of
-        for (int i = mAfrSkipRefreshRates.size() - 1; i >= 0; i--) {
-            if (UhdHelper.isSameRate(mAfrSkipRefreshRates.get(i) / 1000f, rateMilli / 1000f)) {
-                mAfrSkipRefreshRates.remove(i);
+        for (int i = rates.size() - 1; i >= 0; i--) {
+            if (UhdHelper.isSameRate(rates.get(i) / 1000f, rateMilli / 1000f)) {
+                rates.remove(i);
             }
         }
 
-        setListed(mAfrSkipRefreshRates, rateMilli, skip);
-        persistSkipRates();
+        setListed(rates, rateMilli, skip);
+        setSkipRates(1, rates);
     }
 
     private static void setListed(List<Integer> list, int value, boolean listed) {
@@ -1248,9 +1251,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         }
     }
 
-    private void persistSkipRates() {
-        mPrefs.setProfileData(AFR_SKIP_RATES_DATA, Helpers.mergeData(Helpers.mergeList(mAfrSkipFrameRates),
-                Helpers.mergeList(mAfrSkipRefreshRates)));
+    private List<Integer> getSkipRates(int index) {
+        return Collections.unmodifiableList(Helpers.parseIntList(new String[] {mAfrSkipRates.get(index)}, 0));
+    }
+
+    private void setSkipRates(int index, List<Integer> rates) {
+        mAfrSkipRates.set(index, Helpers.mergeList(rates));
+        mAfrSkipRates.save();
     }
 
     public boolean isSkipShortsEnabled() {
@@ -1500,14 +1507,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
         mAutoEdits = 0; // another account's
         restoreAuto();
-        String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
-        mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
-        mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
-        String[] skipRates = Helpers.splitData(mPrefs.getProfileData(AFR_SKIP_RATES_DATA));
-        mAfrSkipFrameRates.clear();
-        mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0));
-        mAfrSkipRefreshRates.clear();
-        mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1));
+        mAfrKeepMode.read(mIsSameAccount);
+        mAfrSkipRates.read(mIsSameAccount);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1536,6 +1537,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private void persistStateInt() {
         readAutoAgain();
+        mAfrKeepMode.saveEdits();
+        mAfrSkipRates.saveEdits();
         mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
@@ -1578,11 +1581,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         Utils.post(() -> {
             ModeSyncManager modeSyncManager = ModeSyncManager.instance();
 
-            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
+            if (!mIsAfrEnabled || !isAfrKeepModeEnabled()) {
                 modeSyncManager.clearKeptMode();
             } else {
                 // FIX: or a mode below this account's lowest rate kept, or of a refresh rate it skips
-                modeSyncManager.clearKeptModeIfNotKept(mAfrKeepModeMinRate, mAfrSkipRefreshRates);
+                modeSyncManager.clearKeptModeIfNotKept(getAfrKeepModeMinRate(), getAfrSkipRefreshRates());
             }
         });
     }
@@ -1590,8 +1593,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     @Override
     public void persistPendingData() {
         mPersistStateInt.flush();
-        // FIX (fork): no save waits for the Auto preset's changed while they couldn't be read
+        // FIX (fork): no save waits for the ones changed while they couldn't be read
         readAutoAgain();
+        mAfrKeepMode.saveEdits();
+        mAfrSkipRates.saveEdits();
     }
 
     @Override

@@ -238,14 +238,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     private long mEditedButtons;
     private final Set<Integer> mEditedOrders = new HashSet<>();
-    private boolean mIsKeepAudioAliveEnabled;
-    private boolean mIsDecoderFallbackEnabled;
-    private boolean mIsRememberPositionOfShortsEnabled;
-    private boolean mIsPlayerBadgesEnabled;
-    private int mHoldStatsKey;
-    private int mControlsFocus;
-    private int mLiveBufferMs;
-    private int mStartBufferMs;
+    // Each with its own file (see SettingsRecord)
+    private final SettingsRecord mKeepAudioAlive;
+    private final SettingsRecord mDecoderFallback;
+    private final SettingsRecord mShortsPosition;
+    private final SettingsRecord mPlayerBadges;
+    private final SettingsRecord mHoldStats;
+    private final SettingsRecord mControlsFocus; // on the seekbar (before the choices), and the choice
+    private final SettingsRecord mLiveBuffer; // and whether it's chosen since the default is 5 s
+    private final SettingsRecord mStartBuffer;
+    private final SettingsRecord mPlayerPlaces; // the chat on the right, the comments on the right
+    private final SettingsRecord mPlayerEngine; // saved only once picked
+    private final SettingsRecord[] mRecords;
+    private boolean mIsSameAccount; // read again (see restoreKeepingEdits)
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
@@ -268,8 +273,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAvcOverVp9Preferred;
     private boolean mIsChatPlacedLeft;
     private boolean mIsCommentsPlacedLeft;
-    private boolean mIsChatPlacedRight;
-    private boolean mIsCommentsPlacedRight;
     private boolean mIsRealChannelIconEnabled;
     private float mPixelRatio;
     private boolean mIsQualityInfoBitrateEnabled;
@@ -278,9 +281,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsButtonLongClickEnabled;
     private boolean mIsLongSpeedListEnabled;
     private boolean mIsExtraLongSpeedListEnabled;
-    private int mPlayerDataSource;
     private boolean mUnlockAllFormats;
-    private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
     private boolean mIsScreenOffTimeoutEnabled;
     private boolean mIsBootScreenOffEnabled;
@@ -309,6 +310,31 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private PlayerTweaksData(Context context) {
         mPrefs = AppPrefs.instance(context);
+        mKeepAudioAlive = new SettingsRecord(mPrefs, KEEP_AUDIO_ALIVE_DATA, false);
+        mDecoderFallback = new SettingsRecord(mPrefs, DECODER_FALLBACK_DATA, false);
+        mShortsPosition = new SettingsRecord(mPrefs, SHORTS_POSITION_DATA, false);
+        mPlayerBadges = new SettingsRecord(mPrefs, PLAYER_BADGES_DATA, true);
+        mHoldStats = new SettingsRecord(mPrefs, HOLD_STATS_DATA, HOLD_STATS_OFF);
+        mControlsFocus = new SettingsRecord(mPrefs, SEEKBAR_FOCUS_DATA, false, CONTROLS_FOCUS_PLAY_PAUSE) {
+            @Override
+            protected String[] convert(String[] saved) {
+                // The switch's before the choices: seekbar or play/pause
+                return saved.length == 1 && Helpers.parseBoolean(saved[0])
+                        ? new String[] {saved[0], String.valueOf(CONTROLS_FOCUS_SEEKBAR)} : saved;
+            }
+        };
+        mLiveBuffer = new SettingsRecord(mPrefs, LIVE_BUFFER_DATA, LiveEdge.DEFAULT_BUFFER_MS, true) {
+            @Override
+            protected String[] convert(String[] saved) {
+                return Helpers.parseInt(saved, 0, 0) == LiveEdge.OLD_DEFAULT_BUFFER_MS && !Helpers.parseBoolean(saved, 1, false)
+                        ? null : new String[] {saved[0]};
+            }
+        };
+        mStartBuffer = new SettingsRecord(mPrefs, START_BUFFER_DATA, 0);
+        mPlayerPlaces = new SettingsRecord(mPrefs, PLAYER_PLACES_DATA, false, false);
+        mPlayerEngine = new SettingsRecord(mPrefs, PLAYER_ENGINE_DATA, PLAYER_DATA_SOURCE_OKHTTP);
+        mRecords = new SettingsRecord[] {mKeepAudioAlive, mDecoderFallback, mShortsPosition, mPlayerBadges, mHoldStats, mControlsFocus,
+                mLiveBuffer, mStartBuffer, mPlayerPlaces};
         mPrefs.addListener(this);
         restoreData();
     }
@@ -411,11 +437,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * idle (see AudioKeepAlive)
      */
     public boolean isKeepAudioAliveEnabled() {
-        return mIsKeepAudioAliveEnabled;
+        return mKeepAudioAlive.getBoolean(0);
     }
 
     public void setKeepAudioAliveEnabled(boolean enable) {
-        mIsKeepAudioAliveEnabled = enable;
+        mKeepAudioAlive.set(0, enable);
         persistData();
     }
 
@@ -424,11 +450,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * CustomOverridesRenderersFactory). Off by default: a software decoder may stutter at sizes the hardware one plays.
      */
     public boolean isDecoderFallbackEnabled() {
-        return mIsDecoderFallbackEnabled;
+        return mDecoderFallback.getBoolean(0);
     }
 
     public void setDecoderFallbackEnabled(boolean enable) {
-        mIsDecoderFallbackEnabled = enable;
+        mDecoderFallback.set(0, enable);
         persistData();
     }
 
@@ -704,12 +730,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * The engine picked. The player's is OkHttp while something needs it (see Utils#getPlayerDataSource).
      */
     public int getPlayerDataSource() {
-        return mPlayerDataSource;
+        return mPlayerEngine.getInt(0);
     }
 
     public void setPlayerDataSource(int dataSource) {
-        mPlayerDataSource = dataSource;
-        mPrefs.setProfileData(PLAYER_ENGINE_DATA, String.valueOf(dataSource));
+        mPlayerEngine.set(0, dataSource);
+        mPlayerEngine.save();
         persistData();
     }
 
@@ -736,11 +762,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * (see Video#isShorts), not a normal video as short (see #isRememberPositionOfShortVideosEnabled).
      */
     public boolean isRememberPositionOfShortsEnabled() {
-        return mIsRememberPositionOfShortsEnabled;
+        return mShortsPosition.getBoolean(0);
     }
 
     public void setRememberPositionOfShortsEnabled(boolean enable) {
-        mIsRememberPositionOfShortsEnabled = enable;
+        mShortsPosition.set(0, enable);
         persistData();
     }
 
@@ -749,11 +775,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * (see SkinTraits#hasPlayerBadges)
      */
     public boolean isPlayerBadgesEnabled() {
-        return mIsPlayerBadgesEnabled;
+        return mPlayerBadges.getBoolean(0);
     }
 
     public void setPlayerBadgesEnabled(boolean enable) {
-        mIsPlayerBadgesEnabled = enable;
+        mPlayerBadges.set(0, enable);
         persistData();
     }
 
@@ -762,11 +788,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * HOLD_STATS_ ones
      */
     public int getHoldStatsKey() {
-        return mHoldStatsKey;
+        return mHoldStats.getInt(0);
     }
 
     public void setHoldStatsKey(int key) {
-        mHoldStatsKey = key;
+        mHoldStats.set(0, key);
         persistData();
     }
 
@@ -774,7 +800,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * The modern player's controls open with the focus on the progress bar, else on play/pause (see SkinTraits#hasModernPlayer)
      */
     public boolean isSeekbarFocusEnabled() {
-        return mControlsFocus == CONTROLS_FOCUS_SEEKBAR;
+        return getControlsFocus() == CONTROLS_FOCUS_SEEKBAR;
     }
 
     public void setSeekbarFocusEnabled(boolean enable) {
@@ -785,11 +811,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * Where the modern player's controls open (see SkinTraits#hasModernPlayer): one of the CONTROLS_FOCUS_ ones
      */
     public int getControlsFocus() {
-        return mControlsFocus;
+        return mControlsFocus.getInt(1);
     }
 
     public void setControlsFocus(int focus) {
-        mControlsFocus = focus;
+        mControlsFocus.set(0, focus == CONTROLS_FOCUS_SEEKBAR);
+        mControlsFocus.set(1, focus);
         persistData();
     }
 
@@ -825,12 +852,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * right-to-left language.
      */
     public boolean isChatPlacedLeft() {
-        return mIsChatPlacedLeft || (!mIsChatPlacedRight && Utils.isAppRtl());
+        return mIsChatPlacedLeft || (!mPlayerPlaces.getBoolean(0) && Utils.isAppRtl());
     }
 
     public void setChatPlacedLeft(boolean left) {
         mIsChatPlacedLeft = left;
-        mIsChatPlacedRight = !left;
+        mPlayerPlaces.set(0, !left);
         persistData();
     }
 
@@ -838,12 +865,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * As {@link #isChatPlacedLeft()}
      */
     public boolean isCommentsPlacedLeft() {
-        return mIsCommentsPlacedLeft || (!mIsCommentsPlacedRight && Utils.isAppRtl());
+        return mIsCommentsPlacedLeft || (!mPlayerPlaces.getBoolean(1) && Utils.isAppRtl());
     }
 
     public void setCommentsPlacedLeft(boolean left) {
         mIsCommentsPlacedLeft = left;
-        mIsCommentsPlacedRight = !left;
+        mPlayerPlaces.set(1, !left);
         persistData();
     }
 
@@ -944,13 +971,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * (was "Disable buffer on streams")
      */
     public int getLiveBufferMs() {
-        return mLiveBufferMs;
+        return mLiveBuffer.getInt(0);
     }
 
     public void setLiveBufferMs(int bufferMs) {
-        mLiveBufferMs = bufferMs;
-        // As before in the tweaks SmartTube shares, so a backup of them means the same there
-        mIsBufferOnStreamsDisabled = bufferMs == 0;
+        mLiveBuffer.set(0, bufferMs);
         persistData();
     }
 
@@ -958,11 +983,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * How much a video buffers before it starts to play (see StartBuffer), 0 for the player's own
      */
     public int getStartBufferMs() {
-        return mStartBufferMs;
+        return mStartBuffer.getInt(0);
     }
 
     public void setStartBufferMs(int bufferMs) {
-        mStartBufferMs = bufferMs;
+        mStartBuffer.set(0, bufferMs);
         persistData();
     }
 
@@ -1342,11 +1367,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true);
         mIsLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true);
         // 26 is the engine for SmartTube, which reads it there (see PLAYER_ENGINE_DATA)
-        mPlayerDataSource = Helpers.parseInt(mPrefs.getProfileData(PLAYER_ENGINE_DATA), PLAYER_DATA_SOURCE_OKHTTP);
         mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
         mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
         mIsSonyFrameDropFixEnabled = Helpers.parseBoolean(split, 29, false);
-        mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
+        // 30 follows #getLiveBufferMs (see persistDataInt)
         // Cause severe garbage collector stuttering
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
         mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 32, false);
@@ -1383,26 +1407,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
 
-        mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
-        mIsDecoderFallbackEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(DECODER_FALLBACK_DATA)), 0, false);
-        mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
-        mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
-        mHoldStatsKey = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(HOLD_STATS_DATA)), 0, HOLD_STATS_OFF);
-        // The switch's before the choices: seekbar or play/pause
-        String[] controlsFocus = Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA));
-        boolean isSeekbarFocus = Helpers.parseBoolean(controlsFocus, 0, false);
-        mControlsFocus = Helpers.parseInt(controlsFocus, 1, isSeekbarFocus ? CONTROLS_FOCUS_SEEKBAR : CONTROLS_FOCUS_PLAY_PAUSE);
-        String[] liveBuffer = Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA));
-        mLiveBufferMs = Helpers.parseInt(liveBuffer, 0, LiveEdge.DEFAULT_BUFFER_MS);
-        if (mLiveBufferMs == LiveEdge.OLD_DEFAULT_BUFFER_MS && !Helpers.parseBoolean(liveBuffer, 1, false)) {
-            mLiveBufferMs = LiveEdge.DEFAULT_BUFFER_MS;
+        for (SettingsRecord record : mRecords) {
+            record.read(mIsSameAccount);
         }
-        mStartBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(START_BUFFER_DATA)), 0, 0);
-        // Follows it there, as #setLiveBufferMs
-        mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
-        String[] places = Helpers.splitData(mPrefs.getProfileData(PLAYER_PLACES_DATA));
-        mIsChatPlacedRight = Helpers.parseBoolean(places, 0, false);
-        mIsCommentsPlacedRight = Helpers.parseBoolean(places, 1, false);
+
+        mPlayerEngine.read(mIsSameAccount);
         // Another account's
         mEditedButtons = 0;
         mEditedOrders.clear();
@@ -1430,8 +1439,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
                 null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
-                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
+                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, getPlayerDataSource(), mUnlockAllFormats,
+                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled,
+                getLiveBufferMs() == 0, // "Disable buffer on streams" to SmartTube, so a backup means the same there
+                mIsSectionPlaylistEnabled,
                 mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
                 mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
                 mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
@@ -1444,15 +1455,17 @@ public class PlayerTweaksData implements ProfileChangeListener {
         if (!mIsButtonsMovePutOff) {
             persistMovableButtons();
         }
-        mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
-        mPrefs.setProfileData(DECODER_FALLBACK_DATA, Helpers.mergeData(mIsDecoderFallbackEnabled));
-        mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
-        mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
-        mPrefs.setProfileData(HOLD_STATS_DATA, Helpers.mergeData(mHoldStatsKey));
-        mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
-        mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
-        mPrefs.setProfileData(START_BUFFER_DATA, Helpers.mergeData(mStartBufferMs));
-        mPrefs.setProfileData(PLAYER_PLACES_DATA, Helpers.mergeData(mIsChatPlacedRight, mIsCommentsPlacedRight));
+
+        for (SettingsRecord record : mRecords) {
+            // FIX (fork): not the first time while the buttons can't be read: SmartTube's would be taken for old ones, and moved
+            if (record == mShortsPosition && mIsButtonsMovePutOff && TextUtils.isEmpty(mPrefs.getProfileData(SHORTS_POSITION_DATA))) {
+                continue;
+            }
+
+            record.save();
+        }
+
+        mPlayerEngine.saveEdits();
     }
 
     /**
@@ -1522,14 +1535,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * @param restore reads the buttons, of the same account
+     * @param restore reads the buttons, or all the settings, of the same account
      */
     private void restoreKeepingEdits(Runnable restore) {
         long buttons = getPlayerButtons();
         List<List<Long>> orders = new ArrayList<>(mPlayerButtonsOrder);
         long editedButtons = mEditedButtons;
         Set<Integer> editedOrders = new HashSet<>(mEditedOrders);
+        mIsSameAccount = true;
         restore.run();
+        mIsSameAccount = false;
 
         mEditedButtons = editedButtons;
         mEditedOrders.addAll(editedOrders);
@@ -1588,8 +1603,15 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * off. The buttons not saved yet are the defaults, which have it already.
      */
     private void addNewDefaultButtons() {
-        long added = toLong(Helpers.parseInt(mPrefs.getProfileData(PLAYER_BUTTONS_ADDED_DATA), 0),
-                Helpers.parseInt(mPrefs.getProfileData(PLAYER_BUTTONS2_ADDED_DATA), 0));
+        String added1 = mPrefs.getProfileDataIfReadable(PLAYER_BUTTONS_ADDED_DATA);
+        String added2 = mPrefs.getProfileDataIfReadable(PLAYER_BUTTONS2_ADDED_DATA);
+
+        // FIX (fork): not known which ones were: left for the next start, the ones turned off since would be turned on again
+        if (added1 == null || added2 == null) {
+            return;
+        }
+
+        long added = toLong(Helpers.parseInt(added1, 0), Helpers.parseInt(added2, 0));
         long newButtons = PLAYER_BUTTONS_NEW_DEFAULT & ~added;
 
         if (newButtons == 0) {
@@ -1636,6 +1658,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPersistDataInt.flush();
         // FIX (fork): the save of the buttons changed while they couldn't be read has run already
         retryButtonsMove();
+
+        for (SettingsRecord record : mRecords) {
+            record.saveEdits();
+        }
+
+        mPlayerEngine.saveEdits();
     }
 
     @Override

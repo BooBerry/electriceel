@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -191,8 +192,13 @@ public final class HdrBadges {
         Handler main = sMain;
 
         sDisk.execute(() -> {
-            String data = file != null ? FileHelpers.getFileContents(file) : null;
-            main.post(() -> onLoaded(app, data));
+            try {
+                String data = file != null ? FileHelpers.readFileContents(file) : null;
+                main.post(() -> onLoaded(app, data));
+            } catch (IOException e) {
+                // FIX: there and can't be read: not none, a save would drop them. Read again at the next card, saved after it.
+                main.post(() -> sIsLoadStarted = false);
+            }
         });
     }
 

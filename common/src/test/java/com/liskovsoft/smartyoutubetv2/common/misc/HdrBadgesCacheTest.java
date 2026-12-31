@@ -143,6 +143,30 @@ public class HdrBadgesCacheTest {
     }
 
     /**
+     * There and can't be read (a directory in its place): not replaced by one told meanwhile, read again at the next card
+     */
+    @Test
+    public void anUnreadableFileIsKept() throws Exception {
+        tell("old");
+        java.io.File file = new java.io.File(com.liskovsoft.sharedutils.helpers.FileHelpers.getFilesDir(mContext), "hdr_badges");
+        String data = com.liskovsoft.sharedutils.helpers.FileHelpers.getFileContents(file);
+        assertTrue(file.delete() && file.mkdirs());
+        restart();
+        HdrBadges.onTold(mContext, "new", true);
+        load();
+        assertFalse(HdrBadges.isHdr("old"));
+
+        assertTrue(file.delete());
+        com.liskovsoft.sharedutils.helpers.FileHelpers.stringToFileAtomic(data, file);
+        load();
+        assertTrue(HdrBadges.isHdr("old"));
+        restart();
+
+        assertTrue(HdrBadges.isHdr("old"));
+        assertTrue(HdrBadges.isHdr("new"));
+    }
+
+    /**
      * None where no decoder plays HDR (e.g. a Shield)
      */
     @Test

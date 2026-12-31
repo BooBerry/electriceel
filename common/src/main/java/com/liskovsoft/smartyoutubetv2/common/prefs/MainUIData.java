@@ -241,16 +241,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private boolean mIsUnlocalizedTitlesEnabled;
     private long mUiTweaks;
     private boolean mIsShortsDateEnabled;
-    private boolean mIsCardBadgesEnabled;
-    private boolean mIsCardHdrBadgeEnabled;
+    private final SettingsRecord mCardBadges; // YouTube's, HDR
     private int mSkinId;
 
     private MainUIData(Context context) {
         mContext = context;
         mPrefs = AppPrefs.instance(context);
+        mCardBadges = new SettingsRecord(mPrefs, CARD_BADGES_DATA, true, false);
         mPrefs.addListener(this);
         initColorSchemes();
-        restoreState();
+        restoreState(false);
     }
 
     public static MainUIData instance(Context context) {
@@ -645,11 +645,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * YouTube's badges as chips on the cards ("New", "4K"), in the skins that have them (see SkinTraits#hasCardBadges)
      */
     public boolean isCardBadgesEnabled() {
-        return mIsCardBadgesEnabled;
+        return mCardBadges.getBoolean(0);
     }
 
     public void setCardBadgesEnabled(boolean enabled) {
-        mIsCardBadgesEnabled = enabled;
+        mCardBadges.set(0, enabled);
         persistState();
     }
 
@@ -658,11 +658,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * second after the card is focused. Off by default.
      */
     public boolean isCardHdrBadgeEnabled() {
-        return mIsCardHdrBadgeEnabled;
+        return mCardBadges.getBoolean(1);
     }
 
     public void setCardHdrBadgeEnabled(boolean enabled) {
-        mIsCardHdrBadgeEnabled = enabled;
+        mCardBadges.set(1, enabled);
         persistState();
     }
 
@@ -806,7 +806,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mContext));
     }
 
-    private void restoreState() {
+    /**
+     * @param isSameAccount see SettingsRecord#read
+     */
+    private void restoreState(boolean isSameAccount) {
         String data = mPrefs.getProfileData(MAIN_UI_DATA);
 
         String[] split = Helpers.splitData(data);
@@ -877,9 +880,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             }
         }
 
-        String[] cardBadges = Helpers.splitData(mPrefs.getProfileData(CARD_BADGES_DATA));
-        mIsCardBadgesEnabled = Helpers.parseBoolean(cardBadges, 0, true);
-        mIsCardHdrBadgeEnabled = Helpers.parseBoolean(cardBadges, 1, false);
+        mCardBadges.read(isSameAccount);
 
         updateDefaultValues();
 
@@ -1079,7 +1080,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null,
                 mPlaylistOrderSource));
-        mPrefs.setProfileData(CARD_BADGES_DATA, Helpers.mergeData(mIsCardBadgesEnabled, mIsCardHdrBadgeEnabled));
+        mCardBadges.save();
     }
 
     public static class ColorScheme {
@@ -1138,21 +1139,31 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     @Override
     public void onProfileChanged() {
+        restoreAgain(false);
+    }
+
+    @Override
+    public void onProfileSelectedAgain() {
+        restoreAgain(true);
+    }
+
+    private void restoreAgain(boolean isSameAccount) {
         // Already the new account: a pending save would put the old account's values there
         mPersistStateInt.cancel();
-        restoreState();
+        restoreState(isSameAccount);
         onDataChange();
     }
 
     @Override
     public void persistPendingData() {
         mPersistStateInt.flush();
+        mCardBadges.saveEdits();
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(MAIN_UI_DATA) || keys.contains(CARD_BADGES_DATA)) {
-            onProfileChanged();
+            restoreAgain(true);
         }
     }
 

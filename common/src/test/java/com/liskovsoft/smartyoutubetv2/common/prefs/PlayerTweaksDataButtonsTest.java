@@ -82,6 +82,43 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Which ones were added can't be read: a button turned off since isn't turned on again
+     */
+    @Test
+    public void turnedOffStaysOff_addedUnreadable() {
+        for (String key : new String[] {PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA}) {
+            saveButtons(OLD_BUTTONS);
+            getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS | PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS);
+            restart();
+            String added = getPrefs().getProfileData(key);
+            TestAccounts.makeUnreadable(getPrefs(), key);
+            PlayerTweaksData.resetInstanceForTesting();
+            getData();
+            restart();
+            TestAccounts.assertNotSaved(getPrefs(), key);
+            TestAccounts.makeReadable(getPrefs(), key, added);
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS));
+            assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
+        }
+    }
+
+    /**
+     * SmartTube's buttons can't be read at the first start: another setting saved doesn't mark them as this app's old ones, to be moved
+     */
+    @Test
+    public void smartTubesUnreadableButtonsAreNotMarkedAsOld() {
+        TestAccounts.makeUnreadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA);
+        PlayerTweaksData.resetInstanceForTesting();
+        getData().setLongSpeedListEnabled(!getData().isLongSpeedListEnabled());
+        restart();
+
+        assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.SHORTS_POSITION_DATA)));
+        TestAccounts.makeReadable(getPrefs(), PlayerTweaksData.PLAYER_BUTTONS2_DATA, "0");
+    }
+
+    /**
      * A new user that turns it off: the defaults had it, so it was never turned on, but it's marked as added all the same
      */
     @Test
