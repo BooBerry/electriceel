@@ -1350,7 +1350,10 @@ public class VideoStateController extends BasePlayerController {
         mIsPlayEnabled = isPlayEnabled;
     }
 
-    private void restoreVolume() {
+    /**
+     * The volume of the settings, with the video's normalization and the Shorts' half
+     */
+    public void restoreVolume() {
         if (getVideo() == null || getPlayer() == null) {
             return;
         }

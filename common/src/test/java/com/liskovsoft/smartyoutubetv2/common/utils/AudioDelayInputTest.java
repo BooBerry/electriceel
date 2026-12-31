@@ -39,6 +39,12 @@ public class AudioDelayInputTest {
         assertNull(AppDialogUtil.parseAudioDelayMs("abc"));
         assertNull(AppDialogUtil.parseAudioDelayMs("0,5,1"));
         assertNull(AppDialogUtil.parseAudioDelayMs("0.0001"));
+        // Over a minute
+        assertEquals(Integer.valueOf(60_000), AppDialogUtil.parseAudioDelayMs("60"));
+        assertEquals(Integer.valueOf(-60_000), AppDialogUtil.parseAudioDelayMs("-60"));
+        assertNull(AppDialogUtil.parseAudioDelayMs("60.5"));
+        assertNull(AppDialogUtil.parseAudioDelayMs("-2148"));
+        assertNull(AppDialogUtil.parseAudioDelayMs("99999999999"));
         // Arabic-Indic digits: isNumeric takes them, Float.parseFloat throws
         assertNull(AppDialogUtil.parseAudioDelayMs("٠.٥"));
     }

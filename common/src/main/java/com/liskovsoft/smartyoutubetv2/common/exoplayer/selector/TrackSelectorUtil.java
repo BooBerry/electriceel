@@ -98,13 +98,31 @@ public class TrackSelectorUtil {
     public static boolean isAudioUnplayable(Context context, @Nullable Format format) {
         String mimeType = format == null ? null : format.sampleMimeType != null ? format.sampleMimeType : MimeTypes.getMediaMimeType(format.codecs);
 
+        return mimeType != null && isAudioUnplayable(context, mimeType, format.channelCount);
+    }
+
+    private static boolean isAudioUnplayable(Context context, String mimeType, int channelCount) {
         if (!MimeTypes.isAudio(mimeType) || !hasNoDecoder(getDecoderInfos(mimeType), getDecoderInfos(MimeTypes.AUDIO_AAC))) {
             return false;
         }
 
-        int encoding = MimeTypes.getEncoding(mimeType);
+        AudioCapabilities capabilities = AudioCapabilities.getCapabilities(context);
 
-        return encoding == C.ENCODING_INVALID || !AudioCapabilities.getCapabilities(context).supportsEncoding(encoding);
+        if (MimeTypes.AUDIO_E_AC3_JOC.equals(mimeType)) { // Plays as E-AC-3 too (see MediaCodecAudioRenderer#getPassthroughEncoding)
+            return !isPassthrough(capabilities, C.ENCODING_E_AC3_JOC, channelCount)
+                    && isAudioUnplayable(context, MimeTypes.AUDIO_E_AC3, channelCount);
+        }
+
+        return !isPassthrough(capabilities, MimeTypes.getEncoding(mimeType), channelCount);
+    }
+
+    /**
+     * FIX (fork): as the player's own check, the channels too (see DefaultAudioSink#supportsOutput): a 5.1 track was offered to an output
+     * that takes its codec in stereo only
+     */
+    private static boolean isPassthrough(AudioCapabilities capabilities, int encoding, int channelCount) {
+        return encoding != C.ENCODING_INVALID && capabilities.supportsEncoding(encoding)
+                && (channelCount == Format.NO_VALUE || channelCount <= capabilities.getMaxChannelCount());
     }
 
     /**
@@ -431,7 +449,8 @@ public class TrackSelectorUtil {
             return false;
         }
 
-        return format.bitrate > 300000;
+        // FIX (fork): the bitrate is a guess for the formats without their channels: a stereo track may have as much
+        return format.channelCount > 0 ? format.channelCount > 2 : format.bitrate > 300000;
     }
 
     public static boolean is48KAudio(Format format) {

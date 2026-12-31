@@ -1163,6 +1163,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * FIX (fork): a minute at most, either way. More is a typo: the video wouldn't play in sync with anything.
+     */
+    public static boolean isAudioDelayInRange(int delayMs) {
+        return delayMs >= -60_000 && delayMs <= 60_000;
+    }
+
     public int getAudioDelayMs() {
         return mAudioDelayMs;
     }
@@ -1529,7 +1536,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAfrFpsCorrectionEnabled = Helpers.parseBoolean(split, 17, true);
         mIsAfrResSwitchEnabled = Helpers.parseBoolean(split, 18, false);
         // old afr delay sec was there
-        mAudioDelayMs = Helpers.parseInt(split, 20, 0);
+        int audioDelayMs = Helpers.parseInt(split, 20, 0);
+        mAudioDelayMs = isAudioDelayInRange(audioDelayMs) ? audioDelayMs : 0;
         mIsAllSpeedEnabled = Helpers.parseBoolean(split, 21, false);
         // repeat mode was here
         // didn't remember what was there

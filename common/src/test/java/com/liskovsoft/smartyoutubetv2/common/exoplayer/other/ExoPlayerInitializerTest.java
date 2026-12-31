@@ -1,8 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
+import android.media.audiofx.LoudnessEnhancer;
+
 import com.google.android.exoplayer2.DefaultLoadControl;
+import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.Renderer;
+import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.audio.AudioListener;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
@@ -13,12 +19,17 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -148,6 +159,60 @@ public class ExoPlayerInitializerTest {
         timed.onStopped();
 
         assertTrue(timed.shouldContinueLoading(0, 1f));
+    }
+
+    /**
+     * The player's volume chosen while it plays, over 100% and back
+     */
+    @Test
+    public void theBoostFollowsTheVolumeChosen() {
+        float saved = getPlayerData().getPlayerVolume();
+        getPlayerData().setPlayerVolume(2f);
+        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        initializer.updateVolumeBoost(); // no player yet
+        SimpleExoPlayer player = initializer.createPlayer(RuntimeEnvironment.getApplication(),
+                new DefaultRenderersFactory(RuntimeEnvironment.getApplication()), new DefaultTrackSelector());
+
+        try {
+            CopyOnWriteArraySet<AudioListener> listeners = ReflectionHelpers.getField(player, "audioListeners");
+            int count = listeners.size();
+            VolumeBooster booster = getBooster(initializer);
+            booster.onAudioSessionId(7);
+            LoudnessEnhancer effect = ReflectionHelpers.getField(booster, "mBooster");
+            assertNotNull(effect);
+            assertEquals(1556, (int) ReflectionHelpers.getField(booster, "mGainMb"));
+
+            getPlayerData().setPlayerVolume(3f);
+            initializer.updateVolumeBoost();
+            assertSame(booster, getBooster(initializer));
+            assertSame(effect, ReflectionHelpers.getField(booster, "mBooster"));
+            assertEquals(1908, (int) ReflectionHelpers.getField(booster, "mGainMb"));
+            assertEquals(3f, initializer.getVolumeBoost(), 0);
+
+            getPlayerData().setPlayerVolume(1f);
+            initializer.updateVolumeBoost();
+            assertNull(getBooster(initializer));
+            assertNull(ReflectionHelpers.getField(booster, "mBooster")); // let go
+            assertEquals(count - 1, listeners.size());
+            assertEquals(1f, initializer.getVolumeBoost(), 0);
+
+            // The session playing, not only the next one
+            ReflectionHelpers.setField(player, "audioSessionId", 7);
+            getPlayerData().setPlayerVolume(2f);
+            initializer.updateVolumeBoost();
+            assertNotNull(ReflectionHelpers.getField(getBooster(initializer), "mBooster"));
+            assertEquals(count, listeners.size());
+
+            initializer.release();
+            assertEquals(count - 1, listeners.size());
+        } finally {
+            player.release();
+            getPlayerData().setPlayerVolume(saved);
+        }
+    }
+
+    private static VolumeBooster getBooster(ExoPlayerInitializer initializer) {
+        return ReflectionHelpers.getField(initializer, "mVolumeBooster");
     }
 
     private static DefaultLoadControl createLoadControl(ExoPlayerInitializer initializer) throws Exception {

@@ -763,7 +763,7 @@ public class AppDialogUtil {
 
     /**
      * The audio delay typed in seconds, in ms. With a comma too: the keyboards of many languages type it as the decimal separator. Null
-     * for what isn't a number, or a delay under 1 ms.
+     * for what isn't a number, or a delay under 1 ms or over a minute (see PlayerData#isAudioDelayInRange).
      */
     @VisibleForTesting
     @Nullable
@@ -785,6 +785,10 @@ public class AppDialogUtil {
         int delayMs = (int) (delaySec * 1_000);
 
         if (delayMs == 0 && delaySec != 0) { // lower than 1ms
+            return null;
+        }
+
+        if (!PlayerData.isAudioDelayInRange(delayMs)) {
             return null;
         }
 

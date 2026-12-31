@@ -129,6 +129,7 @@ public class HQDialogController extends BasePlayerController {
         FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, format, getPlayer().getPositionMs());
         getPlayer().setFormat(format);
+        onAudioFormatPicked();
 
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();
@@ -290,6 +291,8 @@ public class HQDialogController extends BasePlayerController {
 
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             onVideoFormatPicked();
+        } else if (formatItem.getType() == FormatItem.TYPE_AUDIO) {
+            onAudioFormatPicked();
         }
 
         boolean isPreset = getPlayerData().getFormat(formatItem.getType()).isPreset();
@@ -316,6 +319,14 @@ public class HQDialogController extends BasePlayerController {
 
         if (errorFixer != null) {
             errorFixer.onVideoFormatPicked();
+        }
+    }
+
+    private void onAudioFormatPicked() {
+        ErrorFixerController errorFixer = getController(ErrorFixerController.class);
+
+        if (errorFixer != null) {
+            errorFixer.onAudioFormatPicked();
         }
     }
 

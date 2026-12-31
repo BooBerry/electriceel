@@ -200,12 +200,57 @@ public class ExoPlayerInitializer {
     private void setupVolumeBoost(SimpleExoPlayer player) {
         // 5.1 audio cannot be boosted (format isn't supported error)
         // also, other 2.0 tracks in 5.1 group is already too loud. so cancel them too.
-        float volume = mPlayerTweaksData.isPlayerAutoVolumeEnabled() ? mPlayerData.getPlayerVolume() * 2.0f : mPlayerData.getPlayerVolume();
+        float volume = getWantedVolume();
         if (volume > 1f && Build.VERSION.SDK_INT >= 19) {
             mVolumeBooster = new VolumeBooster(true, volume, player);
             player.addAudioListener(mVolumeBooster);
         }
         mVolumeBoost = Math.max(volume, 1f);
+    }
+
+    private float getWantedVolume() {
+        return mPlayerTweaksData.isPlayerAutoVolumeEnabled() ? mPlayerData.getPlayerVolume() * 2.0f : mPlayerData.getPlayerVolume();
+    }
+
+    /**
+     * FIX (fork): the player's volume changed while it plays: the boost was only set as the player was made, so one from 200% to 100%
+     * stayed boosted, and one from 100% to 200% wasn't
+     */
+    public void updateVolumeBoost() {
+        if (mPlayer == null) {
+            return;
+        }
+
+        float volume = getWantedVolume();
+
+        if (volume <= 1f) {
+            releaseVolumeBooster();
+            mVolumeBoost = 1f;
+        } else if (mVolumeBooster != null) {
+            mVolumeBooster.setVolume(volume);
+            mVolumeBoost = volume;
+        } else {
+            setupVolumeBoost(mPlayer);
+
+            // The session is told as it's made only
+            if (mVolumeBooster != null && mPlayer.getAudioSessionId() != C.AUDIO_SESSION_ID_UNSET) {
+                mVolumeBooster.onAudioSessionId(mPlayer.getAudioSessionId());
+            }
+        }
+    }
+
+    private void releaseVolumeBooster() {
+        if (mVolumeBooster == null) {
+            return;
+        }
+
+        mVolumeBooster.release();
+
+        if (mPlayer != null) {
+            mPlayer.removeAudioListener(mVolumeBooster);
+        }
+
+        mVolumeBooster = null;
     }
 
     /**
@@ -240,15 +285,7 @@ public class ExoPlayerInitializer {
     }
 
     public void release() {
-        if (mVolumeBooster != null) {
-            mVolumeBooster.release();
-        }
-
-        if (mPlayer != null && mVolumeBooster != null) {
-            mPlayer.removeAudioListener(mVolumeBooster);
-        }
-
-        mVolumeBooster = null;
+        releaseVolumeBooster();
         mPlayer = null;
     }
 

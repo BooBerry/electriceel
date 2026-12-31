@@ -84,6 +84,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.shadows.ShadowToast;
 
 import java.io.EOFException;
@@ -7287,6 +7288,36 @@ public class ErrorFixerControllerTest {
             controller.onNewVideo(video);
 
             assertEquals(null, getPlayerData().getTempVideoFormat());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The AAC put in after a failure stays for the video's reloads, till the user picks an audio format. A new failure puts it in again.
+     */
+    @Test
+    public void theUsersAudioPickDropsTheFallback() throws Exception {
+        Video video = video("EOIkoWmVRBs");
+        TestController controller = new TestController(video, Collections.emptyList(), null);
+        Format opus = Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", 140_000, Format.NO_VALUE, 2, 48_000, null, null, 0, "en");
+
+        try {
+            controller.onNewVideo(video);
+
+            for (int i = 0; i < 2; i++) {
+                Object fallback = ReflectionHelpers.callInstanceMethod(ErrorFixerController.class, controller, "applyAudioFallback",
+                        ReflectionHelpers.ClassParameter.from(Format.class, opus));
+                assertTrue(fallback != null);
+                getPlayerData().setTempAudioFormat(null);
+                controller.onNewVideo(video);
+                assertEquals(fallback, getPlayerData().getTempAudioFormat());
+
+                controller.onAudioFormatPicked();
+                getPlayerData().setTempAudioFormat(null); // e.g. Automatic
+                controller.onNewVideo(video);
+                assertEquals(null, getPlayerData().getTempAudioFormat());
+            }
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }

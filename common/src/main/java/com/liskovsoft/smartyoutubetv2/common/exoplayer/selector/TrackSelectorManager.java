@@ -1071,11 +1071,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         if (resultTracks != null && !resultTracks.isEmpty()) {
-            return resultTracks.toArray(new MediaTrack[0][]);
+            return preferRegular(resultTracks.toArray(new MediaTrack[0][]), resultLanguage);
         }
 
         if (originTracks != null && !originTracks.isEmpty()) {
-            return originTracks.toArray(new MediaTrack[0][]);
+            return preferRegular(originTracks.toArray(new MediaTrack[0][]), originLanguage);
         }
 
         if (resultTracksFallback != null && !resultTracksFallback.isEmpty()) {
@@ -1097,6 +1097,20 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return trackGroupList;
+    }
+
+    /**
+     * FIX (fork): "en" is "en (descriptive)" too: the audio description played over the regular sound for its higher bitrate. Only when
+     * it's the one picked, or there's nothing else in the language.
+     */
+    private static MediaTrack[][] preferRegular(MediaTrack[][] trackGroupList, String language) {
+        if (Helpers.contains(language, DESCRIPTIVE_LANGUAGE)) {
+            return trackGroupList;
+        }
+
+        MediaTrack[][] regularTracks = excludeByLanguage(trackGroupList, DESCRIPTIVE_LANGUAGE);
+
+        return regularTracks.length > 0 ? regularTracks : trackGroupList;
     }
 
     private static boolean isPickedWithoutLanguage(MediaTrack originTrack) {
@@ -1243,10 +1257,13 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
         // FIX (fork): so is DRC (stable volume)
         String drcTag = TrackSelectorUtil.isDrc(format) ? "drc" : "";
+        // FIX (fork): nor the surround track the stereo one. Dolby without its channels told is 5.1.
+        String channelTag = mediaTrack instanceof AudioTrack && AutoAudio.isSurround(format) ? Math.max(format.channelCount, 6) + "ch" : "";
         // Nor an upscaled video the real one
         String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + drcTag + srTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + drcTag + srTag + channelTag
+                + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

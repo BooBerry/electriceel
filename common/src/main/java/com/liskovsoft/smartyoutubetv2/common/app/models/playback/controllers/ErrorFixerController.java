@@ -4738,6 +4738,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mSpeedCodecVideoId = video != null ? video.videoId : mSpeedCodecVideoId;
     }
 
+    /**
+     * FIX (fork): the user picked an audio format, or the Automatic one: the AAC put in after an earlier failure of this video goes, else
+     * the video's next reload plays it over the pick. Failed again, it's put in again.
+     */
+    public void onAudioFormatPicked() {
+        mAudioFallback = null;
+    }
+
     @Override
     public void onFinish() {
         releaseStopTitle();

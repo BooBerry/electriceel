@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.content.Intent;
+import android.media.AudioFormat;
+import android.media.AudioManager;
 import android.util.Pair;
 
 import com.google.android.exoplayer2.Format;
@@ -203,6 +206,134 @@ public class AutoAudioTest {
         // No labels: as before
         Format unlabelled = opus("251", 140_000, null, false, false);
         assertSame(unlabelled, select(false, FormatItem.AUDIO_AUTO_QUALITY, new Format[][] {{opus("249", 50_000, null, false, false), unlabelled}}));
+    }
+
+    /**
+     * "en" is the audio description's language too
+     */
+    @Test
+    public void theAudioDescriptionOnlyWhenPicked() {
+        Format regular = opus("251", 140_000, "en (original)", false, false);
+        Format low = opus("251", 120_000, "en (descriptive)", false, false);
+        Format high = opus("251", 160_000, "en (descriptive)", false, false);
+        Format german = opus("251", 140_000, "de (dubbed)", false, false);
+
+        for (Format descriptive : new Format[] {low, high}) {
+            for (Format[][] groups : new Format[][][] {{{regular, descriptive}}, {{descriptive, regular}}, {{descriptive}, {regular}},
+                    {{descriptive}, {regular}, {german}}}) {
+                for (String language : new String[] {"en", ""}) {
+                    getData().setAudioLanguage(language);
+                    assertSame(regular, select(false, FormatItem.AUDIO_AUTO_QUALITY, groups));
+                }
+
+                assertSame(descriptive, selectPicked(descriptive, groups));
+            }
+
+            // Nothing else in the language
+            getData().setAudioLanguage("en");
+            assertSame(descriptive, select(false, FormatItem.AUDIO_AUTO_QUALITY, new Format[][] {{german}, {descriptive}}));
+        }
+    }
+
+    /**
+     * A 5.1 track isn't for an output that takes its codec in stereo only
+     */
+    @Test
+    public void surroundOverTheOutputsChannelsIsSkipped() throws Exception {
+        getData().setSurroundSoundEnabled(true);
+        Map<Object, Object> cache = ReflectionHelpers.getStaticField(MediaCodecUtil.class, "decoderInfosCache");
+        Map<Object, Object> saved = new HashMap<>(cache);
+        Format unknown = audio("380", MimeTypes.AUDIO_AC3, "ac-3", 384_000, Format.NO_VALUE, "en", false, false);
+        Format joc = audio("328", MimeTypes.AUDIO_E_AC3_JOC, "ec+3", 384_000, 6, "en", false, false);
+
+        try {
+            cache.put(key(MimeTypes.AUDIO_AAC), Collections.singletonList(MediaCodecInfo.newPassthroughInstance("aac")));
+
+            for (String mimeType : new String[] {MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC}) {
+                cache.put(key(mimeType), Collections.emptyList());
+            }
+
+            plugHdmi(2);
+            assertSame(AAC, select(AC3, AAC));
+            assertSame(AAC, select(joc, AAC));
+            assertSame("the channels aren't told", unknown, select(unknown, AAC));
+
+            plugHdmi(6);
+            assertSame(AC3, select(AC3, AAC));
+            assertSame("as E-AC-3", joc, select(joc, AAC));
+
+            // Decoded by the box: whatever the output takes
+            plugHdmi(2);
+            cache.put(key(MimeTypes.AUDIO_AC3), Collections.singletonList(MediaCodecInfo.newPassthroughInstance("ac3")));
+            assertSame(AC3, select(AC3, AAC));
+        } finally {
+            cache.clear();
+            cache.putAll(saved);
+            RuntimeEnvironment.getApplication().removeStickyBroadcast(new Intent(AudioManager.ACTION_HDMI_AUDIO_PLUG));
+        }
+    }
+
+    private static void plugHdmi(int maxChannels) {
+        RuntimeEnvironment.getApplication().sendStickyBroadcast(new Intent(AudioManager.ACTION_HDMI_AUDIO_PLUG)
+                .putExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, 1)
+                .putExtra(AudioManager.EXTRA_ENCODINGS, new int[] {AudioFormat.ENCODING_AC3, AudioFormat.ENCODING_E_AC3})
+                .putExtra(AudioManager.EXTRA_MAX_CHANNEL_COUNT, maxChannels));
+    }
+
+    /**
+     * The channels told are over the bitrate's guess
+     */
+    @Test
+    public void highBitrateStereoIsntSurround() {
+        Format stereo = audio("251", MimeTypes.AUDIO_OPUS, "opus", 320_000, 2, "en", false, false);
+        Format surround = audio("338", MimeTypes.AUDIO_OPUS, "opus", 256_000, 6, "en", false, false);
+        Format unknown = audio("338", MimeTypes.AUDIO_OPUS, "opus", 480_000, Format.NO_VALUE, "en", false, false);
+
+        assertPick(surround, AutoAudio.VARIANT_NONE, true, AutoAudio.ORDER_OPUS_AAC, stereo, surround);
+        assertPick(stereo, AutoAudio.VARIANT_NONE, false, AutoAudio.ORDER_OPUS_AAC, surround, stereo);
+        assertPick(stereo, AutoAudio.VARIANT_NONE, false, AutoAudio.ORDER_OPUS_AAC, unknown, stereo);
+        assertTrue(AutoAudio.isSurround(unknown));
+        assertFalse(AutoAudio.isSurround(null));
+    }
+
+    /**
+     * On merged sources, at the same bitrate
+     */
+    @Test
+    public void mergedSource_keepsSurroundAndStereo() {
+        Format stereo = audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, 2, "en", false, false);
+        Format surround = audio("338", MimeTypes.AUDIO_OPUS, "opus", 256_000, 6, "en", false, false);
+
+        for (Format[] group : new Format[][] {{stereo, surround}, {surround, stereo}}) {
+            getData().setSurroundSoundEnabled(false);
+            assertSame(stereo, select(true, FormatItem.AUDIO_AUTO_QUALITY, group));
+            getData().setSurroundSoundEnabled(true);
+            assertSame(surround, select(true, FormatItem.AUDIO_AUTO_QUALITY, group));
+        }
+
+        // Doubles, their channels told by one source only
+        for (Format[] group : new Format[][] {{stereo, audio("251", MimeTypes.AUDIO_OPUS, "opus", 256_000, -1, "en", false, false)},
+                {AC3, audio("380", MimeTypes.AUDIO_AC3, "ac-3", 384_000, -1, "en", false, false)}}) {
+            TrackSelectorManager manager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
+            manager.setMergedSource(true);
+            manager.selectTrack(FormatItem.AUDIO_AUTO_QUALITY.getTrack());
+            manager.onSelectAudioTrack(new TrackGroupArray(new TrackGroup(group)), DefaultTrackSelector.Parameters.DEFAULT);
+            assertEquals("and the no audio one", 2, manager.getAudioTracks().size());
+        }
+    }
+
+    private static Format selectPicked(Format picked, Format[]... formats) {
+        TrackGroup[] groups = new TrackGroup[formats.length];
+
+        for (int i = 0; i < formats.length; i++) {
+            groups[i] = new TrackGroup(formats[i]);
+        }
+
+        TrackSelectorManager manager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
+        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
+        track.format = picked;
+        manager.selectTrack(track);
+        return manager.onSelectAudioTrack(new TrackGroupArray(groups), DefaultTrackSelector.Parameters.DEFAULT).second.format;
     }
 
     /**

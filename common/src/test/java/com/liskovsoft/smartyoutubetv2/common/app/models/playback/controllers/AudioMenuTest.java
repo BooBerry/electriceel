@@ -49,6 +49,7 @@ public class AudioMenuTest {
     private static final FormatItem AC3 = audio("380", "ac-3", 384_000, "en", false, false);
 
     private FormatItem mSet;
+    private int mPicks;
     private FormatItem mPlaying = OPUS;
     private List<FormatItem> mFormats = Arrays.asList(FormatItem.NO_AUDIO, OPUS, OPUS_DRC, OPUS_VB, AC3);
 
@@ -79,6 +80,7 @@ public class AudioMenuTest {
         }
 
         assertNull(mSet);
+        assertEquals(0, mPicks);
         assertEquals(getData().getDefaultAudioFormat(), getData().getSavedAudioFormat());
     }
 
@@ -95,6 +97,7 @@ public class AudioMenuTest {
         assertFalse(getData().isSoundOff());
         assertEquals(AutoAudio.VARIANT_STABLE_VOLUME, getData().getAudioVariant());
         assertTrue(item(open(), STABLE_VOLUME).isSelected());
+        assertEquals("the error fixer's AAC goes", 1, mPicks);
     }
 
     @Test
@@ -210,7 +213,12 @@ public class AudioMenuTest {
             @Override
             protected <T extends com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener> T getController(
                     Class<T> clazz) {
-                return null;
+                return clazz == ErrorFixerController.class ? clazz.cast(new ErrorFixerController() {
+                    @Override
+                    public void onAudioFormatPicked() {
+                        mPicks++;
+                    }
+                }) : null;
             }
         };
         controller.onInit();

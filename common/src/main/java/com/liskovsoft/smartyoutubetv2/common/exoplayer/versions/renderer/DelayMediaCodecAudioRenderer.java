@@ -13,7 +13,7 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
 
 public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
     private static final String TAG = DelayMediaCodecAudioRenderer.class.getSimpleName();
-    private int mDelayUs;
+    private long mDelayUs;
     private final AudioSink mAudioSink;
     private boolean mIsAudioSyncFixEnabled;
 
@@ -47,11 +47,11 @@ public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
     }
 
     public void setAudioDelayMs(int delayMs) {
-        mDelayUs = delayMs * 1_000;
+        mDelayUs = delayMs * 1_000L; // FIX (fork): an int turned a delay over 35 minutes into the opposite one
     }
 
     public int getAudioDelayMs() {
-        return mDelayUs / 1_000;
+        return (int) (mDelayUs / 1_000);
     }
 
     /**

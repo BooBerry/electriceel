@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -57,6 +58,7 @@ public class PerVideoAudioFormatTest {
         assertSame(OPUS_DRC, controller.player.audioFormat);
         assertSame(OPUS_DRC, getPlayerData().getTempAudioFormat());
         assertEquals(AAC, getPlayerData().getFormat(FormatItem.TYPE_AUDIO));
+        assertEquals("the error fixer's AAC goes", 1, controller.picks);
     }
 
     @Test
@@ -146,8 +148,20 @@ public class PerVideoAudioFormatTest {
     private static class TestHQController extends HQDialogController {
         private final RecordingPlayer player = new RecordingPlayer();
 
+        private int picks;
+
         private TestHQController() {
             setAltContext(RuntimeEnvironment.getApplication());
+        }
+
+        @Override
+        protected <T extends PlayerEventListener> T getController(Class<T> clazz) {
+            return clazz == ErrorFixerController.class ? clazz.cast(new ErrorFixerController() {
+                @Override
+                public void onAudioFormatPicked() {
+                    picks++;
+                }
+            }) : null;
         }
 
         @Override

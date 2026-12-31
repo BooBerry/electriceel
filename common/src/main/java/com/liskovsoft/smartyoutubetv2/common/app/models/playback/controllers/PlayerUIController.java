@@ -2133,7 +2133,11 @@ public class PlayerUIController extends BasePlayerController {
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
         OptionCategory audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext(), () -> {
             applySoundOff(getPlayerData().getPlayerVolume() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
-            getPlayer().setVolume(getPlayerData().getPlayerVolume());
+            // FIX (fork): as a video's start sets it: the one chosen alone dropped the normalization and the Shorts' half
+            VideoStateController stateController = getController(VideoStateController.class);
+            if (stateController != null) {
+                stateController.restoreVolume();
+            }
         });
         OptionCategory pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext());
         settingsPresenter.appendCategory(audioVolumeCategory);

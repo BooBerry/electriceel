@@ -94,11 +94,11 @@ public final class AutoAudio {
     }
 
     /**
-     * More than two channels: Dolby's, or the AAC and Opus ones by their channels or bitrate
+     * More than two channels. Not told: Dolby's, or the AAC and Opus ones by their bitrate.
      */
     public static boolean isSurround(@Nullable Format format) {
-        return format != null && (Helpers.startsWith(format.codecs, "ac-3") || Helpers.startsWith(format.codecs, "ec-3")
-                || format.channelCount > 2 || TrackSelectorUtil.is51Audio(format));
+        return TrackSelectorUtil.is51Audio(format) || format != null && format.channelCount <= 0
+                && (Helpers.startsWith(format.codecs, "ac-3") || Helpers.startsWith(format.codecs, "ec-3"));
     }
 
     /**

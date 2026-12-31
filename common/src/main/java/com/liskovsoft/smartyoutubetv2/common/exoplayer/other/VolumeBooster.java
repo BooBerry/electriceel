@@ -16,7 +16,7 @@ public class VolumeBooster implements AudioListener, TickleListener {
     private static final String TAG = VolumeBooster.class.getSimpleName();
     private static final int DRIFT_FIX_INTERVAL_MINUTES = 5;
     private boolean mIsEnabled;
-    private final float mVolume;
+    private float mVolume;
     private final SimpleExoPlayer mPlayer;
     private LoudnessEnhancer mBooster;
     private boolean mIsSupported;
@@ -59,8 +59,7 @@ public class VolumeBooster implements AudioListener, TickleListener {
             //double gainMb = 10 * log2 * 100;
             //mBooster.setTargetGain((int) gainMb);
 
-            double gainMb = 20 * Math.log10(mVolume * 3) * 100;
-            mGainMb = (int) gainMb;
+            mGainMb = toGainMb(mVolume);
             mBooster.setTargetGain(mGainMb);
 
             //mBooster.setTargetGain((int) (1000 * mVolume));
@@ -73,6 +72,31 @@ public class VolumeBooster implements AudioListener, TickleListener {
         } catch (RuntimeException | UnsatisfiedLinkError | NoClassDefFoundError | NoSuchFieldError e) { // Cannot initialize effect engine
             e.printStackTrace();
             mIsSupported = false;
+        }
+    }
+
+    private static int toGainMb(float volume) {
+        return (int) (20 * Math.log10(volume * 3) * 100);
+    }
+
+    /**
+     * Another boost for the session playing, and the next ones
+     */
+    public void setVolume(float volume) {
+        if (volume == mVolume) {
+            return;
+        }
+
+        mVolume = volume;
+
+        if (VERSION.SDK_INT >= 19 && mBooster != null) {
+            mGainMb = toGainMb(volume);
+
+            try {
+                mBooster.setTargetGain(mGainMb);
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+            }
         }
     }
 
