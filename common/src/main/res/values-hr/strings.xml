@@ -49,6 +49,7 @@
     <string name="dialog_add_to_playlist">Dodaj/Ukloni iz popisa izvođenja</string>
     <string name="msg_signed_users_only">Samo prijavljeni korisnici</string>
     <string name="msg_cant_load_content">Nemoguće učitavanje sadržaja.\n1) Provjerite datum i vrijeme na uređaju.\n2) Provjerite mrežno povezivanje.\n3) Provjerite proxy postavke.\n4) Pokušajte se prijaviti u svoj račun.\n5) Možda nije ništa problem od ovdje navedenog.</string>
+    <string name="msg_dns_no_address">Mreža radi, ali DNS nema adresu za YouTube. Drugi DNS poslužitelj može pomoći.</string>
     <string name="title_video_presets">Video predlošci</string>
     <string name="hdr_not_decodable">Nema HDR-a: dekoder ovog uređaja ne može reproducirati YouTubeove HDR formate</string>
     <string name="settings_accounts">Računi</string>
@@ -381,7 +382,7 @@
     <string name="remote_session_closed">Udaljena sesija je zatvorena</string>
     <string name="msg_mode_switch_error">Nemoguće prebacivanje načina prikaza na \"%s\"</string>
     <string name="msg_player_error">Greška reproduktora %s. Ponovno pokretanje reprodukcije…</string>
-    <string name="msg_device_refuses_audio">Uređaj odbija reproducirati zvuk. Ponovno pokrenite uređaj da biste to popravili.</string>
+    <string name="msg_device_refuses_audio">Uređaj odbija reproducirati zvuk. Ako se to nastavi, ponovno ga pokrenite.</string>
     <string name="msg_attestation_sign_in">Prijavi se za reprodukciju: YouTube provjerava da nisi bot.</string>
     <string name="msg_bot_check_vpn">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Da ga reproduciraš, prijavi se ili isključi VPN.</string>
     <string name="msg_protected_media">Ovaj je videozapis zaštićen DRM-om i ne može se reproducirati u ovoj aplikaciji.</string>

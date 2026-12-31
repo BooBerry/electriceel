@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">Dodaj/Usuń z listy odtwarzania</string>
   <string name="msg_signed_users_only">Tylko zalogowani użytkownicy</string>
   <string name="msg_cant_load_content">Nie można załadować zawartości.\n1) Włącz historię oglądania.\n2) Sprawdź datę i godzinę na urządzeniu.\n3) Sprawdź połączenie sieciowe.\n4) Sprawdź ustawienia proxy.\n5) Spróbuj zalogować się na swoje konto.\n6) Może nic tu nie ma</string>
+  <string name="msg_dns_no_address">Sieć działa, ale DNS nie ma adresu YouTube. Może pomóc inny serwer DNS.</string>
   <string name="title_video_presets">Ustawienia wideo</string>
   <string name="hdr_not_decodable">Brak HDR: dekoder tego urządzenia nie odtwarza formatów HDR YouTube</string>
   <string name="settings_accounts">Konta</string>
@@ -387,7 +388,7 @@
   <string name="remote_session_closed">Sesja zdalna została zamknięta</string>
   <string name="msg_mode_switch_error">Nie można przełączyć trybu wyświetlania na \"%s\"</string>
   <string name="msg_player_error">Wystąpił błąd odtwarzacza %s. Wznawiam odtwarzanie…</string>
-  <string name="msg_device_refuses_audio">Urządzenie odmawia odtwarzania dźwięku. Uruchom ponownie urządzenie, aby to naprawić.</string>
+  <string name="msg_device_refuses_audio">Urządzenie odmawia odtwarzania dźwięku. Jeśli to potrwa, uruchom je ponownie.</string>
   <string name="msg_attestation_sign_in">Zaloguj się, aby odtworzyć: YouTube sprawdza, czy nie jesteś botem.</string>
   <string name="msg_bot_check_vpn">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Aby go odtworzyć, zaloguj się lub wyłącz VPN.</string>
   <string name="msg_protected_media">Ten film jest chroniony przez DRM i nie można go odtworzyć w tej aplikacji.</string>

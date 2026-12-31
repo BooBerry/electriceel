@@ -53,6 +53,7 @@
     <string name="msg_signed_users_only">Pouze přihlášení uživatelé</string>
     <string name="msg_cant_load_content">Jejda. Nelze načíst obsah.\n1) Zapněte historii prohlížení.\n2) Zkontrolujte čas a datum zařízení.\n3) Zkontrolujte připojení k síti.\n4) Zkontrolujte nastavení proxy.\n5) Zkuste se přihlásit do svého účtu.\n6) Možná tu nic není.</string>   
     <string name="title_video_presets">Video předvolby</string>
+    <string name="msg_dns_no_address">Síť funguje, ale DNS nemá adresu pro YouTube. Může pomoci jiný server DNS.</string>
     <string name="hdr_not_decodable">Bez HDR: dekodér tohoto zařízení neumí přehrát formáty HDR od YouTube</string>
     <string name="settings_accounts">Účty</string>
     <string name="settings_left_panel">Upravit kategorie</string>
@@ -393,7 +394,7 @@
     <string name="remote_session_closed">Vzdálená relace byla uzavřena</string>
     <string name="msg_mode_switch_error">Nelze přepnout režim zobrazení na \"%s\"</string>
     <string name="msg_player_error">Došlo k chybě přehrávače %s. Restartuji přehrávání…</string>
-    <string name="msg_device_refuses_audio">Zařízení odmítá přehrávat zvuk. Opravíte to restartováním zařízení.</string>
+    <string name="msg_device_refuses_audio">Zařízení odmítá přehrávat zvuk. Pokud se zvuk brzy neobnoví, restartujte zařízení.</string>
     <string name="msg_attestation_sign_in">Přihlaste se, abyste toto video přehráli: YouTube ověřuje, že nejste bot.</string>
     <string name="msg_bot_check_vpn">YouTube zastavil toto video na všech klientech, aby ověřil, že nejste bot. Abyste ho přehráli, přihlaste se nebo vypněte VPN.</string>
     <string name="msg_protected_media">Toto video je chráněno pomocí DRM a v této aplikaci ho nelze přehrát.</string>

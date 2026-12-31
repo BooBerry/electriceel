@@ -12,6 +12,8 @@ import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
@@ -70,10 +72,19 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private CharSequence mDnsCheckResult;
     private String mDnsCheckKey;
     private boolean mIsDnsChecking;
+    /**
+     * The DNS menu is opened by itself (see showDnsMenu): what to do as it's closed, null when it's opened from the Network card
+     */
+    @Nullable
+    private Runnable mOnDnsMenuClosed;
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
             MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+        }
+
+        if (mOnDnsMenuClosed != null) {
+            mOnDnsMenuClosed.run();
         }
     };
 
@@ -236,6 +247,17 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
+     * The DNS menu of the Network card, by itself: for a page that can't load because the DNS has no address for YouTube (see
+     * CategoryEmptyError)
+     *
+     * @param onClosed the menu is closed, or its field opened in its place (see showCustomDnsDialog)
+     */
+    public void showDnsMenu(@NonNull Runnable onClosed) {
+        mOnDnsMenuClosed = onClosed;
+        showDns(0);
+    }
+
+    /**
      * Its rows are the server's: the protocol for a public DNS only (the system's has its own, Private DNS), and the servers asked,
      * the custom ones as buttons (the addresses for plain DNS, the URL for DNS-over-HTTPS), then the check of the servers
      *
@@ -276,7 +298,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * Back goes to: Network engine is greyed out by a DNS of the app's own.
      */
     private void showDnsAgain(int focusedResId) {
-        showNetworkAgain(R.string.settings_dns, true);
+        if (mOnDnsMenuClosed != null) {
+            // By itself: no card under it
+            AppDialogPresenter.instance(getContext()).enableReplace(true);
+        } else {
+            showNetworkAgain(R.string.settings_dns, true);
+        }
+
         showDns(focusedResId);
     }
 
@@ -286,6 +314,12 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * @param isPage the card was a page (see AppDialogPresenter#isPage): opened again as one, not as the side panel
      */
     private void reopenDns(int focusedResId, boolean isPage) {
+        if (mOnDnsMenuClosed != null) {
+            // By itself: no card under it
+            showDns(focusedResId);
+            return;
+        }
+
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         // Over the card, once it's shown

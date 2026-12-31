@@ -57,7 +57,9 @@ import java.util.Map;
  * speed to go by (WE0VWJ64: a VPN's 0.8 Mbps under its 1080p's 1.3 Mbps), and one that slowed for good loses it to its own slow
  * responses, which are told once the cuts are spent.<br/>
  * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED: a video's, and a live stream's whose segment asked for is 3 or more segments
- * before its head (see DefaultSabrChunkSource#newMediaChunk); never one at its head, which its server may hold. A live stream has no
+ * before its head (see DefaultSabrChunkSource#newMediaChunk). And, once its segment has begun to come (see SEGMENT_BEGUN_BYTES), one
+ * nearer its head flagged FLAG_WHOLE_SEGMENT, which its server may hold till then: only when its bytes keep coming at a crawl on a line
+ * that proved faster, not when it trickles, as the next segment of the same response may be waited for. A live stream has no
  * session renewal (its cuts move it to its next host only), and one that plays at its head has no responses of its own to go by till
  * it falls behind: the line's speed is what it's measured against then.<br/>
  * Crawling again after a cut, its next host crawling too, a SABR stream asks for a new session as well (see SabrSessionRenewal), swapped
@@ -131,6 +133,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      */
     @VisibleForTesting
     static final long RECOVERED_MS = 1_000;
+    /**
+     * Of a live response its server may hold (see DataSpec#FLAG_WHOLE_SEGMENT), its segment has begun to come after this much: what the
+     * server says before it is smaller, and comes before the hold
+     */
+    @VisibleForTesting
+    static final long SEGMENT_BEGUN_BYTES = 16 * 1024;
     @VisibleForTesting
     static final int MAX_CUTS = 2;
     @VisibleForTesting
@@ -256,6 +264,10 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @Nullable
     private DataSpec mDataSpec;
     private boolean mIsWatched;
+    /**
+     * Its server may have held it before its segment came (see DataSpec#FLAG_WHOLE_SEGMENT): how long it took says nothing of the line
+     */
+    private boolean mIsHeld;
     private boolean mIsCut;
     private long mOpenedAt;
     private long mLastByteAt;
@@ -333,7 +345,8 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         long length = mUpstream.open(dataSpec);
         SabrSessionRenewal renewal = mSessionRenewal;
         mDataSpec = dataSpec;
-        mIsWatched = dataSpec.isFlagSet(DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
+        mIsHeld = dataSpec.isFlagSet(DataSpec.FLAG_WHOLE_SEGMENT);
+        mIsWatched = mIsHeld || dataSpec.isFlagSet(DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
         mIsCut = false;
         mSessionId = renewal != null ? renewal.getRequestSessionId() : -1;
         mIsRenewalAsked = false;
@@ -449,7 +462,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @Override
     public void close() throws IOException {
         // Told as one before the next: how fast the line went (a cut one is how it crawled). The next source's too (see #getLineKbps).
-        if (mDataSpec != null && mIsWatched && !mIsCut && mBytes >= MIN_PROVEN_BYTES && mLastByteAt > mOpenedAt) {
+        if (mDataSpec != null && mIsWatched && !mIsHeld && !mIsCut && mBytes >= MIN_PROVEN_BYTES && mLastByteAt > mOpenedAt) {
             mProvenBytes += mBytes;
             mProvenMs += mLastByteAt - mOpenedAt;
             mProvenResponses++;
@@ -471,6 +484,10 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     private void onBytes(int read, long now) {
         mBytes += read;
         mLastByteAt = now;
+
+        if (mIsHeld && mBytes < SEGMENT_BEGUN_BYTES) {
+            return;
+        }
 
         if (mSamples.isEmpty()) {
             mFirstByteAt = now;
@@ -648,7 +665,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         long neededKbps = Math.round(mAverageKbps * (speed > 0 ? speed : 1));
 
         if (provenKbps <= 0) {
-            return isUnprovenCrawl(now, neededKbps);
+            return !mIsHeld && isUnprovenCrawl(now, neededKbps);
         }
 
         // The line's speed, not this source's own: only one the format plays at. A line that carries less on every request has no host
@@ -666,7 +683,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
             return true;
         }
 
-        if (isTrickling(now, neededKbps, provenKbps)) {
+        if (!mIsHeld && isTrickling(now, neededKbps, provenKbps)) {
             mCrawlKbps = getKbps(now, getWindowStart(now, TRICKLE_WINDOW_MS));
             mIsTrickle = true;
             return true;

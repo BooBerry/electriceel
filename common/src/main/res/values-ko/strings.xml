@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">재생 목록에서 추가/제거</string>
   <string name="msg_signed_users_only">로그인된 사용자 전용</string>
   <string name="msg_cant_load_content">콘텐츠를 로드할 수 없습니다.\n1) 기기에서 날짜와 시간을 확인하세요.\n2) 네트워크 연결을 확인하세요.\n3) 프록시 설정을 확인하세요.\n4) 계정에 로그인해 보세요.\n5) 아마도 여기에는 아무것도 없을 것입니다.</string>
+  <string name="msg_dns_no_address">네트워크는 작동하지만 DNS에 YouTube 주소가 없습니다. 다른 DNS 서버가 도움이 될 수 있습니다.</string>
   <string name="title_video_presets">동영상 사전 설정</string>
   <string name="hdr_not_decodable">HDR 없음: 이 기기의 디코더는 YouTube의 HDR 형식을 재생할 수 없습니다</string>
   <string name="settings_accounts">계정</string>
@@ -381,7 +382,7 @@
   <string name="remote_session_closed">원격 세션이 종료되었습니다.</string>
   <string name="msg_mode_switch_error">표시 모드를 \"%s\"(으)로 전환할 수 없습니다.</string>
   <string name="msg_player_error">플레이어 오류 %s이(가) 발생했습니다. 다시 재생하는 중…</string>
-  <string name="msg_device_refuses_audio">기기가 소리 재생을 거부하고 있습니다. 기기를 다시 시작하면 해결됩니다.</string>
+  <string name="msg_device_refuses_audio">기기가 소리 재생을 거부하고 있습니다. 소리가 곧 돌아오지 않으면 기기를 다시 시작하세요.</string>
   <string name="msg_attestation_sign_in">이 동영상을 재생하려면 로그인하세요. YouTube가 봇이 아닌지 확인합니다.</string>
   <string name="msg_bot_check_vpn">YouTube가 봇이 아닌지 확인하려고 모든 클라이언트에서 이 동영상을 중지했습니다. 재생하려면 로그인하거나 VPN을 끄세요.</string>
   <string name="msg_protected_media">이 동영상은 DRM으로 보호되어 이 앱에서 재생할 수 없습니다.</string>

@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Дадаць у плэй-ліст / выдаліць з плэй-ліста</string>
     <string name="msg_signed_users_only">Толькі для карыстальнікаў, якія ўвайшлі ва ўліковы запіс</string>
     <string name="msg_cant_load_content">Не ўдалося загрузіць змесціва.\n1) Уключыце гісторыю праглядаў.\n2) Праверце дату і час на прыладзе.\n3) Праверце сеткавае злучэнне.\n4) Праверце налады проксі.\n5) Паспрабуйце ўвайсці ва ўліковы запіс.\n6) Магчыма, тут нічога няма.</string>
+    <string name="msg_dns_no_address">Сетка працуе, але DNS не мае адраса YouTube. Можа дапамагчы іншы DNS-сервер.</string>
     <string name="title_video_presets">Наборы параметраў відэа</string>
     <string name="hdr_not_decodable">Няма HDR: дэкодэр гэтай прылады не можа прайграваць HDR-фарматы YouTube</string>
     <string name="settings_accounts">Уліковыя запісы</string>
@@ -393,7 +394,7 @@
     <string name="remote_session_closed">Аддалены сеанс закрыты</string>
     <string name="msg_mode_switch_error">Не ўдалося пераключыць рэжым адлюстравання на «%s»</string>
     <string name="msg_player_error">Адбылася памылка прайгравальніка %s. Прайграванне перазапускаецца…</string>
-    <string name="msg_device_refuses_audio">Прылада адмаўляецца прайграваць гук. Перазагрузіце прыладу, каб гэта выправіць.</string>
+    <string name="msg_device_refuses_audio">Прылада адмаўляецца прайграваць гук. Калі гэта не пройдзе, перазагрузіце яе.</string>
     <string name="msg_attestation_sign_in">Увайдзіце, каб прайграць гэта відэа: YouTube правярае, што вы не бот.</string>
     <string name="msg_bot_check_vpn">YouTube спыніў гэта відэа на ўсіх кліентах, каб праверыць, што вы не бот. Каб яго прайграць, увайдзіце ва ўліковы запіс або выключыце VPN.</string>
     <string name="msg_protected_media">Гэта відэа абаронена DRM і не можа быць прайграна ў гэтай праграме.</string>

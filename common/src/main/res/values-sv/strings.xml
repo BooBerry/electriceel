@@ -52,6 +52,7 @@
   <string name="dialog_add_to_playlist">Lägg till/ta bort från spellista</string>
   <string name="msg_signed_users_only">Endast inloggade användare</string>
   <string name="msg_cant_load_content">Det går inte att läsa in innehållet.\n1) Aktivera visningshistoriken.\n2) Kontrollera datum och klockslag på enheten.\n3) Kontrollera nätverksanslutningen.\n4) Kontrollera dina proxyinställningar.\n5) Testa att logga in på ditt konto.\n6) Det kanske inte finns något här.</string>
+  <string name="msg_dns_no_address">Nätverket fungerar, men DNS har ingen adress för YouTube. En annan DNS-server kan hjälpa.</string>
   <string name="title_video_presets">Förinställningar för video</string>
   <string name="hdr_not_decodable">Ingen HDR: enhetens avkodare kan inte spela YouTubes HDR-format</string>
   <string name="settings_accounts">Konton</string>
@@ -389,7 +390,7 @@
   <string name="remote_session_closed">Fjärrsessionen har stängts</string>
   <string name="msg_mode_switch_error">Det går inte att byta visningsläge till \"%s\"</string>
   <string name="msg_player_error">Ett spelarfel uppstod: %s. Uppspelningen startas om …</string>
-  <string name="msg_device_refuses_audio">Enheten vägrar spela upp ljud. Starta om enheten för att åtgärda det.</string>
+  <string name="msg_device_refuses_audio">Enheten vägrar spela upp ljud. Om ljudet inte snart kommer tillbaka, starta om enheten.</string>
   <string name="msg_attestation_sign_in">Logga in för att spela videon: YouTube kontrollerar att du inte är en bot.</string>
   <string name="msg_bot_check_vpn">YouTube stoppade den här videon på alla klienter för att kontrollera att du inte är en bot. Logga in eller stäng av VPN för att spela den.</string>
   <string name="msg_protected_media">Den här videon är DRM-skyddad och kan inte spelas upp i den här appen.</string>

@@ -59,6 +59,12 @@ public final class BrowseErrors {
         // authorization was made again (835A3C7V #2)
         failure.detail("answer", Scrubber.scrub(getAnswer(told)));
         addConnection(failure, told);
+        NameLookups.addDetails(failure, error);
+
+        // Android's own check passed: the network is there, its DNS leaves the name out (2G9BKN2J #1)
+        if (ErrorMessages.isNoAddress(error)) {
+            failure.detail("networkValidated", UpdateErrors.isNetworkValidated(context));
+        }
 
         if (section != null) {
             failure.detail(DETAIL_SECTION, section.getData() != null ? "pinned" : section.getTitle());

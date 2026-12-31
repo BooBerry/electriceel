@@ -5,6 +5,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.source.sabr.SabrHeldStart;
 import com.google.android.exoplayer2.source.sabr.SabrStartWarmer;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
@@ -77,6 +78,33 @@ public final class NextVideoWarmer {
             sWarmer.release();
             sWarmer = null;
         }
+    }
+
+    /**
+     * The server's hold of a web client's stream begins with its first request: that's sent now, for formats that came ahead of the
+     * video's start (see SabrHeldStart). Not signed in only: it holds no other (4 of 4,396 starts of TV's streams were asked to wait 2 s
+     * or more, by servers that failed). A small answer or none: also for a card the focus rests on, unlike #warm.
+     *
+     * @param client the formats' (see VideoLoaderController#getClientName), e.g. WEB
+     */
+    public static void askHeldStart(MediaItemFormatInfo formatInfo, @Nullable String client) {
+        if (client == null || !(client.startsWith("WEB") || client.equals("MWEB")) || formatInfo.isSignedIn() || formatInfo.isLive()
+                || formatInfo.isUnplayable() || !formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) {
+            return;
+        }
+
+        RxHelper.runAsync(() -> {
+            try {
+                SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+                List<Format> video = getFormats(manifest, C.TRACK_TYPE_VIDEO);
+                List<Format> audio = getFormats(manifest, C.TRACK_TYPE_AUDIO);
+                // Any of each: the hold is the stream's, not a format's
+                SabrHeldStart.ask(manifest, ExoMediaSourceFactory.buildSabrAheadDataSourceFactory(), !video.isEmpty() ? video.get(0) : null,
+                        !audio.isEmpty() ? audio.get(0) : null);
+            } catch (RuntimeException e) { // only a head start, as above
+                Log.e(TAG, "Can't ask for the held start: %s", e.getMessage());
+            }
+        });
     }
 
     private static void start(String videoId, MediaItemFormatInfo formatInfo, @Nullable Format wantedVideo, @Nullable Format playingAudio) {

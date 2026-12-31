@@ -26,7 +26,8 @@ public final class ServerBackoffs {
      * same moment after seconds with no row (KKSJMSQX): any told before them were gone. A start is given up after 15 s.
      */
     private static final int MAX_KEPT = 1_000;
-    private static final ArrayDeque<long[]> sBackoffs = new ArrayDeque<>(); // {told, asked}
+    // {told, to wait from then}, and of one asked for ahead of the start {…, asked, how long before} (see #onHeldAhead)
+    private static final ArrayDeque<long[]> sBackoffs = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -34,7 +35,19 @@ public final class ServerBackoffs {
     }
 
     public static synchronized void onBackoff(int backoffMs) {
-        sBackoffs.addLast(new long[]{sClock.now(), backoffMs});
+        add(new long[]{sClock.now(), backoffMs});
+    }
+
+    /**
+     * The server's hold of a start, asked for ahead of it (see SabrHeldStart): what's left of it is waited, a row even when that's
+     * nothing. On the playback thread.
+     */
+    public static synchronized void onHeldAhead(int askedMs, long agoMs, long leftMs) {
+        add(new long[]{sClock.now(), leftMs, askedMs, agoMs});
+    }
+
+    private static void add(long[] backoff) {
+        sBackoffs.addLast(backoff);
 
         if (sBackoffs.size() > MAX_KEPT) {
             sBackoffs.removeFirst();
@@ -53,7 +66,7 @@ public final class ServerBackoffs {
         for (long[] backoff : sBackoffs) {
             long startMs = backoff[0];
 
-            if (startMs >= fromMs && getEndMs(backoff, toMs) - startMs >= 1) {
+            if (startMs >= fromMs && (getEndMs(backoff, toMs) - startMs >= 1 || (isAhead(backoff) && startMs <= toMs))) {
                 told.add(backoff);
             }
         }
@@ -62,8 +75,9 @@ public final class ServerBackoffs {
 
         if (told.size() <= MAX_BACKOFFS) {
             for (long[] backoff : told) {
-                result.add(new VideoStart.Stage(VideoStarts.STAGE_SERVER_BACKOFF, String.format(Locale.US, "%d ms asked", backoff[1]), 1,
-                        backoff[0], getEndMs(backoff, toMs)));
+                String detail = isAhead(backoff) ? String.format(Locale.US, "%d ms asked, %d ms ahead", backoff[2], backoff[3])
+                        : String.format(Locale.US, "%d ms asked", backoff[1]);
+                result.add(new VideoStart.Stage(VideoStarts.STAGE_SERVER_BACKOFF, detail, 1, backoff[0], getEndMs(backoff, toMs)));
             }
 
             return result;
@@ -85,6 +99,10 @@ public final class ServerBackoffs {
         result.add(new VideoStart.Stage(VideoStarts.STAGE_SERVER_HOLD, detail, 1, first[0], endMs));
 
         return result;
+    }
+
+    private static boolean isAhead(long[] backoff) {
+        return backoff.length > 2;
     }
 
     /**

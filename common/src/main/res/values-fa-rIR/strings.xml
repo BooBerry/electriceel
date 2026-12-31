@@ -46,6 +46,7 @@
   <string name="dialog_add_to_playlist">افزودن/حذف از فهرست پخش</string>
   <string name="msg_signed_users_only">فقط کاربران وارد شده</string>
   <string name="msg_cant_load_content">بارگیری محتوا ناموفق بود. \n1) تاریخ و زمان دستگاه را بررسی کنید. \n2) اتصال شبکه را بررسی کنید. \n3) سعی کنید وارد حساب خود شوید.</string>
+  <string name="msg_dns_no_address">شبکه کار می‌کند، اما DNS نشانی‌ای برای YouTube ندارد. شاید سرور DNS دیگری کمک کند.</string>
   <string name="title_video_presets">پیش‌تنظیمات ویدیو</string>
   <string name="hdr_not_decodable">بدون HDR: رمزگشای این دستگاه نمی‌تواند فرمت‌های HDR یوتیوب را پخش کند</string>
   <string name="settings_accounts">حساب‌ها</string>
@@ -374,7 +375,7 @@
   <string name="remote_session_closed">جلسه راه‌دور بسته شد</string>
   <string name="msg_mode_switch_error">امکان تغییر حالت نمایش به \"%s\" وجود ندارد</string>
   <string name="msg_player_error">خطایی در پخش کننده %s رخ داده است. در حال راه‌اندازی مجدد…</string>
-  <string name="msg_device_refuses_audio">دستگاه از پخش صدا خودداری می‌کند. برای رفع آن، دستگاه را مجددا راه‌اندازی کنید.</string>
+  <string name="msg_device_refuses_audio">دستگاه از پخش صدا خودداری می‌کند. اگر ادامه یافت، دستگاه را مجددا راه‌اندازی کنید.</string>
   <string name="msg_attestation_sign_in">برای پخش این ویدیو وارد شوید: یوتیوب بررسی می‌کند که ربات نیستید.</string>
   <string name="msg_bot_check_vpn">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید یا VPN را خاموش کنید.</string>
   <string name="msg_protected_media">این ویدیو با DRM محافظت شده است و در این برنامه قابل پخش نیست.</string>

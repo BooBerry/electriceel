@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Добави към плейлист</string>
   <string name="msg_signed_users_only">Само вписани потребители</string>
   <string name="msg_cant_load_content">Ами сега…не може да се зареди съдържанието.</string>
+  <string name="msg_dns_no_address">Мрежата работи, но DNS няма адрес за YouTube. Друг DNS сървър може да помогне.</string>
   <string name="title_video_presets">Предварителни настройки на видеото</string>
   <string name="hdr_not_decodable">Без HDR: декодерът на това устройство не може да възпроизвежда HDR форматите на YouTube</string>
   <string name="settings_accounts">Акаунти</string>
@@ -366,7 +367,7 @@
   <string name="remote_session_closed">Отдалечената сесия е затворена</string>
   <string name="msg_mode_switch_error">Не може да превключи режима на показване на \"%s\"</string>
   <string name="msg_player_error">Възникна грешка в плеъра %s. Рестартиране на възпроизвеждането…</string>
-  <string name="msg_device_refuses_audio">Устройството отказва да възпроизвежда звук. Рестартирайте устройството, за да го поправите.</string>
+  <string name="msg_device_refuses_audio">Устройството отказва да възпроизвежда звук. Ако продължи, рестартирайте го.</string>
   <string name="msg_attestation_sign_in">Влезте, за да пуснете това видео: YouTube проверява, че не сте бот.</string>
   <string name="msg_bot_check_vpn">YouTube спря това видео на всички клиенти, за да провери, че не сте бот. За да го пуснете, влезте в профила си или изключете VPN.</string>
   <string name="msg_protected_media">Това видео е защитено с DRM и не може да се възпроизведе в това приложение.</string>

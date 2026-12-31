@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">Ajouter/Retirer d\'une playlist</string>
   <string name="msg_signed_users_only">Utilisateurs connectés uniquement</string>
   <string name="msg_cant_load_content">Impossible de charger le contenu.\n1) Vérifiez la date et l\'heure de votre appareil.\n2) Vérifiez la connexion réseau.\n3) Essayez de vous connecter à votre compte.\n4) Peut-être qu\'il n\'y a rien ici.</string>
+  <string name="msg_dns_no_address">Le réseau fonctionne, mais le DNS n\'a pas d\'adresse pour YouTube. Un autre serveur DNS peut aider.</string>
   <string name="title_video_presets">Préférences de format vidéo</string>
   <string name="hdr_not_decodable">Pas de HDR : le décodeur de cet appareil ne peut pas lire les formats HDR de YouTube</string>
   <string name="settings_accounts">Comptes</string>
@@ -381,7 +382,7 @@
   <string name="remote_session_closed">La session à distance a été fermée</string>
   <string name="msg_mode_switch_error">Impossible de basculer le mode d\'affichage sur \"%s\"</string>
   <string name="msg_player_error">Une erreur s\'est produite durant la lecture %s. Redémarrage du lecteur…</string>
-  <string name="msg_device_refuses_audio">L\'appareil refuse de lire le son. Redémarrez l\'appareil pour corriger cela.</string>
+  <string name="msg_device_refuses_audio">L\'appareil refuse de lire le son. S\'il ne revient pas bientôt, redémarrez l\'appareil.</string>
   <string name="msg_attestation_sign_in">Connectez-vous pour la lire : YouTube vérifie que vous n\'êtes pas un robot.</string>
   <string name="msg_bot_check_vpn">YouTube a arrêté cette vidéo sur tous les clients pour vérifier que vous n\'êtes pas un robot. Pour la lire, connectez-vous ou désactivez le VPN.</string>
   <string name="msg_protected_media">Cette vidéo est protégée par DRM et ne peut pas être lue dans cette application.</string>

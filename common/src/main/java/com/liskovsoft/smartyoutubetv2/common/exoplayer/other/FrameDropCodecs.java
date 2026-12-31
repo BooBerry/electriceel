@@ -79,6 +79,11 @@ public final class FrameDropCodecs {
      */
     @VisibleForTesting
     static final long LATELY_MS = 2 * 60 * 60 * 1_000;
+    /**
+     * Of two codecs that dropped frames on one video (see #hasVideoOfBoth): from one evening to the next morning (F3J3SVVA, 9 h)
+     */
+    @VisibleForTesting
+    static final long BOTH_MS = 12 * 60 * 60 * 1_000;
 
     @VisibleForTesting
     interface Clock {
@@ -167,6 +172,25 @@ public final class FrameDropCodecs {
     }
 
     /**
+     * One video dropped frames on both kinds, each as #count counts it, within BOTH_MS: two codecs of a size and rate, so it's the rate
+     * the device doesn't keep up with, not the one codec's decoder. In another process too, unlike #hasDroppedLately: one codec's drops
+     * may be a run's, not those of two on one video. Of the 11 devices that dropped 1080p60 on two codecs, those that did so on videos
+     * apart played it for hours otherwise.
+     */
+    public static synchronized boolean hasVideoOfBoth(@Nullable Context context, @Nullable String kind, @Nullable String otherKind) {
+        if (context == null || kind == null || otherKind == null) {
+            return false;
+        }
+
+        SharedPreferences prefs = getPrefs(context);
+        long now = sClock.now();
+        Set<String> videos = collect(prefs, kind, now, BOTH_MS);
+        videos.retainAll(collect(prefs, otherKind, now, BOTH_MS));
+
+        return !videos.isEmpty();
+    }
+
+    /**
      * Some video dropped frames on the kind in this process, within LATELY_MS, as #count counts it. For the normal speed, where a decoder
      * that keeps up with the kind in one run may not in the next: a Mi Box 3's AVC 720p60 and 1080p60 dropped 40-50 frames a second on
      * seven videos of one process, and none of 637 in the next one (E4BHS0RP #11-#38).
@@ -212,7 +236,14 @@ public final class FrameDropCodecs {
      * The videos of the kind, of the kinds of its codec and size at a lower rate, and of its codec at a smaller size and a rate no higher
      */
     private static Set<String> collect(SharedPreferences prefs, String kind, long now) {
-        Set<String> videos = new HashSet<>(read(prefs.getString(kind, null), now).keySet());
+        return collect(prefs, kind, now, KEEP_MS);
+    }
+
+    /**
+     * @param withinMs of the drops at most this long ago
+     */
+    private static Set<String> collect(SharedPreferences prefs, String kind, long now, long withinMs) {
+        Set<String> videos = new HashSet<>(read(prefs.getString(kind, null), now, withinMs).keySet());
         Matcher matcher = CODEC_SIZE_RATE.matcher(kind);
 
         if (!matcher.matches()) {
@@ -225,7 +256,7 @@ public final class FrameDropCodecs {
 
         for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
             if (entry.getValue() instanceof String && isDroppedBy(entry.getKey(), codec, size, rate)) {
-                videos.addAll(read((String) entry.getValue(), now).keySet());
+                videos.addAll(read((String) entry.getValue(), now, withinMs).keySet());
             }
         }
 
@@ -260,6 +291,10 @@ public final class FrameDropCodecs {
      * "videoId:ms,videoId:ms", oldest first: a video ID has no ':' nor ','. Those older than KEEP_MS left out.
      */
     private static Map<String, Long> read(@Nullable String value, long now) {
+        return read(value, now, KEEP_MS);
+    }
+
+    private static Map<String, Long> read(@Nullable String value, long now, long withinMs) {
         Map<String, Long> videos = new LinkedHashMap<>();
 
         if (value == null || value.isEmpty()) {
@@ -276,7 +311,7 @@ public final class FrameDropCodecs {
             try {
                 long ms = Long.parseLong(item.substring(colon + 1));
 
-                if (now - ms <= KEEP_MS) {
+                if (now - ms <= withinMs) {
                     videos.put(item.substring(0, colon), ms);
                 }
             } catch (NumberFormatException e) {

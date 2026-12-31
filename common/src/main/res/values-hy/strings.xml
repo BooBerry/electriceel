@@ -46,6 +46,7 @@
     <string name="dialog_add_to_playlist">Ավելացնել երգացանկին</string>
     <string name="msg_signed_users_only">Անհրաժեշտ է մուտք գործել</string>
     <string name="msg_cant_load_content">Հնարավոր չէ բեռնել բովանդակությունը:</string>
+    <string name="msg_dns_no_address">Ցանցն աշխատում է, բայց DNS-ը YouTube-ի հասցե չունի։ Մեկ այլ DNS սերվեր կարող է օգնել։</string>
     <string name="title_video_presets">Տեսանյութի պրոֆիլներ</string>
     <string name="hdr_not_decodable">HDR չկա․ այս սարքի ապակոդավորիչը չի կարող նվագարկել YouTube-ի HDR ձևաչափերը</string>
     <string name="settings_accounts">Հաշիվներ</string>
@@ -388,7 +389,7 @@
     <string name="remote_session_closed">Հեռակա սեանսը փակվել է</string>
     <string name="msg_mode_switch_error">Չհաջողվեց փոխել էկրանի ռեժիմը «%s»-ի</string>
     <string name="msg_player_error">Տեղի ունեցավ նվագարկիչի սխալ %s: Նվագարկումը վերսկսվում է…</string>
-    <string name="msg_device_refuses_audio">Սարքը հրաժարվում է ձայն նվագարկել։ Ուղղելու համար վերագործարկեք սարքը։</string>
+    <string name="msg_device_refuses_audio">Սարքը հրաժարվում է ձայն նվագարկել։ Եթե չանցնի, վերագործարկեք այն։</string>
     <string name="msg_attestation_sign_in">Մուտք գործեք՝ դիտելու համար․ YouTube-ը ստուգում է, որ բոտ չեք։</string>
     <string name="msg_bot_check_vpn">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Այն նվագարկելու համար մուտք գործեք կամ անջատեք VPN-ը։</string>
     <string name="msg_protected_media">Այս տեսանյութը պաշտպանված է DRM-ով և չի կարող նվագարկվել այս հավելվածում։</string>

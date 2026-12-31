@@ -46,6 +46,7 @@
     <string name="dialog_add_to_playlist">Legg til i spilleliste</string>
     <string name="msg_signed_users_only">Bare for innloggede brukere</string>
     <string name="msg_cant_load_content">Beklager. Kan ikke laste innholdet.</string>
+    <string name="msg_dns_no_address">Nettverket fungerer, men DNS har ingen adresse for YouTube. En annen DNS-server kan hjelpe.</string>
     <string name="title_video_presets">Forhåndsinnstillinger for video</string>
     <string name="hdr_not_decodable">Ingen HDR: dekoderen på denne enheten kan ikke spille av YouTubes HDR-formater</string>
     <string name="settings_accounts">Kontoer</string>
@@ -466,7 +467,7 @@
     <string name="remote_session_closed">Fjernøkten er avsluttet</string>
     <string name="msg_mode_switch_error">Kan ikke bytte visningsmodus til «%s»</string>
     <string name="msg_player_error">Avspillerfeil %s. Starter avspilling på nytt …</string>
-    <string name="msg_device_refuses_audio">Enheten nekter å spille av lyd. Start enheten på nytt for å fikse det.</string>
+    <string name="msg_device_refuses_audio">Enheten nekter å spille av lyd. Hvis det vedvarer, start enheten på nytt.</string>
     <string name="msg_attestation_sign_in">Logg på for å spille av videoen: YouTube sjekker at du ikke er en bot.</string>
     <string name="msg_bot_check_vpn">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Logg på eller slå av VPN for å spille den av.</string>
     <string name="msg_protected_media">Denne videoen er DRM-beskyttet og kan ikke spilles av i denne appen.</string>

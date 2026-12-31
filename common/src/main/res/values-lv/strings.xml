@@ -46,6 +46,7 @@
     <string name="dialog_add_to_playlist">Pievienot atskaņošanas sarakstam</string>
     <string name="msg_signed_users_only">Tikai parakstījušies lietotāji</string>
     <string name="msg_cant_load_content">Oops. Nevaru ielādēt šo saturu.</string>
+    <string name="msg_dns_no_address">Tīkls darbojas, bet DNS nav YouTube adreses. Var palīdzēt cits DNS serveris.</string>
     <string name="title_video_presets">Video ierobežojumi</string>
     <string name="hdr_not_decodable">Nav HDR: šīs ierīces dekodētājs nevar atskaņot YouTube HDR formātus</string>
     <string name="settings_accounts">Konti</string>
@@ -390,7 +391,7 @@
     <string name="remote_session_closed">Attālinātā sesija ir aizvērta</string>
     <string name="msg_mode_switch_error">Nevar pārslēgt displeja režīmu uz \"%s\"</string>
     <string name="msg_player_error">Radās atskaņotāja kļūda %s. Atskaņošana tiek restartēta…</string>
-    <string name="msg_device_refuses_audio">Ierīce atsakās atskaņot skaņu. Lai to novērstu, restartējiet ierīci.</string>
+    <string name="msg_device_refuses_audio">Ierīce atsakās atskaņot skaņu. Ja skaņa drīz neatjaunojas, restartējiet ierīci.</string>
     <string name="msg_attestation_sign_in">Pierakstieties, lai atskaņotu šo video: YouTube pārbauda, ka neesat robots.</string>
     <string name="msg_bot_check_vpn">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Lai to atskaņotu, pierakstieties vai izslēdziet VPN.</string>
     <string name="msg_protected_media">Šis video ir aizsargāts ar DRM, un šajā lietotnē to nevar atskaņot.</string>

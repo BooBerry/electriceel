@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Tambah/Alih keluar dari senarai main</string>
     <string name="msg_signed_users_only">Pengguna log masuk sahaja</string>
     <string name="msg_cant_load_content">Tidak dapat memuatkan kandungan.\n1) Hidupkan sejarah tontonan.\n2) Semak tarikh dan masa pada peranti.\n3) Semak sambungan rangkaian.\n4) Semak tetapan proksi anda.\n5) Cuba log masuk ke akaun anda.\n6) Mungkin tiada apa-apa di sini.</string>
+    <string name="msg_dns_no_address">Rangkaian berfungsi, tetapi DNS tiada alamat untuk YouTube. Pelayan DNS lain boleh membantu.</string>
     <string name="title_video_presets">Pratetap video</string>
     <string name="hdr_not_decodable">Tiada HDR: penyahkod peranti ini tidak dapat memainkan format HDR YouTube</string>
     <string name="settings_accounts">Akaun</string>
@@ -387,7 +388,7 @@
     <string name="remote_session_closed">Sesi jauh telah ditutup</string>
     <string name="msg_mode_switch_error">Tidak dapat menukar mod paparan kepada \"%s\"</string>
     <string name="msg_player_error">Ralat pemain berlaku %s. Memulakan semula main balik…</string>
-    <string name="msg_device_refuses_audio">Peranti enggan memainkan bunyi. Mulakan semula peranti untuk membetulkannya.</string>
+    <string name="msg_device_refuses_audio">Peranti enggan memainkan bunyi. Jika ini berterusan, mulakan semula peranti.</string>
     <string name="msg_attestation_sign_in">Log masuk untuk main: YouTube menyemak bahawa anda bukan bot.</string>
     <string name="msg_bot_check_vpn">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Untuk memainkannya, log masuk atau matikan VPN.</string>
     <string name="msg_protected_media">Video ini dilindungi DRM dan tidak boleh dimainkan dalam apl ini.</string>

@@ -105,6 +105,15 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     private static final long EARLY_CHECK_MS = 100;
     /**
+     * The same while its spare connection waits for it to take its own (see SpareConnection#isAfterOwn), which takes OkHttp a few ms
+     */
+    private static final long SPARE_CHECK_MS = 5;
+    /**
+     * The spare connection waits for it no longer than this, all of it on an engine that doesn't tell of its connections (as Cronet's
+     * does, see CronetHostWarmUp#openSpare)
+     */
+    private static final long SPARE_WAIT_MS = 50;
+    /**
      * A first try whose connection is still connecting past its lookup this long, and several times the device's usual connect, is sent
      * again then (see Connections#getLateConnectMs)
      */
@@ -215,6 +224,14 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * @param requestUri of the init request it's made beside: its host is the one to connect to
          */
         void open(Uri requestUri);
+
+        /**
+         * To be opened once the init request took its own connection, or began to make one (see Connections#isOwnConnectionBegun): asked
+         * for first, it takes the idle one the pool has, and the init request makes a new one
+         */
+        default boolean isAfterOwn() {
+            return false;
+        }
     }
 
     private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs, @Nullable SpareConnection spare) {
@@ -278,9 +295,14 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             }
         }
 
+        boolean isSpareWaiting = isInit && mSpare != null && mSpare.isAfterOwn();
+
         if (isInit) {
             tellRedirectFollowed(dataSpec);
-            openSpare(dataSpec);
+
+            if (!isSpareWaiting) {
+                openSpare(dataSpec);
+            }
         }
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
@@ -312,7 +334,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     break;
                 }
 
-                done = finished.poll(Math.min(leftMs, EARLY_CHECK_MS), TimeUnit.MILLISECONDS);
+                done = finished.poll(Math.min(leftMs, isSpareWaiting ? SPARE_CHECK_MS : EARLY_CHECK_MS), TimeUnit.MILLISECONDS);
+
+                if (isSpareWaiting && (done != null || TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) >= SPARE_WAIT_MS
+                        || Connections.isOwnConnectionBegun(Loader.getCurrentLoadable(), first.startMs))) {
+                    isSpareWaiting = false;
+                    openSpare(dataSpec);
+                }
 
                 if (done != null) {
                     break;
@@ -336,6 +364,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
             first.cancel();
             throw onCancelled();
+        }
+
+        if (isSpareWaiting) {
+            openSpare(dataSpec);
         }
 
         // Its answer, or its failure (e.g. a 403), in time: as the source's own open. Its source is closed by the caller either way.
@@ -756,7 +788,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * its end is dropped (OkHttp reads on for 100 ms at most), so the first media request made a new one: 84-340 ms a track on
      * 4PPT8PRE's VPN (starts 16:54:46, 16:55:59, 23:32:55, 23:46:47), 83-86 ms on PQY6RA3A's, each start. Once a host: this source is
      * one track's of one playback. Not while new connections are slow: the init answer is read whole then, and its connection kept
-     * (see AdaptiveReadTimeout#isConnectSlow).
+     * (see AdaptiveReadTimeout#isConnectSlow).<br/>
+     * After the init request has its own connection, where the engine tells (see SpareConnection#isAfterOwn): 3Y7RK039's two starts of
+     * 20:46:23 and 20:47:34 had idle connections to the server in the pool, which the spare ones took for their requests for nothing,
+     * and the inits looked the name up again, 0.65-0.71 s three times and one with no end.
      */
     private void openSpare(DataSpec dataSpec) {
         String host = dataSpec.uri.getHost();

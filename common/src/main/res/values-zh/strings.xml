@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">添加至播放列表或从中移除</string>
   <string name="msg_signed_users_only">仅限已登录用户</string>
   <string name="msg_cant_load_content">无法加载内容。\n1）开启观看历史记录。\n2）检查设备的日期和时间设置。\n3）检查网络连接。\n4）检查代理设置。\n5）尝试登录你的账号。\n6）这里可能什么都没有。</string>
+  <string name="msg_dns_no_address">网络正常，但 DNS 没有 YouTube 的地址。换用其他 DNS 服务器可能有帮助。</string>
   <string name="title_video_presets">视频预设</string>
   <string name="hdr_not_decodable">无 HDR：此设备的解码器无法播放 YouTube 的 HDR 格式</string>
   <string name="settings_accounts">帐号</string>
@@ -381,7 +382,7 @@
   <string name="remote_session_closed">遥控配对已断开</string>
   <string name="msg_mode_switch_error">无法切换显示模式至 \"%s</string>
   <string name="msg_player_error">播放器发生错误 %s。正在重新播放……</string>
-  <string name="msg_device_refuses_audio">设备拒绝播放声音。重启设备即可修复。</string>
+  <string name="msg_device_refuses_audio">设备拒绝播放声音。如果声音没有很快恢复，请重启设备。</string>
   <string name="msg_attestation_sign_in">请登录以播放此视频：YouTube 正在确认你不是机器人。</string>
   <string name="msg_bot_check_vpn">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请登录或关闭 VPN 后播放。</string>
   <string name="msg_protected_media">此视频受 DRM 保护，无法在此应用中播放。</string>

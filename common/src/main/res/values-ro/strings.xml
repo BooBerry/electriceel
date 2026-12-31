@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Adaugă în lista de redare</string>
   <string name="msg_signed_users_only">Trebuie să fi conectat</string>
   <string name="msg_cant_load_content">Nu se poate încărca conținutul.\n1) Activează istoricul vizionărilor.\n2) Verificați data și ora pe dispozitiv.\n3) Verificați conexiunea la rețea.\n4) Verificați setările proxy.\n5) Încercați să vă conectați la contul dvs.\n6) Poate nu se află nimic aici</string>
+  <string name="msg_dns_no_address">Rețeaua funcționează, dar DNS-ul nu are nicio adresă pentru YouTube. Un alt server DNS poate ajuta.</string>
   <string name="title_video_presets">Presetări video</string>
   <string name="hdr_not_decodable">Fără HDR: decodorul acestui dispozitiv nu poate reda formatele HDR ale YouTube</string>
   <string name="settings_accounts">Conturi</string>
@@ -385,7 +386,7 @@
   <string name="remote_session_closed">Sesiunea la distanță a fost închisă</string>
   <string name="msg_mode_switch_error">Nu se poate comuta modul de afișare la \"%s</string>
   <string name="msg_player_error">A apărut eroarea %s la player. Se repornește redării..</string>
-  <string name="msg_device_refuses_audio">Dispozitivul refuză să redea sunetul. Reporniți dispozitivul pentru a remedia problema.</string>
+  <string name="msg_device_refuses_audio">Dispozitivul refuză să redea sunetul. Dacă situația continuă, reporniți-l.</string>
   <string name="msg_attestation_sign_in">Conectați-vă pentru a reda videoclipul: YouTube verifică dacă sunteți un robot.</string>
   <string name="msg_bot_check_vpn">YouTube a oprit acest videoclip pe toți clienții pentru a verifica dacă nu sunteți un robot. Pentru a-l reda, conectați-vă sau dezactivați VPN-ul.</string>
   <string name="msg_protected_media">Acest videoclip este protejat prin DRM și nu poate fi redat în această aplicație.</string>

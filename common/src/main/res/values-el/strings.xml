@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Προσθήκη/Αφαίρεση από λίστα αναπαραγωγής</string>
   <string name="msg_signed_users_only">Μόνο Εγγεγραμμένοι Χρήστες</string>
   <string name="msg_cant_load_content">Ωχ! Δεν ήταν δυνατή η φόρτωση περιεχομένου.\n1) Ελέγξτε την ημερομηνία και ώρα της συσκευής.\n2) Ελέγξτε τη σύνδεση με το διαδίκτυο..\n3) Ελέγξτε τις ρυθμίσεις proxy.\n4) Δοκιμάστε να συνδεθείτε στο λογαριασμό σας.\n5) Ίσως δεν υπάρχει τίποτα που μπορείτε να κάνετε.</string>
+  <string name="msg_dns_no_address">Το δίκτυο λειτουργεί, αλλά το DNS δεν έχει διεύθυνση για το YouTube. Ένας άλλος διακομιστής DNS μπορεί να βοηθήσει.</string>
   <string name="title_video_presets">Προεπιλογές βίντεο</string>
   <string name="hdr_not_decodable">Χωρίς HDR: ο αποκωδικοποιητής της συσκευής δεν μπορεί να αναπαράγει τις μορφές HDR του YouTube</string>
   <string name="settings_accounts">Λογαριασμοί</string>
@@ -366,7 +367,7 @@
   <string name="remote_session_closed">Η απομακρυσμένη συνεδρία έχει κλείσει</string>
   <string name="msg_mode_switch_error">Δεν είναι δυνατή η εναλλαγή λειτουργίας οθόνης σε \"%s\"</string>
   <string name="msg_player_error">Προκλήθηκε σφάλμα αναπαραγωγής %s. Επανεκκίνηση αναπαραγωγής…</string>
-  <string name="msg_device_refuses_audio">Η συσκευή αρνείται να αναπαράγει ήχο. Επανεκκινήστε τη συσκευή για να το διορθώσετε.</string>
+  <string name="msg_device_refuses_audio">Η συσκευή αρνείται να αναπαράγει ήχο. Αν αυτό συνεχιστεί, επανεκκινήστε την.</string>
   <string name="msg_attestation_sign_in">Συνδεθείτε για να δείτε το βίντεο: το YouTube ελέγχει ότι δεν είστε bot.</string>
   <string name="msg_bot_check_vpn">Το YouTube σταμάτησε αυτό το βίντεο σε όλα τα προγράμματα-πελάτες για να ελέγξει ότι δεν είστε bot. Για να το αναπαράγετε, συνδεθείτε ή απενεργοποιήστε το VPN.</string>
   <string name="msg_protected_media">Αυτό το βίντεο προστατεύεται με DRM και δεν μπορεί να αναπαραχθεί σε αυτήν την εφαρμογή.</string>

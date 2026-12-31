@@ -120,7 +120,8 @@ final class AiSListLookups implements Disposable {
             mActions.add(CollaborationManager.instance(mContext).resolve(mAuthors)
                     .subscribe(mCollaborations::onNext, mCollaborations::onError, mCollaborations::onComplete));
 
-            Observable<Boolean> lists = mUsesLists ? mManager.awaitLists().doOnNext(ended -> mAreListsKnown = true) : Observable.just(true);
+            Observable<Boolean> lists = mUsesLists ? mManager.awaitLists(getScheduler()).doOnNext(ended -> mAreListsKnown = true)
+                    : Observable.just(true);
             Observable<Boolean> names = mNames.isEmpty() ? Observable.just(true) : before.concatMap(known -> mManager.resolveHandles(mNames));
 
             return Observable.zip(
@@ -152,7 +153,7 @@ final class AiSListLookups implements Disposable {
         mPartsLeft = 1;
 
         if (mUsesLists && !mAreListsKnown) {
-            goOnWith(mManager.awaitLists());
+            goOnWith(mManager.awaitLists(getScheduler()));
         }
 
         if (!mLabels.hasComplete()) {

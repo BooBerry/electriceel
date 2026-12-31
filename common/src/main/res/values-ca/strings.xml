@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">Afegeix/elimina de la llista de reproducció</string>
   <string name="msg_signed_users_only">Només usuaris signats</string>
   <string name="msg_cant_load_content">No es pot carregar el contingut. \n 1) Comproveu la data i l\'hora al dispositiu. \n 2) Comproveu la connexió de xarxa. \n 3) Comproveu la configuració del servidor intermediari. \n 4) Intenta iniciar la sessió al teu compte. \n 5) Potser aquí no hi ha re</string>
+  <string name="msg_dns_no_address">La xarxa funciona, però el DNS no té cap adreça per a YouTube. Un altre servidor DNS pot ajudar.</string>
   <string name="title_video_presets">Preajustos de vídeo</string>
   <string name="hdr_not_decodable">Sense HDR: el descodificador d\'aquest dispositiu no pot reproduir els formats HDR de YouTube</string>
   <string name="settings_accounts">Comptes</string>
@@ -379,7 +380,7 @@
   <string name="remote_session_closed">La sessió remota s\'ha tancat</string>
   <string name="msg_mode_switch_error">No es pot canviar el mode de visualització a \" %s</string>
   <string name="msg_player_error">S\'ha produït un error del jugador %s . S\'està reiniciant la reproducció…</string>
-  <string name="msg_device_refuses_audio">El dispositiu es nega a reproduir so. Reinicieu el dispositiu per solucionar-ho.</string>
+  <string name="msg_device_refuses_audio">El dispositiu es nega a reproduir so. Si no torna aviat, reinicieu el dispositiu.</string>
   <string name="msg_attestation_sign_in">Inicia la sessió per veure aquest vídeo: YouTube comprova que no ets un bot.</string>
   <string name="msg_bot_check_vpn">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Per reproduir-lo, inicia la sessió o desactiva la VPN.</string>
   <string name="msg_protected_media">Aquest vídeo està protegit amb DRM i no es pot reproduir en aquesta aplicació.</string>

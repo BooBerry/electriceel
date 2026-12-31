@@ -51,6 +51,7 @@
   <string name="dialog_add_to_playlist">Voeg toe/Verwijder uit afspeellijst</string>
   <string name="msg_signed_users_only">Enkel voor ingelogde gebruikers</string>
   <string name="msg_cant_load_content">De inhoud kan niet worden geladen.\n1) Controleer je internetverbinding.\n2) Log in op je account.</string>
+  <string name="msg_dns_no_address">Het netwerk werkt, maar de DNS heeft geen adres voor YouTube. Een andere DNS-server kan helpen.</string>
   <string name="title_video_presets">Voorinstelling</string>
   <string name="hdr_not_decodable">Geen HDR: de decoder van dit apparaat kan de HDR-formaten van YouTube niet afspelen</string>
   <string name="settings_accounts">Accounts</string>
@@ -385,7 +386,7 @@
   <string name="remote_session_closed">De sessie op afstand is beëindigd</string>
   <string name="msg_mode_switch_error">De verhouding kan niet worden aangepast naar \‘%s\’</string>
   <string name="msg_player_error">\‘%s\’ kan niet worden afgespeeld - er wordt opnieuw gestart</string>
-  <string name="msg_device_refuses_audio">Het apparaat weigert geluid af te spelen. Start het apparaat opnieuw op om dit op te lossen.</string>
+  <string name="msg_device_refuses_audio">Het apparaat weigert geluid af te spelen. Blijft dat zo, start het dan opnieuw op.</string>
   <string name="msg_attestation_sign_in">Log in om af te spelen: YouTube controleert dat je geen bot bent.</string>
   <string name="msg_bot_check_vpn">YouTube heeft deze video op elke client gestopt om te controleren dat je geen bot bent. Log in of zet de VPN uit om hem af te spelen.</string>
   <string name="msg_protected_media">Deze video is beveiligd met DRM en kan niet worden afgespeeld in deze app.</string>

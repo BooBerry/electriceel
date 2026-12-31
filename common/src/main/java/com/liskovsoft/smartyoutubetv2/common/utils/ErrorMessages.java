@@ -101,6 +101,15 @@ public final class ErrorMessages {
     }
 
     /**
+     * The lookup of a server's name gave no address ("name not resolved (www.youtube.com)"): the DNS's failure, or there's no network
+     */
+    public static boolean isNoAddress(@Nullable Throwable error) {
+        String reason = describe(error);
+
+        return reason != null && reason.startsWith(ConnectionErrors.NO_ADDRESS);
+    }
+
+    /**
      * Of a request to the URL that failed: the server's HTTP code or the connection's failure, and its host, e.g. "HTTP 404
      * (raw.githubusercontent.com)"
      *

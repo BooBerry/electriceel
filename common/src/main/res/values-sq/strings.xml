@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">Shto/Hiq nga lista e luajtjes</string>
   <string name="msg_signed_users_only">Vetëm përdoruesit e regjistruar</string>
   <string name="msg_cant_load_content">Përmbajtja nuk mund të ngarkohet.\n1) Aktivizo historikun e shikimit.\n2) Kontrollo datën dhe orën në pajisjen tënde.\n3) Kontrollo lidhjen e rrjetit.\n4) Kontrollo cilësimet e ndërmjetësit.\n5) Provo të identifikohesh te llogaria jote.\n6) Ndoshta nuk ka asgjë këtu.</string>
+  <string name="msg_dns_no_address">Rrjeti funksionon, por DNS nuk ka asnjë adresë për YouTube. Një server tjetër DNS mund të ndihmojë.</string>
   <string name="title_video_presets">Paracaktimet e videos</string>
   <string name="hdr_not_decodable">Pa HDR: dekoderi i kësaj pajisjeje nuk mund të luajë formatet HDR të YouTube</string>
   <string name="settings_accounts">Llogaritë</string>
@@ -383,7 +384,7 @@
   <string name="remote_session_closed">Sesioni në largësi është mbyllur</string>
   <string name="msg_mode_switch_error">Nuk mund të kalojë në mënyrën e pamjes \"%s\"</string>
   <string name="msg_player_error">Ndodhi një gabim i luajtësit %s. Po niset përsëri luajtja…</string>
-  <string name="msg_device_refuses_audio">Pajisja refuzon të luajë zë. Rinisni pajisjen për ta rregulluar.</string>
+  <string name="msg_device_refuses_audio">Pajisja refuzon të luajë zë. Nëse zëri nuk kthehet së shpejti, rinisni pajisjen.</string>
   <string name="msg_attestation_sign_in">Identifikohu për ta luajtur këtë video: YouTube kontrollon që nuk je robot.</string>
   <string name="msg_bot_check_vpn">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Për ta luajtur, identifikohu ose çaktivizo VPN-në.</string>
   <string name="msg_protected_media">Kjo video mbrohet me DRM dhe nuk mund të luhet në këtë aplikacion.</string>

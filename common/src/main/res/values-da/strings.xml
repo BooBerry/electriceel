@@ -46,6 +46,7 @@
   <string name="dialog_add_to_playlist">Tilføj/fjern fra playliste</string>
   <string name="msg_signed_users_only">Kun registrerede brugere</string>
   <string name="msg_cant_load_content">Kan ikke indlæse indhold.\n1) Slå visningshistorik til.\n2) Tjek enhedens dato og tid.\n3) Tjek internetforbindelse.\n4) Tjek dine proxy-indstillinger.\n5) Prøv at logge ind på din konto.\n6) Måske er der intet her.</string>
+  <string name="msg_dns_no_address">Netværket virker, men DNS har ingen adresse til YouTube. En anden DNS-server kan hjælpe.</string>
   <string name="title_video_presets">Videoforudindstillinger</string>
   <string name="hdr_not_decodable">Ingen HDR: enhedens dekoder kan ikke afspille YouTubes HDR-formater</string>
   <string name="settings_accounts">Konti</string>
@@ -331,7 +332,7 @@
   <string name="video_preset_enabled">Formatet for den næste video indstilles ifølge forudindstillingen</string>
   <string name="video_preset_disabled">Uden forudindstilling</string>
   <string name="msg_player_error">Afpillerfejl opstod %s. Genstarter afspilning…</string>
-  <string name="msg_device_refuses_audio">Enheden nægter at afspille lyd. Genstart enheden for at løse det.</string>
+  <string name="msg_device_refuses_audio">Enheden nægter at afspille lyd. Hvis lyden ikke snart kommer igen, så genstart enheden.</string>
   <string name="msg_attestation_sign_in">Log ind for at afspille videoen: YouTube tjekker, at du ikke er en bot.</string>
   <string name="msg_bot_check_vpn">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Log ind, eller slå VPN fra, for at afspille den.</string>
   <string name="msg_protected_media">Denne video er DRM-beskyttet og kan ikke afspilles i denne app.</string>

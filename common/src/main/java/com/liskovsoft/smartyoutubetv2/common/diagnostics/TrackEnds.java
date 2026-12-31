@@ -74,8 +74,9 @@ public final class TrackEnds {
      * Of a stall while the loading is held (see LoadHolds#addDetails), once a track's source told an end since the player was
      * prepared, for each track: videoEndTold / audioEndTold, whether its end is told (false: never, or it loads again since);
      * videoEndReason / audioEndReason, why ("duration": its loads reached the video's duration; "last_segment": short of it, the
-     * segment its server numbered last came; "no_media": short of it, its server answered with no media); videoEndToldAgoMs / audioEndToldAgoMs, how long ago; videoEndShortMs / audioEndShortMs, how far before
-     * the video's duration its last segment ends. None of them with a DASH source, or before either track told one.
+     * segment its server numbered last came; "no_media": short of it, its server answered with no media; "format_end": sought past where
+     * its format ends, as its init said); videoEndToldAgoMs / audioEndToldAgoMs, how long ago; videoEndShortMs / audioEndShortMs, how far
+     * before the video's duration its last segment ends. None of them with a DASH source, or before either track told one.
      */
     static synchronized void addDetails(PlayerFailure failure) {
         if (!sVideo.isKnown && !sAudio.isKnown) {

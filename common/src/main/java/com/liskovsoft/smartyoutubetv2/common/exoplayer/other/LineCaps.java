@@ -2,9 +2,15 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+
+import com.liskovsoft.sharedutils.helpers.Helpers;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The last lowering for the line's speed (see ErrorFixerController#applyLineCap): the limit it set, when, how long it holds, and the
@@ -23,6 +29,16 @@ public final class LineCaps {
      */
     private static final String KEY_LOWERED_TIME = "lowered_time";
     private static final String KEY_LOWERED_NETWORK = "lowered_network";
+    /**
+     * The slowdowns of the last week, the newest last, each "<time> <network>" (see #countSlowdown)
+     */
+    private static final String KEY_SLOWDOWNS = "slowdowns";
+    private static final long SLOWDOWNS_KEPT_MS = 7 * 24 * 60 * 60 * 1_000L;
+    /**
+     * Lowerings this close are one slowdown of the line: a video goes down more than once at it
+     */
+    private static final long SAME_SLOWDOWN_MS = 10 * 60 * 1_000;
+    private static final int MAX_SLOWDOWNS = 30;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
 
@@ -70,6 +86,53 @@ public final class LineCaps {
                 .putLong(KEY_LOWERED_TIME, sClock.now())
                 .putString(KEY_LOWERED_NETWORK, network)
                 .apply();
+    }
+
+    /**
+     * A format is lowered for the line's speed on the network given, now.
+     *
+     * @return how many times the line slowed down on it in the last week, this one too: lowerings within SAME_SLOWDOWN_MS of one counted
+     * are that one
+     */
+    public static synchronized int countSlowdown(@Nullable Context context, @Nullable String network) {
+        if (context == null) {
+            return 1;
+        }
+
+        SharedPreferences prefs = getPrefs(context);
+        String saved = prefs.getString(KEY_SLOWDOWNS, null);
+        String name = network != null ? network : "";
+        long now = sClock.now();
+        List<String> kept = new ArrayList<>();
+        int count = 0;
+        long lastTime = -1;
+
+        for (String line : saved != null ? saved.split("\n") : new String[0]) {
+            int space = line.indexOf(' ');
+            long time = space > 0 ? Helpers.parseLong(line.substring(0, space)) : -1;
+
+            // Past now: the clock was set back since
+            if (time <= 0 || time > now || now - time > SLOWDOWNS_KEPT_MS) {
+                continue;
+            }
+
+            kept.add(line);
+
+            if (name.equals(line.substring(space + 1))) {
+                count++;
+                lastTime = time;
+            }
+        }
+
+        if (lastTime < 0 || now - lastTime > SAME_SLOWDOWN_MS) {
+            kept.add(now + " " + name);
+            count++;
+        }
+
+        int from = Math.max(0, kept.size() - MAX_SLOWDOWNS);
+        prefs.edit().putString(KEY_SLOWDOWNS, TextUtils.join("\n", kept.subList(from, kept.size()))).apply();
+
+        return count;
     }
 
     /**

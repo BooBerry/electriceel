@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Oynatma listesine Ekle/Kaldır</string>
     <string name="msg_signed_users_only">Sadece oturum açmış kullanıcılar</string>
     <string name="msg_cant_load_content">İçerik yüklenemiyor.\n1) İzleme geçmişini açın.\n2) Cihazdaki tarih ve saati kontrol edin.\n3) Ağ bağlantısını kontrol edin.\n4) Vekil Sunucu ayarlarınızı kontrol edin.\n5) Hesabınızda oturum açmayı deneyin.\n6) Belki burada hiçbir şey yoktur.</string>
+    <string name="msg_dns_no_address">Ağ çalışıyor, ancak DNS\'te YouTube için adres yok. Başka bir DNS sunucusu yardımcı olabilir.</string>
     <string name="title_video_presets">Video ön ayarları</string>
     <string name="hdr_not_decodable">HDR yok: bu cihazın kod çözücüsü YouTube\'un HDR biçimlerini oynatamıyor</string>
     <string name="settings_accounts">Hesaplar</string>
@@ -389,7 +390,7 @@
     <string name="remote_session_closed">Uzak oturum kapatıldı</string>
     <string name="msg_mode_switch_error">Görüntü modu değiştirilemiyor: \"%s\"</string>
     <string name="msg_player_error">Oynatıcı hatası oluştu %s. Oynatma yeniden başlatılıyor…</string>
-    <string name="msg_device_refuses_audio">Cihaz ses çalmayı reddediyor. Düzeltmek için cihazı yeniden başlatın.</string>
+    <string name="msg_device_refuses_audio">Cihaz ses çalmayı reddediyor. Ses yakında geri gelmezse cihazı yeniden başlatın.</string>
     <string name="msg_attestation_sign_in">Bu videoyu oynatmak için oturum açın: YouTube bot olmadığınızı doğruluyor.</string>
     <string name="msg_bot_check_vpn">YouTube, bot olmadığınızı doğrulamak için bu videoyu tüm istemcilerde durdurdu. Oynatmak için oturum açın veya VPN\'i kapatın.</string>
     <string name="msg_protected_media">Bu video DRM korumalıdır ve bu uygulamada oynatılamaz.</string>

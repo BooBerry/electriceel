@@ -508,13 +508,15 @@ public final class PlayerFailureLog {
     /**
      * How long the failure's repeats are counted, not written, after its line: an outage's longer (see OUTAGE_REPEAT_WINDOW_MS), and a
      * home screen section's, whose load is tried again every 30 s while it fails (see BrowsePresenter#handleLoadError): a night's outage
-     * on the home screen would have filled the file with them, and rotated the player's failures out.
+     * on the home screen would have filled the file with them, and rotated the player's failures out. And a device's that refuses every
+     * AudioTrack (see ErrorFixerController#applyDeviceAudioRefusal): 57S0RKB8's 52 lines, one a try each 30.6 s, were all of 186 that
+     * were left, and what came before them was gone.
      */
     @VisibleForTesting
     static long getRepeatWindowMs(PlayerFailure failure) {
         List<String> actions = failure.getActions();
         String first = actions.isEmpty() ? null : actions.get(0);
-        boolean isOutage = "network_wait".equals(first) || "fix_pending".equals(first)
+        boolean isOutage = "network_wait".equals(first) || "fix_pending".equals(first) || actions.contains("device_audio_refused")
                 || BrowseErrors.KIND_BROWSE_ERROR.equals(failure.getKind());
 
         if (failure.isSubtitleRateLimit()) {

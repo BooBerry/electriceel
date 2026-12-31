@@ -117,6 +117,8 @@ public final class UpdateErrors {
             failure.detail("networkValidated", networkValidated);
         }
 
+        NameLookups.addDetails(failure, error);
+
         if (error instanceof UpdateCheckException) {
             failure.detail("tries", buildTries(((UpdateCheckException) error)));
         }
@@ -216,8 +218,11 @@ public final class UpdateErrors {
         return result;
     }
 
+    /**
+     * Android's check that the network reaches the internet passed, null when it can't be told
+     */
     @Nullable
-    private static Boolean isNetworkValidated(Context context) {
+    static Boolean isNetworkValidated(Context context) {
         try {
             ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
 

@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Hinzufügen/Entfernen aus Wiedergabeliste</string>
     <string name="msg_signed_users_only">Nur angemeldete Nutzer</string>
     <string name="msg_cant_load_content">Inhalt kann nicht geladen werden.\n1) Aktivieren Sie den Wiedergabeverlauf.\n2) Überprüfen Sie Datum und Uhrzeit auf dem Gerät.\n3) Überprüfen Sie die Internetverbindung.\n4) Überprüfen Sie Ihre Proxy-Einstellungen.\n5) Versuchen Sie, sich mit Ihrem Konto anzumelden.\n6) Vielleicht ist hier nichts drin.</string>
+    <string name="msg_dns_no_address">Das Netzwerk funktioniert, aber der DNS hat keine Adresse für YouTube. Ein anderer DNS-Server kann helfen.</string>
     <string name="title_video_presets">Video-Voreinstellungen</string>
     <string name="hdr_not_decodable">Kein HDR: Der Decoder dieses Geräts kann die HDR-Formate von YouTube nicht abspielen</string>
     <string name="settings_accounts">Konten</string>
@@ -389,7 +390,7 @@
     <string name="remote_session_closed">Remote-Sitzung wurde beendet</string>
     <string name="msg_mode_switch_error">Anzeige kann nicht auf \"%s\" umgeschaltet werden</string>
     <string name="msg_player_error">Wiedergabefehler %s. Neu starten…</string>
-    <string name="msg_device_refuses_audio">Das Gerät verweigert die Tonwiedergabe. Starten Sie das Gerät neu, um das zu beheben.</string>
+    <string name="msg_device_refuses_audio">Das Gerät verweigert die Tonwiedergabe. Hält das an, starten Sie es neu.</string>
     <string name="msg_attestation_sign_in">Zum Abspielen anmelden: YouTube prüft, dass Sie kein Bot sind.</string>
     <string name="msg_bot_check_vpn">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Melden Sie sich an oder schalten Sie das VPN aus, um es abzuspielen.</string>
     <string name="msg_protected_media">Dieses Video ist DRM-geschützt und kann in dieser App nicht abgespielt werden.</string>

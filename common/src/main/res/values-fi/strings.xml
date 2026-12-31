@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Lisää/poista soittolistasta</string>
   <string name="msg_signed_users_only">Vain sisäänkirjautuneille</string>
   <string name="msg_cant_load_content">Oops. Sisältöä ei voida ladata.</string>
+  <string name="msg_dns_no_address">Verkko toimii, mutta DNS:llä ei ole osoitetta YouTubelle. Toinen DNS-palvelin voi auttaa.</string>
   <string name="title_video_presets">Videon esiasetus</string>
   <string name="hdr_not_decodable">Ei HDR:ää: tämän laitteen dekooderi ei pysty toistamaan YouTuben HDR-muotoja</string>
   <string name="settings_accounts">Tilit</string>
@@ -366,7 +367,7 @@
   <string name="remote_session_closed">Etäyhteys on suljettu</string>
   <string name="msg_mode_switch_error">Ei voida vaihtaa kuvatilaa \"%s\"</string>
   <string name="msg_player_error">Soittimen virhe %s. Uudelleen käynnistetään toistoa…</string>
-  <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Korjaa tämä käynnistämällä laite uudelleen.</string>
+  <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Jos ääni ei palaa pian, käynnistä laite uudelleen.</string>
   <string name="msg_attestation_sign_in">Kirjaudu sisään toistaaksesi videon: YouTube tarkistaa, ettet ole botti.</string>
   <string name="msg_bot_check_vpn">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään tai poista VPN käytöstä toistaaksesi sen.</string>
   <string name="msg_protected_media">Tämä video on DRM-suojattu, eikä sitä voi toistaa tässä sovelluksessa.</string>
