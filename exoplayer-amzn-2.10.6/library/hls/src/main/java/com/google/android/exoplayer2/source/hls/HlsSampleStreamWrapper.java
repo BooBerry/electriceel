@@ -491,6 +491,9 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
       return C.RESULT_NOTHING_READ;
     }
 
+    // MOD: the audio before the position isn't decoded
+    sampleQueues[sampleQueueIndex].skipAudioTo(lastSeekPositionUs);
+
     // TODO: Split into discard (in discardBuffer) and format change (here and in skipData) steps.
     if (!mediaChunks.isEmpty()) {
       int discardToMediaChunkIndex = 0;

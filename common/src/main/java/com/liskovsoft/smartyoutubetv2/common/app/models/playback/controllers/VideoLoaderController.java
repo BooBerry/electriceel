@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerC
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
@@ -44,6 +45,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.NextVideoWarmer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.HlsMergeTimes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -82,6 +84,12 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private static final int MAX_LIVE_CLIENT_SWITCHES = 3;
     private static final int EMPTY_FORMATS_RELOAD_MS = 30_000;
+    /**
+     * The high-bitrate HLS formats aren't merged into a longer video's: each of their playlists names every segment, 0.86 MB an hour
+     * of video (4.5 MB for 5.3 h, 22 MB for 26 h), and two are read before it starts. F3J3SVVA: 15-20 s starts of 5 h videos and 52 s of
+     * a 26 h one, against 6.7-8.6 s of a 5 min one.
+     */
+    private static final long HLS_MERGE_MAX_DURATION_MS = 2 * 60 * 60 * 1_000L;
     /**
      * A client whose server refused the video is passed over by its next move this long (see isRefusedForVideo)
      */
@@ -1245,7 +1253,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Cached: the reload waits for it rather than fetching again (see prefetchFormatInfo)
         mReloadPrefetch = getFormatInfoObserve(video.videoId, FETCH_RELOAD_PREFETCH).cache();
         mReloadPrefetchVideoId = video.videoId;
-        RxHelper.execute(mReloadPrefetch, error -> {}); // the load handles the error
+        RxHelper.execute(mReloadPrefetch, VideoLoaderController::askHeldStart, error -> {}); // the load handles the error
     }
 
     /**
@@ -1661,9 +1669,16 @@ public class VideoLoaderController extends BasePlayerController {
      * format's setting), which they don't have, and the DASH formats have it at their top size. An HLS source loads its first segments
      * to tell its tracks before any DASH init is asked for (see TimedLoadControl#shouldContinueLoading), and the player then played
      * the DASH format anyway. DC36KVQY: seven dash+hls starts took 2.0-3.7 s (three left before they played) against 0.9-2.2 s for
-     * plain DASH, ~1.3-1.8 s of HLS segments first; CLh2ACdXNbc played AV1 1080p30, the user asking for 8K AV1.
+     * plain DASH, ~1.3-1.8 s of HLS segments first; CLh2ACdXNbc played AV1 1080p30, the user asking for 8K AV1.<br/>
+     * Nor for a very long video, whose HLS playlists are as long (see HLS_MERGE_MAX_DURATION_MS), nor where the HLS formats were slow
+     * to prepare (see HlsMergeTimes).
      */
     private boolean isHlsMergeWorthIt(MediaItemFormatInfo formatInfo) {
+        if (formatInfo.getMediaDurationMs() > HLS_MERGE_MAX_DURATION_MS || HlsMergeTimes.isSlow(getContext(), formatInfo.getVideoId(),
+                getContext() != null ? DeviceCapabilities.getNetworkTransport(getContext()) : null)) {
+            return false;
+        }
+
         FormatItem requested = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
         Format track = requested != null && requested.getTrack() != null ? requested.getTrack().format : null;
         String codec = track != null && track.codecs != null ? TrackSelectorUtil.codecNameShort(track.codecs) : null;
@@ -3250,7 +3265,10 @@ public class VideoLoaderController extends BasePlayerController {
         setNextPrefetchVideoId(next.videoId);
         mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
                 error -> Log.e(TAG, "Can't fetch the formats of the next video: %s", error.getMessage()),
-                this::prefetchNextIfNeeded);
+                () -> {
+                    askPrefetchedHeldStart(next.videoId);
+                    prefetchNextIfNeeded();
+                });
     }
 
     /**
@@ -3317,7 +3335,10 @@ public class VideoLoaderController extends BasePlayerController {
         mQueuedPrefetchVideoId = next.videoId;
         mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
                 error -> Log.e(TAG, "Can't fetch the formats of the queue's next video: %s", error.getMessage()),
-                this::prefetchNextIfNeeded); // the end may have come near meanwhile
+                () -> {
+                    askPrefetchedHeldStart(next.videoId);
+                    prefetchNextIfNeeded(); // the end may have come near meanwhile
+                });
     }
 
     private void setNextPrefetchVideoId(@Nullable String videoId) {
@@ -3398,7 +3419,23 @@ public class VideoLoaderController extends BasePlayerController {
                     Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
                     onFocusPrefetchEnded();
                 },
-                VideoLoaderController::onFocusPrefetchEnded);
+                () -> {
+                    askPrefetchedHeldStart(videoId);
+                    onFocusPrefetchEnded();
+                });
+    }
+
+    /**
+     * Of the formats just fetched ahead: the server may hold their stream's start (see NextVideoWarmer#askHeldStart)
+     */
+    private static void askPrefetchedHeldStart(String videoId) {
+        askHeldStart(YouTubeServiceManager.instance().getPrefetchedFormatInfo(videoId));
+    }
+
+    private static void askHeldStart(@Nullable MediaItemFormatInfo formatInfo) {
+        if (formatInfo != null) {
+            NextVideoWarmer.askHeldStart(formatInfo, getClientName(formatInfo));
+        }
     }
 
     private static void onFocusPrefetchEnded() {

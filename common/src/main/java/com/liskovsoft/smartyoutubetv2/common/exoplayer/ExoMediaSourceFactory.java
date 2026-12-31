@@ -169,6 +169,19 @@ public class ExoMediaSourceFactory {
         return buildMediaSource(Uri.parse(hlsPlaylist), HLS_PLAYLIST_EXTENSION);
     }
 
+    /**
+     * The high-bitrate HLS formats of a video, to merge into its DASH formats, which play its sound: prepared from its playlists alone
+     * (YouTube's master playlist names each variant's codecs, size and frame rate), without the HLS sound. F3J3SVVA: the audio's playlist
+     * and the first segment of the video and of the audio were loaded one after another before the DASH formats asked for anything:
+     * 7.5 s (median) of 25 starts, for a sound DASH then played.
+     */
+    public MediaSource fromMergedHlsPlaylist(String hlsPlaylist) {
+        // As a URL's (see buildMediaSource): its segments aren't known
+        LiveStartBuffer.onSource(C.TIME_UNSET, false);
+
+        return createHlsSource(Uri.parse(hlsPlaylist), true);
+    }
+
     public MediaSource fromUrlList(List<String> urlList) {
         MediaSource[] mediaSources = new MediaSource[urlList.size()];
 
@@ -297,15 +310,7 @@ public class ExoMediaSourceFactory {
                 }
                 return dashSource;
             case C.TYPE_HLS:
-                // A refused segment or playlist (HTTP 401 or 403) isn't asked for again, as DASH's isn't: the default's three more tries
-                // held the start 3-6 s before the next client was asked
-                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory())
-                        .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                        .createMediaSource(uri);
-                if (mTrackErrorFixer != null) {
-                    hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
-                }
-                return hlsSource;
+                return createHlsSource(uri, false);
             case C.TYPE_OTHER:
                 ExtractorMediaSource extractorSource = new ExtractorMediaSource.Factory(getMediaDataSourceFactory())
                         .setExtractorsFactory(new DefaultExtractorsFactory())
@@ -319,6 +324,20 @@ public class ExoMediaSourceFactory {
                 throw new IllegalStateException("Unsupported type: " + type);
             }
         }
+    }
+
+    private MediaSource createHlsSource(Uri uri, boolean isMerged) {
+        // A refused segment or playlist (HTTP 401 or 403) isn't asked for again, as DASH's isn't: the default's three more tries
+        // held the start 3-6 s before the next client was asked
+        HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory())
+                .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
+                .setAllowChunklessPreparation(isMerged)
+                .setIgnoreAudioRenditions(isMerged)
+                .createMediaSource(uri);
+        if (mTrackErrorFixer != null) {
+            hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
+        }
+        return hlsSource;
     }
 
     private MediaSource buildSabrMediaSource(MediaItemFormatInfo formatInfo) {
@@ -680,6 +699,14 @@ public class ExoMediaSourceFactory {
      */
     static DataSource.Factory buildSabrWarmingDataSourceFactory() {
         return buildSabrPrefetchDataSourceFactory(SABR_WARMING_TIMEOUT_MS);
+    }
+
+    /**
+     * Of the first request of a video that isn't opened yet (see SabrHeldStart): answered as the player's own, or not needed. Its
+     * connection stays in OkHttp's pool, for the start's.
+     */
+    static DataSource.Factory buildSabrAheadDataSourceFactory() {
+        return buildSabrPrefetchDataSourceFactory(SABR_READ_TIMEOUT_MS);
     }
 
     private static DataSource.Factory buildSabrPrefetchDataSourceFactory(int readTimeoutMs) {

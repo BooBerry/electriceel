@@ -18,8 +18,9 @@ import java.util.List;
 
 /**
  * How long the player's playback thread was held lately (a message of it ran that long, or it was kept from running), and the runtime's
- * garbage collections then: told with frame drops (see #addDetails). 8GM3WZN2: a frame drop's record had the main thread's longest hold
- * only, so a renderer that stood still while a chunk landed on its thread couldn't be told from a decoder that can't keep up.
+ * garbage collections then: told with frame drops and freezes (see #addDetails). 8GM3WZN2: a frame drop's record had the main thread's
+ * longest hold only, so a renderer that stood still while a chunk landed on its thread couldn't be told from a decoder that can't keep
+ * up.
  * <p>
  * A probe is posted to the playback thread every PROBE_MS, one at a time, from a thread of its own while a player is set (see #start):
  * how late it ran is how long the thread was held before it. The collections are sampled once a second. Kept per second for
@@ -309,8 +310,9 @@ public final class PlaybackThreadHolds {
     }
 
     /**
-     * Of the last windowMs, as a frame drop's details: playbackThreadHoldMs, the longest the playback thread was held (one held still
-     * counted), and gc, the collections that ran then, {"count", "timeMs", "blockingCount", "blockingTimeMs"} (null when not known)
+     * Of the last windowMs, as the details of frame drops and freezes: playbackThreadHoldMs, the longest the playback thread was held
+     * (one held still counted), playbackThreadHeldIn, where it stood in the longest hold of MIN_HOLD_MS or more (left out for none), and
+     * gc, the collections that ran then, {"count", "timeMs", "blockingCount", "blockingTimeMs"} (left out when not known)
      */
     public static synchronized void addDetails(PlayerFailure failure, long windowMs) {
         long nowMs = sClock.now();
@@ -342,6 +344,12 @@ public final class PlaybackThreadHolds {
         }
 
         failure.detail("playbackThreadHoldMs", longestMs);
+        String heldIn = getLongestHeldIn(nowMs - windowMs, nowMs);
+
+        if (heldIn != null) {
+            failure.detail("playbackThreadHeldIn", heldIn);
+        }
+
         long[] nowGc = firstGc != null ? readGcStats() : null;
 
         if (firstGc == null || nowGc == null) {
@@ -363,6 +371,23 @@ public final class PlaybackThreadHolds {
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /**
+     * Where the thread stood in the longest hold of MIN_HOLD_MS or more that reached into the times, one going on too: null for none, or
+     * not looked at
+     */
+    @Nullable
+    private static String getLongestHeldIn(long fromMs, long toMs) {
+        Hold longest = sPostedAtMs >= 0 && toMs - sPostedAtMs >= MIN_HOLD_MS ? new Hold(sPostedAtMs, toMs, sHeldIn) : null;
+
+        for (Hold hold : sHolds) {
+            if (hold.endMs >= fromMs && (longest == null || hold.endMs - hold.startMs > longest.endMs - longest.startMs)) {
+                longest = hold;
+            }
+        }
+
+        return longest != null ? longest.heldIn : null;
     }
 
     /**

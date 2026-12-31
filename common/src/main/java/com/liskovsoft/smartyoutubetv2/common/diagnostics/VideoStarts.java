@@ -17,6 +17,7 @@ import com.google.android.exoplayer2.RendererReadiness;
 import com.google.android.exoplayer2.StartPlaybackCheck;
 import com.google.android.exoplayer2.mediacodec.CodecInitTimes;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
+import com.google.android.exoplayer2.source.sabr.SabrHeldStart;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -239,7 +240,9 @@ public final class VideoStarts {
     /**
      * The media segments loaded after the first one, by track (as CHUNK_STAGES' last two), as one row: from the first of them to the
      * end of the last, its detail how many and their bytes, e.g. "5, 12.3 MB". Of a start that didn't play at its first frame (see
-     * AFTER_FRAME_MIN_MS): what the player went on loading while it waited, e.g. the audio asked for again after a seek back.
+     * AFTER_FRAME_MIN_MS): what the player went on loading while it waited, e.g. the audio asked for again after a seek back. The one
+     * still loading is a row of its own, e.g. "still loading, answered in 120 ms, 345 KB so far (rr3---sn-ixh7rn76.googlevideo.com)":
+     * JR8FJB4K ceO-5C3hmog waited 4.8 s for the video's second one, and nothing told of which server, nor how it answered.
      */
     private static final String[] MORE_CHUNK_STAGES = {STAGE_MORE_VIDEO_CHUNKS, STAGE_MORE_AUDIO_CHUNKS};
     /**
@@ -431,6 +434,13 @@ public final class VideoStarts {
      */
     static final long POSITION_MOVED_MIN_MS = 1_000;
     /**
+     * A moment, when the player played: the main thread heard of it this much later, its detail how much, e.g. "1.3 s later" (see
+     * StartPlaybackCheck#getPlayingSinceMs). The start ends then, or at its first frame when that's told later. 6AMXMC39 3kgbzavVRiY:
+     * "played from 0:01.2, 1.3 s after the seek's 0:00.0" at 3.3 s, where nothing was skipped: it had played from 0:00 since 2.1 s.
+     */
+    static final String STAGE_TOLD_LATE = "playing told late";
+    static final long TOLD_LATE_MIN_MS = 200;
+    /**
      * How a mode switch the playback waited for ended (see onModeSwitchEnd)
      */
     public static final String MODE_SWITCH_REPORTED = "reported";
@@ -595,6 +605,11 @@ public final class VideoStarts {
      */
     @VisibleForTesting
     static TextSource sStartCheck = StartPlaybackCheck::describe;
+    /**
+     * Since when the player plays, on its own thread, in the clock's time: -1 for not known (see StartPlaybackCheck#getPlayingSinceMs)
+     */
+    @VisibleForTesting
+    static TimeSource sPlayingSince = StartPlaybackCheck::getPlayingSinceMs;
     /**
      * The create, configure and start times of the last decoder init of a track type (see CodecInitTimes#last)
      */
@@ -811,6 +826,10 @@ public final class VideoStarts {
     interface TextSource {
         @Nullable
         String get();
+    }
+
+    interface TimeSource {
+        long get();
     }
 
     interface CodecInitSource {
@@ -1103,6 +1122,7 @@ public final class VideoStarts {
         }
 
         SabrStream.setBackoffListener(ServerBackoffs::onBackoff);
+        SabrHeldStart.setListener(ServerBackoffs::onHeldAhead);
         DefaultSabrChunkSource.setLiveHeadWaitListener(new DefaultSabrChunkSource.LiveHeadWaitListener() {
             @Override
             public void onLiveHeadWait(int trackType, long waitMs) {
@@ -1986,6 +2006,23 @@ public final class VideoStarts {
      */
     private static String withMediaStart(String detail, long mediaMs) {
         return mediaMs >= 0 ? detail + ", from " + formatPositionTenths(mediaMs) : detail;
+    }
+
+    /**
+     * E.g. "still loading, answered in 120 ms, 345 KB so far (rr3---sn-ixh7rn76.googlevideo.com)", "still loading, from 0:20.0, no answer
+     * yet (rr3---sn-ixh7rn76.googlevideo.com)"
+     *
+     * @param progress of its request, null for none known
+     */
+    private static String withProgress(String detail, @Nullable LoadsInFlight.Progress progress) {
+        if (progress == null) {
+            return detail;
+        }
+
+        String answered = progress.answeredMs >= 0
+                ? "answered in " + progress.answeredMs + " ms, " + formatBytes(progress.bytes) + " so far" : "no answer yet";
+
+        return withHost(detail + ", " + answered, progress.host);
     }
 
     /**
@@ -2970,14 +3007,26 @@ public final class VideoStarts {
 
         if (timer.playingMs < 0) {
             long now = sClock.now();
-            timer.playingMs = now;
+            long sinceMs = sPlayingSince.get();
+            // Of this source: not of the player before it
+            timer.playingMs = sinceMs >= 0 && sinceMs >= timer.prepareMs && sinceMs <= now ? sinceMs : now;
+            long lateMs = now - timer.playingMs;
+
+            if (lateMs >= TOLD_LATE_MIN_MS) {
+                addToBuffering(timer, STAGE_TOLD_LATE, String.format(Locale.US, "%.1f s later", lateMs / 1_000f), timer.playingMs,
+                        timer.playingMs);
+            }
+
+            // What it played till now isn't a move
+            long fromMs = positionMs >= 0 ? Math.max(0, positionMs - (long) (lateMs * PlaybackSpeed.get())) : -1;
 
             // Not where its seek sent it: a track's samples from before the position were played, or a live one's moved (KR3PR5X5 #1)
-            if (positionMs >= 0 && timer.seekToMs >= 0 && Math.abs(positionMs - timer.seekToMs) >= POSITION_MOVED_MIN_MS) {
+            if (fromMs >= 0 && timer.seekToMs >= 0 && Math.abs(fromMs - timer.seekToMs) >= POSITION_MOVED_MIN_MS) {
                 // Which renderer got ready first: whether the sound ran ahead of the picture (see RendererWaits#describeReadyOrder)
                 String readyOrder = RendererWaits.describeReadyOrder();
-                String moved = describePositionMoved(positionMs, timer.seekToMs);
-                addToBuffering(timer, STAGE_POSITION_MOVED, readyOrder != null ? moved + ", " + readyOrder : moved, now, now);
+                String moved = describePositionMoved(fromMs, timer.seekToMs);
+                addToBuffering(timer, STAGE_POSITION_MOVED, readyOrder != null ? moved + ", " + readyOrder : moved, timer.playingMs,
+                        timer.playingMs);
             }
         }
 
@@ -3075,6 +3124,16 @@ public final class VideoStarts {
         timer.behindMs = sClock.now();
         sScheduler.cancel(sLeaveBehind);
         sScheduler.schedule(sLeaveBehind, VIEW_PAUSED_MS);
+    }
+
+    /**
+     * The player was let go with its screen (stopped or closed), not for a restart (see #onEngineReleased): left, unless it's made again
+     * in a moment, as with the screen behind another. 8Y8GQD8P 8o3dqoNen1k: the next video began by itself as the player was being
+     * closed, after its screen had gone behind (see #onViewPaused, which marks a start that runs already). Its engine was let go 0.95 s
+     * in, none was made again, and the start was waited for till it was given up at 60 s, as one that was lost.
+     */
+    public static void onEngineLetGo() {
+        onViewPaused();
     }
 
     /**
@@ -3312,6 +3371,8 @@ public final class VideoStarts {
         // Ready to play (played, or paused then): its stages ended by then
         boolean isReady = VideoStart.OUTCOME_PLAYED.equals(outcome) || VideoStart.OUTCOME_PAUSED.equals(outcome);
         boolean isLookedAt = VideoStart.OUTCOME_WAITING.equals(outcome);
+        // It played before the main thread heard of it (see STAGE_TOLD_LATE): what came in between isn't of the start
+        boolean isPlayed = VideoStart.OUTCOME_PLAYED.equals(outcome);
         List<VideoStart.Stage> stages = new ArrayList<>();
         List<Group> groups = new ArrayList<>(timer.groups);
         Collections.sort(groups, (a, b) -> Long.compare(a.startMs, b.startMs));
@@ -3346,14 +3407,14 @@ public final class VideoStarts {
                 continue;
             }
 
-            long groupEndMs = isOpen ? endMs : group.endMs;
+            long groupEndMs = isOpen ? endMs : isPlayed ? Math.min(group.endMs, endMs) : group.endMs;
             // Not played, it hadn't ended
             // Of the player's screen still being made, what held the main thread so far: TSXEVZD3's wasn't there after 61 s, and nothing
             // told why
             String groupDetail = isOpen && STAGE_PLAYER_SCREEN.equals(group.name) ? MainThreadHolds.getScreenHold() : group.detail;
             String detail = isOpen && !isReady ? (groupDetail != null ? groupDetail + ", " + DETAIL_GOING : DETAIL_GOING) : groupDetail;
             stages.add(new VideoStart.Stage(group.name, detail, 0, group.startMs - timer.t0, groupEndMs - timer.t0));
-            List<VideoStart.Stage> children = new ArrayList<>(group.children);
+            List<VideoStart.Stage> children = isPlayed ? cutAt(group.children, endMs) : new ArrayList<>(group.children);
 
             if (group == buffering) {
                 children.addAll(bufferingExtras);
@@ -3489,6 +3550,23 @@ public final class VideoStarts {
     }
 
     /**
+     * The stages up to the start's end, without what was recorded after it (see STAGE_TOLD_LATE)
+     */
+    private static List<VideoStart.Stage> cutAt(List<VideoStart.Stage> stages, long endMs) {
+        List<VideoStart.Stage> result = new ArrayList<>();
+
+        for (VideoStart.Stage stage : stages) {
+            if (stage.startMs > endMs) {
+                continue;
+            }
+
+            result.add(stage.endMs <= endMs ? stage : new VideoStart.Stage(stage.name, stage.detail, stage.depth, stage.startMs, endMs));
+        }
+
+        return result;
+    }
+
+    /**
      * What the buffering waits for at the time, not ended yet: the first segments still loading, a display mode switch, the player
      * holding its loading back
      */
@@ -3498,8 +3576,9 @@ public final class VideoStarts {
         for (int chunk = 0; chunk < CHUNK_STAGES.length; chunk++) {
             // Still loading: it played from what had come, or it's what doesn't come
             if (!timer.isChunkLoaded[chunk] && timer.chunkLoadMs[chunk] >= 0) {
-                result.add(new VideoStart.Stage(CHUNK_STAGES[chunk], withMediaStart(DETAIL_LOADING, timer.chunkMediaMs[chunk]), 1,
-                        timer.chunkLoadMs[chunk], endMs));
+                LoadsInFlight.Progress progress = LoadsInFlight.getProgress(CHUNK_LOADS[chunk], timer.prepareMs);
+                String detail = withProgress(withMediaStart(DETAIL_LOADING, timer.chunkMediaMs[chunk]), progress);
+                result.add(new VideoStart.Stage(CHUNK_STAGES[chunk], detail, 1, timer.chunkLoadMs[chunk], endMs));
             }
         }
 
@@ -3569,6 +3648,16 @@ public final class VideoStarts {
                             formatBytes(timer.moreChunkBytes[track]));
                     result.add(new VideoStart.Stage(MORE_CHUNK_STAGES[track], detail, 1, timer.moreChunkStartMs[track],
                             Math.min(timer.moreChunkEndMs[track], endMs)));
+                }
+
+                // After the init segments in CHUNK_STAGES. The first one still loading is told above.
+                int chunk = INIT_AGAIN_STAGES.length + track;
+                LoadsInFlight.Progress progress = timer.isChunkLoaded[chunk]
+                        ? LoadsInFlight.getProgress(CHUNK_LOADS[chunk], timer.prepareMs) : null;
+
+                if (progress != null && progress.startMs < endMs) {
+                    result.add(new VideoStart.Stage(MORE_CHUNK_STAGES[track], withProgress(DETAIL_LOADING, progress), 1, progress.startMs,
+                            endMs));
                 }
             }
 
@@ -3856,6 +3945,7 @@ public final class VideoStarts {
         sPreviousExit = VideoStarts::getPreviousExit;
         sAfterUpdate = VideoStarts::getAfterUpdate;
         sStartCheck = StartPlaybackCheck::describe;
+        sPlayingSince = StartPlaybackCheck::getPlayingSinceMs;
         sCodecInit = CodecInitTimes::last;
         sStartProgress = VideoStarts::tellStartInProgress;
         sIsStartInProgressTold = false;

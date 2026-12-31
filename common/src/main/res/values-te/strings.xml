@@ -48,6 +48,7 @@
     <string name="dialog_add_to_playlist">ప్లేజాబితా నుండి జోడించండి /తీసివేయండి</string>
     <string name="msg_signed_users_only">సంతకం చేసిన వినియోగదారులు మాత్రమే</string>
     <string name="msg_cant_load_content">అయ్యో. కంటెంట్‌ను లోడ్ చేయలేరు.</string>
+    <string name="msg_dns_no_address">నెట్‌వర్క్ పనిచేస్తోంది, కానీ DNS వద్ద YouTube చిరునామా లేదు. మరో DNS సర్వర్ సహాయపడవచ్చు.</string>
     <string name="title_video_presets">వీడియో ప్రీసెట్లు</string>
     <string name="hdr_not_decodable">HDR లేదు: ఈ పరికరం డీకోడర్ YouTube HDR ఫార్మాట్‌లను ప్లే చేయలేదు</string>
     <string name="settings_accounts">ఖాతాలు</string>
@@ -433,7 +434,7 @@
     <string name="msg_skipping_segment">\"%s\" విభాగాన్ని దాటవేస్తోంది…</string>
     <string name="msg_mode_switch_error">డిస్‌ప్లే మోడ్‌ను \"%s\" కు మార్చలేరు</string>
     <string name="msg_player_error">ప్లేయర్ లోపం సంభవించింది %s. ప్లేబ్యాక్ మళ్లీ ప్రారంభమవుతోంది…</string>
-    <string name="msg_device_refuses_audio">పరికరం ధ్వనిని ప్లే చేయడానికి నిరాకరిస్తోంది. దీన్ని సరిచేయడానికి పరికరాన్ని పునఃప్రారంభించండి.</string>
+    <string name="msg_device_refuses_audio">పరికరం ధ్వనిని ప్లే చేయడం లేదు. ఇది కొనసాగితే, పరికరాన్ని పునఃప్రారంభించండి.</string>
     <string name="msg_attestation_sign_in">ఈ వీడియో కోసం సైన్ ఇన్ చేయండి: మీరు బాట్ కాదని YouTube తనిఖీ చేస్తోంది.</string>
     <string name="msg_bot_check_vpn">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. ప్లే చేయడానికి సైన్ ఇన్ చేయండి లేదా VPN ను ఆఫ్ చేయండి.</string>
     <string name="msg_protected_media">ఈ వీడియో DRM ద్వారా రక్షించబడింది, ఈ యాప్‌లో దీన్ని ప్లే చేయడం సాధ్యం కాదు.</string>

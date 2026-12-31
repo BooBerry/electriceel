@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">Engadir/Eliminar da lista de reprodución</string>
   <string name="msg_signed_users_only">Só usuarios rexistrados</string>
   <string name="msg_cant_load_content">Non se pode cargar o contido.\n1) Activa o historial de visualización.\n2) Comproba a data e a hora no dispositivo.\n3) Comproba a conexión de rede.\n4) Comproba a configuración do teu proxy.\n5) Tenta iniciar sesión na túa conta .\n6) Quizais non haxa nada aquí.</string>
+  <string name="msg_dns_no_address">A rede funciona, pero o DNS non ten ningún enderezo para YouTube. Outro servidor DNS pode axudar.</string>
   <string name="title_video_presets">axustes predefinidos de vídeo</string>
   <string name="hdr_not_decodable">Sen HDR: o descodificador deste dispositivo non pode reproducir os formatos HDR de YouTube</string>
   <string name="settings_accounts">Contas</string>
@@ -383,7 +384,7 @@
   <string name="remote_session_closed">Pechouse a sesión remota</string>
   <string name="msg_mode_switch_error">Non se pode trocar o modo de visualización a \"%s</string>
   <string name="msg_player_error">Produciuse un erro do reprodutor %s. Reiniciando a reprodución…</string>
-  <string name="msg_device_refuses_audio">O dispositivo négase a reproducir son. Reinicia o dispositivo para solucionalo.</string>
+  <string name="msg_device_refuses_audio">O dispositivo négase a reproducir son. Se non volve pronto, reinicia o dispositivo.</string>
   <string name="msg_attestation_sign_in">Inicia sesión para ver este vídeo: YouTube comproba que non es un bot.</string>
   <string name="msg_bot_check_vpn">YouTube detivo este vídeo en todos os clientes para comprobar que non es un bot. Para reproducilo, inicia sesión ou desactiva a VPN.</string>
   <string name="msg_protected_media">Este vídeo está protexido con DRM e non se pode reproducir nesta aplicación.</string>

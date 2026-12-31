@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Pleylistə əlavə et / sil</string>
     <string name="msg_signed_users_only">Yalnız daxil olmuş istifadəçilər üçün</string>
     <string name="msg_cant_load_content">Məzmun yüklənmir.\n1) İzləmə tarixçəsini yandırın.\n2) Cihazdakı tarix və vaxtı yoxlayın.\n3) Şəbəkə bağlantısını yoxlayın.\n4) Proksi tənzimləmələrinizi yoxlayın.\n5) Hesabınıza daxil olmağa cəhd edin.\n6) Ola bilər ki, burada heç nə yoxdur.</string>
+    <string name="msg_dns_no_address">Şəbəkə işləyir, amma DNS-də YouTube üçün ünvan yoxdur. Başqa DNS serveri kömək edə bilər.</string>
     <string name="title_video_presets">Video şablonları</string>
     <string name="hdr_not_decodable">HDR yoxdur: bu cihazın dekoderi YouTube-un HDR formatlarını oynada bilmir</string>
     <string name="settings_accounts">Hesablar</string>
@@ -389,7 +390,7 @@
     <string name="remote_session_closed">Uzaqdan idarəetmə sessiyası bağlandı</string>
     <string name="msg_mode_switch_error">Göstərmə rejimi \"%s\" rejiminə dəyişdirilə bilmir</string>
     <string name="msg_player_error">Oynadıcı xətası baş verdi %s. Oynatma yenidən başladılır…</string>
-    <string name="msg_device_refuses_audio">Cihaz səsi oxutmaqdan imtina edir. Düzəltmək üçün cihazı yenidən başladın.</string>
+    <string name="msg_device_refuses_audio">Cihaz səsi oxutmaqdan imtina edir. Səs tezliklə qayıtmasa, cihazı yenidən başladın.</string>
     <string name="msg_attestation_sign_in">Bu videonu oynatmaq üçün daxil olun: YouTube bot olmadığınızı yoxlayır.</string>
     <string name="msg_bot_check_vpn">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Oynatmaq üçün daxil olun və ya VPN-i söndürün.</string>
     <string name="msg_protected_media">Bu video DRM ilə qorunur və bu tətbiqdə oxudula bilməz.</string>

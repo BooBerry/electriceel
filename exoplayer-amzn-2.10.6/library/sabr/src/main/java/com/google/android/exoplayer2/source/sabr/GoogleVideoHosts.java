@@ -210,7 +210,9 @@ public final class GoogleVideoHosts {
 
     /**
      * The URL on the fallback host the YouTube app switches to: {@code r{fvip}---{mn[1]}.googlevideo.com}, with
-     * {@code fallback_count=1}. Null when the URL doesn't name one (no fvip or a single network) or is already on it.
+     * {@code fallback_count=1}. Null when the URL doesn't name one (no fvip or a single network) or is already on it. An HLS segment's
+     * URL has them in its path, and isn't read: it's signed for its own host (hls_chunk_host, one of its lsparams), and the other one
+     * and the redirector answer it with HTTP 403 (asked 2026-12-30). A live stream's names one network and no fvip (four of four).
      */
     public static @Nullable String toFallbackUrl(@Nullable String url) {
         URI uri = parse(url);

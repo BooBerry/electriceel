@@ -51,6 +51,7 @@
   <string name="dialog_add_to_playlist">დასაკრავი სიიდან დამატება/წაშლა</string>
   <string name="msg_signed_users_only">მხოლოდ შემოსული მომხმარებლები</string>
   <string name="msg_cant_load_content">ჩატვირთვა ვერ მოხერხდა.\n1) ჩართეთ ნახვების ისტორია.\n2) შეამოწმეთ თარიღი და დრო მოწყობილობაზე.\n3) შეამოწმეთ ქსელური მიერთება.\n4) შეამოწმეთ პროქსის პარამეტრები.\n5) სცადეთ ანგარიშში შესვლა.\n6) შესაძლოა, აქ არაფერია.</string>
+  <string name="msg_dns_no_address">ქსელი მუშაობს, მაგრამ DNS-ს YouTube-ის მისამართი არ აქვს. შეიძლება სხვა DNS სერვერმა დაგეხმაროთ.</string>
   <string name="title_video_presets">ვიდეოს წინასწარ დაყენებული პარამეტრები</string>
   <string name="hdr_not_decodable">HDR არ არის: ამ მოწყობილობის დეკოდერი ვერ უკრავს YouTube-ის HDR ფორმატებს</string>
   <string name="settings_accounts">ანგარიშები</string>
@@ -389,7 +390,7 @@
   <string name="remote_session_closed">დისტანციური სესია დახურულია</string>
   <string name="msg_mode_switch_error">ეკრანის რეჟიმში \"%s\" გადართვა ვერ მოხერხდა</string>
   <string name="msg_player_error">ფლეიერში წარმოიშვა შეცდომა %s. ვაჩერებ და ვრთავ ხელახლა…</string>
-  <string name="msg_device_refuses_audio">მოწყობილობა უარს ამბობს ხმის დაკვრაზე. გამოსასწორებლად გადატვირთეთ მოწყობილობა.</string>
+  <string name="msg_device_refuses_audio">მოწყობილობა უარს ამბობს ხმაზე. თუ გაგრძელდა, გადატვირთეთ ის.</string>
   <string name="msg_attestation_sign_in">დასაკრავად შედით: YouTube ამოწმებს, რომ ბოტი არ ხართ.</string>
   <string name="msg_bot_check_vpn">YouTube-მა ეს ვიდეო ყველა კლიენტზე შეაჩერა, რომ შეამოწმოს, რომ ბოტი არ ხართ. დასაკრავად შედით ანგარიშში ან გამორთეთ VPN.</string>
   <string name="msg_protected_media">ეს ვიდეო დაცულია DRM-ით და ამ აპში მისი დაკვრა შეუძლებელია.</string>

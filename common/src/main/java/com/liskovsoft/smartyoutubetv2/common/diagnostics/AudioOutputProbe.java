@@ -259,6 +259,20 @@ public final class AudioOutputProbe {
     }
 
     /**
+     * The device builds a track of the player's config now (16-bit), or of 44.1 kHz stereo when it isn't known: a refusal is over (see
+     * ErrorFixerController#checkDeviceAudio). One track only, unlike #probe. Not on the main thread.
+     */
+    public static boolean isTrackBuilt(int sampleRate, int channelMask, int bufferBytes) {
+        boolean isPlayerKnown = sampleRate > 0 && channelMask > 0 && bufferBytes > 0;
+        int rate = isPlayerKnown ? sampleRate : 44_100;
+        int channels = isPlayerKnown ? channelMask : AudioFormat.CHANNEL_OUT_STEREO;
+        int size = isPlayerKnown ? bufferBytes
+                : Math.max(AudioTrack.getMinBufferSize(rate, channels, AudioFormat.ENCODING_PCM_16BIT), rate);
+
+        return "ok".equals(tryTrack(rate, channels, AudioFormat.ENCODING_PCM_16BIT, size, false));
+    }
+
+    /**
      * The platform's lines about audio in the app's own log since then, and the native status of a refused track in them
      */
     private static void putLog(JSONObject result, long sinceWallMs) throws JSONException {

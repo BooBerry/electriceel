@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.offline.FilterableManifest;
 import com.google.android.exoplayer2.offline.StreamKey;
 import com.google.android.exoplayer2.source.sabr.SabrDirectUrls;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.google.android.exoplayer2.source.sabr.SabrHeldStart;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.parser.misc.EnabledTrackTypes;
 import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
@@ -123,6 +124,10 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
     static final long MIN_RENEWAL_INTERVAL_MS = 2 * 60_000;
 
     private final String videoId;
+    /**
+     * The player answer's, as it gave it: its first session's (see SabrHeldStart)
+     */
+    @Nullable private final String signedUrl;
     /**
      * The streams' session: replaced when they're fetched again (see refreshSession, requestSessionRefresh)
      */
@@ -320,6 +325,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         this.publishTimeMs = publishTimeMs;
         this.periods = periods;
         this.videoId = videoId;
+        this.signedUrl = serverAbrStreamingUrl;
         this.cdnSelector = new SabrCdnSelector(serverAbrStreamingUrl);
         this.videoPlaybackUstreamerConfig = videoPlaybackUstreamerConfig;
         this.clientInfo = clientInfo;
@@ -374,6 +380,14 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         return videoId;
     }
 
+    /**
+     * The player answer's URL, as it gave it
+     */
+    @Nullable
+    public final String getSignedUrl() {
+        return signedUrl;
+    }
+
     public synchronized SabrStream getSabrStream(int trackType) {
         SabrStream sabrStream = sabrStreams.get(trackType);
 
@@ -398,6 +412,11 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         sabrStream.setLive(isLive);
         SabrStream redirected = sabrStream;
         sabrStream.setOnRedirected((fromUrl, toUrl) -> followRedirect(redirected, fromUrl, toUrl));
+
+        // Of the first session only: its first request was sent ahead of the start (see SabrHeldStart)
+        if (!isLive && sessionId == 0) {
+            sabrRequestNumber = Math.max(sabrRequestNumber, SabrHeldStart.restore(signedUrl, trackType, sabrStream));
+        }
 
         sabrStreams.put(trackType, sabrStream);
 

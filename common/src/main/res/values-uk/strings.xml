@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Додати/Видалити із плейлиста</string>
     <string name="msg_signed_users_only">Необхідно увійти в обліковий запис</string>
     <string name="msg_cant_load_content">Не вдалося завантажити вміст.\n1) Увімкніть історію переглядів.\n2) Перевірте дату та час на пристрої.\n3) Перевірте мережеве з\`єднання.\n4) Перевірте налаштування проксі.\n5) Спробуйте увійти в обліковий запис.\n6) Можливо, тут нічого не має.</string>
+    <string name="msg_dns_no_address">Мережа працює, але DNS не має адреси YouTube. Може допомогти інший DNS-сервер.</string>
     <string name="title_video_presets">Відео пресети</string>
     <string name="hdr_not_decodable">Немає HDR: декодер цього пристрою не може відтворювати HDR-формати YouTube</string>
     <string name="settings_accounts">Облікові записи</string>
@@ -393,7 +394,7 @@
     <string name="remote_session_closed">Віддалена сесія закрита</string>
     <string name="msg_mode_switch_error">Неможливо перемкнути дисплей у режим \"%s\"</string>
     <string name="msg_player_error">У плеєрі виникла помилка %s. Перезапускаю відтворювання…</string>
-    <string name="msg_device_refuses_audio">Пристрій відмовляється відтворювати звук. Перезапустіть пристрій, щоб це виправити.</string>
+    <string name="msg_device_refuses_audio">Пристрій відмовляється відтворювати звук. Якщо це не мине, перезапустіть його.</string>
     <string name="msg_attestation_sign_in">Увійдіть, щоб відтворити це відео: YouTube перевіряє, що ви не бот.</string>
     <string name="msg_bot_check_vpn">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Щоб відтворити його, увійдіть або вимкніть VPN.</string>
     <string name="msg_protected_media">Це відео захищене DRM і не може бути відтворене в цьому застосунку.</string>

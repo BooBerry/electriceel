@@ -49,6 +49,7 @@
   <string name="dialog_add_to_playlist">新增至 / 移出播放清單</string>
   <string name="msg_signed_users_only">僅限已登入的使用者</string>
   <string name="msg_cant_load_content">無法載入內容。\n1）請開啟觀看紀錄。\n2）檢查裝置的日期和時間。\n3）檢查網路連線。\n4）檢查你的代理伺服器設定。\n5）嘗試登入你的帳戶。\n6）也許這裡真的什麼都沒有。</string>
+  <string name="msg_dns_no_address">網路正常，但 DNS 沒有 YouTube 的位址。改用其他 DNS 伺服器可能有幫助。</string>
   <string name="title_video_presets">影片預設畫質</string>
   <string name="hdr_not_decodable">無 HDR：此裝置的解碼器無法播放 YouTube 的 HDR 格式</string>
   <string name="settings_accounts">帳戶</string>
@@ -377,7 +378,7 @@
   <string name="remote_session_closed">遠端已經關閉</string>
   <string name="msg_mode_switch_error">無法切換顯示模式到「%s」</string>
   <string name="msg_player_error">播放器發生錯誤 %s。正在重新啟動播放…</string>
-  <string name="msg_device_refuses_audio">裝置拒絕播放聲音。重新啟動裝置即可修正。</string>
+  <string name="msg_device_refuses_audio">裝置拒絕播放聲音。如果聲音沒有很快恢復，請重新啟動裝置。</string>
   <string name="msg_attestation_sign_in">請登入以播放這部影片：YouTube 正在確認你不是機器人。</string>
   <string name="msg_bot_check_vpn">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請登入或關閉 VPN 後播放。</string>
   <string name="msg_protected_media">這部影片受 DRM 保護，無法在此應用程式中播放。</string>

@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">再生リストへの追加または削除</string>
     <string name="msg_signed_users_only">ログインユーザーのみ</string>
     <string name="msg_cant_load_content">コンテンツを読み込めません。\n1) 閲覧履歴を有効にしてください。\n2) 本体の日時設定を確認してください。\n3) インターネット接続を確認してください。\n4) プロキシ設定を確認してください。\n5) アカウントにログインしてください。\n6) このページが空白の場合もあります。</string>
+    <string name="msg_dns_no_address">ネットワークは動作していますが、DNS に YouTube のアドレスがありません。別の DNS サーバーを使うと解決することがあります。</string>
     <string name="title_video_presets">動画のプリセット</string>
     <string name="hdr_not_decodable">HDR なし: このデバイスのデコーダは YouTube の HDR 形式を再生できません</string>
     <string name="settings_accounts">アカウント</string>
@@ -387,7 +388,7 @@
     <string name="remote_session_closed">キャストのセッションが終了しました</string>
     <string name="msg_mode_switch_error">表示モードを「%s」に切り替えられません</string>
     <string name="msg_player_error">プレーヤーエラー %s が発生しました。再生を再開します…</string>
-    <string name="msg_device_refuses_audio">デバイスが音声の再生を拒否しています。デバイスを再起動すると直ります。</string>
+    <string name="msg_device_refuses_audio">デバイスが音声の再生を拒否しています。続く場合は、再起動してください。</string>
     <string name="msg_attestation_sign_in">再生にはログインが必要です。YouTubeがボットかどうかを確認中です。</string>
     <string name="msg_bot_check_vpn">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。再生するには、ログインするか VPN をオフにしてください。</string>
     <string name="msg_protected_media">この動画は DRM で保護されているため、このアプリでは再生できません。</string>

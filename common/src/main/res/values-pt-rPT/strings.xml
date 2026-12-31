@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Adicionar/remover da lista de reprodução</string>
     <string name="msg_signed_users_only">Apenas utilizadores com sessão iniciada</string>
     <string name="msg_cant_load_content">Não foi possível carregar o conteúdo\n1) Verifique a data e a hora do dispositivo\n2) Verifique a ligação de rede\n3) Verifique as definições do proxy\n4) Inicie sessão com outra conta\n5) Talvez não exista nada aqui</string>
+    <string name="msg_dns_no_address">A rede funciona, mas o DNS não tem nenhum endereço para o YouTube. Outro servidor DNS pode ajudar.</string>
     <string name="title_video_presets">Pré-ajustes para vídeos</string>
     <string name="hdr_not_decodable">Sem HDR: o descodificador deste dispositivo não consegue reproduzir os formatos HDR do YouTube</string>
     <string name="settings_accounts">Contas</string>
@@ -389,7 +390,7 @@
     <string name="remote_session_closed">A sessão remota foi encerrada</string>
     <string name="msg_mode_switch_error">Não foi possível alterar para o modo \"%s\"</string>
     <string name="msg_player_error">Erro %s. A reiniciar reprodução…</string>
-    <string name="msg_device_refuses_audio">O dispositivo recusa-se a reproduzir som. Reinicie o dispositivo para corrigir.</string>
+    <string name="msg_device_refuses_audio">O dispositivo recusa-se a reproduzir som. Se continuar assim, reinicie-o.</string>
     <string name="msg_attestation_sign_in">Inicie sessão para ver este vídeo: o YouTube verifica que não é um robô.</string>
     <string name="msg_bot_check_vpn">O YouTube parou este vídeo em todos os clientes para verificar que não é um robô. Para o reproduzir, inicie sessão ou desative a VPN.</string>
     <string name="msg_protected_media">Este vídeo está protegido por DRM e não pode ser reproduzido nesta aplicação.</string>

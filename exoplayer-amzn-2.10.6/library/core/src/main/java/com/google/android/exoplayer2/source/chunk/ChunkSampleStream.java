@@ -436,6 +436,8 @@ public class ChunkSampleStream<T extends ChunkSource> implements SampleStream, S
     if (isPendingReset()) {
       return C.RESULT_NOTHING_READ;
     }
+    // MOD: the audio before the position isn't decoded
+    primarySampleQueue.skipAudioTo(decodeOnlyUntilPositionUs);
     maybeNotifyPrimaryTrackFormatChanged();
     return primarySampleQueue.read(
         formatHolder, buffer, formatRequired, loadingFinished, decodeOnlyUntilPositionUs);

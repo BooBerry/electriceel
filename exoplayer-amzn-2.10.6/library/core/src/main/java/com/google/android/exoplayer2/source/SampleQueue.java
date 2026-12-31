@@ -25,6 +25,7 @@ import com.google.android.exoplayer2.extractor.TrackOutput;
 import com.google.android.exoplayer2.source.SampleMetadataQueue.SampleExtrasHolder;
 import com.google.android.exoplayer2.upstream.Allocation;
 import com.google.android.exoplayer2.upstream.Allocator;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.util.ParsableByteArray;
 import java.io.EOFException;
 import java.io.IOException;
@@ -80,6 +81,12 @@ public class SampleQueue implements TrackOutput {
   }
 
   public static final int ADVANCE_FAILED = -1;
+
+  /**
+   * MOD: the audio before a position that's still decoded for it (see {@link #skipAudioTo}): Opus needs 80 ms for its output to
+   * converge, which Android's decoders drop after a flush, the AAC formats up to three frames of 21-43 ms.
+   */
+  private static final long AUDIO_PREROLL_US = 200_000;
 
   private static final int INITIAL_SCRATCH_SIZE = 32;
 
@@ -339,6 +346,25 @@ public class SampleQueue implements TrackOutput {
    */
   public int advanceTo(long timeUs, boolean toKeyframe, boolean allowTimeBeyondBuffer) {
     return metadataQueue.advanceTo(timeUs, toKeyframe, allowTimeBeyondBuffer);
+  }
+
+  /**
+   * MOD: advances the read position of an audio track's queue to the last sync sample AUDIO_PREROLL_US before the position, as far as
+   * it's loaded: the samples before it would be decoded only to be thrown away (see {@link #read}). Each Opus and AAC frame is a sync
+   * sample, and a resume lands anywhere in a segment of up to 10 s. F3J3SVVA #5, #13: 2.1 s of a still picture each while they
+   * were decoded, and "audio not ready" for 0.4-1.2 s in seven more starts. Does nothing past the position, and to another track.
+   *
+   * @param positionUs what the samples before are decoded only until (see {@link #read})
+   */
+  public void skipAudioTo(long positionUs) {
+    if (positionUs <= AUDIO_PREROLL_US) {
+      return;
+    }
+    Format format = getUpstreamFormat();
+    if (format != null && MimeTypes.isAudio(format.sampleMimeType)) {
+      metadataQueue.advanceTo(
+          positionUs - AUDIO_PREROLL_US, /* toKeyframe= */ true, /* allowTimeBeyondBuffer= */ true);
+    }
   }
 
   /**

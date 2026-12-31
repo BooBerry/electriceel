@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Hozzáadás egy videólistához</string>
   <string name="msg_signed_users_only">Csak bejelentkezett felhasználóknak</string>
   <string name="msg_cant_load_content">Hoppá. Nem lehet betölteni a tartalmat.\n1) Ellenőrizze a dátumot és az időt a készüléken.\n2) Ellenőrizze az internetkapcsolatot.\n3) Ellenőrizze a proxy beállításait.\n4) Próbáljon bejelentkezni a fiókjába.\n5) Talán nincs benne semmi.</string>
+  <string name="msg_dns_no_address">A hálózat működik, de a DNS nem ad címet a YouTube-hoz. Egy másik DNS-szerver segíthet.</string>
   <string name="title_video_presets">Videóminőség</string>
   <string name="hdr_not_decodable">Nincs HDR: az eszköz dekódere nem tudja lejátszani a YouTube HDR-formátumait</string>
   <string name="settings_accounts">Fiókok</string>
@@ -367,7 +368,7 @@
   <string name="remote_session_closed">A távoli munkamenet lezárult</string>
   <string name="msg_mode_switch_error">Nem lehet átállítani a megjelenítési módot \"%s\"</string>
   <string name="msg_player_error">Lejátszási hiba történt %s. A lejátszás újraindítása..</string>
-  <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. A javításhoz indítsa újra az eszközt.</string>
+  <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. Ha ez így marad, indítsa újra az eszközt.</string>
   <string name="msg_attestation_sign_in">A videó lejátszásához jelentkezzen be: a YouTube ellenőrzi, nem robot-e.</string>
   <string name="msg_bot_check_vpn">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be, vagy kapcsolja ki a VPN-t.</string>
   <string name="msg_protected_media">Ez a videó DRM-védelemmel van ellátva, és ebben az alkalmazásban nem játszható le.</string>

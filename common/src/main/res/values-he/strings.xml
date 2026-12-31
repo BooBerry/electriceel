@@ -56,6 +56,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="dialog_add_to_playlist">הוספה/הסרה מפלייליסט</string>
     <string name="msg_signed_users_only">משתמשים מחוברים בלבד</string>
     <string name="msg_cant_load_content">לא ניתן לטעון תוכן.\n1) יש להפעיל היסטוריית צפייה.\n2) יש לבדוק את התאריך והשעה במכשיר.\n3) יש לבדוק חיבור רשת.\n4) יש לבדוק את הגדרות הפרוקסי שלך.\n5) יש לנסות להיכנס לחשבון שלך.\n6) אולי אין כאן כלום.</string>
+    <string name="msg_dns_no_address">הרשת פועלת, אבל ל-DNS אין כתובת עבור YouTube. שרת DNS אחר עשוי לעזור.</string>
     <string name="title_video_presets">קביעות סרטון מוגדרות מראש</string>
     <string name="hdr_not_decodable">אין HDR: המפענח של המכשיר הזה לא יכול להפעיל את פורמטי ה-HDR של YouTube</string>
     <string name="settings_accounts">חשבונות</string>
@@ -395,7 +396,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="remote_session_closed">הפעלה מרוחקת נסגרה</string>
     <string name="msg_mode_switch_error">לא ניתן להחליף למצב התצוגה \"%s\"</string>
     <string name="msg_player_error">אירעה שגיאת נגן %s. מתבצעת התחלה מחדש של ההפעלה…</string>
-    <string name="msg_device_refuses_audio">המכשיר מסרב להשמיע צליל. הפעילו מחדש את המכשיר כדי לתקן זאת.</string>
+    <string name="msg_device_refuses_audio">המכשיר מסרב להשמיע צליל. אם הצליל לא יחזור בקרוב, הפעילו מחדש את המכשיר.</string>
     <string name="msg_attestation_sign_in">היכנסו לחשבון כדי להפעיל את הסרטון: YouTube בודק שאינכם בוט.</string>
     <string name="msg_bot_check_vpn">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. כדי להפעיל אותו, היכנסו לחשבון או כבו את ה-VPN.</string>
     <string name="msg_protected_media">הסרטון הזה מוגן ב-DRM ולא ניתן להפעיל אותו באפליקציה הזו.</string>

@@ -48,6 +48,7 @@
     <string name="dialog_add_to_playlist">บันทึกไปยังเพลย์ลิสต์</string>
     <string name="msg_signed_users_only">ลงชื่อเข้าใช้แล้วเท่านั้น</string>
     <string name="msg_cant_load_content">ไม่สามารถเล่นเนื้อหาได้\n1) ตรวจสอบวันที่และเวลาของอุปกรณ์\n2) ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต\n3) ลองลงชื่อเข้าใช้ด้วยบัญชีของคุณ</string>
+    <string name="msg_dns_no_address">เครือข่ายทำงานได้ แต่ DNS ไม่มีที่อยู่ของ YouTube เซิร์ฟเวอร์ DNS อื่นอาจช่วยได้</string>
     <string name="title_video_presets">พรีเซ็ตวิดีโอ</string>
     <string name="hdr_not_decodable">ไม่มี HDR: ตัวถอดรหัสของอุปกรณ์นี้เล่นรูปแบบ HDR ของ YouTube ไม่ได้</string>
     <string name="settings_accounts">บัญชี</string>
@@ -375,7 +376,7 @@
     <string name="remote_session_closed">เซสชันระยะไกลถูกปิดแล้ว</string>
     <string name="msg_mode_switch_error">ไม่สามารถเปลี่ยนโหมดการแสดงผลเป็น \"%s\"</string>
     <string name="msg_player_error">เกิดข้อผิดพลาดของเครื่องเล่น %s กำลังเริ่มเล่นใหม่…</string>
-    <string name="msg_device_refuses_audio">อุปกรณ์ปฏิเสธการเล่นเสียง รีสตาร์ทอุปกรณ์เพื่อแก้ไข</string>
+    <string name="msg_device_refuses_audio">อุปกรณ์ปฏิเสธการเล่นเสียง หากเสียงไม่กลับมาในเร็วๆ นี้ ให้รีสตาร์ทอุปกรณ์</string>
     <string name="msg_attestation_sign_in">ลงชื่อเข้าใช้เพื่อเล่นวิดีโอนี้: YouTube กำลังตรวจว่าคุณไม่ใช่บอท</string>
     <string name="msg_bot_check_vpn">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลงชื่อเข้าใช้หรือปิด VPN เพื่อเล่น</string>
     <string name="msg_protected_media">วิดีโอนี้ได้รับการป้องกันด้วย DRM และไม่สามารถเล่นในแอปนี้ได้</string>

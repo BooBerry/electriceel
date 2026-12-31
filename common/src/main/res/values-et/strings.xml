@@ -46,6 +46,7 @@
   <string name="dialog_add_to_playlist">Lisa esitusloendisse</string>
   <string name="msg_signed_users_only">Vajalik kontole sisselogimine</string>
   <string name="msg_cant_load_content">Sisu laadimine ei õnnestunud!\n1) Kontrolli seadme kuupäeva ja kellaaega\n2) Kontrolli võrguühendust\n3) Kontrolli puhverserveri sätteid\n4) Proovi kasutajasse uuesti sisse logida\n5) Võibolla on äpp vigane</string>
+  <string name="msg_dns_no_address">Võrk töötab, kuid DNS-il pole YouTube\'i aadressi. Teine DNS-server võib aidata.</string>
   <string name="title_video_presets">Video profiil</string>
   <string name="hdr_not_decodable">HDR-i pole: selle seadme dekooder ei saa YouTube\'i HDR-vorminguid esitada</string>
   <string name="settings_accounts">Kontod</string>
@@ -366,7 +367,7 @@
   <string name="remote_session_closed">Kaugühendus on katkestatud</string>
   <string name="msg_mode_switch_error">Kuvarežiimi \"%s\" rakendamine ei õnnestunud</string>
   <string name="msg_player_error">Viga %s. Uuesti laadimine…</string>
-  <string name="msg_device_refuses_audio">Seade keeldub heli esitamast. Parandamiseks taaskäivitage seade.</string>
+  <string name="msg_device_refuses_audio">Seade keeldub heli esitamast. Kui heli peagi ei taastu, taaskäivitage seade.</string>
   <string name="msg_attestation_sign_in">Selle video esitamiseks logi sisse: YouTube kontrollib, et sa pole robot.</string>
   <string name="msg_bot_check_vpn">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Selle esitamiseks logi sisse või lülita VPN välja.</string>
   <string name="msg_protected_media">See video on DRM-kaitsega ja seda ei saa selles rakenduses esitada.</string>

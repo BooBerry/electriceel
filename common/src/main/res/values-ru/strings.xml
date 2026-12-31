@@ -51,6 +51,7 @@
     <string name="dialog_add_to_playlist">Добавить/Удалить из плейлиста</string>
     <string name="msg_signed_users_only">Необходимо войти в вккаунт</string>
     <string name="msg_cant_load_content">Не получилось загрузить содержимое.\n1) Включите историю просмотров.\n2) Проверьте дату и время на устройстве.\n3) Проверьте сетевое подключение.\n4) Проверьте настройки прокси.\n5) Попробуйте войти в аккаунт.\n6) Возможно, здесь ничего нет.</string>
+    <string name="msg_dns_no_address">Сеть работает, но у DNS нет адреса YouTube. Может помочь другой DNS-сервер.</string>
     <string name="title_video_presets">Профили видео</string>
     <string name="hdr_not_decodable">Нет HDR: декодер этого устройства не может воспроизводить HDR-форматы YouTube</string>
     <string name="settings_accounts">Аккаунты</string>
@@ -393,7 +394,7 @@
     <string name="remote_session_closed">Удалённая сессия закрыта</string>
     <string name="msg_mode_switch_error">Не получилось переключить дисплей в режим \"%s\"</string>
     <string name="msg_player_error">В плеере возникла ошибка %s. Перезапускаю воспроизведение…</string>
-    <string name="msg_device_refuses_audio">Устройство отказывается воспроизводить звук. Перезагрузите устройство, чтобы это исправить.</string>
+    <string name="msg_device_refuses_audio">Устройство отказывается выводить звук. Если это не пройдёт, перезагрузите его.</string>
     <string name="msg_attestation_sign_in">Войдите, чтобы смотреть: YouTube проверяет, что вы не бот.</string>
     <string name="msg_bot_check_vpn">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Чтобы его воспроизвести, войдите в аккаунт или выключите VPN.</string>
     <string name="msg_protected_media">Это видео защищено DRM и не может быть воспроизведено в этом приложении.</string>

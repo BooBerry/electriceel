@@ -22,7 +22,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.UpdateChangelog;
 /**
  * Empty, error and sign in states of a page, built from the error data of the presenters:<br/>
  * - nothing to show (no error, or an empty result): "Nothing found" and "Try again"<br/>
- * - load error: "Can't load content", the tips, the error in one line, "Try again" (and "Sign in" for auth errors)<br/>
+ * - load error: "Can't load content", the tips, the error in one line, "Try again" (and "Sign in" for auth errors, "DNS" when the
+ * DNS has no address for YouTube)<br/>
  * - sign in needed: the reason and "Sign in"<br/>
  * - update found (the pinned Update section): "Install update" at the top, the version and its changes under it (createUpdate)
  */
@@ -61,7 +62,14 @@ public final class ModernStatePage {
             // First line: the title, the other lines: what to check
             String[] message = context.getString(R.string.msg_cant_load_content).split("\n", 2);
             title.setText(trimEnd(message[0]));
-            setText(text, message.length > 1 ? message[1] : null);
+            String advice = ((CategoryEmptyError) data).getAdvice();
+            setText(text, advice != null ? advice : message.length > 1 ? message[1] : null);
+
+            if (advice != null) {
+                // A sentence, as the title: only the tips are a list, at its start
+                text.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            }
+
             // Why, and the server's host when its request failed, e.g. "HTTP 429 (www.youtube.com)" (see ErrorMessages#describe)
             String described = ErrorMessages.describe(error);
             setText(details, described != null && !described.equals(error.getMessage()) ? described

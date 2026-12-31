@@ -52,6 +52,7 @@
     <string name="dialog_add_to_playlist">Aggiungi/Rimuovi dalla playlist</string>
     <string name="msg_signed_users_only">Solo utenti registrati</string>
     <string name="msg_cant_load_content">Impossibile caricare i contenuti.\n1) Attiva la cronologia visualizzazioni.\n2) Controlla la data e l\'ora sul dispositivo.\n3) Controlla la connessione di rete.\n4) Controlla le impostazioni del proxy.\n5) Prova ad accedere al tuo account.\n6) Forse non c\'è niente qui dentro.</string>
+    <string name="msg_dns_no_address">La rete funziona, ma il DNS non ha alcun indirizzo per YouTube. Un altro server DNS può aiutare.</string>
     <string name="title_video_presets">Preset video</string>
     <string name="hdr_not_decodable">Niente HDR: il decoder di questo dispositivo non può riprodurre i formati HDR di YouTube</string>
     <string name="settings_accounts">Account</string>
@@ -389,7 +390,7 @@
     <string name="remote_session_closed">La sessione remota è stata chiusa</string>
     <string name="msg_mode_switch_error">Impossibile passare dalla modalità di visualizzazione a \"%s\"</string>
     <string name="msg_player_error">Si è verificato un errore del lettore %s. Riavvio della riproduzione…</string>
-    <string name="msg_device_refuses_audio">Il dispositivo si rifiuta di riprodurre l\'audio. Riavvia il dispositivo per risolvere.</string>
+    <string name="msg_device_refuses_audio">Il dispositivo si rifiuta di riprodurre l\'audio. Se continua così, riavvialo.</string>
     <string name="msg_attestation_sign_in">Accedi per riprodurre questo video: YouTube verifica che tu non sia un bot.</string>
     <string name="msg_bot_check_vpn">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Per riprodurlo, accedi o disattiva la VPN.</string>
     <string name="msg_protected_media">Questo video è protetto da DRM e non può essere riprodotto in questa app.</string>

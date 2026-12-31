@@ -224,8 +224,13 @@ public class SabrManifestParser {
         long durationMs = getDurationMs(formatInfo);
         List<AdaptationSet> adaptationSets = new ArrayList<>();
 
+        Set<MediaFormat> cutShort = MediaFormatUtils.getCutShort(formatInfo.getAdaptiveFormats(),
+                formatInfo.isLive() ? null : formatInfo.getLengthSeconds());
+
         for (MediaFormat format : formatInfo.getAdaptiveFormats()) {
-            append(format);
+            if (!cutShort.contains(format)) {
+                append(format);
+            }
         }
 
         if (formatInfo.getSubtitles() != null) {

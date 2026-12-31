@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Dodaj na seznam predvajanja</string>
   <string name="msg_signed_users_only">Samo za prijavljene uporabnike</string>
   <string name="msg_cant_load_content">Ups. Ne morem naložiti vsebine.</string>
+  <string name="msg_dns_no_address">Omrežje deluje, vendar DNS nima naslova za YouTube. Morda bo pomagal drug strežnik DNS.</string>
   <string name="title_video_presets">Video predloge</string>
   <string name="hdr_not_decodable">Brez HDR: dekoder te naprave ne more predvajati YouTubovih formatov HDR</string>
   <string name="settings_accounts">Računi</string>
@@ -561,7 +562,7 @@
   <string name="remote_session_closed">Seja na daljavo je bila zaprta</string>
   <string name="msg_mode_switch_error">Načina prikaza ni mogoče preklopiti na \"%s\"</string>
   <string name="msg_player_error">Prišlo je do napake predvajalnika %s. Ponovni zagon predvajanja…</string>
-  <string name="msg_device_refuses_audio">Naprava zavrača predvajanje zvoka. Za odpravo težave znova zaženite napravo.</string>
+  <string name="msg_device_refuses_audio">Naprava zavrača predvajanje zvoka. Če se zvok kmalu ne povrne, znova zaženite napravo.</string>
   <string name="msg_attestation_sign_in">Prijavite se za predvajanje tega videa: YouTube preverja, da niste bot.</string>
   <string name="msg_bot_check_vpn">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Če ga želite predvajati, se prijavite ali izklopite VPN.</string>
   <string name="msg_protected_media">Ta videoposnetek je zaščiten z DRM in ga v tej aplikaciji ni mogoče predvajati.</string>

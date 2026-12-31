@@ -200,11 +200,17 @@ final class GoogleVideoFallback {
 
         int nextStep = getNextStep(mMediaUrl, mStep, isGet);
 
+        // A segment's or a playlist's with no other host to go to as well: the next video doesn't begin on it. 2359PG8E: a live stream's
+        // server failed for 8 min, its segments' URLs name no other, and a video opened then waited 2.5 s for the same one, "network
+        // failed 28 h ago". SABR's requests with none stay on it.
+        if (isGet || nextStep != mStep) {
+            GoogleVideoHosts.markNetworkFailed(requestedUrl);
+        }
+
         if (nextStep == mStep) {
             return null;
         }
 
-        GoogleVideoHosts.markNetworkFailed(requestedUrl);
         moveTo(nextStep);
 
         return resolve(mMediaUrl, isGet);

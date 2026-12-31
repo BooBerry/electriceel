@@ -1355,6 +1355,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     /**
+     * The section shown failed (see handleLoadError): loaded again now. Not when its retry has shown it meanwhile.
+     */
+    public void refreshIfEmpty() {
+        if (getView() != null && getView().isEmpty()) {
+            refresh();
+        }
+    }
+
+    /**
      * The channel of a card of the row of a channel added to Home, which the card doesn't name (see HomeRowsData)
      */
     @Nullable
@@ -2773,8 +2782,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         // A source that gave nothing (see RxHelper#NULL_RESULT): empty, or its request failed, which says why and the server's host
         // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
         boolean isNullResult = ErrorMessages.isNullResult(error);
+        // The DNS has no address for YouTube: signing in needs one too, so it's told signed out as well (see CategoryEmptyError)
+        boolean isDnsFailure = CategoryEmptyError.isDnsFailure(getContext(), error);
         // Signed out, that shows the sign-in message below, not the error
-        boolean isSignInShown = isNullResult && !getSignInService().isSigned();
+        boolean isSignInShown = isNullResult && !isDnsFailure && !getSignInService().isSigned();
 
         // In the submission too (see BrowseErrors): one sent before any video played said nothing of what failed. Not a section that's
         // just empty, nor one that showed the sign-in message: its told would be an error the user never saw (835A3C7V #1-#3).
@@ -2785,7 +2796,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (getView().isEmpty() || error != null) {
             ErrorFragmentData errorFragmentData;
 
-            if (error != null && !isNullResult) {
+            if (error != null && (!isNullResult || isDnsFailure)) {
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
             } else if (getSignInService().isSigned()) {
                 errorFragmentData = new CategoryEmptyError(getContext(), isNullResult && !ErrorMessages.isEmptyResult(error) ? error : null);

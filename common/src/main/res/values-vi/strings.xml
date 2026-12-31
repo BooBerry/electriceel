@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">Thêm vào/Xóa khỏi danh sách phát</string>
   <string name="msg_signed_users_only">Chỉ người dùng đã đăng nhập</string>
   <string name="msg_cant_load_content">Không thể tải nội dung.\n1) Bật tuỳ chọn lưu lịch sử xem.\n2) Kiểm tra ngày giờ trên thiết bị của bạn.\n3) Kiểm tra kết nối mạng.\n4) Kiểm tra cài đặt proxy.\n5) Thử đăng nhập vào tài khoản của bạn.\n6) Có lẽ là không có gì ở đây cả.</string>
+  <string name="msg_dns_no_address">Mạng vẫn hoạt động, nhưng DNS không có địa chỉ của YouTube. Một máy chủ DNS khác có thể giúp.</string>
   <string name="title_video_presets">Thiết lập trước cho video</string>
   <string name="hdr_not_decodable">Không có HDR: bộ giải mã của thiết bị này không phát được định dạng HDR của YouTube</string>
   <string name="settings_accounts">Tài khoản</string>
@@ -364,7 +365,7 @@
   <string name="remote_session_closed">Phiên từ xa đã bị đóng</string>
   <string name="msg_mode_switch_error">Không thể chuyển chế độ hiển thị sang \"%s\"</string>
   <string name="msg_player_error">Đã xảy ra lỗi trình phát %s. Bắt đầu phát lại…</string>
-  <string name="msg_device_refuses_audio">Thiết bị từ chối phát âm thanh. Khởi động lại thiết bị để khắc phục.</string>
+  <string name="msg_device_refuses_audio">Thiết bị từ chối phát âm thanh. Nếu vẫn vậy, hãy khởi động lại thiết bị.</string>
   <string name="msg_attestation_sign_in">Đăng nhập để phát video này: YouTube kiểm tra bạn không phải là bot.</string>
   <string name="msg_bot_check_vpn">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Để phát, hãy đăng nhập hoặc tắt VPN.</string>
   <string name="msg_protected_media">Video này được bảo vệ bằng DRM và không thể phát trong ứng dụng này.</string>

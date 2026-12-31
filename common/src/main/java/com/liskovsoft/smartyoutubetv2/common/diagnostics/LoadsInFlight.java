@@ -59,6 +59,11 @@ public final class LoadsInFlight {
         final long startMs;
         @Nullable
         final String load;
+        /**
+         * The server's name, null when not known
+         */
+        @Nullable
+        final String host;
         volatile long openedMs = -1;
         volatile long bytes;
         volatile long lastByteMs = -1;
@@ -67,9 +72,31 @@ public final class LoadsInFlight {
          */
         volatile long readMs;
 
-        Load(long startMs, @Nullable String load) {
+        Load(long startMs, @Nullable String load, @Nullable String host) {
             this.startMs = startMs;
             this.load = load;
+            this.host = host;
+        }
+    }
+
+    /**
+     * How far a request being loaded has got (see #getProgress)
+     */
+    static final class Progress {
+        final long startMs;
+        /**
+         * How long its answer's headers took, -1 till they come
+         */
+        final long answeredMs;
+        final long bytes;
+        @Nullable
+        final String host;
+
+        Progress(long startMs, long answeredMs, long bytes, @Nullable String host) {
+            this.startMs = startMs;
+            this.answeredMs = answeredMs;
+            this.bytes = bytes;
+            this.host = host;
         }
     }
 
@@ -182,6 +209,37 @@ public final class LoadsInFlight {
     }
 
     /**
+     * What the requests whose load begins with it (e.g. Connections#TRACK_VIDEO: its init and its chunks) being loaded now have read
+     */
+    public static synchronized long getReadBytes(String loadStart) {
+        long result = 0;
+
+        for (Load item : sLoads) {
+            if (item.load != null && item.load.startsWith(loadStart)) {
+                result += item.bytes;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Of the requests of the load (e.g. "video chunk") being loaded now, the oldest made at sinceMs or after: null for none
+     */
+    @Nullable
+    static synchronized Progress getProgress(String load, long sinceMs) {
+        for (Load item : sLoads) {
+            if (load.equals(item.load) && item.startMs >= sinceMs) {
+                long openedMs = item.openedMs;
+
+                return new Progress(item.startMs, openedMs >= 0 ? openedMs - item.startMs : -1, item.bytes, item.host);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * How fast the requests of the load (e.g. "video chunk") being loaded now read, from their answer's headers to now: the fastest's
      * kbps (a load sent again beside its first try is read from the one that answers, see HedgedDataSource), of the ones answered
      * READ_RATE_MIN_MS ago or more (one just answered reads slowly at first); -1 for none (see VideoStarts#getStuckLoadReadKbps)
@@ -286,7 +344,8 @@ public final class LoadsInFlight {
         public long open(DataSpec dataSpec) throws IOException {
             end();
             Loader.Loadable loadable = Loader.getCurrentLoadable();
-            Load load = loadable != null && isNetwork(dataSpec) ? new Load(sClock.now(), Connections.describeLoad(loadable)) : null;
+            Load load = loadable != null && isNetwork(dataSpec)
+                    ? new Load(sClock.now(), Connections.describeLoad(loadable), dataSpec.uri.getHost()) : null;
 
             if (load != null) {
                 mLoad = load;

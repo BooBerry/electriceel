@@ -47,6 +47,7 @@
   <string name="dialog_add_to_playlist">प्लेलिस्ट में जोड़ें</string>
   <string name="msg_signed_users_only">केवल पंजीकृत उपयोगकर्ता</string>
   <string name="msg_cant_load_content">ओह! सामग्री लोड नहीं की जा सकती \n1) नेटवर्क कनेक्शन जांचें \n2) अपने खाते में साइन इन करने का प्रयास करें</string>
+  <string name="msg_dns_no_address">नेटवर्क काम कर रहा है, लेकिन DNS के पास YouTube का कोई पता नहीं है। कोई दूसरा DNS सर्वर मदद कर सकता है।</string>
   <string name="title_video_presets">वीडियो प्रीसेट</string>
   <string name="hdr_not_decodable">HDR नहीं: इस डिवाइस का डिकोडर YouTube के HDR फ़ॉर्मेट नहीं चला सकता</string>
   <string name="settings_accounts">खाता</string>
@@ -371,7 +372,7 @@
   <string name="remote_session_closed">रिमोट सत्र बंद</string>
   <string name="msg_mode_switch_error">प्रदर्शन मोड को \"%s पर स्विच नहीं किया जा सकता</string>
   <string name="msg_player_error">प्लेयर त्रुटि %s हुई,पुनः आरम्भ हो रहा है… </string>
-  <string name="msg_device_refuses_audio">डिवाइस ध्वनि चलाने से इनकार कर रहा है। इसे ठीक करने के लिए डिवाइस को पुनः आरंभ करें।</string>
+  <string name="msg_device_refuses_audio">डिवाइस ध्वनि चलाने से इनकार कर रहा है। ऐसा जारी रहे, तो डिवाइस को पुनः आरंभ करें।</string>
   <string name="msg_attestation_sign_in">यह वीडियो चलाने के लिए साइन इन करें: YouTube जाँच रहा है कि आप बॉट नहीं हैं।</string>
   <string name="msg_bot_check_vpn">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें या VPN बंद करें।</string>
   <string name="msg_protected_media">यह वीडियो DRM से सुरक्षित है और इस ऐप में नहीं चलाया जा सकता।</string>

@@ -46,6 +46,7 @@
   <string name="dialog_add_to_playlist">إضافة/إزالة من قائمة التشغيل</string>
   <string name="msg_signed_users_only">المستخدمون المسجلون فقط</string>
   <string name="msg_cant_load_content">لا يمكن تحميل المحتوى.\n1) قم بتشغيل السجلّ.\n2) تحقق من التاريخ والوقت على الجهاز.\n3) تحقق من اتصال الشبكة.\n4) تحقق من إعدادات الوكيل لديك.\n5) حاول تسجيل الدخول إلى حسابك.\n6) ربما لا يوجد شيء هنا.</string>
+  <string name="msg_dns_no_address">الشبكة تعمل، لكن DNS لا يملك عنوانًا لـ YouTube. قد يساعد خادم DNS آخر.</string>
   <string name="title_video_presets">إعدادات الفيديو المسبقة</string>
   <string name="hdr_not_decodable">لا يوجد HDR: لا يستطيع مفكك ترميز هذا الجهاز تشغيل صيغ HDR الخاصة بـ YouTube</string>
   <string name="settings_accounts">الحسابات</string>
@@ -382,7 +383,7 @@
   <string name="remote_session_closed">تم إغلاق الجلسة عن بعد</string>
   <string name="msg_mode_switch_error">لا يمكن تبديل وضع العرض إلى \"%s\"</string>
   <string name="msg_player_error">حدث خطأ في المشغل %s. جارٍ إعادة التشغيل…</string>
-  <string name="msg_device_refuses_audio">الجهاز يرفض تشغيل الصوت. أعد تشغيل الجهاز لإصلاح ذلك.</string>
+  <string name="msg_device_refuses_audio">الجهاز يرفض تشغيل الصوت. إذا لم يعد الصوت قريبًا، فأعد تشغيل الجهاز.</string>
   <string name="msg_attestation_sign_in">سجّل الدخول لتشغيل هذا الفيديو: يتحقق YouTube من أنك لست روبوتًا.</string>
   <string name="msg_bot_check_vpn">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. سجّل الدخول أو أوقف الـ VPN لتشغيله.</string>
   <string name="msg_protected_media">هذا الفيديو محمي بتقنية DRM ولا يمكن تشغيله في هذا التطبيق.</string>
