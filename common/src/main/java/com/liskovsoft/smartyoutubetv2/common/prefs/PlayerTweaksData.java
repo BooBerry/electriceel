@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
 import android.text.TextUtils;
@@ -1017,7 +1018,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * How much a video buffers before it starts to play (see StartBuffer), 0 for the player's own
      */
     public int getStartBufferMs() {
-        return mStartBuffer.getInt(0);
+        return Math.min(mStartBuffer.getInt(0), StartBuffer.MAX_CHOICE_MS); // 15 or 20 s, saved before
     }
 
     public void setStartBufferMs(int bufferMs) {

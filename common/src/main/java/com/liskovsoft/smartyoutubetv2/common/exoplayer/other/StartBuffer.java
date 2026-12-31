@@ -18,9 +18,11 @@ import java.util.WeakHashMap;
  */
 public final class StartBuffer {
     /**
-     * 0 is the player's own (see ExoPlayerInitializer#createLoadControl)
+     * 0 is the player's own (see ExoPlayerInitializer#createLoadControl). None above MAX_CHOICE_MS: a start waits MAX_WAIT_MS at most,
+     * on a slow line more played the same (15 and 20 s were choices too).
      */
-    public static final int[] CHOICES_MS = {0, 5_000, 10_000, 15_000, 20_000};
+    public static final int MAX_CHOICE_MS = 10_000;
+    public static final int[] CHOICES_MS = {0, 5_000, MAX_CHOICE_MS};
     /**
      * Since the video was opened, it's waited for no longer: before the start is checked for a hang (see
      * BufferingDetector#HUNG_START_MS)

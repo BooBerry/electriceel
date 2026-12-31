@@ -201,7 +201,6 @@
     <string name="player_show_clock">Show clock in controls bar</string>
     <string name="player_show_remaining_time">Show remaining time in controls bar</string>
     <string name="player_show_ending_time">Show ending time in controls bar</string>
-    <string name="player_show_ending_and_remaining_time">Show ending time and remaining time in controls bar</string>
     <string name="open_channel_uploads">Open channel uploads</string>
     <string name="app_exit_shortcut">Exit from the app</string>
     <string name="player_exit_shortcut">Exit from the player</string>
@@ -1231,6 +1230,14 @@
     <!-- How much of a video is loaded before it starts to play -->
     <string name="start_buffer">Buffer before playback</string>
     <string name="start_buffer_default">Default (2.5 seconds)</string>
+    <string name="start_buffer_max_desc">On a slow connection the video starts after 9 seconds with what it has</string>
+    <!-- E.g. "Medium (up to 30 seconds)" -->
+    <string name="video_buffer_size">%1$s (up to %2$s)</string>
+    <string name="sleep_timer_no_keys">Pause when the remote isn\'t used</string>
+    <string name="controls_bar_time">Time in the controls bar</string>
+    <string name="controls_bar_time_remaining">Remaining time</string>
+    <string name="controls_bar_time_ending">Ending time</string>
+    <string name="controls_bar_time_both">Ending and remaining time</string>
     <string name="live_indicator_button">Live indicator as a button</string>
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>

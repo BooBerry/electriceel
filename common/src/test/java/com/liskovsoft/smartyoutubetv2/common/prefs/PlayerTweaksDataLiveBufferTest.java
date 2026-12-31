@@ -165,11 +165,11 @@ public class PlayerTweaksDataLiveBufferTest {
         assertEquals(0, getData().getStartBufferMs());
 
         try {
-            getData().setStartBufferMs(15_000);
+            getData().setStartBufferMs(10_000);
             ShadowLooper.shadowMainLooper().idle(); // saved
             PlayerTweaksData.resetInstanceForTesting();
 
-            assertEquals(15_000, getData().getStartBufferMs());
+            assertEquals(10_000, getData().getStartBufferMs());
         } finally {
             getData().setStartBufferMs(0);
             ShadowLooper.shadowMainLooper().idle();

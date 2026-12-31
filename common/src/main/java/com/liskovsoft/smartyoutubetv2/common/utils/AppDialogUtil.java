@@ -76,6 +76,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -524,16 +525,21 @@ public class AppDialogUtil {
         PlayerData playerData = PlayerData.instance(context);
         String videoBufferTitle = context.getString(R.string.video_buffer);
         List<OptionItem> optionItems = new ArrayList<>();
-        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_low, PlayerData.BUFFER_LOW, onBufferSelected));
-        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_med, PlayerData.BUFFER_MEDIUM, onBufferSelected));
-        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_high, PlayerData.BUFFER_HIGH, onBufferSelected));
-        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_highest, PlayerData.BUFFER_HIGHEST, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_low, 10, PlayerData.BUFFER_LOW, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_med, 30, PlayerData.BUFFER_MEDIUM, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_high, 50, PlayerData.BUFFER_HIGH, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_highest, 100, PlayerData.BUFFER_HIGHEST, onBufferSelected));
         return OptionCategory.from(VIDEO_BUFFER_ID, OptionCategory.TYPE_RADIO_LIST, videoBufferTitle, optionItems);
     }
 
-    private static OptionItem createVideoBufferOption(Context context, PlayerData playerData, int titleResId, int type, Runnable onBufferSelected) {
+    /**
+     * @param sec the most it loads ahead (see ExoPlayerInitializer#createLoadControl): less when the memory for it is full
+     */
+    private static OptionItem createVideoBufferOption(Context context, PlayerData playerData, int titleResId, int sec, int type,
+            Runnable onBufferSelected) {
         return UiOptionItem.from(
-                context.getString(titleResId),
+                context.getString(R.string.video_buffer_size, context.getString(titleResId),
+                        context.getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec))),
                 optionItem -> {
                     playerData.setVideoBufferType(type);
                     onBufferSelected.run();
@@ -1461,13 +1467,19 @@ public class AppDialogUtil {
         return OptionCategory.from(IGNORE_DURATION_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }
 
+    /**
+     * Counts from the last key press. The one-time one: see PlaybackRulesDialogs#createOneTimeSleepTimerCategory
+     */
     public static OptionCategory createSleepTimerCategory(Context context) {
         PlayerData playerData = PlayerData.instance(context);
-        String title = context.getString(R.string.player_sleep_timer);
+        String title = context.getString(R.string.sleep_timer_no_keys);
+        // One of the half hours that were choices too, saved before, stays one
+        TreeSet<Float> choices = new TreeSet<>(Arrays.asList(0f, 1f, 2f, 3f, 4f, 6f, 8f));
+        choices.add(playerData.getSleepTimerHours());
 
         List<OptionItem> options = new ArrayList<>();
 
-        for (float sleepHours : Helpers.range(0, 10, 0.5f)) {
+        for (float sleepHours : choices) {
             options.add(UiOptionItem.from(
                     sleepHours == 0 ? context.getString(R.string.option_disabled)
                             : context.getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)),

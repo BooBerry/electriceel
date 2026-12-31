@@ -781,6 +781,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             int sec = bufferMs / 1_000;
             options.add(UiOptionItem.from(bufferMs == 0 ? getContext().getString(R.string.start_buffer_default)
                             : getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec)),
+                    bufferMs == StartBuffer.MAX_CHOICE_MS ? getContext().getString(R.string.start_buffer_max_desc) : null,
                     option -> mPlayerTweaksData.setStartBufferMs(bufferMs),
                     mPlayerTweaksData.getStartBufferMs() == bufferMs));
         }
@@ -1002,14 +1003,14 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 !mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_show_remaining_time),
+        options.add(UiOptionItem.from(getContext().getString(R.string.controls_bar_time_remaining),
                 option -> {
                     mPlayerData.setRemainingTimeEnabled(true);
                     mPlayerData.setEndingTimeEnabled(false);
                 },
                 mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_show_ending_time),
+        options.add(UiOptionItem.from(getContext().getString(R.string.controls_bar_time_ending),
                 option -> {
                     mPlayerData.setEndingTimeEnabled(true);
                     mPlayerData.setRemainingTimeEnabled(false);
@@ -1017,14 +1018,14 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerData.isEndingTimeEnabled() && !mPlayerData.isRemainingTimeEnabled()));
 
         // Both: "Ends at 12:15 PM • Remaining: 2:35"
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_show_ending_and_remaining_time),
+        options.add(UiOptionItem.from(getContext().getString(R.string.controls_bar_time_both),
                 option -> {
                     mPlayerData.setEndingTimeEnabled(true);
                     mPlayerData.setRemainingTimeEnabled(true);
                 },
                 mPlayerData.isEndingTimeEnabled() && mPlayerData.isRemainingTimeEnabled()));
 
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_show_ending_time), options);
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.controls_bar_time), options);
     }
 
     /**

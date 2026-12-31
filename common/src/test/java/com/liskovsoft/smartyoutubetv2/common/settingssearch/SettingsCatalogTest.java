@@ -199,7 +199,7 @@ public class SettingsCatalogTest {
         String time = app.getString(R.string.settings_time_options);
 
         for (int titleId : new int[] {R.string.player_corner_clock, R.string.player_corner_ending_time, R.string.player_corner_clocks_auto_hide,
-                R.string.player_corner_clocks_button, R.string.player_show_ending_time}) {
+                R.string.player_corner_clocks_button, R.string.controls_bar_time}) {
             String title = app.getString(titleId);
             int found = 0;
 

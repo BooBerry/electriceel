@@ -6,6 +6,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
@@ -86,7 +87,7 @@ public class PlayerSettingsLiveBufferTest {
         List<OptionCategory> categories = videoRows();
         int index = indexOf(categories, str(R.string.start_buffer));
         assertEquals(str(R.string.live_stream_buffer), categories.get(index - 1).title.toString());
-        assertEquals(Arrays.asList("Default (2.5 seconds)", "5 seconds", "10 seconds", "15 seconds", "20 seconds"),
+        assertEquals(Arrays.asList("Default (2.5 seconds)", "5 seconds", "10 seconds"),
                 titles(categories.get(index)));
         assertEquals(Arrays.asList("Default (2.5 seconds)"), selected(categories.get(index)));
 
@@ -95,8 +96,42 @@ public class PlayerSettingsLiveBufferTest {
 
             assertEquals(10_000, mData.getStartBufferMs());
             assertEquals(Arrays.asList("10 seconds"), selected(videoRows().get(index)));
+
+            // A choice before
+            mData.setStartBufferMs(20_000);
+            assertEquals(10_000, mData.getStartBufferMs());
+            assertEquals(Arrays.asList("10 seconds"), selected(videoRows().get(index)));
         } finally {
             mData.setStartBufferMs(0);
+        }
+    }
+
+    /**
+     * As the player loads (see ExoPlayerInitializer#createLoadControl)
+     */
+    @Test
+    public void theVideoBufferSaysHowMuch() {
+        assertEquals(Arrays.asList("Low (up to 10 seconds)", "Medium (up to 30 seconds)", "High (up to 50 seconds)",
+                "Highest (up to 100 seconds)"), titles(AppDialogUtil.createVideoBufferCategory(getContext())));
+    }
+
+    /**
+     * The hours saved before the list was shortened stay picked
+     */
+    @Test
+    public void theHoursOfTheOtherSleepTimer() {
+        PlayerData playerData = PlayerData.instance(getContext());
+        float saved = playerData.getSleepTimerHours();
+
+        try {
+            playerData.setSleepTimerHours(0);
+            assertEquals(Arrays.asList("Disabled", "1 hour", "2 hours", "3 hours", "4 hours", "6 hours", "8 hours"),
+                    titles(AppDialogUtil.createSleepTimerCategory(getContext())));
+            playerData.setSleepTimerHours(2.5f);
+            assertEquals(Arrays.asList("2.5 hours"), selected(AppDialogUtil.createSleepTimerCategory(getContext())));
+            assertEquals("2.5 hours", titles(AppDialogUtil.createSleepTimerCategory(getContext())).get(3));
+        } finally {
+            playerData.setSleepTimerHours(saved);
         }
     }
 
