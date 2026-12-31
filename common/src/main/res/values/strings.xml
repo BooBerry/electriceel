@@ -1225,7 +1225,9 @@
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="live_stream_buffer">Live stream buffer</string>
-    <string name="live_stream_buffer_none">No buffer (not recommended)</string>
+    <!-- E.g. "2 seconds (ultra low latency)" -->
+    <string name="live_stream_buffer_nearest">%s (ultra low latency)</string>
+    <string name="live_stream_buffer_nearest_desc">As near as the stream plays: about 3 seconds behind on a low latency stream, 5 to 6 on a normal one</string>
     <!-- How much of a video is loaded before it starts to play -->
     <string name="start_buffer">Buffer before playback</string>
     <string name="start_buffer_default">Default (2.5 seconds)</string>
@@ -1242,6 +1244,29 @@
     <string name="audio_surround_desc">5.1 when the video has it. The TV or receiver has to support it.</string>
     <string name="audio_format_auto">Automatic (highest quality)</string>
     <string name="audio_codec_order">Automatic: audio codec preference</string>
+    <string name="sleep_timer_once">One-time sleep timer</string>
+    <string name="sleep_timer_end_of_video">End of the video</string>
+    <!-- E.g. "The playback pauses in 30 minutes" -->
+    <string name="sleep_timer_set">The playback pauses in %s</string>
+    <string name="sleep_timer_canceled">Sleep timer turned off</string>
+    <string name="resume_back">Go back on resume</string>
+    <string name="resume_back_by_time">By how long ago it was left</string>
+    <string name="resume_back_by_time_desc">5 seconds after 5 minutes, 10 after an hour, 20 after a day</string>
+    <string name="night_mode">Night mode</string>
+    <string name="night_mode_desc">Between the hours below. The sound and the picture change with the next video, the volume within a minute.</string>
+    <string name="night_mode_start">From</string>
+    <string name="night_mode_end">Until</string>
+    <string name="night_mode_volume">Volume limit</string>
+    <string name="night_mode_volume_limited">Night mode: the volume is limited to %d%%</string>
+    <string name="night_mode_sdr">Prefer SDR</string>
+    <string name="night_mode_sdr_desc">HDR videos play in SDR when they have it, so they don\'t light up the room</string>
+    <string name="channel_settings">Channel settings</string>
+    <string name="channel_settings_this">Settings of this channel</string>
+    <string name="channel_settings_note">To add a channel, play one of its videos and open Advanced playback settings &gt; Settings of this channel</string>
+    <string name="channel_settings_same">Same as the other channels</string>
+    <string name="channel_settings_standard">Standard</string>
+    <string name="card_desc_night_mode">Stable volume, a volume limit and SDR between the hours you set</string>
+    <string name="card_desc_channel_settings">The channels that play in a quality or with an audio of their own</string>
     <string name="audio_not_available">Not available for this video</string>
     <string name="video_ai_upscaled">AI-upscaled</string>
     <string name="old_home_look">Old look of the Home section</string>

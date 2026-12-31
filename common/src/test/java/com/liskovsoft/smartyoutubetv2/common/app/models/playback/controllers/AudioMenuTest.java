@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -190,6 +191,31 @@ public class AudioMenuTest {
         assertFalse(item(menu, VOICE_BOOST).isSelected());
         assertTrue(item(menu, STABLE_VOLUME).isSelected());
         assertFalse(item(menu, SURROUND).isSelected());
+    }
+
+    /**
+     * The channel's own is shown and changed, the other channels' stays
+     */
+    @Test
+    public void ofAChannelWithItsOwnAudio() {
+        PlaybackRules rules = PlaybackRules.instance(getContext());
+
+        try {
+            rules.saveChannelRule(rules.getChannelRule("UCone", "One").withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
+            rules.setVideo("video", "UCone", "One");
+            List<OptionCategory> menu = open();
+            assertTrue(item(menu, VOICE_BOOST).isSelected());
+
+            item(menu, STABLE_VOLUME).onSelect(true);
+
+            assertTrue(AutoAudio.isAuto(mSet));
+            assertEquals(AutoAudio.VARIANT_STABLE_VOLUME, getData().getPlayingAudioVariant());
+            assertEquals(AutoAudio.VARIANT_NONE, getData().getAudioVariant());
+            assertEquals(getData().getDefaultAudioFormat(), getData().getSavedAudioFormat());
+        } finally {
+            rules.saveChannelRule(new PlaybackRules.ChannelRule("UCone", null, null, PlaybackRules.SAME, PlaybackRules.SAME));
+            rules.onNewVideo(false);
+        }
     }
 
     private List<OptionCategory> open() {

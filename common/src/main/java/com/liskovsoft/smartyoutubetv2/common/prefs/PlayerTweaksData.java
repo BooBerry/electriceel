@@ -175,6 +175,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String START_BUFFER_DATA = "start_buffer_data";
     /**
+     * How far a resumed video goes back (see #getResumeBackMs), Electric Eel's, not synced
+     */
+    static final String RESUME_BACK_DATA = "resume_back_data";
+    /**
+     * By how long ago the video was left
+     */
+    public static final int RESUME_BACK_BY_TIME = -1;
+    /**
      * FIX (fork): the live indicator as a button (see PLAYER_BUTTON_LIVE), apart from {@link #PLAYER_BUTTONS2_DATA}, which upstream's
      * devices share: it was 1L << 35 there, upstream's stream type, which was 1L << 36 here. Synced (see SyncedSettings).
      */
@@ -257,6 +265,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private final SettingsRecord mControlsFocus; // on the seekbar (before the choices), and the choice
     private final SettingsRecord mLiveBuffer; // and whether it's chosen since the default is 5 s
     private final SettingsRecord mStartBuffer;
+    private final SettingsRecord mResumeBack;
     private final SettingsRecord mPlayerPlaces; // the chat on the right, the comments on the right
     private final SettingsRecord mPlayerEngine; // saved only once picked
     private final SettingsRecord mAudioButton;
@@ -344,11 +353,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
             }
         };
         mStartBuffer = new SettingsRecord(mPrefs, START_BUFFER_DATA, 0);
+        mResumeBack = new SettingsRecord(mPrefs, RESUME_BACK_DATA, 0);
         mPlayerPlaces = new SettingsRecord(mPrefs, PLAYER_PLACES_DATA, false, false);
         mPlayerEngine = new SettingsRecord(mPrefs, PLAYER_ENGINE_DATA, PLAYER_DATA_SOURCE_OKHTTP);
         mAudioButton = new SettingsRecord(mPrefs, AUDIO_BUTTON_DATA, false);
         mRecords = new SettingsRecord[] {mKeepAudioAlive, mDecoderFallback, mShortsPosition, mPlayerBadges, mHoldStats, mControlsFocus,
-                mLiveBuffer, mStartBuffer, mPlayerPlaces, mAudioButton};
+                mLiveBuffer, mStartBuffer, mResumeBack, mPlayerPlaces, mAudioButton};
         mPrefs.addListener(this);
         restoreData();
     }
@@ -1012,6 +1022,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setStartBufferMs(int bufferMs) {
         mStartBuffer.set(0, bufferMs);
+        persistData();
+    }
+
+    /**
+     * How far before the place it was left at a resumed video starts, 0 for none, or RESUME_BACK_BY_TIME
+     */
+    public int getResumeBackMs() {
+        return mResumeBack.getInt(0);
+    }
+
+    public void setResumeBackMs(int backMs) {
+        mResumeBack.set(0, backMs);
         persistData();
     }
 

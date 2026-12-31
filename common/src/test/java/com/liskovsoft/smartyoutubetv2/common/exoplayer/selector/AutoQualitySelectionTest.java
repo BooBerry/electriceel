@@ -12,6 +12,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -195,6 +196,56 @@ public class AutoQualitySelectionTest {
                 setHdrDisplay(false);
             }
         });
+    }
+
+    /**
+     * Night mode's Prefer SDR (see PlaybackRules): by the settings, not over a format picked for the video
+     */
+    @Test
+    public void sdrAtNight() {
+        Format sdr = Format.createVideoSampleFormat("315", MimeTypes.VIDEO_VP9, "vp9", 20_000_000, Format.NO_VALUE, 3840, 2160, 60, null,
+                null);
+        TrackGroupArray both = new TrackGroupArray(new TrackGroup(hdr()), new TrackGroup(sdr));
+        PlayerData data = PlayerData.instance(RuntimeEnvironment.getApplication());
+        PlaybackRules rules = PlaybackRules.instance(RuntimeEnvironment.getApplication());
+        MediaTrack preset = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9.2", true).getTrack();
+        preset.isSaved = true;
+
+        unlocked(() -> {
+            setHdrDisplay(true);
+            data.setAutoMaxSize(3840);
+
+            try {
+                for (MediaTrack wanted : new MediaTrack[] {FormatItem.VIDEO_AUTO_QUALITY.getTrack(), preset}) {
+                    assertTrue(TrackSelectorUtil.isHdrFormat(selectNew(wanted, both)));
+
+                    rules.setNightEnabled(true);
+                    rules.setNightStart(0);
+                    rules.setNightEnd(0);
+                    rules.setNightSdrEnabled(true);
+                    rules.onNewVideo(false);
+                    rules.setVideo("video", null, null);
+                    assertSame(sdr, selectNew(wanted, both));
+                    assertNotNull("nothing else", selectNew(wanted, new TrackGroupArray(new TrackGroup(hdr()))));
+
+                    rules.dropNightPicture();
+                    assertTrue(TrackSelectorUtil.isHdrFormat(selectNew(wanted, both)));
+                    rules.setNightEnabled(false);
+                }
+            } finally {
+                rules.setNightEnabled(false);
+                rules.setNightSdrEnabled(false);
+                rules.onNewVideo(false);
+                data.setAutoMaxSize(AutoQuality.MAX_SIZE_DISPLAY);
+                setHdrDisplay(false);
+            }
+        });
+    }
+
+    private Format selectNew(MediaTrack wanted, TrackGroupArray groups) {
+        mManager.invalidate();
+        mManager.selectTrack(wanted);
+        return select(groups).second.format;
     }
 
     /**

@@ -62,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.CaptionStylesData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
@@ -445,14 +446,15 @@ public class AppDialogUtil {
     public static List<OptionItem> createAudioSwitches(Context context) {
         PlayerData playerData = PlayerData.instance(context);
 
-        return createAudioSwitches(context, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(), true, () -> {});
+        return createAudioSwitches(context, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(), false, () -> {});
     }
 
     /**
      * @param variant the one shown on (see AutoAudio)
-     * @param isActive what's shown is what's saved. Else, e.g. while another format plays, all of it is saved once one is changed.
+     * @param isPlayer of the video playing: what's shown may not be what's saved (another format plays, or its channel's own, see
+     * PlayerData#setPlayingAudio), so all of it is saved once one is changed
      */
-    public static List<OptionItem> createAudioSwitches(Context context, int variant, boolean isSurround, boolean isActive, Runnable onSet) {
+    public static List<OptionItem> createAudioSwitches(Context context, int variant, boolean isSurround, boolean isPlayer, Runnable onSet) {
         PlayerData playerData = PlayerData.instance(context);
         OptionItem[] items = new OptionItem[3];
 
@@ -469,7 +471,7 @@ public class AppDialogUtil {
                             items[other].setDescription(items[other].getDescription()); // its row is shown again
                         }
 
-                        if (isActive) {
+                        if (!isPlayer) {
                             playerData.setAudioVariant(option.isSelected() ? own : AutoAudio.VARIANT_NONE);
                         } else {
                             saveAudioSwitches(context, Arrays.asList(items));
@@ -481,7 +483,7 @@ public class AppDialogUtil {
 
         items[2] = UiOptionItem.from(context.getString(R.string.audio_surround), context.getString(R.string.audio_surround_desc),
                 option -> {
-                    if (isActive) {
+                    if (!isPlayer) {
                         playerData.setSurroundSoundEnabled(option.isSelected());
                     } else {
                         saveAudioSwitches(context, Arrays.asList(items));
@@ -499,10 +501,8 @@ public class AppDialogUtil {
      * @param switches of #createAudioSwitches
      */
     public static void saveAudioSwitches(Context context, List<OptionItem> switches) {
-        PlayerData playerData = PlayerData.instance(context);
-        playerData.setAudioVariant(switches.get(0).isSelected() ? AutoAudio.VARIANT_VOICE_BOOST
-                : switches.get(1).isSelected() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE);
-        playerData.setSurroundSoundEnabled(switches.get(2).isSelected());
+        PlayerData.instance(context).setPlayingAudio(switches.get(0).isSelected() ? AutoAudio.VARIANT_VOICE_BOOST
+                : switches.get(1).isSelected() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE, switches.get(2).isSelected());
     }
 
     /**
@@ -813,7 +813,11 @@ public class AppDialogUtil {
                         playerData.setPlayerVolume(scale);
                         //playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
 
-                        if (scalePercent > 100) {
+                        float limit = PlaybackRules.instance(context).getVolumeLimit();
+
+                        if (scale > limit) {
+                            MessageHelpers.showLongMessage(context, context.getString(R.string.night_mode_volume_limited, Math.round(limit * 100)));
+                        } else if (scalePercent > 100) {
                             MessageHelpers.showLongMessage(context, R.string.volume_boost_warning);
                         }
 

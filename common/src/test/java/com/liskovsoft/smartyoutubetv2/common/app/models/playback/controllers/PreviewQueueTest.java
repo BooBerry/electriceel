@@ -155,6 +155,34 @@ public class PreviewQueueTest {
     }
 
     /**
+     * The sleep timer set to the end of the video: the queue doesn't play on. A preview's end isn't it.
+     */
+    @Test
+    public void theSleepTimerStopsAtTheEndOfTheVideo() {
+        SleepTimerController timer = new SleepTimerController() {
+            {
+                setAltContext(RuntimeEnvironment.getApplication());
+            }
+        };
+        timer.setOption(SleepTimerController.END_OF_VIDEO);
+        mWatched.finishOnEnded = true;
+
+        QueueController preview = new QueueController(mWatched, true);
+        preview.mTimer = timer;
+        preview.onPlayEnd();
+        assertTrue(timer.isEndOfVideo());
+
+        QueueController fullscreen = new QueueController(mWatched, false);
+        fullscreen.mTimer = timer;
+        fullscreen.onPlayEnd();
+        assertTrue(fullscreen.mOpened.isEmpty());
+        assertEquals("once", SleepTimerController.OFF, timer.getOption());
+
+        fullscreen.onPlayEnd();
+        assertEquals(Collections.singletonList(mFirst), fullscreen.mOpened);
+    }
+
+    /**
      * A card previewed again gives the presenter its player with the video it had
      */
     @Test
@@ -251,6 +279,7 @@ public class PreviewQueueTest {
         private final PlaybackView mPlayer;
         private final PlayerEventListener mMain;
         private int mFinishes;
+        private SleepTimerController mTimer;
 
         private QueueController(Video video, boolean isPreview) {
             mVideo = video;
@@ -309,6 +338,11 @@ public class PreviewQueueTest {
         @Override
         public PlaybackView getPlayer() {
             return mPlayer;
+        }
+
+        @Override
+        protected <T extends PlayerEventListener> T getController(Class<T> clazz) {
+            return clazz == SleepTimerController.class ? clazz.cast(mTimer) : super.getController(clazz);
         }
 
         @Override

@@ -26,7 +26,7 @@ public class LiveEdgeTest {
 
     /**
      * Of 5 s segments, or not known (HLS): none is played nearer than a whole one, where there's nothing to load yet. Of 1 s ones as
-     * near as chosen, but for no buffer and 1 s.
+     * near as chosen. 1 s and no buffer, choices before, are the nearest one.
      */
     @Test
     public void noNearerThanAWholeSegment() {
@@ -38,6 +38,15 @@ public class LiveEdgeTest {
             }
         }
 
+        for (long segmentMs : new long[] {1_000, 2_000, 5_000, 0}) {
+            LiveEdge.setSegmentDurationMs(segmentMs);
+            long nearestMs = LiveEdge.getBufferMs(LiveEdge.NEAREST_BUFFER_MS, WINDOW_MS);
+            assertEquals(nearestMs, LiveEdge.getBufferMs(1_000, WINDOW_MS));
+            assertEquals(nearestMs, LiveEdge.getBufferMs(0, WINDOW_MS));
+        }
+
+        LiveEdge.setSegmentDurationMs(2_000);
+        assertEquals(3_000, LiveEdge.getBufferMs(LiveEdge.NEAREST_BUFFER_MS, WINDOW_MS));
         LiveEdge.setSegmentDurationMs(1_000);
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
@@ -46,11 +55,11 @@ public class LiveEdgeTest {
     }
 
     /**
-     * Live stream buffer's choices, in its order: the default among them, no buffer last
+     * Live stream buffer's choices, in its order: the default among them, the nearest last
      */
     @Test
     public void theChoicesOfTheBuffer() {
-        assertEquals("[60000, 30000, 15000, 10000, 5000, 2000, 1000, 0]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
+        assertEquals("[60000, 30000, 15000, 10000, 5000, 2000]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
             assertEquals(bufferMs, LiveEdge.getBufferMs(bufferMs, WINDOW_MS));

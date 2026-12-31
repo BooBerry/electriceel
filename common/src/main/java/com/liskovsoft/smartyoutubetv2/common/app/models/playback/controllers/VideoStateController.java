@@ -21,6 +21,8 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -173,6 +175,16 @@ public class VideoStateController extends BasePlayerController {
      * resetPositionIfNeeded, onSourceChanged)
      */
     private boolean mIsPlaceKept;
+    /**
+     * FIX (fork): the video goes on where it was left, and hasn't gone back from there yet (see goBackOnResume)
+     */
+    private boolean mIsResumed;
+    private long mResumeFromMs = -1;
+    private long mResumeToMs;
+    /**
+     * The volume was set in Night mode
+     */
+    private boolean mIsNightVolume;
 
     @Override
     public void onInit() {
@@ -205,6 +217,10 @@ public class VideoStateController extends BasePlayerController {
 
         mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
+
+        if (item == null || !item.fromReload) {
+            PlaybackRules.instance(getContext()).onNewVideo(item != null && item.equals(getVideo()));
+        }
 
         // The formats picked in the player are for that video only. Kept when it's reloaded, the video's as the audio's: a reload dropped
         // the picked video format, and the reload played what the settings ask for. KPPJA1QV #3: the user's 720p30 at 1.5x became
@@ -352,6 +368,10 @@ public class VideoStateController extends BasePlayerController {
         }
 
         checkSleepTimer();
+
+        if (mIsNightVolume != PlaybackRules.instance(getContext()).isNight()) {
+            restoreVolume();
+        }
     }
 
     private void checkSleepTimer() {
@@ -381,7 +401,7 @@ public class VideoStateController extends BasePlayerController {
     /**
      * The screen isn't kept on while allowed: the device goes to its screensaver and standby (see ScreensaverManager#setSleepAllowed)
      */
-    private void allowSleep(boolean allow) {
+    void allowSleep(boolean allow) {
         ScreensaverManager screensaverManager = getScreensaverManager();
 
         if (screensaverManager != null) {
@@ -541,6 +561,8 @@ public class VideoStateController extends BasePlayerController {
         mEndedLiveVideo = null;
 
         resetEndedPosition(item);
+        mIsResumed = !mIsPlaceKept;
+        mResumeFromMs = -1;
         // Its next source (e.g. an engine restart's) goes on where this one was
         mIsPlaceKept = true;
         placeStart(item);
@@ -1008,6 +1030,7 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private State getStateToRestore(Video item, long durationMs) {
         State state = getStateService().getByVideoId(item.videoId);
+        State savedState = state;
 
         boolean stateIsOutdated = state == null || state.isOutdated(item);
         if (stateIsOutdated) { // check that the user logged in
@@ -1018,7 +1041,50 @@ public class VideoStateController extends BasePlayerController {
             }
         }
 
-        return state;
+        // When it was left on another device isn't known
+        return goBackOnResume(item, state, state == savedState && state != null ? state.timestamp : 0);
+    }
+
+    /**
+     * FIX (fork): some seconds before the place it was left at (see PlayerTweaksData#getResumeBackMs). Once for a video opened: the place
+     * may be saved again before the video is loaded.
+     *
+     * @param leftMs when it was left, 0 when not known
+     */
+    @Nullable
+    private State goBackOnResume(Video item, @Nullable State state, long leftMs) {
+        if (state == null || item.isLive || item.isShorts || state.positionMs <= START_POSITION_MS) {
+            return state;
+        }
+
+        if (mIsResumed) {
+            mIsResumed = false;
+            long backMs = getResumeBackMs(getPlayerTweaksData().getResumeBackMs(), leftMs > 0 ? System.currentTimeMillis() - leftMs : -1);
+
+            if (backMs > 0) {
+                mResumeFromMs = state.positionMs;
+                mResumeToMs = Math.max(state.positionMs - backMs, START_POSITION_MS);
+            }
+        }
+
+        return state.positionMs == mResumeFromMs ? new State(item, mResumeToMs, state.durationMs, state.speed) : state;
+    }
+
+    /**
+     * @param awayMs since it was left, below 0 when not known
+     */
+    @VisibleForTesting
+    static long getResumeBackMs(int option, long awayMs) {
+        // Not left: e.g. a card's preview opened in the player
+        if (awayMs >= 0 && awayMs < 10_000) {
+            return 0;
+        }
+
+        if (option != PlayerTweaksData.RESUME_BACK_BY_TIME) {
+            return option;
+        }
+
+        return awayMs < 0 ? 10_000 : awayMs < 5 * 60_000 ? 0 : awayMs < 60 * 60_000 ? 5_000 : awayMs < 24 * 60 * 60_000 ? 10_000 : 20_000;
     }
 
     private void restorePosition() {
@@ -1358,7 +1424,8 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        float newVolume = getPlayerData().getPlayerVolume();
+        mIsNightVolume = PlaybackRules.instance(getContext()).isNight();
+        float newVolume = getPlayerData().getPlayingVolume();
 
         if (getPlayerTweaksData().isPlayerAutoVolumeEnabled()) {
             //newVolume *= getVideo().volume;
@@ -1374,7 +1441,9 @@ public class VideoStateController extends BasePlayerController {
             newVolume /= 2;
         }
 
-        getPlayer().setVolume(newVolume);
+        SleepTimerController sleepTimer = getController(SleepTimerController.class);
+
+        getPlayer().setVolume(sleepTimer != null ? sleepTimer.fade(newVolume) : newVolume);
     }
 
     private void restorePitch() {

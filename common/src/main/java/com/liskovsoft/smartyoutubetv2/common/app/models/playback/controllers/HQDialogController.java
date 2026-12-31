@@ -15,7 +15,9 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.PlaybackRulesDialogs;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
@@ -78,11 +80,12 @@ public class HQDialogController extends BasePlayerController {
         FormatItem playing = getPlayer().getAudioFormat();
         List<FormatItem> formats = getPlayer().getAudioFormats();
         // Else what plays is shown: a format picked, for every video or this one
-        boolean isActive = AutoAudio.isAuto(getPlayerData().getSavedAudioFormat()) && getPlayerData().getTempAudioFormat() == null;
+        boolean isActive = (AutoAudio.isAuto(getPlayerData().getSavedAudioFormat()) || getPlayerData().hasChannelAudio())
+                && getPlayerData().getTempAudioFormat() == null;
         Format format = AutoAudio.getFormat(playing);
         List<OptionItem> switches = AppDialogUtil.createAudioSwitches(getContext(),
-                isActive ? getPlayerData().getAudioVariant() : AutoAudio.getVariant(format),
-                isActive ? getPlayerData().isSurroundSoundEnabled() : AutoAudio.isSurround(format), isActive, this::applyAutoAudio);
+                isActive ? getPlayerData().getPlayingAudioVariant() : AutoAudio.getVariant(format),
+                isActive ? getPlayerData().isPlayingSurroundSound() : AutoAudio.isSurround(format), true, this::applyAutoAudio);
         boolean[] isAvailable = {
                 AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_VOICE_BOOST),
                 AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_STABLE_VOLUME),
@@ -119,7 +122,19 @@ public class HQDialogController extends BasePlayerController {
         }
 
         // Over a format picked for this video
-        getPlayerData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
+        if (getPlayerData().hasChannelAudio()) {
+            getPlayerData().setTempAudioFormat(null); // the other channels' stays
+        } else {
+            getPlayerData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
+        }
+
+        playAudioFormat();
+    }
+
+    /**
+     * The one the settings ask for now
+     */
+    private void playAudioFormat() {
 
         if (getPlayerData().isSoundOff()) {
             getPlayerData().setSoundOff(false);
@@ -195,6 +210,7 @@ public class HQDialogController extends BasePlayerController {
 
         appendOptions(mCategoriesInt);
         appendOptions(mCategories);
+        appendChannelButton();
 
         // Last, so no row moves: why Network engine is greyed out
         OptionItem lockNote = AppDialogUtil.createNetworkEngineLockNote(getContext());
@@ -204,6 +220,27 @@ public class HQDialogController extends BasePlayerController {
         }
 
         mAppDialogPresenter.showDialog(getContext().getString(R.string.playback_settings), this::onDialogHide);
+    }
+
+    /**
+     * FIX (fork): what the video's channel has in place of the settings (see PlaybackRules)
+     */
+    private void appendChannelButton() {
+        PlaybackRules rules = PlaybackRules.instance(getContext());
+        String channelId = rules.getChannelId();
+
+        if (getPlayer() == null || channelId == null) {
+            return;
+        }
+
+        mAppDialogPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.channel_settings_this),
+                option -> PlaybackRulesDialogs.showChannelDialog(getContext(), channelId, rules.getChannelName(), () -> {
+                    getPlayerData().setTempVideoFormat(null);
+                    playVideoFormat(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+                }, () -> {
+                    getPlayerData().setTempAudioFormat(null);
+                    playAudioFormat();
+                }))));
     }
 
     private void addQualityCategories() {
@@ -332,10 +369,12 @@ public class HQDialogController extends BasePlayerController {
 
     private void persistFormat(FormatItem formatItem) {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
+            PlaybackRules.instance(getContext()).dropNightPicture();
+
             if (formatItem.isDefault()) {
                 // Disabled: audio only for every video, as the audio only button, the preset or the format chosen stays
                 getPlayerData().setVideoOff(true);
-            } else if (!getPlayerData().getSavedVideoFormat().isPreset()) {
+            } else if (!getPlayerData().getSavedVideoFormat().isPreset() && !getPlayerData().hasChannelVideo()) {
                 // The video on again
                 getPlayerData().setFormat(formatItem);
             } else {
@@ -379,6 +418,7 @@ public class HQDialogController extends BasePlayerController {
     }
 
     private void addSleepTimerCategory() {
+        addCategoryInt(PlaybackRulesDialogs.createOneTimeSleepTimerCategory(getContext()));
         addCategoryInt(AppDialogUtil.createSleepTimerCategory(getContext()));
     }
 
@@ -498,18 +538,33 @@ public class HQDialogController extends BasePlayerController {
                         return;
                     }
 
-                    FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
-                    getPlayer().setFormat(format);
-                    onVideoFormatPicked();
+                    PlaybackRules.instance(getContext()).dropNightPicture();
+                    FormatItem format = getPlayerData().getSavedVideoFormat();
 
-                    if (!getPlayer().containsMedia()) {
-                        getPlayer().reloadPlayback();
+                    // Over the channel's own, for this video
+                    if (getPlayerData().hasChannelVideo()) {
+                        getPlayerData().setTempVideoFormat(format);
                     }
 
-                    // Make result easily be spotted by the user
-                    getPlayer().showOverlay(false);
+                    playVideoFormat(format);
                 }
         ));
+    }
+
+    private void playVideoFormat(FormatItem format) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        getPlayer().setFormat(format);
+        onVideoFormatPicked();
+
+        if (!getPlayer().containsMedia()) {
+            getPlayer().reloadPlayback();
+        }
+
+        // Make result easily be spotted by the user
+        getPlayer().showOverlay(false);
     }
 
     private void addVideoZoomCategory() {

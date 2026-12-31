@@ -242,6 +242,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrSkipRates = new SettingsRecord(mPrefs, AFR_SKIP_RATES_DATA, Helpers.mergeList(new ArrayList<>()),
                 Helpers.mergeList(new ArrayList<>()));
         mAutoAudio = new SettingsRecord(mPrefs, AUTO_AUDIO_DATA, AutoAudio.ORDER_OPUS_AAC, AutoAudio.VARIANT_NONE, false);
+        PlaybackRules.instance(context); // read on the player's thread later
         mPrefs.addListener(this);
         initSubtitleStyles();
         initDefaultFormats();
@@ -686,10 +687,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         switch (type) {
             case FormatItem.TYPE_VIDEO:
-                format = mIsVideoOff ? FormatItem.NO_VIDEO : mVideoFormat;
+                format = mIsVideoOff ? FormatItem.NO_VIDEO : getPlayingVideoFormat();
                 break;
             case FormatItem.TYPE_AUDIO:
-                format = mIsSoundOff ? FormatItem.NO_AUDIO : mAudioFormat;
+                format = mIsSoundOff ? FormatItem.NO_AUDIO : getPlayingAudioFormat();
                 break;
             case FormatItem.TYPE_SUBTITLE:
                 format = mSubtitleFormat;
@@ -924,6 +925,94 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public void setSurroundSoundEnabled(boolean enable) {
         mAutoAudio.set(2, enable);
         mAutoAudio.save();
+    }
+
+    /**
+     * FIX (fork): these are for the video playing: its channel's own, Night mode's, or the settings' (see PlaybackRules)
+     */
+    private FormatItem getPlayingVideoFormat() {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+
+        return rule != null && rule.videoFormat != null ? rule.videoFormat : mVideoFormat;
+    }
+
+    private FormatItem getPlayingAudioFormat() {
+        return hasChannelAudio() || getRules().isStableVolumePlaying() ? FormatItem.AUDIO_AUTO_QUALITY : mAudioFormat;
+    }
+
+    public int getPlayingAudioVariant() {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+
+        if (rule != null && rule.audioVariant != PlaybackRules.SAME) {
+            return rule.audioVariant;
+        }
+
+        if (getRules().isStableVolumePlaying()) {
+            return AutoAudio.VARIANT_STABLE_VOLUME;
+        }
+
+        return isAudioOfRulesOnly() ? AutoAudio.VARIANT_NONE : getAudioVariant();
+    }
+
+    public boolean isPlayingSurroundSound() {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+
+        if (rule != null && rule.surround != PlaybackRules.SAME) {
+            return rule.surround == 1;
+        }
+
+        return !isAudioOfRulesOnly() && isSurroundSoundEnabled();
+    }
+
+    /**
+     * Automatic plays for the channel or Night mode only: its options in the settings aren't in use, they may be of before
+     */
+    private boolean isAudioOfRulesOnly() {
+        return !AutoAudio.isAuto(mAudioFormat) && AutoAudio.isAuto(getPlayingAudioFormat());
+    }
+
+    public boolean hasChannelVideo() {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+
+        return rule != null && rule.videoFormat != null;
+    }
+
+    public boolean hasChannelAudio() {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+
+        return rule != null && rule.hasAudio();
+    }
+
+    /**
+     * Picked while the video plays: its channel's, when it has its own
+     */
+    public void setPlayingAudio(int variant, boolean isSurround) {
+        if (hasChannelAudio()) {
+            getRules().saveChannelRule(getRules().getPlayingChannelRule().withAudioVariant(variant).withSurround(isSurround ? 1 : 0));
+        } else {
+            boolean isNightVariant = getRules().isStableVolumePlaying() && variant == AutoAudio.VARIANT_STABLE_VOLUME;
+
+            // Not changed: Night mode's isn't saved for the day. Automatic takes over from another format without one of before.
+            if (!isNightVariant) {
+                setAudioVariant(variant);
+                getRules().dropNightSound();
+            } else if (!AutoAudio.isAuto(mAudioFormat)) {
+                setAudioVariant(AutoAudio.VARIANT_NONE);
+            }
+
+            setSurroundSoundEnabled(isSurround);
+        }
+    }
+
+    /**
+     * The volume of the settings, no more than Night mode's limit
+     */
+    public float getPlayingVolume() {
+        return Math.min(mPlayerVolume, getRules().getVolumeLimit());
+    }
+
+    private PlaybackRules getRules() {
+        return PlaybackRules.instance(mPrefs.getContext());
     }
 
     public boolean isSoundOff() {

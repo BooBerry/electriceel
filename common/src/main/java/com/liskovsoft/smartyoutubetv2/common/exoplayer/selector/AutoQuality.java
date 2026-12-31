@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.Format;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import java.util.Locale;
@@ -52,6 +53,13 @@ public final class AutoQuality {
         int chosen = PlayerData.instance(context).getAutoMaxSize();
 
         return chosen > 0 ? chosen : DeviceCapabilities.getLargestModeSize(context);
+    }
+
+    /**
+     * FIX (fork): Night mode may prefer SDR (see PlaybackRules)
+     */
+    public static boolean isHdrPreferred(Context context) {
+        return DeviceCapabilities.isHdrDisplay(context) && !PlaybackRules.instance(context).isSdrPlaying();
     }
 
     /**

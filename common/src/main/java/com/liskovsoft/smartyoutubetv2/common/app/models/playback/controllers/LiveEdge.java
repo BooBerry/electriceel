@@ -17,10 +17,14 @@ public final class LiveEdge {
      */
     public static final int OLD_DEFAULT_BUFFER_MS = 15_000;
     /**
-     * The choices of Live stream buffer, the default among them. At 0 (no buffer) the newest whole segment of the stream is played:
-     * nothing is loaded past it, and a late one stalls it.
+     * As near as each stream plays (see #getBufferMs): 2 s behind of 1 s segments (ultra low latency), 3 s of 2 s ones (low latency), 6 s
+     * of 5 s ones. 1 s and no buffer were choices too, and played the same.
      */
-    public static final int[] BUFFER_CHOICES_MS = {60_000, 30_000, 15_000, 10_000, DEFAULT_BUFFER_MS, 2_000, 1_000, 0};
+    public static final int NEAREST_BUFFER_MS = 2_000;
+    /**
+     * The choices of Live stream buffer, the default among them
+     */
+    public static final int[] BUFFER_CHOICES_MS = {60_000, 30_000, 15_000, 10_000, DEFAULT_BUFFER_MS, NEAREST_BUFFER_MS};
     /**
      * The least of the buffer, past the stream's newest segment: played nearer to the end of the window than a segment and this, a live
      * stream has no whole segment to load. A4XC89JA OQgUvDIu1Q4: joined 95 ms before the end, it loaded nothing for 11.7 s,

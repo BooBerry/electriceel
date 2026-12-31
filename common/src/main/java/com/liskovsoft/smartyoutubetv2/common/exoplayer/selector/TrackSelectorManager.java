@@ -17,12 +17,12 @@ import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -727,6 +727,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             MediaTrack tmpResult = null;
 
             MediaTrack[][] mediaTracks = filterByLanguage(renderer.mediaTracks, originTrack);
+
+            // FIX (fork): the format of the settings, not one picked for the video
+            if (originTrack instanceof VideoTrack && originTrack.isSaved && PlaybackRules.instance(mContext).isSdrPlaying()) {
+                mediaTracks = withoutHdr(mediaTracks);
+            }
+
             originTrack = toHigherFrameRate(mediaTracks, originTrack);
             boolean isRealInBounds = hasRealInBounds(mediaTracks, originTrack);
 
@@ -822,6 +828,38 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     /**
+     * All of them when the video has no other
+     */
+    private static MediaTrack[][] withoutHdr(MediaTrack[][] mediaTracks) {
+        MediaTrack[][] result = new MediaTrack[mediaTracks.length][];
+        boolean hasSdr = false;
+
+        for (int i = 0; i < mediaTracks.length; i++) {
+            if (mediaTracks[i] == null) {
+                continue;
+            }
+
+            result[i] = mediaTracks[i].clone();
+
+            for (int j = 0; j < result[i].length; j++) {
+                MediaTrack track = result[i][j];
+
+                if (track == null) {
+                    continue;
+                }
+
+                if (TrackSelectorUtil.isHdrFormat(track.format)) {
+                    result[i][j] = null;
+                } else {
+                    hasSdr |= !hasPlaybackGlitch(track);
+                }
+            }
+        }
+
+        return hasSdr ? result : mediaTracks;
+    }
+
+    /**
      * The Automatic audio format's track (see AutoAudio): of the ones the device plays, else of all of them, not none
      */
     @Nullable
@@ -849,7 +887,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         PlayerData playerData = PlayerData.instance(mContext);
 
-        return AutoAudio.pick(tracks.isEmpty() ? all : tracks, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(),
+        return AutoAudio.pick(tracks.isEmpty() ? all : tracks, playerData.getPlayingAudioVariant(), playerData.isPlayingSurroundSound(),
                 playerData.getAudioCodecOrder());
     }
 
@@ -885,7 +923,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         int maxSize = AutoQuality.getMaxSize(mContext);
-        boolean isHdrDisplay = DeviceCapabilities.isHdrDisplay(mContext);
+        boolean isHdrDisplay = AutoQuality.isHdrPreferred(mContext);
         int codecOrder = PlayerData.instance(mContext).getAutoCodecOrder();
         int hdrCodecOrder = PlayerData.instance(mContext).getAutoHdrCodecOrder();
         MediaTrack auto = AutoQuality.pick(tracks, maxSize, isHdrDisplay, codecOrder, hdrCodecOrder);

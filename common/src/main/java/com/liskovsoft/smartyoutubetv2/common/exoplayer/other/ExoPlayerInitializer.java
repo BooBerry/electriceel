@@ -209,7 +209,7 @@ public class ExoPlayerInitializer {
     }
 
     private float getWantedVolume() {
-        return mPlayerTweaksData.isPlayerAutoVolumeEnabled() ? mPlayerData.getPlayerVolume() * 2.0f : mPlayerData.getPlayerVolume();
+        return mPlayerTweaksData.isPlayerAutoVolumeEnabled() ? mPlayerData.getPlayingVolume() * 2.0f : mPlayerData.getPlayingVolume();
     }
 
     /**

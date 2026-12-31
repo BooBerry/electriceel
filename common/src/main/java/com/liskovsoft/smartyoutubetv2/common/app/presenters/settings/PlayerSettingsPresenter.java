@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.PlaybackRulesDialogs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -178,7 +179,38 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showSleepTimer shows (see SettingsPanel)
      */
     public void appendSleepTimerRows(SettingsRows rows) {
+        rows.appendCategory(PlaybackRulesDialogs.createOneTimeSleepTimerCategory(getContext()));
         appendSleepTimerCategory(rows);
+    }
+
+    /**
+     * The Night mode card of the Player settings, in General (see PlaybackRules)
+     */
+    public void showNightMode() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.night_mode),
+                this::appendNightModeRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showNightMode shows (see SettingsPanel)
+     */
+    public void appendNightModeRows(SettingsRows rows) {
+        PlaybackRulesDialogs.appendNightModeRows(getContext(), rows);
+    }
+
+    /**
+     * The Channel settings card of the Player settings, in General: the channels with a quality or an audio of their own
+     */
+    public void showChannels() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.channel_settings),
+                this::appendChannelsRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showChannels shows (see SettingsPanel)
+     */
+    public void appendChannelsRows(SettingsRows rows) {
+        PlaybackRulesDialogs.appendChannelsRows(getContext(), rows);
     }
 
     /**
@@ -554,6 +586,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_number_key_seek),
                 option -> mPlayerData.setNumberKeySeekEnabled(option.isSelected()),
                 mPlayerData.isNumberKeySeekEnabled()));
+        PlaybackRulesDialogs.appendResumeBackRows(getContext(), settingsPresenter);
 
         // The classic player's open on it already
         if (Skins.getTraits().hasModernPlayer()) {
@@ -719,17 +752,20 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
     /**
      * How far behind live a stream plays (see LiveEdge), under the Video buffer: on a live stream it's as much as can be loaded ahead.
-     * Was "Disable buffer on streams" in the Disable options: on, no buffer.
+     * Was "Disable buffer on streams" in the Disable options.
      */
     private void appendLiveBufferCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
             int sec = bufferMs / 1_000;
-            options.add(UiOptionItem.from(bufferMs == 0 ? getContext().getString(R.string.live_stream_buffer_none)
-                            : getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec)),
+            boolean isNearest = bufferMs == LiveEdge.NEAREST_BUFFER_MS;
+            String title = getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec));
+            options.add(UiOptionItem.from(isNearest ? getContext().getString(R.string.live_stream_buffer_nearest, title) : title,
+                    isNearest ? getContext().getString(R.string.live_stream_buffer_nearest_desc) : null,
                     option -> mPlayerTweaksData.setLiveBufferMs(bufferMs),
-                    mPlayerTweaksData.getLiveBufferMs() == bufferMs));
+                    // 1 s or no buffer, saved before
+                    Math.max(mPlayerTweaksData.getLiveBufferMs(), LiveEdge.NEAREST_BUFFER_MS) == bufferMs));
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.live_stream_buffer), options);

@@ -52,8 +52,8 @@ public class PlayerSettingsLiveBufferTest {
 
         assertEquals(OptionCategory.TYPE_RADIO_LIST, categories.get(index).type);
         assertEquals(AppDialogUtil.createVideoBufferCategory(getContext()).title.toString(), categories.get(index - 1).title.toString());
-        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds", "2 seconds", "1 second",
-                "No buffer (not recommended)"), titles(categories.get(index)));
+        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds",
+                "2 seconds (ultra low latency)"), titles(categories.get(index)));
     }
 
     @Test
@@ -63,13 +63,15 @@ public class PlayerSettingsLiveBufferTest {
 
     @Test
     public void aPickedBufferIsUsed() {
-        pick("2 seconds");
+        pick("2 seconds (ultra low latency)");
         assertEquals(2_000, mData.getLiveBufferMs());
-        assertEquals(Arrays.asList("2 seconds"), selected(liveBuffer()));
+        assertEquals(Arrays.asList("2 seconds (ultra low latency)"), selected(liveBuffer()));
 
-        pick("No buffer (not recommended)");
-        assertEquals(0, mData.getLiveBufferMs());
-        assertEquals(Arrays.asList("No buffer (not recommended)"), selected(liveBuffer()));
+        // Choices before
+        for (int bufferMs : new int[] {1_000, 0}) {
+            mData.setLiveBufferMs(bufferMs);
+            assertEquals(Arrays.asList("2 seconds (ultra low latency)"), selected(liveBuffer()));
+        }
 
         pick("60 seconds");
         assertEquals(60_000, mData.getLiveBufferMs());

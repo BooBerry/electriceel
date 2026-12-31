@@ -71,6 +71,14 @@ public class PlayerGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.player_sleep_timer),
                 () -> PlayerSettingsPresenter.instance(context).showSleepTimer(), R.drawable.settings_sleep_timer)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendSleepTimerRows(rows)));
+        items.add(new SettingsItem(context.getString(R.string.night_mode),
+                () -> PlayerSettingsPresenter.instance(context).showNightMode(), R.drawable.settings_screen_dimming)
+                .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendNightModeRows(rows))
+                .setDescription(context.getString(R.string.card_desc_night_mode)));
+        items.add(new SettingsItem(context.getString(R.string.channel_settings),
+                () -> PlayerSettingsPresenter.instance(context).showChannels(), R.drawable.settings_channels)
+                .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendChannelsRows(rows))
+                .setDescription(context.getString(R.string.card_desc_channel_settings)));
         items.add(new SettingsItem(context.getString(R.string.settings_time_options),
                 () -> PlayerSettingsPresenter.instance(context).showTime(), R.drawable.settings_time)
                 .setPanel(rows -> PlayerSettingsPresenter.instance(context).appendTimeRows(rows)));

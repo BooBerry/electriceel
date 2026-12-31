@@ -58,6 +58,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.UnlocalizedTitleManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.MainFrontHandlerScheduler;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -1408,6 +1409,10 @@ public class VideoLoaderController extends BasePlayerController {
         VideoStarts.onLiveState(getVideo().videoId, VideoStarts.describeLiveState(formatInfo, getVideo().isLive));
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo), formatInfo));
         getVideo().sync(formatInfo);
+        // FIX (fork): before anything asks for the formats to play
+        PlaybackRules.instance(getContext()).setVideo(getVideo().videoId,
+                formatInfo.getChannelId() != null ? formatInfo.getChannelId() : getVideo().channelId,
+                formatInfo.getAuthor() != null ? formatInfo.getAuthor() : getVideo().getAuthor());
         HdrBadges.onFormats(getContext(), getVideo().videoId, formatInfo);
         // Started, or not upcoming: no countdown. Still to start: counted down again below, in the same turn (nothing drawn between).
         mUpcomingCountdown.stop();
@@ -1764,7 +1769,7 @@ public class VideoLoaderController extends BasePlayerController {
         Context context = getContext();
 
         return context != null && AutoQuality.isAv1Certain(getPlayableVideoTracks(formats), AutoQuality.getMaxSize(context),
-                DeviceCapabilities.isHdrDisplay(context), getPlayerData().getAutoCodecOrder(), getPlayerData().getAutoHdrCodecOrder());
+                AutoQuality.isHdrPreferred(context), getPlayerData().getAutoCodecOrder(), getPlayerData().getAutoHdrCodecOrder());
     }
 
     /**
@@ -3119,12 +3124,32 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (isEmbedPlayer()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
+        } else if (isSleepTimerAtEnd() && isNearEnd(video)) {
+            stopPlayback();
+            getController(SleepTimerController.class).onVideoStopped();
+            return;
         } else if (isNextVideoMode(video, playbackMode) && MusicAutoplayManager.isMusicVideo(getContext(), video)) {
             applyMusicPlaybackMode(video, playbackMode);
             return;
         }
 
         applyPlaybackModeInt(video, playbackMode);
+    }
+
+    /**
+     * FIX (fork): this video is the last one
+     */
+    private boolean isSleepTimerAtEnd() {
+        SleepTimerController sleepTimer = getController(SleepTimerController.class);
+
+        return sleepTimer != null && sleepTimer.isEndOfVideo();
+    }
+
+    /**
+     * Not the Next button of the child mode (see onNextClicked)
+     */
+    private boolean isNearEnd(Video video) {
+        return video.isLive || getPlayer().getDurationMs() - getPlayer().getPositionMs() < 2_000;
     }
 
     private void applyPlaybackModeInt(Video video, int playbackMode) {
@@ -3288,7 +3313,7 @@ public class VideoLoaderController extends BasePlayerController {
     private Video getVideoAtEnd() {
         Video video = getVideo();
 
-        if (video == null || isEmbedPlayer()) {
+        if (video == null || isEmbedPlayer() || isSleepTimerAtEnd()) {
             return null;
         }
 
