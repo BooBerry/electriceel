@@ -66,6 +66,16 @@ public class ModernDialogActivity extends AppDialogActivity {
         return request;
     }
 
+    /**
+     * Of a dialog shown on the page that's there already (see ModernDialogPageView)
+     *
+     * @return where it was asked from, null for none
+     */
+    static CharSequence consumeRequestedPath() {
+        PageRequest request = consumePageRequest();
+        return request != null ? request.path : null;
+    }
+
     private static final class PageRequest {
         final CharSequence path;
 

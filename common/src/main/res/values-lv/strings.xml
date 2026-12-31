@@ -306,6 +306,7 @@
     <string name="settings_disable_options">Atspējošanas opcijas</string>
     <string name="settings_misc_options">Dažādas opcijas</string>
     <string name="settings_seek_options">Pārtīšanas opcijas</string>
+    <string name="settings_auto_hide_options">Automātiskās paslēpšanas opcijas</string>
     <string name="settings_button_options">Taustiņu opcijas</string>
     <string name="settings_buttons_options">Pogu opcijas</string>
     <string name="settings_scale_options">Mēroga opcijas</string>

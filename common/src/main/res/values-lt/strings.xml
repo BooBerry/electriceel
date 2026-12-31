@@ -297,6 +297,7 @@
     <string name="settings_disable_options">Išjungimo parinktys</string>
     <string name="settings_misc_options">Įvairios parinktys</string>
     <string name="settings_seek_options">Prasukimo parinktys</string>
+    <string name="settings_auto_hide_options">Automatinio slėpimo parinktys</string>
     <string name="settings_button_options">Klavišų parinktys</string>
     <string name="settings_buttons_options">Mygtukų parinktys</string>
     <string name="settings_scale_options">Mastelio parinktys</string>

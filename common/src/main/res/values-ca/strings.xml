@@ -295,6 +295,7 @@
   <string name="settings_disable_options">Opcions de desactivació</string>
   <string name="settings_misc_options">Opcions diverses</string>
   <string name="settings_seek_options">Opcions d\'avançament</string>
+  <string name="settings_auto_hide_options">Opcions d\'ocultació automàtica</string>
   <string name="settings_button_options">Opcions de les tecles</string>
   <string name="settings_buttons_options">Opcions dels botons</string>
   <string name="settings_scale_options">Opcions d\'escala</string>

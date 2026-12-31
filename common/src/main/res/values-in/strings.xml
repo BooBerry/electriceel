@@ -300,6 +300,7 @@
   <string name="settings_disable_options">Opsi nonaktifkan</string>
   <string name="settings_misc_options">Opsi lain-lain</string>
   <string name="settings_seek_options">Opsi lompat</string>
+  <string name="settings_auto_hide_options">Opsi sembunyi otomatis</string>
   <string name="settings_button_options">Opsi tombol remote</string>
   <string name="settings_buttons_options">Opsi tombol</string>
   <string name="settings_scale_options">Opsi skala</string>

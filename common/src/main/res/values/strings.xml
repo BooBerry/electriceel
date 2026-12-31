@@ -324,6 +324,7 @@
     <string name="settings_disable_options">Disable options</string>
     <string name="settings_misc_options">Misc options</string>
     <string name="settings_seek_options">Seek options</string>
+    <string name="settings_auto_hide_options">Auto-hide options</string>
     <string name="settings_button_options">Button options</string>
     <string name="settings_buttons_options">Button options</string>
     <string name="settings_scale_options">Scale options</string>

@@ -304,6 +304,7 @@
     <string name="settings_disable_options">Опције искључивања</string>
     <string name="settings_misc_options">Разне опције</string>
     <string name="settings_seek_options">Опције премотавања</string>
+    <string name="settings_auto_hide_options">Опције аутоматског скривања</string>
     <string name="settings_button_options">Опције тастера</string>
     <string name="settings_buttons_options">Опције дугмади</string>
     <string name="settings_scale_options">Опције размере</string>

@@ -440,6 +440,7 @@
   <string name="settings_disable_options">Deaktiveringsindstillinger</string>
   <string name="settings_misc_options">Diverse indstillinger</string>
   <string name="settings_seek_options">Spoleindstillinger</string>
+  <string name="settings_auto_hide_options">Indstillinger for automatisk skjul</string>
   <string name="settings_button_options">Tastindstillinger</string>
   <string name="settings_buttons_options">Knapindstillinger</string>
   <string name="settings_scale_options">Skaleringsindstillinger</string>

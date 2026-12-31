@@ -2,13 +2,14 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <TextView
+    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsTitle
         android:id="@+id/modern_settings_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textAlignment="viewStart"
         android:layout_marginStart="@dimen/modern_settings_title_text_x"
         android:layout_marginTop="@dimen/modern_settings_title_top"
+        android:layout_marginEnd="@dimen/modern_settings_title_x"
         android:includeFontPadding="false"
         android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_settings_title_size"
@@ -24,10 +25,13 @@
         android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
+        <!-- Not cut at its padding: a row's highlight ends modern_settings_row_gap past where the next one starts, the last one's in
+             the padding -->
         <LinearLayout
             android:id="@+id/modern_settings_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingBottom="@dimen/modern_settings_list_top" />
     </ScrollView>

@@ -309,6 +309,7 @@
     <string name="settings_disable_options">Параметри вимкнення</string>
     <string name="settings_misc_options">Інші параметри</string>
     <string name="settings_seek_options">Параметри перемотування</string>
+    <string name="settings_auto_hide_options">Параметри автоприховування</string>
     <string name="settings_button_options">Параметри клавіш</string>
     <string name="settings_buttons_options">Параметри кнопок</string>
     <string name="settings_scale_options">Параметри масштабу</string>

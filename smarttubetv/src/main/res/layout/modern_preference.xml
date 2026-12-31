@@ -51,6 +51,7 @@
             android:textColor="@color/modern_pill_text"
             android:textSize="@dimen/modern_rail_label_size" />
 
+        <!-- Never cut: the row is as tall as it needs -->
         <TextView
             android:id="@android:id/summary"
             android:layout_width="wrap_content"
@@ -60,8 +61,6 @@
             android:duplicateParentState="true"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
-            android:ellipsize="end"
-            android:maxLines="2"
             android:textColor="@color/modern_pref_summary"
             android:textSize="@dimen/modern_player_time_size" />
     </LinearLayout>

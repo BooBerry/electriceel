@@ -299,6 +299,7 @@
   <string name="settings_disable_options">Opsionet e çaktivizimit</string>
   <string name="settings_misc_options">Opsione të ndryshme</string>
   <string name="settings_seek_options">Opsionet e kërkimit në video</string>
+  <string name="settings_auto_hide_options">Opsionet e fshehjes automatike</string>
   <string name="settings_button_options">Opsionet e tasteve</string>
   <string name="settings_buttons_options">Opsionet e butonave</string>
   <string name="settings_scale_options">Opsionet e shkallës</string>

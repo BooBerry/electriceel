@@ -16,7 +16,7 @@
   -->
 
 <!-- MOD: over the library's own: textAlignment. In a right-to-left language a line in English (a path, a name) was at the left of the
-     row, the others at its right. -->
+     row, the others at its right. And the summary: it was cut at four lines. -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/container"
@@ -57,6 +57,7 @@
             android:fontFamily="sans-serif"
             android:textColor="@color/lb_preference_item_primary_text_color"
             android:textSize="@dimen/lb_preference_item_primary_text_size"/>
+        <!-- Never cut: the row is as tall as it needs -->
         <TextView
             android:id="@android:id/summary"
             android:layout_width="wrap_content"
@@ -64,8 +65,7 @@
             android:textAlignment="viewStart"
             android:fontFamily="sans-serif-condensed"
             android:textColor="@color/lb_preference_item_secondary_text_color"
-            android:textSize="@dimen/lb_preference_item_secondary_text_size"
-            android:maxLines="4" />
+            android:textSize="@dimen/lb_preference_item_secondary_text_size" />
         <Space android:layout_width="0dp" android:layout_height="@dimen/lb_preference_item_text_space_bottom" />
     </LinearLayout>
 

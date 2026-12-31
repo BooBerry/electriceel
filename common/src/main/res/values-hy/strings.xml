@@ -304,6 +304,7 @@
     <string name="settings_disable_options">Անջատման ընտրանքներ</string>
     <string name="settings_misc_options">Տարբեր ընտրանքներ</string>
     <string name="settings_seek_options">Ոլորման ընտրանքներ</string>
+    <string name="settings_auto_hide_options">Ավտոմատ թաքցման ընտրանքներ</string>
     <string name="settings_button_options">Ստեղների ընտրանքներ</string>
     <string name="settings_buttons_options">Կոճակների ընտրանքներ</string>
     <string name="settings_scale_options">Մասշտաբի ընտրանքներ</string>

@@ -13,6 +13,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
+import androidx.leanback.widget.VerticalGridView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -179,6 +180,13 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
         // The grid tells the selection after its layout, if the card at the position changed at all
         if (mCardsLayout != null) {
             mCardsLayout.setDescription(items.isEmpty() ? null : items.get(position));
+        }
+
+        // From the search bar's list, when it found this section: it closes
+        VerticalGridView grid = getBrowseGrid();
+
+        if (grid != null && !grid.hasFocus()) {
+            grid.requestFocus();
         }
     }
 

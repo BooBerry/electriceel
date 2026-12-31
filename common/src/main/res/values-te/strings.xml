@@ -281,6 +281,7 @@
     <string name="settings_disable_options">నిలిపివేసే ఎంపికలు</string>
     <string name="settings_misc_options">ఇతర ఎంపికలు</string>
     <string name="settings_seek_options">సీక్ ఎంపికలు</string>
+    <string name="settings_auto_hide_options">ఆటో-దాచు ఎంపికలు</string>
     <string name="settings_button_options">కీ ఎంపికలు</string>
     <string name="settings_buttons_options">బటన్ ఎంపికలు</string>
     <string name="settings_scale_options">స్కేల్ ఎంపికలు</string>

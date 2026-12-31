@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings;
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsTitle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
@@ -38,14 +38,10 @@ import java.util.List;
  * the Settings page under the title (see SettingsSearchBar): Up from the first card.
  */
 public class ModernSettingsCardsFragment extends Fragment implements SettingsCardsView {
-    /**
-     * Between the sections of the title, as SettingsCardsPresenter.getPath joins them
-     */
-    private static final String SECTION_SEPARATOR = " - ";
     private SettingsCardsPresenter mPresenter;
     private SettingsSearchBar mSearchBar;
     private final List<SettingsItem> mItems = new ArrayList<>();
-    private TextView mTitle;
+    private ModernSettingsTitle mTitle;
     private LinearLayout mList;
     private View mPreview;
     private ImageView mPreviewIcon;
@@ -83,11 +79,9 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         super.onViewCreated(view, savedInstanceState);
 
         // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
+        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), open));
         // A setting found opens as a page, as from its card
-        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), () -> {
-            ModernDialogActivity.requestPage();
-            open.run();
-        }));
+        mSearchBar.setOnPanel(ModernDialogActivity::requestPage);
         mPresenter.onViewInitialized();
     }
 
@@ -116,7 +110,7 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
 
         mCardsTitle = cardsTitle;
         String path = getContext() != null ? SettingsCardsPresenter.instance(getContext()).getPath() : null;
-        mTitle.setText(path != null ? sectionsTitle(path) : title);
+        mTitle.setSections(titleSections(path != null ? path : title));
         mItems.clear();
         mItems.addAll(items);
         mList.removeAllViews();
@@ -139,14 +133,18 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
      * The whole way to it, as the pages under it are titled (see ModernDialogPageView.titleSections): "Settings - System", not
      * "System"
      */
-    private static String sectionsTitle(String path) {
+    private static List<String> titleSections(@Nullable String path) {
         List<String> sections = new ArrayList<>();
 
-        for (String section : path.split(SECTION_SEPARATOR)) {
+        if (path == null) {
+            return sections;
+        }
+
+        for (String section : path.split(ModernSettingsTitle.SEPARATOR)) {
             sections.add(ModernText.sentenceCase(section));
         }
 
-        return TextUtils.join(SECTION_SEPARATOR, sections);
+        return sections;
     }
 
     @Override

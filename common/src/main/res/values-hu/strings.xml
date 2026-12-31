@@ -284,6 +284,7 @@
   <string name="settings_disable_options">Letiltás beállításai</string>
   <string name="settings_misc_options">Egyéb beállítások</string>
   <string name="settings_seek_options">Tekerés beállításai</string>
+  <string name="settings_auto_hide_options">Automatikus elrejtés beállításai</string>
   <string name="settings_button_options">Billentyűk beállításai</string>
   <string name="settings_buttons_options">Gombok beállításai</string>
   <string name="settings_scale_options">Méretezés beállításai</string>

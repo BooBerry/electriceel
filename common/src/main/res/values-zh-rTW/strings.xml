@@ -293,6 +293,7 @@
   <string name="settings_disable_options">停用選項</string>
   <string name="settings_misc_options">其他選項</string>
   <string name="settings_seek_options">跳轉選項</string>
+  <string name="settings_auto_hide_options">自動隱藏選項</string>
   <string name="settings_button_options">按鍵選項</string>
   <string name="settings_buttons_options">按鈕選項</string>
   <string name="settings_scale_options">縮放選項</string>

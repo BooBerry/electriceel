@@ -303,6 +303,7 @@
     <string name="settings_disable_options">無効化のオプション</string>
     <string name="settings_misc_options">その他のオプション</string>
     <string name="settings_seek_options">シークのオプション</string>
+    <string name="settings_auto_hide_options">自動非表示のオプション</string>
     <string name="settings_button_options">キーのオプション</string>
     <string name="settings_buttons_options">ボタンのオプション</string>
     <string name="settings_scale_options">拡大縮小のオプション</string>

@@ -467,7 +467,7 @@ public final class SyncedSettings {
     }
 
     /**
-     * As the Auto-hide UI panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
+     * As the Auto-hide options panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
      */
     private static Object[] seekUiHideTimeoutChoices() {
         List<Object> pairs = new ArrayList<>();

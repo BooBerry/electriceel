@@ -291,6 +291,7 @@
     <string name="settings_disable_options">ตัวเลือกการปิดใช้</string>
     <string name="settings_misc_options">ตัวเลือกอื่นๆ</string>
     <string name="settings_seek_options">ตัวเลือกการกรอ</string>
+    <string name="settings_auto_hide_options">ตัวเลือกการซ่อนอัตโนมัติ</string>
     <string name="settings_button_options">ตัวเลือกปุ่มรีโมต</string>
     <string name="settings_buttons_options">ตัวเลือกปุ่ม</string>
     <string name="settings_scale_options">ตัวเลือกขนาด</string>

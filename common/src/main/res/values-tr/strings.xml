@@ -305,6 +305,7 @@
     <string name="settings_disable_options">Devre dışı bırakma seçenekleri</string>
     <string name="settings_misc_options">Çeşitli seçenekler</string>
     <string name="settings_seek_options">Sarma seçenekleri</string>
+    <string name="settings_auto_hide_options">Otomatik gizleme seçenekleri</string>
     <string name="settings_button_options">Tuş seçenekleri</string>
     <string name="settings_buttons_options">Düğme seçenekleri</string>
     <string name="settings_scale_options">Ölçek seçenekleri</string>

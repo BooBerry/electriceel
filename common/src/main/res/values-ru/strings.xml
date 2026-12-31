@@ -309,6 +309,7 @@
     <string name="settings_disable_options">Параметры отключения</string>
     <string name="settings_misc_options">Прочие параметры</string>
     <string name="settings_seek_options">Параметры перемотки</string>
+    <string name="settings_auto_hide_options">Параметры автоскрытия</string>
     <string name="settings_button_options">Параметры клавиш</string>
     <string name="settings_buttons_options">Параметры кнопок</string>
     <string name="settings_scale_options">Параметры масштаба</string>

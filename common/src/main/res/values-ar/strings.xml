@@ -300,6 +300,7 @@
   <string name="settings_disable_options">خيارات التعطيل</string>
   <string name="settings_misc_options">خيارات متفرقة</string>
   <string name="settings_seek_options">خيارات التقديم</string>
+  <string name="settings_auto_hide_options">خيارات الإخفاء التلقائي</string>
   <string name="settings_button_options">خيارات المفاتيح</string>
   <string name="settings_buttons_options">خيارات الأزرار</string>
   <string name="settings_scale_options">خيارات التحجيم</string>

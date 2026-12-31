@@ -2,7 +2,7 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <TextView
+    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsTitle
         android:id="@+id/modern_dialog_page_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -82,7 +82,7 @@
     </LinearLayout>
 
     <!-- A long text's page (see OptionCategory.longText, e.g. Preview data): in place of the end column's rows, where their text
-         starts, scrolled with Up and Down -->
+         starts, scrolled with Up and Down. It ends as far above the bottom of the screen as the last row of the lists. -->
     <ScrollView
         android:id="@+id/modern_dialog_page_text"
         android:layout_width="@dimen/modern_dialog_page_options_width"
@@ -101,6 +101,7 @@
             android:layout_height="wrap_content"
             android:paddingStart="@dimen/modern_settings_row_padding"
             android:paddingEnd="@dimen/modern_settings_row_padding"
+            android:paddingBottom="@dimen/modern_settings_list_top"
             android:textAlignment="viewStart"
             android:textColor="?attr/modernTextPrimary"
             android:textSize="@dimen/modern_rail_label_size" />

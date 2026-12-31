@@ -297,6 +297,7 @@
   <string name="settings_disable_options">비활성화 옵션</string>
   <string name="settings_misc_options">기타 옵션</string>
   <string name="settings_seek_options">탐색 옵션</string>
+  <string name="settings_auto_hide_options">자동 숨김 옵션</string>
   <string name="settings_button_options">키 옵션</string>
   <string name="settings_buttons_options">버튼 옵션</string>
   <string name="settings_scale_options">배율 옵션</string>

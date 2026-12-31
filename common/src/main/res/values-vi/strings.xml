@@ -281,6 +281,7 @@
   <string name="settings_disable_options">Tùy chọn tắt</string>
   <string name="settings_misc_options">Tùy chọn khác</string>
   <string name="settings_seek_options">Tùy chọn tua</string>
+  <string name="settings_auto_hide_options">Tùy chọn tự động ẩn</string>
   <string name="settings_button_options">Tùy chọn phím</string>
   <string name="settings_buttons_options">Tùy chọn nút</string>
   <string name="settings_scale_options">Tùy chọn tỷ lệ</string>

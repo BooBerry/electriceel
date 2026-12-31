@@ -305,6 +305,7 @@
     <string name="settings_disable_options">Söndürmə seçimləri</string>
     <string name="settings_misc_options">Müxtəlif seçimlər</string>
     <string name="settings_seek_options">Sürüşdürmə seçimləri</string>
+    <string name="settings_auto_hide_options">Avtomatik gizlətmə seçimləri</string>
     <string name="settings_button_options">Klaviş seçimləri</string>
     <string name="settings_buttons_options">Düymə seçimləri</string>
     <string name="settings_scale_options">Miqyas seçimləri</string>

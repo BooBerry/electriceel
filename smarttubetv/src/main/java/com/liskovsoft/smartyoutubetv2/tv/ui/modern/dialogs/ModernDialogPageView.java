@@ -9,10 +9,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.text.StaticLayout;
-import android.text.TextPaint;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -44,14 +41,17 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.utils.QrCodeEncoder;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.UnfocusableRows;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsTitle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -74,7 +74,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final CharSequence mRequestedPath;
     private final AppDialogPresenter mPresenter;
     private final List<Page> mPages = new ArrayList<>();
-    private static final String TITLE_SEPARATOR = " - ";
     /**
      * Of a greyed out row, as the side panel's (see LeanbackListPreferenceDialogFragment)
      */
@@ -83,22 +82,16 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      * No top saved for a page's focused row (see Page#focusedTop)
      */
     private static final int NO_TOP = Integer.MIN_VALUE;
-    private final TextView mTitle;
-    /**
-     * The title's size as laid out: it's made smaller only to fit (see fitTitle)
-     */
-    private final float mTitleSize;
-    /**
-     * The start column (a page's menus, see isMenus): under the search bar, as far under it as on a one line title's page
-     */
-    private final List<View> mStartColumn = new ArrayList<>();
-    private final int mStartColumnTop;
+    private final ModernSettingsTitle mTitle;
     /**
      * The end column (its long text, the divider; its rows, see #fitOptions): beside the search bar, the start column's, from
      * its top
      */
-    private final List<View> mEndColumn = new ArrayList<>();
     private final int mEndColumnTop;
+    /**
+     * The width of its rows and of its long text (see onMeasure)
+     */
+    private int mRowsWidth;
     /**
      * A page's rows when they're all menus (see isMenus)
      */
@@ -339,23 +332,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mPreviewCaption = findViewById(R.id.modern_dialog_page_preview_caption);
         mText = findViewById(R.id.modern_dialog_page_text);
         mTextContent = findViewById(R.id.modern_dialog_page_text_content);
-        mTitleSize = mTitle.getTextSize();
-        // A line made smaller (see fitTitle) keeps the height of a line at its size, its text at the bottom: the search bar under
-        // it stays on the same pixels on every page
-        mTitle.setMinHeight(ModernSearchColumns.lineHeight(mTitle));
-        mTitle.setGravity(Gravity.BOTTOM | Gravity.START);
-        // Its height as laid out: the content follows it after this layout
-        mTitle.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (bottom - top != oldBottom - oldTop) {
-                post(this::followTitle);
-            }
-        });
         // Where the search bar starts: under the title, as far as the bar is (see SettingsSearchBar.alignWithTitle)
-        mStartColumnTop = getResources().getDimensionPixelSize(R.dimen.modern_settings_list_top_under_search);
-        mStartColumn.add(mMenus);
         mEndColumnTop = ModernSearchColumns.endColumnTop(mTitle);
-        mEndColumn.add(findViewById(R.id.modern_dialog_page_divider));
-        mEndColumn.add(mText);
+        ((MarginLayoutParams) mDivider.getLayoutParams()).topMargin = mEndColumnTop;
+        ((MarginLayoutParams) mText.getLayoutParams()).topMargin = mEndColumnTop;
+        mRowsWidth = getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_options_width);
 
         // The search bar as on every settings screen: in the start column, as wide as its own while it's in use, over the end one
         new ModernSearchColumns(this, Arrays.asList(findViewById(R.id.modern_dialog_page_divider), mOptions, mPreview, mText,
@@ -367,7 +348,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             }
             return keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
         });
-        followTitle();
+        fitOptions();
 
         setupGrid(mMenus, mMenusAdapter);
         // As a settings screen's cards: they overlap by their own gap (modern_settings_row_gap)
@@ -419,90 +400,43 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 finish();
             }
         }));
+        // Where a setting found is, even when it's shown later (see show)
+        mSearchBar.setOnPanel(ModernDialogActivity::requestPage);
         // In the page's tone, as its title: the bar takes the one of the scheme in use as it's attached
         mSearchBar.applyTone(toneContext(mPreviewLight), mPreviewLight);
     }
 
+    /**
+     * The rows of the end column end at the title's margin at the latest: with the largest interface sizes the screen ends before
+     * their own width does
+     */
     @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        super.onSizeChanged(w, h, oldw, oldh);
-        // Its width is known now: fitted after this layout. Not over a focused tile's name (see previewSwatch), e.g. on a page made
-        // again in the theme picked on it, whose size comes after its tile is focused: fitted as the preview ends
-        post(() -> {
-            if (!mIsSwatchPreviewed) {
-                fitTitle();
-            }
-        });
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int width = Math.min(getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_options_width),
+                MeasureSpec.getSize(widthMeasureSpec) - getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_details_x)
+                        - getResources().getDimensionPixelSize(R.dimen.modern_settings_title_x));
+
+        if (width > 0 && width != mRowsWidth) {
+            mRowsWidth = width;
+            mText.getLayoutParams().width = width;
+            fitOptions();
+        }
+
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 
     /**
-     * The title in one line, its text smaller until it fits. Two lines only when one would be too small (e.g. the deepest pages
-     * in Armenian), broken between its sections (" - "), never inside one; never cut. The search bar follows its last line (see
-     * SettingsSearchBar), and the content follows the bar.
-     */
-    private void fitTitle() {
-        MarginLayoutParams params = (MarginLayoutParams) mTitle.getLayoutParams();
-        int width = getWidth() - params.getMarginStart() - params.getMarginEnd();
-        List<CharSequence> sections = titleSections();
-
-        if (width <= 0 || sections.isEmpty()) {
-            return;
-        }
-
-        // In one line: a pixel smaller at a time until it fits, to two thirds of its size at the least
-        float size = mTitleSize;
-        List<CharSequence> lines = titleLines(sections, size, width);
-
-        while ((lines == null || lines.size() > 1) && size > mTitleSize * 2 / 3) {
-            size--;
-            lines = titleLines(sections, size, width);
-        }
-
-        // Too long for one even then (e.g. the deepest pages in Armenian): two lines broken between sections, smaller from there
-        // until they fit, to half its size at the least
-        while (lines == null && size > mTitleSize / 2) {
-            size--;
-            lines = titleLines(sections, size, width);
-        }
-
-        // Even then too long: as it wraps, in more lines
-        CharSequence text = lines != null ? TextUtils.join("\n", lines) : TextUtils.join(TITLE_SEPARATOR, sections);
-
-        if (!TextUtils.equals(mTitle.getText(), text)) {
-            mTitle.setText(text);
-        }
-
-        if (mTitle.getTextSize() != size) {
-            mTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
-        }
-
-    }
-
-    /**
-     * The title as laid out taller than a line (two lines): the content goes down as much as the search bar does
-     */
-    private void followTitle() {
-        setTop(mStartColumn, mStartColumnTop + titleExtra());
-        setTop(mEndColumn, mEndColumnTop + titleExtra());
-        fitOptions();
-    }
-
-    private int titleExtra() {
-        return Math.max(0, mTitle.getHeight() - mTitle.getMinHeight());
-    }
-
-    /**
-     * The rows in the end column, from its top, as wide as the rows of a settings screen. The color scheme tiles (see
+     * The rows in the end column, from its top, as wide as the rows of a settings screen (see onMeasure). The color scheme tiles (see
      * isSwatchList) cover all of the end column instead, to the title's margin at its end (as a QR code's page): in a grid
      * larger than them by some room on each side (out of sight, they're where the rows would be), for the focused one, larger,
      * and the check of the one picked, out of its corner (see SwatchHolder). The grid's edges cut what's out of it.
      */
     private void fitOptions() {
         int room = mIsSwatchList ? getResources().getDimensionPixelSize(R.dimen.modern_swatch_room) : 0;
-        int width = mIsSwatchList ? ViewGroup.LayoutParams.MATCH_PARENT : getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_options_width);
+        int width = mIsSwatchList ? ViewGroup.LayoutParams.MATCH_PARENT : mRowsWidth;
         int start = getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_details_x) - room;
         int end = mIsSwatchList ? getResources().getDimensionPixelSize(R.dimen.modern_settings_title_x) - room : 0;
-        int top = mEndColumnTop + titleExtra() - room;
+        int top = mEndColumnTop - room;
         MarginLayoutParams params = (MarginLayoutParams) mOptions.getLayoutParams();
 
         if (params.width != width || params.getMarginStart() != start || params.getMarginEnd() != end || params.topMargin != top) {
@@ -516,63 +450,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mOptions.setPaddingRelative(room, room, room, mOptions.getPaddingBottom());
         // The check stands out of its tile: not cut at the tile's edges (rows draw in theirs)
         mOptions.setClipChildren(!mIsSwatchList);
-    }
-
-    private static void setTop(List<View> views, int top) {
-        for (View view : views) {
-            MarginLayoutParams params = (MarginLayoutParams) view.getLayoutParams();
-
-            if (params.topMargin != top) {
-                params.topMargin = top;
-                view.setLayoutParams(params);
-            }
-        }
-    }
-
-    /**
-     * @return the lines of the title at this size, a section never cut between two (the line before ends with the separator),
-     * null when they aren't two at most
-     */
-    private List<CharSequence> titleLines(List<CharSequence> sections, float size, int width) {
-        List<CharSequence> lines = new ArrayList<>();
-        String line = null;
-
-        for (CharSequence section : sections) {
-            if (line == null) {
-                line = section.toString();
-                continue;
-            }
-
-            String joined = line + TITLE_SEPARATOR + section;
-
-            if (titleLayout(joined, size, width).getLineCount() == 1) {
-                line = joined;
-            } else {
-                lines.add(line + TITLE_SEPARATOR.substring(0, TITLE_SEPARATOR.length() - 1));
-                line = section.toString();
-            }
-        }
-
-        lines.add(line);
-
-        // Each one on one line, as the title lays them out
-        return lines.size() <= 2 && titleLayout(TextUtils.join("\n", lines), size, width).getLineCount() == lines.size() ?
-                lines : null;
-    }
-
-    /**
-     * As the title lays out its text: same breaks, same padding
-     */
-    private StaticLayout titleLayout(CharSequence text, float size, int width) {
-        TextPaint paint = new TextPaint(mTitle.getPaint());
-        paint.setTextSize(size);
-
-        return StaticLayout.Builder.obtain(text, 0, text.length(), paint, width)
-                .setBreakStrategy(mTitle.getBreakStrategy())
-                .setHyphenationFrequency(mTitle.getHyphenationFrequency())
-                .setLineSpacing(mTitle.getLineSpacingExtra(), mTitle.getLineSpacingMultiplier())
-                .setIncludePad(mTitle.getIncludeFontPadding())
-                .build();
     }
 
     @Override
@@ -603,6 +480,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         // (e.g. 80% of Screen dimming amount), not with it cut off to bring the focused one to a third of the height
         grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ITEM);
         grid.setVerticalSpacing(grid.getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_row_gap));
+        UnfocusableRows.keepInSight(grid, getFadeLength(grid), position -> {
+            Row row = adapter.getRow(position);
+            return row != null && !row.note;
+        });
     }
 
     // AppDialogView
@@ -632,9 +513,12 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         CharSequence path = mPresenter.getTitlePath();
 
-        // Shown later than its opener set where it is (e.g. Accounts, once the accounts are loaded): where the page was asked from
-        if (path == null && mPages.isEmpty()) {
-            path = mRequestedPath;
+        // Shown later than its opener set where it is (e.g. Accounts, once the accounts are loaded): where it was asked from, by the
+        // card that opened the page, or by the page's search bar when there's one shown already
+        CharSequence requestedPath = mPages.isEmpty() ? mRequestedPath : ModernDialogActivity.consumeRequestedPath();
+
+        if (path == null) {
+            path = requestedPath;
         }
 
         saveFocus();
@@ -964,8 +848,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             return;
         }
 
-        mTitle.setText(TextUtils.join(TITLE_SEPARATOR, titleSections()));
-        fitTitle();
+        mTitle.setSections(titleSections());
         List<Row> rows = createRows(page);
         page.isMenus = isMenus(rows);
         mMenusAdapter.setRows(page.isMenus ? rows : Collections.emptyList());
@@ -1011,12 +894,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         int selected = focusable(adapter, clamp(position, adapter));
         // The row as it was left (not one asked for): on the same pixels, the column scrolled as it was (see restoreTop)
         int top = found < 0 && selected == page.focused ? page.focusedTop : NO_TOP;
-        // A grid laid out anew (e.g. the page made again in a theme picked on it) starts from its top: a row out of sight from
-        // there (e.g. a light scheme's tile) is never laid out, nor focused (FOCUS_SCROLL_ITEM, see setupGrid). Laid out from the
-        // row then, aligned, and put where it was before the frame is drawn (see restoreTop).
-        if (top != NO_TOP) {
-            grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ALIGNED);
-        }
+        // A grid laid out anew (e.g. a setting found by the search bar, or the page made again in a theme picked on it) starts from
+        // its top: a row out of sight from there (e.g. the last one of a long page) is never laid out, nor focused
+        // (FOCUS_SCROLL_ITEM, see setupGrid). Laid out from the row then, aligned, and put in its place before the frame is drawn
+        // (see restoreTop).
+        grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ALIGNED);
         // The row itself focused, once it's laid out: the focus given to the grid goes to its first row in sight instead, not to
         // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Customize theme when Theme opens again after it
         grid.setSelectedPosition(selected, holder -> holder.itemView.requestFocus());
@@ -1048,15 +930,46 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      * row into sight (FOCUS_SCROLL_ITEM, see setupGrid), which keeps the scroll from now on.
      */
     private static void restoreTop(VerticalGridView grid, int position, int top) {
-        if (top == NO_TOP) {
+        RecyclerView.ViewHolder holder = grid.findViewHolderForAdapterPosition(position);
+
+        if (holder == null) {
             return;
         }
 
-        RecyclerView.ViewHolder holder = grid.findViewHolderForAdapterPosition(position);
-
-        if (holder != null && holder.itemView.getTop() != top) {
+        if (top == NO_TOP) {
+            showFromFirstRow(grid, holder.itemView);
+        } else if (holder.itemView.getTop() != top) {
             grid.scrollBy(0, holder.itemView.getTop() - top);
         }
+    }
+
+    /**
+     * A column laid out from its focused row (aligned, where Up and Down bring it) is shown from its first row instead, when the
+     * focused one is whole there, above where the column fades out
+     */
+    private static void showFromFirstRow(VerticalGridView grid, View focused) {
+        int room = grid.getHeight() - getFadeLength(grid) - focused.getBottom();
+
+        if (room <= 0) {
+            return;
+        }
+
+        int focusedTop = focused.getTop();
+        grid.scrollBy(0, -room);
+        RecyclerView.ViewHolder first = grid.findViewHolderForAdapterPosition(0);
+        int firstTop = first != null ? first.itemView.getTop() - grid.getPaddingTop() : -1;
+
+        // Past the first row (the grid stops there only when it was laid out already), or not as far as it: back
+        if (firstTop != 0) {
+            grid.scrollBy(0, firstTop > 0 ? firstTop : focused.getTop() - focusedTop);
+        }
+    }
+
+    /**
+     * See ModernEdgeFade
+     */
+    private static int getFadeLength(View view) {
+        return view.getResources().getDimensionPixelSize(R.dimen.modern_panel_fading_edge);
     }
 
     private static int clamp(int position, RowAdapter adapter) {
@@ -1096,7 +1009,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         if (first < mPages.size() && !TextUtils.isEmpty(mPages.get(first).path)) {
             // E.g. "Settings - Player - General" (see SettingsCardsPresenter.getPath): a section each
-            titles.addAll(Arrays.asList(mPages.get(first).path.toString().split(TITLE_SEPARATOR)));
+            titles.addAll(Arrays.asList(mPages.get(first).path.toString().split(ModernSettingsTitle.SEPARATOR)));
         }
 
         for (int i = first; i < mPages.size(); i++) {
@@ -1114,7 +1027,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 continue;
             }
 
-            if (last != null && (startsWithIgnoreCase(title, last + TITLE_SEPARATOR) || startsWithIgnoreCase(title, last + " ("))) {
+            if (last != null && (startsWithIgnoreCase(title, last + ModernSettingsTitle.SEPARATOR) || startsWithIgnoreCase(title, last + " ("))) {
                 // Titled as the row it's opened from, and more (e.g. "Android channels - <account>", "Country (Default - ...)"):
                 // in its place. Not a row of its own named after it (e.g. Screen dimming amount, in Screen dimming).
                 titles.set(titles.size() - 1, title);
@@ -1596,8 +1509,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private void previewSwatch(Row row) {
         mIsSwatchPreviewed = true;
         setBackground(ModernColorScheme.backgroundDrawable(mActivity, row.swatchId));
-        mTitle.setText(row.title);
-        mTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, mTitleSize);
+        mTitle.setSections(Collections.singletonList(row.title));
         applyTone(ModernColorScheme.isLight(mActivity, row.swatchId));
     }
 
@@ -1612,8 +1524,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         Page page = top();
         if (page != null) {
-            mTitle.setText(TextUtils.join(TITLE_SEPARATOR, titleSections()));
-            fitTitle();
+            mTitle.setSections(titleSections());
         }
     }
 
@@ -1935,6 +1846,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             itemView.setMinimumHeight(row.separator ? 0 : mMinHeight);
             itemView.setAlpha(row.disabled ? DISABLED_ALPHA : 1f);
             mSummary.setText(row.summary);
+            // A status's row keeps its height (see OptionItem#setSummaryLines)
+            ViewUtil.setFixedLines(mSummary, row.item != null ? row.item.getSummaryLines() : 0);
             mSummary.setVisibility(TextUtils.isEmpty(row.summary) ? View.GONE : View.VISIBLE);
             // The switch and the checkbox of the panels (see dialog_list_preference_item_switch), the icon for the others. Hidden
             // ones keep their room: the slot is as wide in every row, so the titles wrap alike and the marks share one center.
@@ -2089,10 +2002,12 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 return;
             }
 
+            int width = getResources().getDimensionPixelSize(R.dimen.modern_focus_ring_width);
             GradientDrawable ring = new GradientDrawable();
-            ring.setCornerRadius(getResources().getDimension(R.dimen.modern_swatch_radius));
+            // Of the middle of the ring: its outer corners are the tile's, whose colors don't show past them
+            ring.setCornerRadius(getResources().getDimension(R.dimen.modern_swatch_radius) - width / 2f);
             ring.setColor(Color.TRANSPARENT);
-            ring.setStroke(getResources().getDimensionPixelSize(R.dimen.modern_focus_ring_width),
+            ring.setStroke(width,
                     focused ? ModernColorScheme.focusedPill(toneContext(mPreviewLight)) : ModernColorScheme.accent(mActivity));
             mRing.setBackground(ring);
         }

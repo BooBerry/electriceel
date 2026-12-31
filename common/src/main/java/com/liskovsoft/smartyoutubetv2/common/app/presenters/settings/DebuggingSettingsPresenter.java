@@ -107,7 +107,7 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
         Context context = getContext();
         String host = Uri.parse(context.getString(R.string.submit_data_url)).getHost();
 
-        // One line for both counts: the summary shows 4 lines at most, and the last submission's is below
+        // One line for both counts, the last submission's below it
         String description = context.getString(R.string.submit_data_desc, host)
                 + "\n" + context.getString(R.string.submit_data_recorded, failureCount, videoStartCount);
         String lastId = mDebuggingData.getLastSubmissionId();

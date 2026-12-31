@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernSettingsTitle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
@@ -44,7 +45,7 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     private final View mPreview;
     private final List<SettingsItem> mItems = new ArrayList<>();
     private final int mOffsetTop;
-    private final TextView mTitle;
+    private final ModernSettingsTitle mTitle;
     private int mLastIndex;
     private SettingsSearchBar mSearchBar;
 
@@ -57,7 +58,7 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         setTranslationY(-mOffsetTop);
 
         mTitle = findViewById(R.id.modern_settings_title);
-        mTitle.setText(ModernText.sentenceCase(title));
+        mTitle.setSections(Collections.singletonList(ModernText.sentenceCase(title)));
         mList = findViewById(R.id.modern_settings_list);
         mPreview = findViewById(R.id.modern_settings_preview);
         mPreviewIcon = findViewById(R.id.modern_settings_preview_icon);
@@ -71,11 +72,9 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         // Its listeners are on the window's views
+        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(getContext(), open));
         // A setting found opens as a page, as from its card
-        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(getContext(), () -> {
-            ModernDialogActivity.requestPage();
-            open.run();
-        }));
+        mSearchBar.setOnPanel(ModernDialogActivity::requestPage);
     }
 
     @Override

@@ -283,6 +283,7 @@
   <string name="settings_disable_options">Poistamisen asetukset</string>
   <string name="settings_misc_options">Muut asetukset</string>
   <string name="settings_seek_options">Kelauksen asetukset</string>
+  <string name="settings_auto_hide_options">Automaattisen piilotuksen asetukset</string>
   <string name="settings_button_options">Näppäinten asetukset</string>
   <string name="settings_buttons_options">Painikkeiden asetukset</string>
   <string name="settings_scale_options">Skaalauksen asetukset</string>

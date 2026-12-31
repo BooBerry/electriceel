@@ -303,6 +303,7 @@
   <string name="settings_disable_options">Opcje wyłączania</string>
   <string name="settings_misc_options">Inne opcje</string>
   <string name="settings_seek_options">Opcje przewijania</string>
+  <string name="settings_auto_hide_options">Opcje automatycznego ukrywania</string>
   <string name="settings_button_options">Opcje klawiszy</string>
   <string name="settings_buttons_options">Opcje przycisków</string>
   <string name="settings_scale_options">Opcje skali</string>

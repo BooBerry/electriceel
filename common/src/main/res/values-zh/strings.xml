@@ -297,6 +297,7 @@
   <string name="settings_disable_options">禁用选项</string>
   <string name="settings_misc_options">杂项选项</string>
   <string name="settings_seek_options">跳转选项</string>
+  <string name="settings_auto_hide_options">自动隐藏选项</string>
   <string name="settings_button_options">按键选项</string>
   <string name="settings_buttons_options">按钮选项</string>
   <string name="settings_scale_options">缩放选项</string>

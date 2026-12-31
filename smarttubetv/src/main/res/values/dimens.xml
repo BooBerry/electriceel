@@ -72,6 +72,8 @@
     <dimen name="lb_preference_decor_title_margin_top">10dp</dimen>
     <dimen name="lb_preference_decor_title_margin_bottom">10dp</dimen>
     <dimen name="lb_preference_decor_title_margin_end">24dp</dimen>
+    <!-- The smallest a long one gets, in three lines -->
+    <dimen name="decor_title_min_text_size">14sp</dimen>
     <!-- The line under the title of the comments panel: its number of comments -->
     <dimen name="decor_subtitle_text_size">16sp</dimen>
 
@@ -157,6 +159,9 @@
     <dimen name="settings_search_history_button_size">32dp</dimen>
     <dimen name="settings_search_history_button_gap">8dp</dimen>
     <dimen name="settings_search_results_height">330dp</dimen>
+    <!-- At least this much under what gets less room with a larger interface: the list under the search bar (see SettingsSearchList), a
+         long description of the modern skin (see ModernSettingsPreview) -->
+    <dimen name="settings_bottom_margin">28dp</dimen>
     <dimen name="keyword_words_description_text_size">16sp</dimen>
     <dimen name="keyword_letter_tab_width">56dp</dimen>
     <dimen name="keyword_letter_tab_height">48dp</dimen>

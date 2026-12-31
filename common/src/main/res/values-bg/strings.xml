@@ -283,6 +283,7 @@
   <string name="settings_disable_options">Опции за изключване</string>
   <string name="settings_misc_options">Разни опции</string>
   <string name="settings_seek_options">Опции за превъртане</string>
+  <string name="settings_auto_hide_options">Опции за автоматично скриване</string>
   <string name="settings_button_options">Опции за клавишите</string>
   <string name="settings_buttons_options">Опции за бутоните</string>
   <string name="settings_scale_options">Опции за мащаба</string>

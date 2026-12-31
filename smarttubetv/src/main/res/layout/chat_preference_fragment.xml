@@ -28,8 +28,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             >
-            <!-- Change TextView to TitleMarqueeTextViewCompat if you need scrolled header in dialogs -->
-            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+            <!-- Its size where it fits in two lines, smaller where it doesn't: never cut. On Android 7 too, which only AppCompat's
+                 view does. -->
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/decor_title"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/lb_preference_decor_title_text_height"
@@ -44,8 +45,12 @@
                 android:textColor="?android:attr/textColorPrimary"
 
                 android:singleLine="false"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="@dimen/decor_title_min_text_size"
+                app:autoSizeMaxTextSize="@dimen/lb_preference_decor_title_text_size"
+                app:autoSizeStepGranularity="1sp"
                 />
 
             <!-- The comments panel's number of comments (see CommentsPreferenceDialogFragment), none in the chat's -->

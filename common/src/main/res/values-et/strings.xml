@@ -283,6 +283,7 @@
   <string name="settings_disable_options">Keelamise valikud</string>
   <string name="settings_misc_options">Muud valikud</string>
   <string name="settings_seek_options">Kerimise valikud</string>
+  <string name="settings_auto_hide_options">Automaatse peitmise valikud</string>
   <string name="settings_button_options">Klahvide valikud</string>
   <string name="settings_buttons_options">Nuppude valikud</string>
   <string name="settings_scale_options">Mastaabi valikud</string>

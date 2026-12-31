@@ -282,6 +282,7 @@
   <string name="settings_disable_options">Επιλογές απενεργοποίησης</string>
   <string name="settings_misc_options">Διάφορες επιλογές</string>
   <string name="settings_seek_options">Επιλογές μετακίνησης</string>
+  <string name="settings_auto_hide_options">Επιλογές αυτόματης απόκρυψης</string>
   <string name="settings_button_options">Επιλογές πλήκτρων</string>
   <string name="settings_buttons_options">Επιλογές κουμπιών</string>
   <string name="settings_scale_options">Επιλογές κλίμακας</string>

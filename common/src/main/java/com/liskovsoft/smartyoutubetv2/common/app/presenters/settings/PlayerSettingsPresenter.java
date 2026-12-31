@@ -116,10 +116,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Auto-hide UI card of the Player settings, in General (was in the General panel)
+     * The Auto-hide options card of the Player settings, in General (was in the General panel)
      */
     public void showUIAutoHide() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_ui_hide_behavior),
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_auto_hide_options),
                 this::appendUIAutoHideRows, mOnFinish);
     }
 

@@ -292,6 +292,7 @@
   <string name="settings_disable_options">گزینه‌های غیرفعال‌سازی</string>
   <string name="settings_misc_options">گزینه‌های متفرقه</string>
   <string name="settings_seek_options">گزینه‌های جابه‌جایی</string>
+  <string name="settings_auto_hide_options">گزینه‌های پنهان کردن خودکار</string>
   <string name="settings_button_options">گزینه‌های کلیدها</string>
   <string name="settings_buttons_options">گزینه‌های دکمه‌ها</string>
   <string name="settings_scale_options">گزینه‌های مقیاس</string>

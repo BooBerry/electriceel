@@ -301,6 +301,7 @@
   <string name="settings_disable_options">Uitschakelopties</string>
   <string name="settings_misc_options">Overige opties</string>
   <string name="settings_seek_options">Spoelopties</string>
+  <string name="settings_auto_hide_options">Opties voor automatisch verbergen</string>
   <string name="settings_button_options">Toetsopties</string>
   <string name="settings_buttons_options">Knopopties</string>
   <string name="settings_scale_options">Schaalopties</string>

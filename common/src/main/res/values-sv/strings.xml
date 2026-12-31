@@ -305,6 +305,7 @@
   <string name="settings_disable_options">Inaktiveringsalternativ</string>
   <string name="settings_misc_options">Övriga alternativ</string>
   <string name="settings_seek_options">Spolningsalternativ</string>
+  <string name="settings_auto_hide_options">Alternativ för automatisk döljning</string>
   <string name="settings_button_options">Tangentalternativ</string>
   <string name="settings_buttons_options">Knappalternativ</string>
   <string name="settings_scale_options">Skalningsalternativ</string>

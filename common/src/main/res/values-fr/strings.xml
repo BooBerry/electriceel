@@ -297,6 +297,7 @@
   <string name="settings_disable_options">Options de désactivation</string>
   <string name="settings_misc_options">Options diverses</string>
   <string name="settings_seek_options">Options de recherche dans la vidéo</string>
+  <string name="settings_auto_hide_options">Options de masquage automatique</string>
   <string name="settings_button_options">Options des touches</string>
   <string name="settings_buttons_options">Options des boutons</string>
   <string name="settings_scale_options">Options d\'échelle</string>

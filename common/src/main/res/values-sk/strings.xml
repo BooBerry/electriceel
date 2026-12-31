@@ -309,6 +309,7 @@
     <string name="settings_disable_options">Možnosti vypnutia</string>
     <string name="settings_misc_options">Rôzne možnosti</string>
     <string name="settings_seek_options">Možnosti pretáčania</string>
+    <string name="settings_auto_hide_options">Možnosti automatického skrytia</string>
     <string name="settings_button_options">Možnosti klávesov</string>
     <string name="settings_buttons_options">Možnosti tlačidiel</string>
     <string name="settings_scale_options">Možnosti mierky</string>

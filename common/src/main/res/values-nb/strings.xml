@@ -219,6 +219,7 @@
     <string name="settings_disable_options">Deaktiveringsvalg</string>
     <string name="settings_misc_options">Diverse valg</string>
     <string name="settings_seek_options">Spolevalg</string>
+    <string name="settings_auto_hide_options">Valg for automatisk skjuling</string>
     <string name="settings_button_options">Tastevalg</string>
     <string name="settings_buttons_options">Knappevalg</string>
     <string name="settings_scale_options">Skaleringsvalg</string>

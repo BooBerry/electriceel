@@ -305,6 +305,7 @@
     <string name="settings_disable_options">Opzioni di disattivazione</string>
     <string name="settings_misc_options">Opzioni varie</string>
     <string name="settings_seek_options">Opzioni di avanzamento</string>
+    <string name="settings_auto_hide_options">Opzioni di occultamento automatico</string>
     <string name="settings_button_options">Opzioni tasti</string>
     <string name="settings_buttons_options">Opzioni pulsanti</string>
     <string name="settings_scale_options">Opzioni di scala</string>
