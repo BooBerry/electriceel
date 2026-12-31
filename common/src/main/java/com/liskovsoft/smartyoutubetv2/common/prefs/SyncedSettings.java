@@ -298,6 +298,9 @@ public final class SyncedSettings {
         section("Player tweaks", PlayerTweaksData.LIVE_BUTTON_DATA, true);
         add("tweaks.liveButton", 0, Type.BOOL, "Live indicator as a button");
         // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.AUDIO_BUTTON_DATA, true);
+        add("tweaks.audioButton", 0, Type.BOOL, "Audio button in the player");
+        // Electric Eel's
         section("Player tweaks", PlayerTweaksData.SHORTS_POSITION_DATA, true);
         add("tweaks.rememberShortsPosition", 0, Type.BOOL, "Remember the position of Shorts");
         // Electric Eel's

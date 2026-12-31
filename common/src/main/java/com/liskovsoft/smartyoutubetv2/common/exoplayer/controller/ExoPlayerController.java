@@ -688,6 +688,7 @@ public class ExoPlayerController implements Player.EventListener {
         VideoTrack.sIsAltPresetsEnabled = playerTweaksData.isAltPresetsEnabled();
         MediaTrack.setAvcOverVp9Preferred(playerTweaksData.isAvcOverVp9Preferred());
         TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
+        TrackSelectorUtil.setDrcMark(context.getString(R.string.audio_stable_volume));
         TrackSelectorUtil.setUpscaledMark(context.getString(R.string.video_ai_upscaled));
     }
 

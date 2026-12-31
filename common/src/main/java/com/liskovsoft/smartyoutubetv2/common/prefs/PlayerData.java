@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SettingsLog;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -55,6 +56,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * The frame rates and refresh rates the AFR skips (see #getAfrSkipFrameRates), the account's, on their own as the keep mode
      */
     static final String AFR_SKIP_RATES_DATA = "afr_skip_rates_data";
+    /**
+     * The Automatic audio format's settings (see #getAudioCodecOrder), on their own as the keep mode: the box's, as the audio format,
+     * not synced
+     */
+    static final String AUTO_AUDIO_DATA = "auto_audio_data";
     /**
      * The videos the error fixer turned the subtitles off for (see #setSubtitlesOffFor), by video ID, till when (wall clock): kept apart
      * from the profile's data, which is synced
@@ -186,6 +192,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private final UnreadGuard mUnreadGuard;
     private final SettingsRecord mAfrKeepMode; // on, the lowest rate
     private final SettingsRecord mAfrSkipRates; // the lists of the frame rates, of the refresh rates
+    private final SettingsRecord mAutoAudio; // the codec order, the variant, surround
     private boolean mIsSameAccount; // read again (see restoreKeepingAutoEdits)
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
@@ -234,6 +241,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrKeepMode = new SettingsRecord(mPrefs, AFR_KEEP_MODE_DATA, false, 0);
         mAfrSkipRates = new SettingsRecord(mPrefs, AFR_SKIP_RATES_DATA, Helpers.mergeList(new ArrayList<>()),
                 Helpers.mergeList(new ArrayList<>()));
+        mAutoAudio = new SettingsRecord(mPrefs, AUTO_AUDIO_DATA, AutoAudio.ORDER_OPUS_AAC, AutoAudio.VARIANT_NONE, false);
         mPrefs.addListener(this);
         initSubtitleStyles();
         initDefaultFormats();
@@ -459,6 +467,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsSameAccount = false;
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
+        mAutoAudio.saveEdits();
 
         mAutoEdits = edits;
         mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
@@ -879,6 +888,42 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     public FormatItem getSavedAudioFormat() {
         return mAudioFormat;
+    }
+
+    /**
+     * The codec the Automatic audio format prefers: one of AutoAudio's ORDER_
+     */
+    public int getAudioCodecOrder() {
+        return mAutoAudio.getInt(0);
+    }
+
+    public void setAudioCodecOrder(int order) {
+        mAutoAudio.set(0, order);
+        mAutoAudio.save();
+    }
+
+    /**
+     * Voice boost or stable volume (DRC), for the videos that have it: one of AutoAudio's VARIANT_. Of the Automatic audio format.
+     */
+    public int getAudioVariant() {
+        return mAutoAudio.getInt(1);
+    }
+
+    public void setAudioVariant(int variant) {
+        mAutoAudio.set(1, variant);
+        mAutoAudio.save();
+    }
+
+    /**
+     * The Automatic audio format takes the 5.1 track of the videos that have one
+     */
+    public boolean isSurroundSoundEnabled() {
+        return mAutoAudio.getBoolean(2);
+    }
+
+    public void setSurroundSoundEnabled(boolean enable) {
+        mAutoAudio.set(2, enable);
+        mAutoAudio.save();
     }
 
     public boolean isSoundOff() {
@@ -1535,6 +1580,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         restoreAuto();
         mAfrKeepMode.read(mIsSameAccount);
         mAfrSkipRates.read(mIsSameAccount);
+        mAutoAudio.read(mIsSameAccount);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1573,6 +1619,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         readAutoAgain();
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
+        mAutoAudio.saveEdits();
 
         if (mUnreadGuard.readBeforeSave()) {
             mPrefs.setProfileData(VIDEO_PLAYER_DATA, getState());
@@ -1643,6 +1690,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         readAutoAgain();
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
+        mAutoAudio.saveEdits();
     }
 
     @Override

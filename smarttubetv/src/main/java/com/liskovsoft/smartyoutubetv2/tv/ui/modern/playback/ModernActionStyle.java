@@ -65,6 +65,8 @@ public final class ModernActionStyle {
         icon(R.id.action_audio_only, R.drawable.modern_ic_headphones, R.drawable.modern_ic_headphones_filled);
         // SABR or DASH (Electric Eel): two arrows, swap. It has no on state.
         icon(R.id.action_stream_type, R.drawable.modern_ic_stream_type, R.drawable.modern_ic_stream_type);
+        // The audio options: YouTube's speaker with two waves. It has no on state.
+        icon(R.id.action_audio, R.drawable.modern_ic_audio, R.drawable.modern_ic_audio);
         // Its own sign, in the HQ one's frame: AFR on, struck out off
         icon(R.id.action_afr, R.drawable.modern_ic_afr_off, R.drawable.modern_ic_afr);
         // SponsorBlock: the shield with a play sign of the classic player, filled when on

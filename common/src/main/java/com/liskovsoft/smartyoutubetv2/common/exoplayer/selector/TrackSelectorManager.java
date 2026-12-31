@@ -716,7 +716,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         if (AutoQuality.isAuto(originTrack)) {
-            MediaTrack auto = findAutoQuality(renderer);
+            MediaTrack auto = originTrack instanceof AudioTrack ? findAutoAudio(filterByLanguage(renderer.mediaTracks, originTrack))
+                    : findAutoQuality(renderer);
             Log.d(TAG, "findBestMatch: Auto: " + (auto != null ? auto.format : null));
             return auto != null ? auto : result;
         }
@@ -818,6 +819,38 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         Log.d(TAG, "findBestMatch: Found: " + result.format);
 
         return result;
+    }
+
+    /**
+     * The Automatic audio format's track (see AutoAudio): of the ones the device plays, else of all of them, not none
+     */
+    @Nullable
+    private MediaTrack findAutoAudio(MediaTrack[][] mediaTracks) {
+        List<MediaTrack> tracks = new ArrayList<>();
+        List<MediaTrack> all = new ArrayList<>();
+
+        for (MediaTrack[] group : mediaTracks) {
+            if (group == null) {
+                continue;
+            }
+
+            for (MediaTrack track : group) {
+                if (track == null || track.format == null) {
+                    continue;
+                }
+
+                all.add(track);
+
+                if (!TrackSelectorUtil.isAudioUnplayable(mContext, track.format)) {
+                    tracks.add(track);
+                }
+            }
+        }
+
+        PlayerData playerData = PlayerData.instance(mContext);
+
+        return AutoAudio.pick(tracks.isEmpty() ? all : tracks, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(),
+                playerData.getAudioCodecOrder());
     }
 
     /**

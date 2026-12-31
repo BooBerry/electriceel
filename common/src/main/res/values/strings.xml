@@ -1234,6 +1234,15 @@
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>
     <string name="audio_language">Audio language</string>
     <string name="audio_voice_boost">Voice boost</string>
+    <string name="audio_voice_boost_desc">Clearer speech, with quieter music and background sounds</string>
+    <!-- YouTube's name of it. DRC: dynamic range compression, an acronym that stays. -->
+    <string name="audio_stable_volume">Stable volume (DRC)</string>
+    <string name="audio_stable_volume_desc">Loud and quiet parts closer together. Plays instead of a normal track with a higher bitrate.</string>
+    <string name="audio_surround">Surround sound</string>
+    <string name="audio_surround_desc">5.1 when the video has it. The TV or receiver has to support it.</string>
+    <string name="audio_format_auto">Automatic (highest quality)</string>
+    <string name="audio_codec_order">Automatic: audio codec preference</string>
+    <string name="audio_not_available">Not available for this video</string>
     <string name="video_ai_upscaled">AI-upscaled</string>
     <string name="old_home_look">Old look of the Home section</string>
     <string name="old_channel_look">Old look of the Channel page</string>

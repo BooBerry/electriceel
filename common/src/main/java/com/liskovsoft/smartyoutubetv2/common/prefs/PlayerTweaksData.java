@@ -79,6 +79,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     public static final long PLAYER_BUTTON_LIVE = 1L << 62;
     /**
+     * The audio options of the video playing, kept for the next ones (see HQDialogController#onAudioClicked). Not on by default.
+     * Saved apart from upstream's, as the Live one (see AUDIO_BUTTON_DATA).
+     */
+    public static final long PLAYER_BUTTON_AUDIO = 1L << 61;
+    /**
      * Picks SABR or DASH for the video playing, the one it plays with checked (see HQDialogController#onStreamTypeClicked,
      * VideoLoaderController#pickStreamType). Not on by default.
      */
@@ -174,6 +179,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * devices share: it was 1L << 35 there, upstream's stream type, which was 1L << 36 here. Synced (see SyncedSettings).
      */
     static final String LIVE_BUTTON_DATA = "live_button_data";
+    /**
+     * See PLAYER_BUTTON_AUDIO
+     */
+    static final String AUDIO_BUTTON_DATA = "audio_button_data";
     private static final long OLD_BUTTON_LIVE = 1L << 35;
     private static final long OLD_BUTTON_STREAM_TYPE = 1L << 36;
     /**
@@ -250,6 +259,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private final SettingsRecord mStartBuffer;
     private final SettingsRecord mPlayerPlaces; // the chat on the right, the comments on the right
     private final SettingsRecord mPlayerEngine; // saved only once picked
+    private final SettingsRecord mAudioButton;
     private final SettingsRecord[] mRecords;
     private boolean mIsSameAccount; // read again (see restoreKeepingEdits)
     private boolean mIsKeepFinishedActivityEnabled;
@@ -336,8 +346,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mStartBuffer = new SettingsRecord(mPrefs, START_BUFFER_DATA, 0);
         mPlayerPlaces = new SettingsRecord(mPrefs, PLAYER_PLACES_DATA, false, false);
         mPlayerEngine = new SettingsRecord(mPrefs, PLAYER_ENGINE_DATA, PLAYER_DATA_SOURCE_OKHTTP);
+        mAudioButton = new SettingsRecord(mPrefs, AUDIO_BUTTON_DATA, false);
         mRecords = new SettingsRecord[] {mKeepAudioAlive, mDecoderFallback, mShortsPosition, mPlayerBadges, mHoldStats, mControlsFocus,
-                mLiveBuffer, mStartBuffer, mPlayerPlaces};
+                mLiveBuffer, mStartBuffer, mPlayerPlaces, mAudioButton};
         mPrefs.addListener(this);
         restoreData();
     }
@@ -538,6 +549,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         retryButtonsMove();
         setPlayerButtons(withHype(getPlayerButtons() | playerButtons, playerButtons, true));
         noteEditedButtons(playerButtons);
+        editAudioButton(playerButtons, true);
         persistData();
     }
 
@@ -545,6 +557,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         retryButtonsMove();
         setPlayerButtons(withHype(getPlayerButtons() & ~playerButtons, playerButtons, false));
         noteEditedButtons(playerButtons);
+        editAudioButton(playerButtons, false);
         persistData();
     }
 
@@ -555,7 +568,17 @@ public class PlayerTweaksData implements ProfileChangeListener {
         retryButtonsMove();
         setPlayerButtons(PLAYER_BUTTON_DEFAULT);
         noteEditedButtons(~0L);
+        editAudioButton(PLAYER_BUTTON_AUDIO, false);
         persistData();
+    }
+
+    /**
+     * A record of its own, not one of setPlayerButtons
+     */
+    private void editAudioButton(long changed, boolean isEnabled) {
+        if ((changed & PLAYER_BUTTON_AUDIO) != 0) {
+            mAudioButton.set(0, isEnabled);
+        }
     }
 
     /**
@@ -594,13 +617,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * Both fields of the buttons, the second from 1L << 32
      */
     private long getPlayerButtons() {
-        return toLong(mPlayerButtons, mPlayerButtons2) | (mIsLiveButtonEnabled ? PLAYER_BUTTON_LIVE : 0);
+        return toLong(mPlayerButtons, mPlayerButtons2) | (mIsLiveButtonEnabled ? PLAYER_BUTTON_LIVE : 0)
+                | (mAudioButton.getBoolean(0) ? PLAYER_BUTTON_AUDIO : 0);
     }
 
     private void setPlayerButtons(long playerButtons) {
         mIsLiveButtonEnabled = (playerButtons & PLAYER_BUTTON_LIVE) != 0;
         mPlayerButtons = (int) playerButtons;
-        mPlayerButtons2 = (int) ((playerButtons & ~PLAYER_BUTTON_LIVE) >>> 32);
+        mPlayerButtons2 = (int) ((playerButtons & ~(PLAYER_BUTTON_LIVE | PLAYER_BUTTON_AUDIO)) >>> 32);
     }
 
     private static long toLong(int first, int second) {
@@ -1701,7 +1725,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
                 || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
-                || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA)
+                || keys.contains(HOLD_STATS_DATA) || keys.contains(LIVE_BUTTON_DATA) || keys.contains(AUDIO_BUTTON_DATA)
                 || keys.contains(PLAYER_PLACES_DATA)) {
             // The same account's: its changes not saved yet stay
             restoreKeepingEdits(this::onProfileChanged);

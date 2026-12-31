@@ -760,6 +760,16 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendAudioFormatsCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioFormatsCategory(getContext());
         settingsPresenter.appendCategory(category);
+
+        OptionCategory codecOrder = AppDialogUtil.createAudioCodecOrderCategory(getContext(), true, () -> {});
+        AppDialogUtil.requireAutoPreset(category, codecOrder);
+        settingsPresenter.appendCategory(codecOrder);
+
+        for (OptionItem option : AppDialogUtil.createAudioSwitches(getContext())) {
+            OptionCategory audioSwitch = OptionCategory.singleSwitch(option);
+            AppDialogUtil.requireAutoPreset(category, audioSwitch);
+            settingsPresenter.appendCategory(audioSwitch);
+        }
     }
 
     private void appendAudioLanguageCategory(SettingsRows settingsPresenter) {
@@ -822,6 +832,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_AFR,
                 PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
                 PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
+                PlayerTweaksData.PLAYER_BUTTON_AUDIO,
                 PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
                 PlayerTweaksData.PLAYER_BUTTON_HYPE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,

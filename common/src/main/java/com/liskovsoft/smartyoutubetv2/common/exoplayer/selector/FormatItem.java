@@ -35,6 +35,10 @@ public interface FormatItem {
      * (see SubtitleTrack#ORIGINAL_AUTO)
      */
     FormatItem SUBTITLE_ORIGINAL_AUTO = ExoFormatItem.originalSubtitles(SubtitleTrack.ORIGINAL_AUTO);
+    /**
+     * The best audio track, by the user's preferences (see AutoAudio)
+     */
+    FormatItem AUDIO_AUTO_QUALITY = ExoFormatItem.fromAudioSpecs(AutoQuality.CODEC + ",null");
     FormatItem AUDIO_HQ_MP4A = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "mp4a")); // Note, 5.1 mp4a doesn't work in 5.1 mode
     FormatItem AUDIO_51_EC3 = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "ec-3")); // Note, 5.1 mp4a doesn't work in 5.1 mode
     FormatItem AUDIO_51_AC3 = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "ac-3")); // Note, 5.1 mp4a doesn't work in 5.1 mode

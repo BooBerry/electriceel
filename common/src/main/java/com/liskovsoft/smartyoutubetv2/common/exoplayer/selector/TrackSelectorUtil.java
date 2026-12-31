@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.content.Context;
 import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.text.TextUtils;
 import android.util.Pair;
@@ -7,8 +8,10 @@ import android.util.Pair;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.audio.AudioCapabilities;
 import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryException;
@@ -46,6 +49,8 @@ public class TrackSelectorUtil {
     public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
     private static final String[] PREMIUM_ITAGS = {"356", "712", "721"}; // see isHighBitrateITag
     private static final String PREMIUM_LABEL = "Premium";
+    private static final String DRC_MARK = "DRC";
+    private static String sDrcMark = DRC_MARK;
     private static String sVoiceBoostMark = "";
     private static String sUpscaledMark = "";
 
@@ -84,6 +89,22 @@ public class TrackSelectorUtil {
             trackName = joinWithSeparator(buildLanguageString(format), buildBitrateString(format), extractCodec(format));
         }
         return trackName.length() == 0 ? "unknown" : trackName;
+    }
+
+    /**
+     * Neither a decoder nor the audio output (passthrough) takes it, e.g. Dolby on a box without its decoder on a stereo TV. Not when
+     * the decoders can't be read.
+     */
+    public static boolean isAudioUnplayable(Context context, @Nullable Format format) {
+        String mimeType = format == null ? null : format.sampleMimeType != null ? format.sampleMimeType : MimeTypes.getMediaMimeType(format.codecs);
+
+        if (!MimeTypes.isAudio(mimeType) || !hasNoDecoder(getDecoderInfos(mimeType), getDecoderInfos(MimeTypes.AUDIO_AAC))) {
+            return false;
+        }
+
+        int encoding = MimeTypes.getEncoding(mimeType);
+
+        return encoding == C.ENCODING_INVALID || !AudioCapabilities.getCapabilities(context).supportsEncoding(encoding);
     }
 
     /**
@@ -296,7 +317,14 @@ public class TrackSelectorUtil {
     }
 
     public static String buildDrcMark(Format format) {
-        return isDrc(format) ? "DRC" : "";
+        return isDrc(format) ? sDrcMark : "";
+    }
+
+    /**
+     * YouTube's name of it, from the string resources
+     */
+    public static void setDrcMark(String mark) {
+        sDrcMark = mark != null ? mark : DRC_MARK;
     }
 
     public static boolean isDrc(Format format) {

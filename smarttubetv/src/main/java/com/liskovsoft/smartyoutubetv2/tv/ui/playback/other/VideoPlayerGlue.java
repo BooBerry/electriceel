@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Playb
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AFRAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ActionHelpers;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AudioAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AudioOnlyAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ChannelAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ChatAction;
@@ -155,6 +156,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new SoundOffAction(context));
         putAction(new AudioOnlyAction(context));
         putAction(new StreamTypeAction(context));
+        putAction(new AudioAction(context));
         putAction(new HypeAction(context));
         putAction(new NextFrameAction(context));
         putAction(new TimestampsAction(context));

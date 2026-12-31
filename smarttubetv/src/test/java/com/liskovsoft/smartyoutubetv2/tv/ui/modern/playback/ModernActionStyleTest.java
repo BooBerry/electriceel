@@ -126,6 +126,16 @@ public class ModernActionStyleTest {
     }
 
     /**
+     * The audio options: YouTube's speaker in either state
+     */
+    @Test
+    public void audio_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_audio, false));
+        assertEquals(R.drawable.modern_ic_audio, ModernActionStyle.iconOf(R.id.action_audio, false));
+        assertEquals(R.drawable.modern_ic_audio, ModernActionStyle.iconOf(R.id.action_audio, true));
+    }
+
+    /**
      * Hype: with Like and Dislike, a shooting star in either state (it has no on state)
      */
     @Test

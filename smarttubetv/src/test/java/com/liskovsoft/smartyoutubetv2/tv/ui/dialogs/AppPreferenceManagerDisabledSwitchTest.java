@@ -100,6 +100,23 @@ public class AppPreferenceManagerDisabledSwitchTest {
         assertFalse(manager.createPreference(list).isEnabled());
     }
 
+    /**
+     * E.g. Voice boost once Stable volume is on: its row, shown again with its description, is off too
+     */
+    @Test
+    public void aSwitchTurnedOffByAnother_isShownOff() {
+        AppPreferenceManager manager = new AppPreferenceManager(getContext());
+        OptionItem item = UiOptionItem.from("Item", option -> {}, true);
+        androidx.preference.TwoStatePreference preference =
+                (androidx.preference.TwoStatePreference) manager.createPreference(OptionCategory.singleSwitch(item));
+        preference.setChecked(true);
+
+        item.setSelected(false);
+        item.setDescription(item.getDescription());
+
+        assertFalse(preference.isChecked());
+    }
+
     private static Context getContext() {
         return RuntimeEnvironment.getApplication();
     }

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.google.android.exoplayer2.Format;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -10,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -57,6 +59,72 @@ public class HQDialogController extends BasePlayerController {
             onHighQualityClicked();
         } else if (buttonId == R.id.action_stream_type) {
             onStreamTypeClicked();
+        } else if (buttonId == R.id.action_audio) {
+            onAudioClicked();
+        }
+    }
+
+    /**
+     * YouTube's Audio menu (Voice boost, Stable volume), with the other choices of the Automatic audio format (see AutoAudio). Changed,
+     * the video plays with it at once and so do the next ones: the audio format becomes Automatic.
+     */
+    private void onAudioClicked() {
+        if (getPlayer() == null || getVideo() == null) {
+            return;
+        }
+
+        fitVideoIntoDialog();
+
+        FormatItem playing = getPlayer().getAudioFormat();
+        List<FormatItem> formats = getPlayer().getAudioFormats();
+        // Else what plays is shown: a format picked, for every video or this one
+        boolean isActive = AutoAudio.isAuto(getPlayerData().getSavedAudioFormat()) && getPlayerData().getTempAudioFormat() == null;
+        Format format = AutoAudio.getFormat(playing);
+        List<OptionItem> switches = AppDialogUtil.createAudioSwitches(getContext(),
+                isActive ? getPlayerData().getAudioVariant() : AutoAudio.getVariant(format),
+                isActive ? getPlayerData().isSurroundSoundEnabled() : AutoAudio.isSurround(format), isActive, this::applyAutoAudio);
+        boolean[] isAvailable = {
+                AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_VOICE_BOOST),
+                AutoAudio.hasVariant(formats, playing, AutoAudio.VARIANT_STABLE_VOLUME),
+                AutoAudio.hasSurround(getContext(), formats, playing)
+        };
+
+        for (int i = 0; i < isAvailable.length; i++) {
+            OptionItem option = switches.get(i);
+
+            if (!isAvailable[i]) {
+                option.setDescription(getContext().getString(R.string.audio_not_available));
+                // On for the other videos: it can be turned off
+                option.setEnabled(option.isSelected());
+            }
+
+            mAppDialogPresenter.appendSingleSwitch(option);
+        }
+
+        mAppDialogPresenter.appendCategory(AppDialogUtil.createAudioCodecOrderCategory(getContext(), isActive, this::applyAutoAudio));
+        mAppDialogPresenter.appendCategory(createAudioLanguageCategory());
+        mAppDialogPresenter.showDialog(getContext().getString(R.string.settings_audio));
+    }
+
+    private void applyAutoAudio() {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        // Over a format picked for this video
+        getPlayerData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
+
+        if (getPlayerData().isSoundOff()) {
+            getPlayerData().setSoundOff(false);
+        }
+
+        FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_AUDIO);
+        FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, format, getPlayer().getPositionMs());
+        getPlayer().setFormat(format);
+
+        if (!getPlayer().containsMedia()) {
+            getPlayer().reloadPlayback();
         }
     }
 
@@ -300,7 +368,11 @@ public class HQDialogController extends BasePlayerController {
         if (getPlayer() == null) {
             return;
         }
-        addCategoryInt(AppDialogUtil.createAudioLanguageCategory(getContext(),
+        addCategoryInt(createAudioLanguageCategory());
+    }
+
+    private OptionCategory createAudioLanguageCategory() {
+        return AppDialogUtil.createAudioLanguageCategory(getContext(),
                 () -> {
                     // The format picked for this video goes on in the language chosen
                     MediaTrack track = FormatItem.toMediaTrack(getPlayerData().getTempAudioFormat());
@@ -309,7 +381,7 @@ public class HQDialogController extends BasePlayerController {
                     }
 
                     restartEngineFor("audio language");
-                }));
+                });
     }
 
     private void addNetworkEngine() {

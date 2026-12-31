@@ -44,6 +44,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
@@ -70,6 +71,7 @@ import com.liskovsoft.youtubeapi.playlist.impl.YouTubePlaylistInfo;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -106,6 +108,7 @@ public class AppDialogUtil {
     private static final int AUTO_CODEC_ORDER_ID = 155;
     private static final int AUTO_MAX_SIZE_ID = 156;
     private static final int AUTO_HDR_CODEC_ORDER_ID = 157;
+    private static final int AUDIO_CODEC_ORDER_ID = 158;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -387,12 +390,16 @@ public class AppDialogUtil {
 
         // Set by the player, the settings may be opened before it
         TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
+        TrackSelectorUtil.setDrcMark(context.getString(R.string.audio_stable_volume));
 
         boolean isDefault = isSameAudioFormat(defaultFormat, savedFormat);
-        boolean isFound = isDefault;
+        boolean isAuto = AutoAudio.isAuto(savedFormat);
+        boolean isFound = isDefault || isAuto;
 
         options.add(UiOptionItem.from(context.getString(R.string.audio_format_default),
                 option -> playerData.setFormat(defaultFormat), isDefault));
+        options.add(UiOptionItem.from(context.getString(R.string.audio_format_auto),
+                option -> playerData.setFormat(FormatItem.AUDIO_AUTO_QUALITY), isAuto, FormatItem.AUDIO_AUTO_QUALITY));
 
         for (FormatItem format : AppDataSourceManager.instance().getAudioFormats()) {
             boolean isSelected = !isFound && isSameAudioFormat(format, savedFormat);
@@ -403,11 +410,88 @@ public class AppDialogUtil {
 
         // Saved by an older version (picked in the player) or by an error fix
         if (!isFound && savedFormat != null && savedFormat.getTrack() != null && savedFormat.getTrack().format != null) {
-            options.add(1, UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(savedFormat.getTrack().format),
+            options.add(2, UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(savedFormat.getTrack().format),
                     option -> playerData.setFormat(savedFormat), true));
         }
 
         return OptionCategory.from(AUDIO_FORMATS_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.audio_formats), options);
+    }
+
+    /**
+     * The codec the Automatic audio format prefers (see PlayerData#getAudioCodecOrder)
+     *
+     * @param isActive the order chosen is checked. Not e.g. while another format plays.
+     */
+    public static OptionCategory createAudioCodecOrderCategory(Context context, boolean isActive, Runnable onSet) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+        int[] orders = {AutoAudio.ORDER_OPUS_AAC, AutoAudio.ORDER_AAC_OPUS};
+        String[] titles = {"Opus, AAC", "AAC, Opus"};
+
+        for (int i = 0; i < orders.length; i++) {
+            int order = orders[i];
+            options.add(UiOptionItem.from(titles[i], option -> {
+                playerData.setAudioCodecOrder(order);
+                onSet.run();
+            }, isActive && playerData.getAudioCodecOrder() == order));
+        }
+
+        return OptionCategory.from(AUDIO_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.audio_codec_order), options);
+    }
+
+    /**
+     * The switches of the Automatic audio format: voice boost and stable volume (one at a time, in YouTube's order), surround sound
+     */
+    public static List<OptionItem> createAudioSwitches(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+
+        return createAudioSwitches(context, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(), true, () -> {});
+    }
+
+    /**
+     * @param variant the one shown on (see AutoAudio)
+     * @param isActive what's shown is what's saved. Else, e.g. while another format plays, all of it is saved once one is changed.
+     */
+    public static List<OptionItem> createAudioSwitches(Context context, int variant, boolean isSurround, boolean isActive, Runnable onSet) {
+        PlayerData playerData = PlayerData.instance(context);
+        OptionItem[] items = new OptionItem[3];
+
+        for (int i = 0; i < 2; i++) {
+            boolean isVoiceBoost = i == 0;
+            int own = isVoiceBoost ? AutoAudio.VARIANT_VOICE_BOOST : AutoAudio.VARIANT_STABLE_VOLUME;
+            int other = 1 - i;
+
+            items[i] = UiOptionItem.from(context.getString(isVoiceBoost ? R.string.audio_voice_boost : R.string.audio_stable_volume),
+                    context.getString(isVoiceBoost ? R.string.audio_voice_boost_desc : R.string.audio_stable_volume_desc),
+                    option -> {
+                        if (option.isSelected() && items[other].isSelected()) {
+                            items[other].setSelected(false);
+                            items[other].setDescription(items[other].getDescription()); // its row is shown again
+                        }
+
+                        playerData.setAudioVariant(option.isSelected() ? own : AutoAudio.VARIANT_NONE);
+
+                        if (!isActive) {
+                            playerData.setSurroundSoundEnabled(items[2].isSelected());
+                        }
+
+                        onSet.run();
+                    }, variant == own);
+        }
+
+        items[2] = UiOptionItem.from(context.getString(R.string.audio_surround), context.getString(R.string.audio_surround_desc),
+                option -> {
+                    playerData.setSurroundSoundEnabled(option.isSelected());
+
+                    if (!isActive) {
+                        playerData.setAudioVariant(items[0].isSelected() ? AutoAudio.VARIANT_VOICE_BOOST
+                                : items[1].isSelected() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE);
+                    }
+
+                    onSet.run();
+                }, isSurround);
+
+        return Arrays.asList(items);
     }
 
     /**
@@ -538,7 +622,7 @@ public class AppDialogUtil {
      */
     public static void requireAutoPreset(OptionCategory presets, OptionCategory... autoSettings) {
         for (OptionItem preset : presets.options) {
-            if (preset.getData() == FormatItem.VIDEO_AUTO_QUALITY) {
+            if (preset.getData() == FormatItem.VIDEO_AUTO_QUALITY || preset.getData() == FormatItem.AUDIO_AUTO_QUALITY) {
                 for (OptionCategory category : autoSettings) {
                     for (OptionItem option : category.options) {
                         option.setRequired(preset);

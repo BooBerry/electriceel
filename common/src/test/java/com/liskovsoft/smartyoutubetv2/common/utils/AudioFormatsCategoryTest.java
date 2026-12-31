@@ -31,8 +31,8 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class AudioFormatsCategoryTest {
-    // Default, ac-3 and ec-3, then 5 itags with their DRC and voice boost copies
-    private static final int FORMATS_COUNT = 1 + 2 + 5 * 3;
+    // Default and Automatic, ac-3 and ec-3, then 5 itags with their DRC and voice boost copies
+    private static final int FORMATS_COUNT = 2 + 2 + 5 * 3;
 
     @Before
     public void setUp() {
@@ -58,7 +58,7 @@ public class AudioFormatsCategoryTest {
 
     @Test
     public void formatPicked_isSavedAndChecked() {
-        findOption(createCategory(), "0.16Mbps, opus, DRC").onSelect(true);
+        findOption(createCategory(), "0.16Mbps, opus, Stable volume (DRC)").onSelect(true);
 
         Format saved = getPlayerData().getSavedAudioFormat().getTrack().format;
         assertEquals("251", saved.id);
@@ -66,7 +66,7 @@ public class AudioFormatsCategoryTest {
         assertFalse(TrackSelectorUtil.isVb(saved));
 
         OptionCategory category = createCategory();
-        assertTrue(findOption(category, "0.16Mbps, opus, DRC").isSelected());
+        assertTrue(findOption(category, "0.16Mbps, opus, Stable volume (DRC)").isSelected());
         assertEquals(1, countSelected(category));
     }
 
@@ -77,6 +77,24 @@ public class AudioFormatsCategoryTest {
 
         assertEquals(getPlayerData().getDefaultAudioFormat(), getPlayerData().getSavedAudioFormat());
         assertTrue(createCategory().options.get(0).isSelected());
+    }
+
+    @Test
+    public void automaticPicked_isSavedAndChecked() {
+        OptionCategory category = createCategory();
+        OptionItem auto = findOption(category, getContext().getString(R.string.audio_format_auto));
+        assertFalse(auto.isSelected());
+        OptionCategory codecOrder = AppDialogUtil.createAudioCodecOrderCategory(getContext(), true, () -> {});
+        AppDialogUtil.requireAutoPreset(category, codecOrder);
+        assertEquals(auto, codecOrder.options.get(0).getRequired()[0]);
+
+        auto.onSelect(true);
+
+        assertEquals(FormatItem.AUDIO_AUTO_QUALITY, getPlayerData().getSavedAudioFormat());
+        category = createCategory();
+        assertEquals(FORMATS_COUNT, category.options.size());
+        assertTrue(findOption(category, getContext().getString(R.string.audio_format_auto)).isSelected());
+        assertEquals(1, countSelected(category));
     }
 
     @Test
@@ -95,7 +113,7 @@ public class AudioFormatsCategoryTest {
         getPlayerData().setFormat(audio("251", "opus", 141_262, true));
 
         OptionCategory category = createCategory();
-        assertTrue(findOption(category, "0.16Mbps, opus, DRC").isSelected());
+        assertTrue(findOption(category, "0.16Mbps, opus, Stable volume (DRC)").isSelected());
         assertEquals(1, countSelected(category));
     }
 
@@ -105,7 +123,7 @@ public class AudioFormatsCategoryTest {
 
         OptionCategory category = createCategory();
         assertEquals(FORMATS_COUNT + 1, category.options.size());
-        assertTrue(category.options.get(1).isSelected());
+        assertTrue(category.options.get(2).isSelected());
         assertEquals(1, countSelected(category));
     }
 

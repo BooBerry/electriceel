@@ -407,14 +407,18 @@ public class AppPreferenceManager {
         if (category.options.size() == 1) {
             OptionItem item = category.options.get(0);
             // A description in a fixed number of lines: the rows below don't move when it changes
-            Preference preference = item.getSummaryLines() > 0 ? new FixedLinesSwitchPreference(mContext, item.getSummaryLines())
+            TwoStatePreference preference = item.getSummaryLines() > 0 ? new FixedLinesSwitchPreference(mContext, item.getSummaryLines())
                     : new SwitchPreference(mContext);
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
             // A second line in a smaller font, as on a button
             preference.setSummary(item.getDescription());
-            // Changed while it's shown (e.g. a status): the row's bound again, in place, as a button's
-            item.setOnDescriptionChange(() -> preference.setSummary(item.getDescription()));
+            // Changed while it's shown (e.g. a status): the row's bound again, in place, as a button's. Its state too: another
+            // switch may turn it off (see AppDialogUtil#createAudioSwitches).
+            item.setOnDescriptionChange(() -> {
+                preference.setSummary(item.getDescription());
+                preference.setChecked(item.isSelected());
+            });
             preference.setDefaultValue(item.isSelected());
             preference.setOnPreferenceChangeListener((pref, newValue) -> {
                 item.onSelect((boolean) newValue);
