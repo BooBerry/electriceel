@@ -212,10 +212,13 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     /**
-     * The ones not in it (e.g. Settings) come after them, Settings last unless it can be moved (see keepSettingsLast)
+     * The ones not in it come after them. FIX (fork): but Settings stays at its place: it isn't in the list while it isn't known whether
+     * it can be moved (see restoreOptions), and each move put it last. Last unless it can be moved (see keepSettingsLast).
      */
     public void setPinnedItemsOrder(List<Video> items) {
         List<Video> result = new ArrayList<>();
+        int settingsIndex = findPinnedItemIndex(MediaGroup.TYPE_SETTINGS);
+        Video settings = settingsIndex != -1 ? mPinnedItems.get(settingsIndex) : null;
 
         for (Video item : items) {
             // Not there anymore (e.g. disabled since or another profile's)
@@ -228,6 +231,11 @@ public class SidebarService implements ProfileChangeListener {
             if (!result.contains(item)) {
                 result.add(item);
             }
+        }
+
+        if (settings != null && !items.contains(settings)) {
+            result.remove(settings);
+            result.add(Math.min(settingsIndex, result.size()), settings);
         }
 
         mPinnedItems = result;
@@ -325,9 +333,13 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     /**
-     * Settings can be moved in the sidebar, as the other sections. Else it's always last.
+     * Settings can be moved in the sidebar, as the other sections. Else it's always last. Read again first when it couldn't be.
      */
     public boolean isSettingsMovable() {
+        if (mIsOptionsUnread) {
+            restoreOptions();
+        }
+
         return mIsSettingsMovable;
     }
 

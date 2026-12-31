@@ -4,8 +4,12 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -129,6 +133,91 @@ public class SidebarOptionsUnreadableTest {
         assertFalse(service().isSettingsMovable());
         List<Integer> order = order();
         assertEquals(MediaGroup.TYPE_SETTINGS, (int) order.get(order.size() - 1));
+    }
+
+    /**
+     * Read again as the order list opens: Settings is in it
+     */
+    @Test
+    public void reordered_readBeforeTheListOpens() {
+        assertEquals(mOrder, order());
+        makeReadable();
+        OptionCategory list = openOrderList();
+        assertEquals(mOrder.size(), list.options.size());
+
+        swap(list, 1, 2);
+
+        Collections.swap(mOrder, 1, 2);
+        assertRestarted(true, true, mOrder);
+    }
+
+    /**
+     * Read again only at the first move: Settings isn't in the list, for the moves after it too
+     */
+    @Test
+    public void reordered_readAfterTheListOpens() {
+        OptionCategory list = openOrderList();
+        assertEquals(mOrder.size() - 1, list.options.size());
+        makeReadable();
+
+        swap(list, 0, 1);
+        swap(list, 1, 2);
+
+        Collections.swap(mOrder, 1, 2);
+        Collections.swap(mOrder, 2, 3);
+        assertRestarted(true, true, mOrder);
+    }
+
+    @Test
+    public void reordered_stillUnreadable() {
+        swap(openOrderList(), 0, 1);
+        TestAccounts.assertNotSaved(mPrefs, OPTIONS);
+        makeReadable();
+
+        Collections.swap(mOrder, 1, 2);
+        assertRestarted(true, true, mOrder);
+    }
+
+    /**
+     * Read again as not to be moved: last
+     */
+    @Test
+    public void reordered_notMovable_settingsLast() {
+        OptionCategory list = openOrderList();
+        TestAccounts.makeReadable(mPrefs, OPTIONS, Helpers.mergeData(false, true));
+
+        swap(list, 0, 1);
+
+        Collections.swap(mOrder, 1, 2);
+        mOrder.add(mOrder.remove(0));
+        assertRestarted(false, true, mOrder);
+    }
+
+    /**
+     * The list Sidebar order shows
+     */
+    private static OptionCategory openOrderList() {
+        List<OptionCategory> rows = new ArrayList<>();
+        MainUISettingsPresenter.instance(RuntimeEnvironment.getApplication()).appendSidebarRows(rows::add);
+        String title = RuntimeEnvironment.getApplication().getString(R.string.sidebar_order);
+
+        for (OptionCategory row : rows) {
+            if (title.contentEquals(row.options.get(0).getTitle())) {
+                List<OptionCategory> order = new ArrayList<>();
+                row.options.get(0).getPanel().appendRows(order::add);
+                return order.get(0);
+            }
+        }
+
+        throw new AssertionError("No order list");
+    }
+
+    /**
+     * As the list tells of a move: all it shows, in the new order
+     */
+    private static void swap(OptionCategory list, int from, int to) {
+        Collections.swap(list.options, from, to);
+        list.onReorder.onReorder(new ArrayList<OptionItem>(list.options));
     }
 
     private void makeReadable() {
