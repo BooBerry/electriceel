@@ -121,16 +121,37 @@ public final class LiveHeadWaits {
      * reloaded at its live end (xCLTpcx9aO8, 2026-12-21: 3 of 10 rewinds).
      */
     public static synchronized int countWithin(long windowMs) {
+        return countWithin(C.TRACK_TYPE_UNKNOWN, windowMs);
+    }
+
+    /**
+     * Of the track's, C.TRACK_TYPE_UNKNOWN for any
+     */
+    public static synchronized int countWithin(int trackType, long windowMs) {
         long nowMs = sClock.now();
         int result = 0;
 
         for (long[] wait : sWaits) {
-            if (wait[0] >= sSeekMs && nowMs - wait[0] <= windowMs) {
+            if ((trackType == C.TRACK_TYPE_UNKNOWN || wait[2] == trackType) && wait[0] >= sSeekMs && nowMs - wait[0] <= windowMs) {
                 result++;
             }
         }
 
         return result;
+    }
+
+    /**
+     * The track's next segment wasn't there yet at some time between these (the device's uptime): a wait told by then, its next request
+     * not sent before
+     */
+    public static synchronized boolean isWaitedWithin(int trackType, long fromMs, long toMs) {
+        for (long[] wait : sWaits) {
+            if (wait[2] == trackType && wait[0] <= toMs && wait[0] + wait[1] >= fromMs) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

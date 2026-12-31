@@ -53,6 +53,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveBufferController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -459,7 +460,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * One row, on a live stream only: its latency mode, and how far behind live it plays beside the Live stream buffer in use (see LiveEdge)
+     * On a live stream only: its latency mode, and how far behind live it plays beside the Live stream buffer in use (see LiveEdge). Under
+     * it, once it stalled, how many times and why (see LiveBufferController).
      */
     private void appendLiveInfo() {
         Video video = mPlayerController != null ? mPlayerController.getVideo() : null;
@@ -473,6 +475,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendRow("Live (Type / Now / Set)", (latency != null ? latency : NOT_AVAILABLE) + " / "
                 + (durationMs > 0 ? LiveEdge.describeBehind(durationMs, mPlayer.getCurrentPosition(),
                 PlayerTweaksData.instance(mContext).getLiveBufferMs()) : NOT_AVAILABLE));
+
+        String stalls = LiveBufferController.getStalls();
+
+        if (stalls != null) {
+            appendRow("Live stalls (Count / Last)", stalls);
+        }
     }
 
     private void appendPlayerState() {

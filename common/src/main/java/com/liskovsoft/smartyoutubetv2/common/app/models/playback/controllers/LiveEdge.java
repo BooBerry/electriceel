@@ -65,6 +65,15 @@ public final class LiveEdge {
      */
     private static final long BEHIND_MARGIN_MS = 5_000;
 
+    /**
+     * How far behind AUTO_BUFFER goes on a stream that stalls again and again (see #raise)
+     */
+    private static final long[] AUTO_STEPS_MS = {6_000, 10_000, 15_000, 20_000, MAX_BUFFER_MS};
+    /**
+     * The step the stream opened last is at, 0 for none
+     */
+    private static volatile long sRaisedMs;
+
     private LiveEdge() {
     }
 
@@ -97,11 +106,12 @@ public final class LiveEdge {
     }
 
     /**
-     * For the stats overlay: how far behind live it is and how far it's meant to be, e.g. "6.4s / 6s (auto)"
+     * For the stats overlay: how far behind live it is and how far it's meant to be, e.g. "6.4s / 6s (auto)", "10.8s / 10s
+     * (raised)" after stalls (see #raise)
      */
     public static String describeBehind(long durationMs, long positionMs, long bufferMs) {
         return String.format(Locale.US, "%.1fs / %s%s", Math.max(durationMs - positionMs, 0) / 1_000f,
-                formatSeconds(getBufferMs(bufferMs, durationMs)), bufferMs == AUTO_BUFFER ? " (auto)" : "");
+                formatSeconds(getBufferMs(bufferMs, durationMs)), bufferMs != AUTO_BUFFER ? "" : sRaisedMs > 0 ? " (raised)" : " (auto)");
     }
 
     private static String formatSeconds(long ms) {
@@ -112,17 +122,47 @@ public final class LiveEdge {
     static void resetSegmentForTesting() {
         sSegmentMs = 0;
         sLatency = null;
+        sRaisedMs = 0;
+    }
+
+    /**
+     * AUTO_BUFFER one step farther behind live, for the stream opened last (see LiveBufferController)
+     *
+     * @param windowMs see #getBufferMs
+     * @return false when it's as far as it goes
+     */
+    static boolean raise(long windowMs) {
+        long bufferMs = getBufferMs(AUTO_BUFFER, windowMs);
+        long raisedMs = sRaisedMs;
+
+        for (long stepMs : AUTO_STEPS_MS) {
+            if (stepMs > bufferMs) {
+                sRaisedMs = stepMs;
+
+                // Not one the window holds (see #getBufferMs)
+                if (getBufferMs(AUTO_BUFFER, windowMs) > bufferMs) {
+                    return true;
+                }
+            }
+        }
+
+        sRaisedMs = raisedMs;
+        return false;
+    }
+
+    static void resetRaised() {
+        sRaisedMs = 0;
     }
 
     /**
      * The buffer chosen, in ms. AUTO_BUFFER is three segments of the stream opened last: 15 s of a normal one, as the official app, 6 s
-     * of a low latency one, 3 s of an ultra low latency one.
+     * of a low latency one, 3 s of an ultra low latency one. Farther after stalls (see #raise).
      */
     static long getChosenMs(long bufferMs) {
         long segmentMs = sSegmentMs;
 
-        return bufferMs != AUTO_BUFFER ? bufferMs : segmentMs <= 0 ? OFFICIAL_BUFFER_MS
-                : Math.max(NEAREST_BUFFER_MS, Math.min(segmentMs * AUTO_SEGMENTS, OFFICIAL_BUFFER_MS));
+        return bufferMs != AUTO_BUFFER ? bufferMs : Math.max(sRaisedMs, segmentMs <= 0 ? OFFICIAL_BUFFER_MS
+                : Math.max(NEAREST_BUFFER_MS, Math.min(segmentMs * AUTO_SEGMENTS, OFFICIAL_BUFFER_MS)));
     }
 
     /**

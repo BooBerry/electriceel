@@ -3929,6 +3929,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The user was told why the live stream stands (see LiveBufferController): not again once its stall is called
+     */
+    void onLiveHeadWaitTold(Video video) {
+        mLiveHeadWaitVideoId = video.videoId;
+    }
+
+    /**
      * A live stream's stall at its head: its server told the player's requests in the last LIVE_HEAD_WAIT_WINDOW_MS that the next
      * segment isn't there yet, none of its loads failed on its connection, and it stood near the end of its window (see
      * LIVE_HEAD_NEAR_MS), or how near isn't known (see runLongBufferingAction). Far from it too once the seek to its end was spent
@@ -8710,6 +8717,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The live stream's server told of a wait for the head lately (see LiveHeadWaits). FIX (fork): for the video (the sound, with it off).
+     * The sound's loads keep up on a line too slow for the video's quality, and its waits at the head kept that from being lowered.
+     */
+    private boolean isLiveHeadToldLately() {
+        return LiveHeadWaits.countWithin(getPlayerData().isVideoOff() ? C.TRACK_TYPE_AUDIO : C.TRACK_TYPE_VIDEO, LIVE_HEAD_WAIT_WINDOW_MS) > 0;
+    }
+
+    /**
      * A live stream played LIVE_BEHIND_HEAD_MS or more behind the end of its window, its server not telling of a wait for the head lately
      * (see LiveHeadWaits): what it loads is there already
      */
@@ -8724,7 +8739,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long positionMs = getPlayer().getPositionMs();
 
         return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= getLiveBehindHeadMs()
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && !isLiveHeadToldLately();
     }
 
     /**
@@ -8746,7 +8761,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         return durationMs > 0 && positionMs >= 0
                 && durationMs - positionMs >= LiveEdge.getThresholdMs(getPlayerTweaksData().getLiveBufferMs(), durationMs)
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && !isLiveHeadToldLately();
     }
 
     private static boolean isDropsLongAfterReport(PlayerFailure failure) {
@@ -8773,7 +8788,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Object loadedAheadMs = failure.getDetail("videoLoadedAheadMs");
 
         return loadedAheadMs instanceof Number && ((Number) loadedAheadMs).longValue() <= 0
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && !isLiveHeadToldLately();
     }
 
     /**

@@ -3805,6 +3805,45 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * The same, its server telling that the video's next segment isn't there yet: a lower quality has none either. Waited for. The sound's
+     * wait doesn't tell of the video.
+     */
+    @Test
+    public void aLiveStreamThatIsLateIsntLowered() throws Exception {
+        for (boolean isLate : new boolean[] {false, true}) {
+            for (boolean isLongStall : new boolean[] {false, true}) {
+                try {
+                    LiveHeadWaits.resetForTesting();
+                    playingAt(2_896_000, 609);
+                    videoLoadedTo(919_233, 609);
+                    Video live = video("liveLate" + isLate + isLongStall);
+                    live.isLive = true;
+                    TestController controller = new TestController(live, null, livePlayerStub(942_617, 927_617));
+                    controller.onPlay();
+                    LiveHeadWaits.onWait(isLate ? C.TRACK_TYPE_VIDEO : C.TRACK_TYPE_AUDIO, 2_000);
+                    PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+
+                    if (isLongStall) {
+                        controller.onBuffering();
+                        controller.onLongBuffering();
+                        controller.onPlay(); // a stand at the head is recorded once it's over
+                    } else {
+                        controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+                        failure.record();
+                    }
+
+                    List<JSONObject> events = mLog.readAll();
+                    List<String> actions = getActions(events.get(events.size() - 1));
+                    assertEquals(isLate + " " + isLongStall + " " + actions, !isLate, actions.contains("lower_quality"));
+                    assertEquals(isLate + " " + isLongStall + " " + actions, isLate && isLongStall, actions.contains("live_head_wait"));
+                } finally {
+                    FormatAttempts.end(RuntimeEnvironment.getApplication());
+                }
+            }
+        }
+    }
+
+    /**
      * PTVE2AZS #1: a live stream played 4 s behind its end, 1.7 s of video loaded past the playhead, its loads at 550 kbps of 2 Mbps
      * as the stream made them: it waited for the stream, nothing lower comes sooner. No fix, as before.
      */

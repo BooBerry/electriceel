@@ -115,6 +115,10 @@ public class VideoStateController extends BasePlayerController {
      */
     private boolean mIsRestoringActualLive;
     /**
+     * FIX (fork): the live stream caught up with the end of its window and was sent back (see takeSentBackFromEnd)
+     */
+    private boolean mIsSentBackFromEnd;
+    /**
      * The start has played (onPlay since onSourceChanged): before, the position is the one restorePosition placed
      */
     private boolean mIsStartPlayed;
@@ -1340,6 +1344,7 @@ public class VideoStateController extends BasePlayerController {
         // -BwLZBMKW4g: placed at the end at 0.74 s, sent there again 26 ms and 1.02 s later, the last cutting off its first media loads;
         // 4961 ms).
         if (liveEnd && mIsStartPlayed && getLiveBuffer() > LIVE_END_MS) {
+            mIsSentBackFromEnd = true;
             getPlayer().setPositionMs(getPlayer().getDurationMs() - getLiveBuffer());
         }
 
@@ -1587,6 +1592,32 @@ public class VideoStateController extends BasePlayerController {
             mIsRestoringActualLive = true;
             getPlayer().setPositionMs(targetMs);
         }
+    }
+
+    /**
+     * The live stream stalled (see LiveBufferController): back to the live position of the buffer it has now, at the start of a segment.
+     * Not when it's that far behind already.
+     */
+    void goBackToLiveBuffer() {
+        if (getPlayer() == null || getVideo() == null) {
+            return;
+        }
+
+        long targetMs = getLiveSegmentStartMs(getVideo(), getPlayer().getDurationMs() - getLiveBuffer());
+
+        if (targetMs > 0 && getPlayer().getPositionMs() - targetMs >= LIVE_END_MS) {
+            getPlayer().setPositionMs(targetMs);
+        }
+    }
+
+    /**
+     * Once each time it was
+     */
+    boolean takeSentBackFromEnd() {
+        boolean result = mIsSentBackFromEnd;
+        mIsSentBackFromEnd = false;
+
+        return result;
     }
 
     private boolean isRestoreActualLive() {

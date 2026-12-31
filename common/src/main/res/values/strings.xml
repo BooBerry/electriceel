@@ -260,6 +260,10 @@
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
     <string name="msg_live_head_switch">The live stream\'s server didn\'t answer: %s. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
+    <string name="msg_live_buffer_raised">Buffering: now playing %d seconds behind live</string>
+    <string name="msg_live_stream_late">The stream stopped sending video. It\'s on the streamer\'s or YouTube\'s side, not your connection. Waiting for it…</string>
+    <string name="msg_live_too_slow">Your connection is too slow for this quality of the stream right now</string>
+    <string name="msg_live_slow_loading">The stream is loading too slowly: your connection, or YouTube\'s servers</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load: %s. The original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
@@ -1228,7 +1232,7 @@
     <string name="live_stream_buffer">Live stream buffer</string>
     <!-- E.g. "2 seconds (ultra low latency)" -->
     <string name="live_stream_buffer_auto">Auto (by the stream\'s latency)</string>
-    <string name="live_stream_buffer_auto_desc">15 seconds behind on a normal stream, about 6 on a low latency one and 3 on an ultra low latency one</string>
+    <string name="live_stream_buffer_auto_desc">15 seconds behind on a normal stream, about 6 on a low latency one and 3 on an ultra low latency one. Farther behind if the stream keeps buffering</string>
     <string name="live_stream_buffer_normal">%s (normal latency)</string>
     <string name="live_stream_buffer_normal_desc">About as near as a normal stream plays, 5 to 6 seconds behind. Low latency streams play 5 seconds behind too</string>
     <string name="live_stream_buffer_low">%s (low latency)</string>
