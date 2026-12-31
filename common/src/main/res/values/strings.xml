@@ -968,6 +968,8 @@
     <string name="seekbar_focus">Controls open on</string>
     <string name="stats_for_nerds">Stats for nerds</string>
     <string name="hold_stats">Hold for stats (2 seconds, controls hidden)</string>
+    <string name="full_stats">Full stats overlay</string>
+    <string name="full_stats_desc">Each value on its own row, also those without a value, as before the overlay was made shorter</string>
     <string name="hold_stats_off">Off</string>
     <string name="hold_stats_ok">OK</string>
     <string name="hold_stats_play_pause">Play/pause</string>

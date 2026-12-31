@@ -148,7 +148,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String SEEKBAR_FOCUS_DATA = "seekbar_focus_data";
     /**
-     * The button held for the stats overlay (see #getHoldStatsKey), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA},
+     * The button held for the stats overlay (see #getHoldStatsKey) and its rows (see #isFullStatsEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA},
      * where SmartTube adds its values at the end. The account's, synced as the other settings of the player (see SyncedSettings).
      */
     static final String HOLD_STATS_DATA = "hold_stats_data";
@@ -337,7 +337,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mDecoderFallback = new SettingsRecord(mPrefs, DECODER_FALLBACK_DATA, false);
         mShortsPosition = new SettingsRecord(mPrefs, SHORTS_POSITION_DATA, false);
         mPlayerBadges = new SettingsRecord(mPrefs, PLAYER_BADGES_DATA, true);
-        mHoldStats = new SettingsRecord(mPrefs, HOLD_STATS_DATA, HOLD_STATS_OFF);
+        mHoldStats = new SettingsRecord(mPrefs, HOLD_STATS_DATA, HOLD_STATS_OFF, false);
         mControlsFocus = new SettingsRecord(mPrefs, SEEKBAR_FOCUS_DATA, false, CONTROLS_FOCUS_PLAY_PAUSE) {
             @Override
             protected String[] convert(String[] saved) {
@@ -828,6 +828,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setHoldStatsKey(int key) {
         mHoldStats.set(0, key);
+        persistData();
+    }
+
+    /**
+     * The stats overlay with each value on its own row, also one that isn't known, else the short one (see DebugInfoManager)
+     */
+    public boolean isFullStatsEnabled() {
+        return mHoldStats.getBoolean(1);
+    }
+
+    public void setFullStatsEnabled(boolean enable) {
+        mHoldStats.set(1, enable);
         persistData();
     }
 

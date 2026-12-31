@@ -670,7 +670,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The button held for 2 seconds for the stats overlay (see PlayerTweaksData#getHoldStatsKey)
+     * The button held for 2 seconds for the stats overlay (see PlayerTweaksData#getHoldStatsKey), and the overlay's rows
      */
     private void appendHoldStatsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
@@ -685,6 +685,11 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.hold_stats), options);
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.full_stats),
+                getContext().getString(R.string.full_stats_desc),
+                option -> mPlayerTweaksData.setFullStatsEnabled(option.isSelected()),
+                mPlayerTweaksData.isFullStatsEnabled()));
     }
 
     @SuppressLint("StringFormatMatches")

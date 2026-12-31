@@ -64,6 +64,31 @@ public class HoldStatsSettingsTest {
         }
     }
 
+    /**
+     * Off by default, also in a file of before it, whose button stays
+     */
+    @Test
+    public void theFullOverlay() {
+        getPrefs().setProfileData(PlayerTweaksData.HOLD_STATS_DATA, String.valueOf(PlayerTweaksData.HOLD_STATS_OK));
+        PlayerTweaksData.resetInstanceForTesting();
+        assertFalse(tweaks().isFullStatsEnabled());
+
+        tweaks().setFullStatsEnabled(true);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+        PlayerTweaksData.resetInstanceForTesting();
+
+        assertTrue(tweaks().isFullStatsEnabled());
+        assertEquals(PlayerTweaksData.HOLD_STATS_OK, tweaks().getHoldStatsKey());
+
+        int synced = 0;
+
+        for (SyncedSettings.Field each : SyncedSettings.all()) {
+            synced += PlayerTweaksData.HOLD_STATS_DATA.equals(each.dataKey) && each.index == 1 ? 1 : 0;
+        }
+
+        assertEquals(1, synced);
+    }
+
     @Test
     public void notInTheDataSmartTubeShares() {
         tweaks().setHoldStatsKey(PlayerTweaksData.HOLD_STATS_PLAY_PAUSE);

@@ -309,6 +309,7 @@ public final class SyncedSettings {
         // Electric Eel's
         section("Player tweaks", PlayerTweaksData.HOLD_STATS_DATA, true);
         add("tweaks.holdStats", 0, Type.INT, "Hold for stats (off, OK, play/pause)");
+        add("tweaks.fullStats", 1, Type.BOOL, "Full stats overlay");
         // Electric Eel's
         section("Player tweaks", PlayerTweaksData.SEEKBAR_FOCUS_DATA, true);
         add("tweaks.seekbarFocus", 0, Type.BOOL, "Controls open on the seekbar");

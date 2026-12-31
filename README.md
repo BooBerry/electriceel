@@ -28,7 +28,7 @@
 - Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
 - Reset progress in the menu of a video with progress on it: no progress bar, and it plays from the start, without leaving your history (can be turned off with the other context menu items)
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
-- The stats overlay is shorter: short values share a row (e.g. "OkHttp / SABR / IPv4/IPv6"), and a row without a value isn't shown, nor AFR's while it's off. It also shows the container of the video and the audio, e.g. "mp4 / webm"
+- The stats overlay is shorter: short values share a row (e.g. "OkHttp / SABR / IPv4/IPv6"), and a row without a value isn't shown, nor AFR's while it's off (Settings > Player > Button options > Full stats overlay brings the long one back, off by default). It also shows the container of the video and the audio, e.g. "mp4 / webm"
 - On a live stream, the stats overlay shows its latency mode (and how long its segments are), how far behind live it plays, and how far the Live stream buffer sets it, e.g. "low (2s) / 6.4s / 6s (auto)"
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off

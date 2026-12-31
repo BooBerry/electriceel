@@ -97,6 +97,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     private static final long CACHE_SIZE_INTERVAL_MS = 30_000;
     private static final String NOT_AVAILABLE = "none";
+    private static final String DISABLED = "Disabled";
     private static final String DISPLAY_ROW = "UI resolution / DPI";
     private static final long MB = 1024 * 1024;
     private static final double GB = 1024.0 * 1024 * 1024;
@@ -144,11 +145,14 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private Mode mCurrentMode;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
-    private final String mAppVersion;
     /**
      * The rows that had a value since the overlay is shown (see isRowShown)
      */
     private final Set<String> mShownRows = new HashSet<>();
+    /**
+     * Each value on its own row, also one that isn't known: the overlay as upstream has it (see PlayerTweaksData#isFullStatsEnabled)
+     */
+    private boolean mIsFull;
 
     /**
      * @param debugViewGroup The container that should be updated to display the information.
@@ -161,7 +165,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mPlayer = player;
         mPlayerInitializer = playerInitializer;
         mTextSize = mContext.getResources().getDimension(R.dimen.debug_text_size);
-        mAppVersion = String.format("%s / Android", mContext.getString(R.string.app_name));
         inflate();
     }
 
@@ -295,11 +298,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         column1.removeAllViews();
         column2.removeAllViews();
 
+        mIsFull = PlayerTweaksData.instance(mContext).isFullStatsEnabled();
         updateRareChangedValues();
 
         // FIX (fork): a row whose value isn't known isn't there (see isRowShown), e.g. a box without a boot resolution. One that had a
         // value stays, "none" (e.g. no formats while the next video loads): rows that came and went moved the ones under them.
-        // Only short values share a row: together no wider than the widest of the others.
+        // Only short values share a row: together no wider than the widest of the others. Not so in the full overlay (see mIsFull).
         appendVideoId();
         appendVideoInfo();
         appendRuntimeInfo();
@@ -441,8 +445,16 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             frames = counters.droppedBufferCount + " / " + counters.renderedOutputBufferCount;
         }
 
-        // E.g. 0 / 17104 / 3s
-        appendRow("Dropped / Rendered / Buffer", frames + " / " + (mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1_000 + "s");
+        long bufferSec = (mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1_000;
+
+        if (mIsFull) {
+            appendRow("Dropped / Rendered frames", counters != null ? frames : NOT_AVAILABLE);
+            appendRow("Buffer size (seconds)", String.valueOf(bufferSec));
+        } else {
+            // E.g. 0 / 17104 / 3s
+            appendRow("Dropped / Rendered / Buffer", frames + " / " + bufferSec + "s");
+        }
+
         appendLiveInfo();
     }
 
@@ -486,9 +498,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
         //appendRow("Playback state", state);
         float boost = mPlayerInitializer.getVolumeBoost();
-        // The volume of the settings and as it plays, normalized, e.g. "playing, ready / 1.0 / 0.85"
-        appendRow("Playback / Volume", String.format("%s, %s / %s / %s", mPlayer.getPlayWhenReady() ? "playing" : "paused", state,
-                PlayerData.instance(mContext).getPlayerVolume(), Helpers.formatFloat(boost * mPlayer.getVolume())));
+        float volume = PlayerData.instance(mContext).getPlayerVolume();
+        String normalized = Helpers.formatFloat(boost * mPlayer.getVolume());
+
+        if (mIsFull) {
+            appendRow("Playback info", String.format("paused=%s, state=%s", !mPlayer.getPlayWhenReady(), state));
+            appendRow("Volume", String.format("original=%s, normalized=%s", volume, normalized));
+        } else {
+            // E.g. "playing, ready / 1.0 / 0.85"
+            appendRow("Playback / Volume", String.format("%s, %s / %s / %s", mPlayer.getPlayWhenReady() ? "playing" : "paused", state,
+                    volume, normalized));
+        }
     }
 
     /**
@@ -499,7 +519,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String dpi = String.valueOf(Helpers.getDeviceDpi(mContext));
 
         if (mUhdHelper == null) {
-            mDisplayInfo.add(new Pair<>(DISPLAY_ROW, NOT_AVAILABLE + " / " + dpi));
+            addUiResolution(NOT_AVAILABLE, dpi);
             return;
         }
 
@@ -511,10 +531,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         String modeId = currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE;
         String modeLength = supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE;
-        mDisplayInfo.add(new Pair<>(DISPLAY_ROW, (currentMode != null ? describeResolution(currentMode.getPhysicalWidth(),
-                currentMode.getPhysicalHeight(), currentMode.getRefreshRate()) : NOT_AVAILABLE) + " / " + dpi));
+        addUiResolution(currentMode == null ? NOT_AVAILABLE : mIsFull ? UhdHelper.toResolution(currentMode)
+                : describeResolution(currentMode.getPhysicalWidth(), currentMode.getPhysicalHeight(), currentMode.getRefreshRate()), dpi);
         mDisplayInfo.add(new Pair<>("Boot resolution", bootResolution != null ? bootResolution : NOT_AVAILABLE));
         mDisplayInfo.add(new Pair<>("Display mode (ID / Length)", modeId + " / " + modeLength));
+    }
+
+    private void addUiResolution(String resolution, String dpi) {
+        if (mIsFull) {
+            mDisplayInfo.add(new Pair<>("Display DPI", dpi));
+            mDisplayInfo.add(new Pair<>("UI resolution", resolution));
+        } else {
+            mDisplayInfo.add(new Pair<>(DISPLAY_ROW, resolution + " / " + dpi));
+        }
     }
 
     /**
@@ -528,10 +557,15 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at. No row with the AFR turned off: the app does nothing for the display then.
+     * the frame rate the video plays at. No row with the AFR turned off (its status alone in the full
+     * overlay): the app does nothing for the display then.
      */
     private void appendAfrInfo() {
         if (!PlayerData.instance(mContext).isAfrEnabled()) {
+            if (mIsFull) {
+                appendRow("AFR status", DISABLED);
+            }
+
             return;
         }
 
@@ -664,13 +698,27 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         } else {
             protocol = "HLS";
         }
-        // E.g. OkHttp / SABR / IPv4/IPv6
-        appendRow("Engine / Protocol / Network", engine + " / " + protocol + " / " + getNetworkType());
+
+        if (mIsFull) {
+            appendRow("ExoPlayer", "engine=" + engine + ", protocol=" + protocol);
+            appendRow("Network", getNetworkType());
+        } else {
+            // E.g. OkHttp / SABR / IPv4/IPv6
+            appendRow("Engine / Protocol / Network", engine + " / " + protocol + " / " + getNetworkType());
+        }
+
         //appendRow("Cronet version", ApiVersion.getCronetVersion());
         //appendRow("OkHttp version", Version.userAgent());
         String appVersion = AppInfoHelpers.getAppVersionName(mContext);
-        // E.g. 33.07.2 / 14 (34)
-        appendRow(mAppVersion, (appVersion != null ? appVersion : NOT_AVAILABLE) + " / " + VERSION.RELEASE + " (" + VERSION.SDK_INT + ")");
+        String appName = mContext.getString(R.string.app_name);
+
+        if (mIsFull) {
+            appendRow(appName + " version", appVersion);
+        } else {
+            // E.g. 33.07.2 / 14 (34)
+            appendRow(appName + " / Android", (appVersion != null ? appVersion : NOT_AVAILABLE) + " / " + VERSION.RELEASE
+                    + " (" + VERSION.SDK_INT + ")");
+        }
     }
 
     /**
@@ -746,6 +794,11 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
     private void appendDeviceName() {
         appendRow("Device name", getDeviceName());
+
+        if (mIsFull) {
+            // E.g. 11 / 30
+            appendRow("Android (Version / SDK)", VERSION.RELEASE + " / " + VERSION.SDK_INT);
+        }
     }
 
     /**
@@ -802,8 +855,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         //appendRow("Allocated heap memory (MB)", DeviceHelpers.getAllocatedHeapMemoryMB());
         Runtime runtime = Runtime.getRuntime();
         long usedMb = (runtime.totalMemory() - runtime.freeMemory()) / MB;
-        appendRow("Memory (App / Free / Cache)", usedMb + " of " + DeviceHelpers.getMaxHeapMemoryMB() + "mb / "
-                + getSystemMemory().replace("gb / ", " of ") + " / " + (mCacheSizeMb >= 0 ? mCacheSizeMb + "mb" : "…"));
+        String cache = mCacheSizeMb >= 0 ? mCacheSizeMb + "mb" : "…";
+
+        if (mIsFull) {
+            appendRow("Disk cache", cache);
+            appendRow("Memory (Use / Max)", usedMb + "mb / " + DeviceHelpers.getMaxHeapMemoryMB() + "mb");
+            appendRow("System memory (Free / Total)", getSystemMemory());
+        } else {
+            appendRow("Memory (App / Free / Cache)", usedMb + " of " + DeviceHelpers.getMaxHeapMemoryMB() + "mb / "
+                    + getSystemMemory().replace("gb / ", " of ") + " / " + cache);
+        }
+
         readCacheSizeIfDue();
     }
 
@@ -1026,7 +1088,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * Not one whose value was never known since the overlay is shown: "none", or "none / none" of more than one
+     * Not one whose value was never known since the overlay is shown: "none", or "none / none" of more than one. Each is in the full overlay.
      */
     private boolean isRowShown(String name, CharSequence val) {
         for (String part : val.toString().split(" / ")) {
@@ -1036,7 +1098,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             }
         }
 
-        return mShownRows.contains(name);
+        return mIsFull || mShownRows.contains(name);
     }
 
     private void appendRow(String name, boolean val) {

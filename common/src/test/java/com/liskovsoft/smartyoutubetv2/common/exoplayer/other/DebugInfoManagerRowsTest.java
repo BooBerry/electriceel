@@ -24,7 +24,9 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
@@ -61,6 +63,7 @@ public class DebugInfoManagerRowsTest {
         // application, it fails Cronet's check that the application stays the same
         mSavedEngine = PlayerTweaksData.instance(mActivity).getPlayerDataSource();
         PlayerTweaksData.instance(mActivity).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        PlayerData.instance(mActivity).setAfrEnabled(false);
         mPlayer = ExoPlayerFactory.newSimpleInstance(mActivity);
         mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, new ExoPlayerInitializer(mActivity));
     }
@@ -188,6 +191,41 @@ public class DebugInfoManagerRowsTest {
         assertEquals("3840x2160@60", DebugInfoManager.describeResolution(3840, 2160, 60.000004f));
         assertEquals("1920x1080@59.94", DebugInfoManager.describeResolution(1920, 1080, 59.940063f));
         assertEquals("1920x1080@23.976", DebugInfoManager.describeResolution(1920, 1080, 23.976025f));
+    }
+
+    /**
+     * Each value on its own row, also without a value, in upstream's order. Turned on or off while it shows too.
+     */
+    @Test
+    public void theFullOverlay() throws Exception {
+        PlayerTweaksData data = PlayerTweaksData.instance(mActivity);
+        ReflectionHelpers.setField(mManager, "mUhdHelper", new UhdHelper(mActivity)); // as shown
+        update();
+        List<String> compact = column("column1");
+        data.setFullStatsEnabled(true);
+
+        try {
+            update();
+            List<String> names = column("column1");
+            assertEquals(Arrays.asList("Video id", "Video resolution"), names.subList(0, 2));
+            int frames = names.indexOf("Dropped / Rendered frames");
+            assertEquals(Arrays.asList("Dropped / Rendered frames", "Buffer size (seconds)", "Playback info", "Volume", "Display DPI",
+                    "UI resolution", "Boot resolution", "Display mode (ID / Length)", "ExoPlayer", "Network",
+                    mActivity.getString(R.string.app_name) + " version", "Device name", "Android (Version / SDK)", "Disk cache",
+                    "Memory (Use / Max)", "System memory (Free / Total)"), names.subList(frames, frames + 16));
+            assertEquals("AFR status", names.get(names.size() - 1));
+            assertEquals("Disabled", valueOf("AFR status"));
+            assertEquals("none", valueOf("Dropped / Rendered frames"));
+            assertEquals("0", valueOf("Buffer size (seconds)"));
+            assertEquals("paused=true, state=idle", valueOf("Playback info"));
+            assertEquals("none", valueOf("Boot resolution"));
+            assertEquals("engine=OkHttp, protocol=NONE", valueOf("ExoPlayer"));
+        } finally {
+            data.setFullStatsEnabled(false);
+        }
+
+        update();
+        assertEquals(compact, column("column1"));
     }
 
     /**
