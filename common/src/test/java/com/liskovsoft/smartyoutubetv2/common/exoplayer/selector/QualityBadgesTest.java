@@ -98,13 +98,13 @@ public class QualityBadgesTest {
         assertTrue("HLG", QualityBadges.isHdr(video(C.COLOR_TRANSFER_HLG)));
 
         // An HLS variant's id is its place in the list: what the selection asks too
-        for (String codecs : new String[] {"vp09.02.51.10.01.09.16.09.00", "vp09.02.51.10.01.09.18.09.00,mp4a.40.2",
+        for (String codecs : new String[] {"vp09.02.51.10.01.09.16.09.00", "vp09.02.51.10.01.09.18.09.00,mp4a.40.2", ".,vp09.02.51.10.01.09.16.09.00",
                 "av01.0.13M.10.0.110.09.16.09.0"}) {
             assertTrue(codecs, TrackSelectorUtil.isHdrFormat(video("0", null, codecs, 3840, 2160, 60f)));
             assertTrue(codecs, TrackSelectorUtil.isHdrFormat("0", codecs));
         }
 
-        for (String codecs : new String[] {"vp09.00.51.08.01.01.01.01.00", "vp09.02.51.10", "av01.0.13M.08.0.110.01.01.01.0", "avc1.640028", ""}) {
+        for (String codecs : new String[] {"vp09.00.51.08.01.01.01.01.00", "vp09.02.51.10", "av01.0.13M.08.0.110.01.01.01.0", "avc1.640028", "", ".", "..,"}) {
             assertTrue(codecs, !TrackSelectorUtil.isHdrFormat("0", codecs));
         }
 

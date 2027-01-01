@@ -968,6 +968,7 @@ public class VideoLoaderController extends BasePlayerController {
                 mPlaylist.setCurrent(item);
             }
 
+            PlaybackRules.instance(getContext()).onLoad(item.videoId, item.channelId, item.getAuthor());
             // Before the player picks its format by them
             getPlayerData().readAutoIfReadable();
             // Before the player shows it: e.g. YouTube's next video, a link or a cast has no card that had it looked up
@@ -1767,10 +1768,11 @@ public class VideoLoaderController extends BasePlayerController {
     /**
      * The Auto preset plays the AV1 of these DASH formats, with the high-bitrate HLS ones merged in or not (see AutoQuality)
      */
-    private boolean isAutoAv1Certain(@Nullable List<MediaFormat> formats) {
+    @VisibleForTesting
+    boolean isAutoAv1Certain(@Nullable List<MediaFormat> formats) {
         Context context = getContext();
 
-        return context != null && AutoQuality.isAv1Certain(getPlayableVideoTracks(formats), AutoQuality.getMaxSize(context),
+        return context != null && AutoQuality.isAv1Certain(AutoQuality.withoutNightHdr(context, getPlayableVideoTracks(formats)), AutoQuality.getMaxSize(context),
                 AutoQuality.isHdrPreferred(context), getPlayerData().getAutoCodecOrder(), getPlayerData().getAutoHdrCodecOrder());
     }
 

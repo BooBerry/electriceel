@@ -199,7 +199,11 @@ public class VideoStateController extends BasePlayerController {
     /**
      * The volume was set in Night mode
      */
-    private boolean mIsNightVolume;
+    /**
+     * Night mode's limit and the volume, as they were set last (see restoreVolume)
+     */
+    private float mVolumeLimit = Float.POSITIVE_INFINITY;
+    private float mRestoredVolume = -1;
 
     @Override
     public void onInit() {
@@ -386,8 +390,9 @@ public class VideoStateController extends BasePlayerController {
 
         checkSleepTimer();
 
-        if (mIsNightVolume != PlaybackRules.instance(getContext()).isNight()) {
-            restoreVolume();
+        // Its hours came or are over, or another limit was chosen
+        if (mVolumeLimit != PlaybackRules.instance(getContext()).getVolumeLimit()) {
+            applyVolumeLimit();
         }
     }
 
@@ -1442,11 +1447,33 @@ public class VideoStateController extends BasePlayerController {
      * The volume of the settings, with the video's normalization and the Shorts' half
      */
     public void restoreVolume() {
+        restoreVolume(Float.POSITIVE_INFINITY);
+    }
+
+    /**
+     * FIX (fork): a volume set lower for this video only (the volume keys, the phone) stays
+     */
+    private void applyVolumeLimit() {
         if (getVideo() == null || getPlayer() == null) {
             return;
         }
 
-        mIsNightVolume = PlaybackRules.instance(getContext()).isNight();
+        SleepTimerController sleepTimer = getController(SleepTimerController.class);
+        float volume = sleepTimer != null ? sleepTimer.getUnfadedVolume() : getPlayer().getVolume();
+        boolean isLowered = mRestoredVolume >= 0 && volume < Math.min(mRestoredVolume, 1) - 0.005f;
+
+        restoreVolume(isLowered ? volume : Float.POSITIVE_INFINITY);
+    }
+
+    /**
+     * @param lowered no louder than this
+     */
+    private void restoreVolume(float lowered) {
+        if (getVideo() == null || getPlayer() == null) {
+            return;
+        }
+
+        mVolumeLimit = PlaybackRules.instance(getContext()).getVolumeLimit();
         float newVolume = getPlayerData().getPlayingVolume();
 
         if (getPlayerTweaksData().isPlayerAutoVolumeEnabled()) {
@@ -1462,6 +1489,9 @@ public class VideoStateController extends BasePlayerController {
         if (getVideo().isShorts) {
             newVolume /= 2;
         }
+
+        mRestoredVolume = newVolume;
+        newVolume = Math.min(newVolume, lowered);
 
         SleepTimerController sleepTimer = getController(SleepTimerController.class);
 

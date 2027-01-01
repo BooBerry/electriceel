@@ -10,6 +10,8 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -60,6 +62,30 @@ public final class AutoQuality {
      */
     public static boolean isHdrPreferred(Context context) {
         return DeviceCapabilities.isHdrDisplay(context) && !PlaybackRules.instance(context).isSdrPlaying();
+    }
+
+    /**
+     * FIX (fork): Night mode prefers SDR: a smaller or slower one too, all of them when none fits (see #pick)
+     *
+     * @param tracks the ones the device plays
+     */
+    public static List<MediaTrack> withoutNightHdr(Context context, List<MediaTrack> tracks) {
+        if (!PlaybackRules.instance(context).isSdrPlaying()) {
+            return tracks;
+        }
+
+        int maxSize = getMaxSize(context);
+        List<MediaTrack> result = new ArrayList<>();
+        boolean isFitting = false;
+
+        for (MediaTrack track : tracks) {
+            if (!TrackSelectorUtil.isHdrFormat(track.format)) {
+                result.add(track);
+                isFitting |= getSize(track.format) > 0 && (maxSize <= 0 || getSize(track.format) <= maxSize);
+            }
+        }
+
+        return isFitting ? result : tracks;
     }
 
     /**

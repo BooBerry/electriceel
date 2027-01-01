@@ -262,7 +262,9 @@ public class TrackSelectorUtil {
 
         for (String codec : codecs.split(",")) {
             String[] parts = codec.trim().split("\\.");
-            int index = parts[0].equals("vp09") ? 6 : parts[0].equals("av01") ? 7 : -1;
+            // None of "."
+            String name = parts.length > 0 ? parts[0] : "";
+            int index = name.equals("vp09") ? 6 : name.equals("av01") ? 7 : -1;
 
             if (index != -1 && parts.length > index && (parts[index].equals("16") || parts[index].equals("18"))) {
                 return true;

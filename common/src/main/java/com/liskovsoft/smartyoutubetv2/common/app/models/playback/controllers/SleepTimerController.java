@@ -98,6 +98,13 @@ public class SleepTimerController extends BasePlayerController {
         return getFadedVolume();
     }
 
+    /**
+     * The volume set, without the fade
+     */
+    float getUnfadedVolume() {
+        return mFade == 1 || isEmbedPlayer() ? getPlayer().getVolume() : mVolume;
+    }
+
     private void tick() {
         if (mOption == OFF) {
             return;

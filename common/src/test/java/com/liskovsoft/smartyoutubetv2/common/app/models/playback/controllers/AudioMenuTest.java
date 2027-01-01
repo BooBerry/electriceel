@@ -201,7 +201,7 @@ public class AudioMenuTest {
         PlaybackRules rules = PlaybackRules.instance(getContext());
 
         try {
-            rules.saveChannelRule(rules.getChannelRule("UCone", "One").withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
+            rules.changeChannelRule("UCone", "One", rule -> rule.withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
             rules.setVideo("video", "UCone", "One");
             List<OptionCategory> menu = open();
             assertTrue(item(menu, VOICE_BOOST).isSelected());
@@ -213,7 +213,7 @@ public class AudioMenuTest {
             assertEquals(AutoAudio.VARIANT_NONE, getData().getAudioVariant());
             assertEquals(getData().getDefaultAudioFormat(), getData().getSavedAudioFormat());
         } finally {
-            rules.saveChannelRule(new PlaybackRules.ChannelRule("UCone", null, null, PlaybackRules.SAME, PlaybackRules.SAME));
+            rules.changeChannelRule("UCone", null, rule -> new PlaybackRules.ChannelRule("UCone", null, null, PlaybackRules.SAME, PlaybackRules.SAME));
             rules.onNewVideo(false);
         }
     }

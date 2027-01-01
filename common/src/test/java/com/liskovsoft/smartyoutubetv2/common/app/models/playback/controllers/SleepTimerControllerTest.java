@@ -1,10 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.os.Looper;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -14,6 +16,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Proxy;
 import java.time.Duration;
@@ -106,6 +109,8 @@ public class SleepTimerControllerTest {
                     case "setVideo":
                         mTitle = null;
                         return null;
+                    case "isEngineInitialized":
+                        return true;
                     case "isEmbed":
                         return mIsEmbed;
                     case "containsMedia":
@@ -172,6 +177,64 @@ public class SleepTimerControllerTest {
         assertEquals(SleepTimerController.OFF, mTimer.getOption());
         pass(MINUTE);
         assertTrue(mIsPlaying);
+    }
+
+    /**
+     * Night mode's limit, of every volume the player is set to (the phone's and the keys' where the device's own is fixed), and looked
+     * at again each minute: a lower one of this video only stays
+     */
+    @Test
+    public void nightVolumeLimit() {
+        Context context = RuntimeEnvironment.getApplication();
+        PlaybackRules rules = PlaybackRules.instance(context);
+        ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", true);
+
+        try {
+            mStates.restoreVolume();
+            Utils.setVolume(context, mPlayer, 90);
+            assertEquals(0.9f, mVolume, 0);
+            assertEquals(90, Utils.getVolumeSet(context, mPlayer, 90));
+
+            rules.setNightStart(0);
+            rules.setNightEnd(0);
+            rules.setNightVolumeLimit(50);
+            rules.setNightEnabled(true);
+            mStates.restoreVolume();
+            assertEquals(0.5f, mVolume, 0);
+            Utils.setVolume(context, mPlayer, 90);
+            assertEquals(0.5f, mVolume, 0);
+            assertEquals("told the phone", 50, Utils.getVolumeSet(context, mPlayer, 90));
+
+            setLimit(rules, 30);
+            assertEquals(0.3f, mVolume, 0);
+            setLimit(rules, 70);
+            assertEquals(0.7f, mVolume, 0);
+
+            Utils.setVolume(context, mPlayer, 40);
+            setLimit(rules, 60);
+            assertEquals("lower already", 0.4f, mVolume, 0);
+            setLimit(rules, 30);
+            assertEquals(0.3f, mVolume, 0);
+            setLimit(rules, PlaybackRules.NO_VOLUME_LIMIT);
+            assertEquals(1, mVolume, 0);
+
+            // While the sleep timer fades
+            mTimer.setOption(15);
+            pass(15 * MINUTE - 10);
+            setLimit(rules, 50);
+            assertTrue(mVolume < 0.1f);
+            pass(11);
+            assertEquals(0.5f, mVolume, 0);
+        } finally {
+            rules.setNightEnabled(false);
+            rules.setNightVolumeLimit(50);
+            ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
+        }
+    }
+
+    private void setLimit(PlaybackRules rules, int percents) {
+        rules.setNightVolumeLimit(percents);
+        mStates.onTickle();
     }
 
     /**

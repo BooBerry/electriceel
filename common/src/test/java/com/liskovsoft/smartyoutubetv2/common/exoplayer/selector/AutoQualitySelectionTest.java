@@ -226,6 +226,13 @@ public class AutoQualitySelectionTest {
                     rules.onNewVideo(false);
                     rules.setVideo("video", null, null);
                     assertSame(sdr, selectNew(wanted, both));
+
+                    // Smaller or slower than the HDR one
+                    for (Format lesser : new Format[] {sdr(3840, 2160, 30), sdr(1920, 1080, 60)}) {
+                        assertSame(lesser, selectNew(wanted, new TrackGroupArray(new TrackGroup(hdr()), new TrackGroup(lesser))));
+                        assertSame(lesser, selectNew(wanted, new TrackGroupArray(new TrackGroup(lesser), new TrackGroup(hdr()))));
+                    }
+
                     assertNotNull("nothing else", selectNew(wanted, new TrackGroupArray(new TrackGroup(hdr()))));
 
                     rules.dropNightPicture();
@@ -288,6 +295,10 @@ public class AutoQualitySelectionTest {
     private static Format portraitAv1() {
         return Format.createVideoSampleFormat("399", MimeTypes.VIDEO_AV1, "av01.0.08M.08", 2_000_000, Format.NO_VALUE, 1080, 1920, 30,
                 null, null);
+    }
+
+    private static Format sdr(int width, int height, int fps) {
+        return Format.createVideoSampleFormat("315", MimeTypes.VIDEO_VP9, "vp9", 20_000_000, Format.NO_VALUE, width, height, fps, null, null);
     }
 
     private static Format hdr() {

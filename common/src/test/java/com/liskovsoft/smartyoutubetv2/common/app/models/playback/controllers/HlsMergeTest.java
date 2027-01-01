@@ -2,12 +2,19 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.google.android.exoplayer2.Format;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
@@ -80,6 +87,53 @@ public class HlsMergeTest {
         assertEquals(1_000_000, format.bitrate);
         assertTrue(format.isSr);
         assertTrue(VideoLoaderController.getPlayableVideoTracks(null).isEmpty());
+    }
+
+    /**
+     * Night mode's Prefer SDR: as the selection picks (see AutoQuality#withoutNightHdr), the AV1 in SDR, not the bigger one in HDR
+     */
+    @Test
+    public void av1OfTheSdrOnesAtNight() {
+        VideoLoaderController controller = new VideoLoaderController() {
+            {
+                setAltContext(RuntimeEnvironment.getApplication());
+            }
+        };
+        PlayerData data = PlayerData.instance(RuntimeEnvironment.getApplication());
+        PlaybackRules rules = PlaybackRules.instance(RuntimeEnvironment.getApplication());
+        List<MediaFormat> formats = Arrays.asList(
+                format("337", "video/webm; codecs=\"vp09.02.51.10.01.09.16.09.00\"", 3840, 2160, "60", false),
+                format("399", "video/mp4; codecs=\"av01.0.09M.08\"", 1920, 1080, "60", false));
+        int vp9Height = ReflectionHelpers.getStaticField(DeviceHelpers.class, "sVP9MaxHeight");
+        int av1Height = ReflectionHelpers.getStaticField(DeviceHelpers.class, "sAV1MaxHeight");
+        int codecOrder = data.getAutoCodecOrder();
+        ReflectionHelpers.setStaticField(DeviceHelpers.class, "sVP9MaxHeight", 2160);
+        ReflectionHelpers.setStaticField(DeviceHelpers.class, "sAV1MaxHeight", 2160);
+        ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsVP9HdrDecodable", true);
+        data.setAutoMaxSize(3840);
+        data.setAutoCodecOrder(AutoQuality.ORDER_AV1_VP9_AVC);
+
+        try {
+            assertEquals(2, VideoLoaderController.getPlayableVideoTracks(formats).size());
+            assertFalse(controller.isAutoAv1Certain(formats));
+
+            rules.setNightEnabled(true);
+            rules.setNightStart(0);
+            rules.setNightEnd(0);
+            rules.setNightSdrEnabled(true);
+            rules.onNewVideo(false);
+            rules.setVideo("video", null, null);
+            assertTrue(controller.isAutoAv1Certain(formats));
+        } finally {
+            rules.setNightEnabled(false);
+            rules.setNightSdrEnabled(false);
+            rules.onNewVideo(false);
+            data.setAutoMaxSize(AutoQuality.MAX_SIZE_DISPLAY);
+            data.setAutoCodecOrder(codecOrder);
+            ReflectionHelpers.setStaticField(DeviceHelpers.class, "sVP9MaxHeight", vp9Height);
+            ReflectionHelpers.setStaticField(DeviceHelpers.class, "sAV1MaxHeight", av1Height);
+            ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsVP9HdrDecodable", null);
+        }
     }
 
     @Test

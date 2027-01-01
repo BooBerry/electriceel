@@ -169,7 +169,7 @@ public class PlaybackRulesDialogs {
         for (int i = 0; i < variantIds.length; i++) {
             int variant = variantIds[i];
             variants.add(UiOptionItem.from(variantTitles[i], option -> {
-                rules.saveChannelRule(rules.getChannelRule(channelId, name).withAudioVariant(variant));
+                rules.changeChannelRule(channelId, name, rule -> rule.withAudioVariant(variant));
                 onAudio.run();
             }, shown.audioVariant == variant));
         }
@@ -183,7 +183,7 @@ public class PlaybackRulesDialogs {
         for (int i = 0; i < surroundIds.length; i++) {
             int surround = surroundIds[i];
             surrounds.add(UiOptionItem.from(surroundTitles[i], option -> {
-                rules.saveChannelRule(rules.getChannelRule(channelId, name).withSurround(surround));
+                rules.changeChannelRule(channelId, name, rule -> rule.withSurround(surround));
                 onAudio.run();
             }, shown.surround == surround));
         }
@@ -194,7 +194,7 @@ public class PlaybackRulesDialogs {
 
     private static OptionItem createQuality(PlaybackRules rules, ChannelRule shown, String title, @Nullable FormatItem format, Runnable onVideo) {
         return UiOptionItem.from(title, option -> {
-            rules.saveChannelRule(rules.getChannelRule(shown.channelId, shown.name).withVideoFormat(format));
+            rules.changeChannelRule(shown.channelId, shown.name, rule -> rule.withVideoFormat(format));
             onVideo.run();
         }, Helpers.equals(format, shown.videoFormat));
     }

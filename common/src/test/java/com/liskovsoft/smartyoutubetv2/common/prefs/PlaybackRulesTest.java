@@ -77,7 +77,7 @@ public class PlaybackRulesTest {
     @Test
     public void onlyTheChannelHasItsOwn() {
         FormatItem saved = data().getSavedVideoFormat();
-        rules().saveChannelRule(rule().withVideoFormat(PRESET).withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
+        save(rule().withVideoFormat(PRESET).withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
         restart();
 
         play("v", CHANNEL);
@@ -108,7 +108,7 @@ public class PlaybackRulesTest {
 
     @Test
     public void theAutoQualityOfAChannelIsKept() {
-        rules().saveChannelRule(rule().withVideoFormat(FormatItem.VIDEO_AUTO_QUALITY));
+        save(rule().withVideoFormat(FormatItem.VIDEO_AUTO_QUALITY));
         restart();
         play("v", CHANNEL);
         assertEquals(FormatItem.VIDEO_AUTO_QUALITY, data().getFormat(FormatItem.TYPE_VIDEO));
@@ -117,11 +117,11 @@ public class PlaybackRulesTest {
 
     @Test
     public void backToTheOthers_removed() {
-        rules().saveChannelRule(rule().withSurround(1));
-        rules().saveChannelRule(new ChannelRule(OTHER, "Other, 2", null, AutoAudio.VARIANT_NONE, PlaybackRules.SAME));
+        save(rule().withSurround(1));
+        save(new ChannelRule(OTHER, "Other, 2", null, AutoAudio.VARIANT_NONE, PlaybackRules.SAME));
         assertEquals(2, rules().getChannelRules().size());
 
-        rules().saveChannelRule(rules().getChannelRule(CHANNEL, null).withSurround(PlaybackRules.SAME));
+        save(rules().getChannelRule(CHANNEL, null).withSurround(PlaybackRules.SAME));
         restart();
 
         assertEquals(1, rules().getChannelRules().size());
@@ -137,7 +137,7 @@ public class PlaybackRulesTest {
     public void optionsOfTheAutomaticFormatNotInUse() {
         data().setAudioVariant(AutoAudio.VARIANT_VOICE_BOOST);
         data().setSurroundSoundEnabled(true);
-        rules().saveChannelRule(rule().withAudioVariant(AutoAudio.VARIANT_STABLE_VOLUME));
+        save(rule().withAudioVariant(AutoAudio.VARIANT_STABLE_VOLUME));
         play("v", CHANNEL);
         assertFalse(data().isPlayingSurroundSound());
 
@@ -162,7 +162,7 @@ public class PlaybackRulesTest {
         rules().setNightStableVolumeEnabled(true);
 
         // The channel's own is over it
-        rules().saveChannelRule(rule().withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
+        save(rule().withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
         play("v2", CHANNEL);
         assertEquals(AutoAudio.VARIANT_VOICE_BOOST, data().getPlayingAudioVariant());
     }
@@ -224,7 +224,7 @@ public class PlaybackRulesTest {
         assertTrue(rules().isStableVolumePlaying());
 
         // The channel's
-        rules().saveChannelRule(rule().withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
+        save(rule().withAudioVariant(AutoAudio.VARIANT_VOICE_BOOST));
         play("v3", CHANNEL);
         data().setPlayingAudio(AutoAudio.VARIANT_NONE, true);
         assertEquals(AutoAudio.VARIANT_NONE, data().getPlayingAudioVariant());
@@ -237,7 +237,7 @@ public class PlaybackRulesTest {
      */
     @Test
     public void unreadable_notReplaced() {
-        rules().saveChannelRule(rule().withSurround(1));
+        save(rule().withSurround(1));
         startNight();
         rules().setNightVolumeLimit(30);
         String channels = prefs().getProfileData(PlaybackRules.CHANNEL_RULES_DATA);
@@ -247,7 +247,7 @@ public class PlaybackRulesTest {
         restart();
         assertFalse(rules().isNight());
 
-        rules().saveChannelRule(new ChannelRule(OTHER, "Other", null, AutoAudio.VARIANT_VOICE_BOOST, PlaybackRules.SAME));
+        save(new ChannelRule(OTHER, "Other", null, AutoAudio.VARIANT_VOICE_BOOST, PlaybackRules.SAME));
         rules().setNightSdrEnabled(true);
         TestAccounts.assertNotSaved(prefs(), PlaybackRules.CHANNEL_RULES_DATA);
         TestAccounts.assertNotSaved(prefs(), PlaybackRules.NIGHT_MODE_DATA);
@@ -263,10 +263,58 @@ public class PlaybackRulesTest {
         assertTrue(rules().isNightSdrEnabled());
     }
 
+    /**
+     * The channel's other ones stay as saved, what's put back to the other channels' isn't one not read
+     */
+    @Test
+    public void unreadable_theSameChannel() {
+        save(rule().withVideoFormat(PRESET).withAudioVariant(AutoAudio.VARIANT_STABLE_VOLUME).withSurround(0));
+        save(new ChannelRule(OTHER, "Other", null, AutoAudio.VARIANT_VOICE_BOOST, 1));
+        String channels = prefs().getProfileData(PlaybackRules.CHANNEL_RULES_DATA);
+        TestAccounts.makeUnreadable(prefs(), PlaybackRules.CHANNEL_RULES_DATA);
+        restart();
+
+        PlaybackRulesDialogs.showChannelDialog(getContext(), CHANNEL, "One", () -> {}, () -> {});
+        List<OptionCategory> rows = AppDialogPresenter.instance(getContext()).getCategories();
+        rows.get(2).options.get(1).onSelect(true); // surround
+        rows.get(1).options.get(2).onSelect(true); // voice boost
+        rows.get(1).options.get(0).onSelect(true); // as the other channels
+
+        TestAccounts.makeReadable(prefs(), PlaybackRules.CHANNEL_RULES_DATA, channels);
+        rules().persistPendingData();
+        restart();
+
+        ChannelRule saved = rules().getChannelRule(CHANNEL, null);
+        assertEquals(PRESET, saved.videoFormat);
+        assertEquals(PlaybackRules.SAME, saved.audioVariant);
+        assertEquals(1, saved.surround);
+        assertEquals(AutoAudio.VARIANT_VOICE_BOOST, rules().getChannelRule(OTHER, null).audioVariant);
+        assertEquals(1, rules().getChannelRule(OTHER, null).surround);
+    }
+
+    /**
+     * A card's preview has its own channel: loaded again, the player's video has its own back before its formats come
+     */
+    @Test
+    public void backFromAPreview() {
+        play("v", CHANNEL);
+        rules().onLoad("v", null, null); // a reload
+        assertEquals(CHANNEL, rules().getChannelId());
+
+        rules().onNewVideo(false);
+        play("preview", OTHER);
+        rules().onLoad("v", CHANNEL, "One");
+        assertEquals(CHANNEL, rules().getChannelId());
+
+        play("preview", OTHER);
+        rules().onLoad("v", null, null);
+        assertNull("not known yet", rules().getChannelId());
+    }
+
     @Test
     public void eachAccountsOwn() {
         prefs().onAccountChanged(TestAccounts.FIRST);
-        rules().saveChannelRule(rule().withSurround(1));
+        save(rule().withSurround(1));
         startNight();
         ShadowLooper.shadowMainLooper().idle();
 
@@ -321,6 +369,10 @@ public class PlaybackRulesTest {
 
     private static ChannelRule rule() {
         return rules().getChannelRule(CHANNEL, "One");
+    }
+
+    private static void save(ChannelRule changed) {
+        rules().changeChannelRule(changed.channelId, changed.name, rule -> changed);
     }
 
     private static void play(String videoId, String channelId) {

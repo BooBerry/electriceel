@@ -117,6 +117,10 @@ public class PlaybackRules implements ProfileChangeListener {
         }
     }
 
+    public interface RuleChange {
+        ChannelRule apply(ChannelRule rule);
+    }
+
     private PlaybackRules(Context context) {
         mPrefs = AppPrefs.instance(context);
         mChannels = new SettingsRecord(mPrefs, CHANNEL_RULES_DATA, Helpers.mergeList(new ArrayList<>()));
@@ -159,6 +163,18 @@ public class PlaybackRules implements ProfileChangeListener {
         if (!isSameVideo) {
             mChannelId = null;
             mChannelName = null;
+        }
+    }
+
+    /**
+     * Loaded, its formats still to come. After a card's preview, back in the player: the channel is the preview's then, and a change would
+     * be saved for it.
+     */
+    public void onLoad(@Nullable String videoId, @Nullable String channelId, @Nullable String channelName) {
+        if (mVideoId != null && !mVideoId.equals(videoId)) {
+            mVideoId = null;
+            mChannelId = channelId;
+            mChannelName = channelName;
         }
     }
 
@@ -227,17 +243,23 @@ public class PlaybackRules implements ProfileChangeListener {
     }
 
     /**
-     * One that changes nothing is removed
+     * Only what's changed of the channel's: the rest stays as saved, also when it can't be read yet (see SettingsRecord#change). One that
+     * changes nothing is removed.
      */
-    public void saveChannelRule(ChannelRule changed) {
+    public void changeChannelRule(String channelId, @Nullable String name, RuleChange change) {
         mChannels.change(0, saved -> {
             List<ChannelRule> rules = new ArrayList<>();
+            ChannelRule changed = new ChannelRule(channelId, name, null, SAME, SAME);
 
             for (ChannelRule rule : parseRules(saved)) {
-                if (!rule.channelId.equals(changed.channelId)) {
+                if (rule.channelId.equals(channelId)) {
+                    changed = rule;
+                } else {
                     rules.add(rule);
                 }
             }
+
+            changed = change.apply(changed);
 
             if (!changed.isEmpty()) {
                 rules.add(changed);

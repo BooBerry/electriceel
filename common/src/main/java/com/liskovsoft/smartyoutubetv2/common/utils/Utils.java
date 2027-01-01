@@ -96,6 +96,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
@@ -413,6 +414,13 @@ public class Utils {
     }
 
     /**
+     * What the player is set to now after a volume asked for, it may be limited (see #setPlayerVolume). As asked when it's the device's.
+     */
+    public static int getVolumeSet(Context context, PlayerManager player, int volume) {
+        return context != null && player != null && isGlobalVolumeFixed(context) ? getPlayerVolume(player) : volume;
+    }
+
+    /**
      * Volume: 0 - 100
      */
     public static int getVolume(Context context, PlayerManager player) {
@@ -479,7 +487,8 @@ public class Utils {
         if (player == null) {
             return;
         }
-        player.setVolume(volume / 100f);
+        // FIX (fork): no more than Night mode's limit
+        player.setVolume(Math.min(volume / 100f, PlaybackRules.instance(context).getVolumeLimit()));
         MessageHelpers.showMessage(context, context.getString(R.string.volume, getPlayerVolume(player)));
     }
 
