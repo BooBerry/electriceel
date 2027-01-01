@@ -126,7 +126,7 @@ If the installation fails, either your **disk space is full** or the update didn
     alt="Buy me a coffee"
     height="80">](https://buymeacoffee.com/edgan)
 
-[<img src="./assets/badge/patreon_badge.png"
+[<img src="./assets/badges/patreon_badge.png"
     alt="Patreon"
     height="134">](https://www.patreon.com/cw/ElectricEel)
 
