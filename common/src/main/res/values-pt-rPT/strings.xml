@@ -1299,6 +1299,7 @@
     <string name="color_scheme_dark_blue_oled">Preto / Cinzento-escuro (OLED)</string>
     <string name="color_scheme_black">Preto / Vermelho</string>
     <string name="color_scheme_black_monochrome">Preto</string>
+    <string name="color_scheme_graphite">Grafite</string>
     <string name="color_scheme_electric_blue_desc">Azul-marinho e azul-escuro, destaque azul</string>
     <string name="color_scheme_red_desc">Cinzento-escuro e vermelho, destaque vermelho</string>
     <string name="color_scheme_dark_grey_desc">Preto e cinzento-escuro, destaque vermelho</string>
@@ -1307,6 +1308,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Cinzento-escuro e cinzento, destaque cinzento</string>
     <string name="color_scheme_black_desc">Preto e vermelho, destaque vermelho</string>
     <string name="color_scheme_black_monochrome_desc">Todo preto, destaque cinzento-claro</string>
+    <string name="color_scheme_graphite_desc">Todo cinzento-escuro, destaque vermelho</string>
     <string name="color_scheme_dark_grey_oled_desc">Preto e cinzento-escuro, destaque vermelho, sem logótipo</string>
     <string name="color_scheme_teal_oled_desc">Preto e verde-azulado, destaque verde-azulado, sem logótipo</string>
     <string name="color_scheme_dark_blue_oled_desc">Preto e cinzento-escuro, destaque água-marinha, sem logótipo</string>

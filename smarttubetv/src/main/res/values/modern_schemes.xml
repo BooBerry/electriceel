@@ -81,6 +81,16 @@
         <item name="modernChannelScrim">@drawable/modern_channel_scrim_oled</item>
     </style>
 
+    <!-- Graphite: the modern theme's own dark grey, its background and its side menu, with its red accent and logo and the
+         regular scrims (ThemeOverlay.Modern.Scheme). Only in the modern and hybrid skins (MainUIData.ColorScheme#isModernOnly),
+         the hybrid one in the same dark grey behind the cards: its classic themes are Dark Grey's. The modern skin's Dark Grey
+         before it took Black / Dark Grey's classic colors (#285, #296). -->
+    <style name="ThemeOverlay.Modern.Scheme.Graphite">
+        <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/modern_bg</item>
+    </style>
+
     <!-- Red -->
     <style name="ThemeOverlay.Modern.Scheme.Red">
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>

@@ -1219,6 +1219,7 @@
     <string name="color_scheme_dark_blue_oled">Սև / Մուգ մոխրագույն (OLED)</string>
     <string name="color_scheme_black">Սև / Կարմիր</string>
     <string name="color_scheme_black_monochrome">Սև</string>
+    <string name="color_scheme_graphite">Գրաֆիտ</string>
     <string name="color_scheme_electric_blue_desc">Ծովային կապույտ և մուգ կապույտ, կապույտ ընդգծում</string>
     <string name="color_scheme_red_desc">Մուգ մոխրագույն և կարմիր, կարմիր ընդգծում</string>
     <string name="color_scheme_dark_grey_desc">Սև և մուգ մոխրագույն, կարմիր ընդգծում</string>
@@ -1227,6 +1228,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Մուգ մոխրագույն և մոխրագույն, մոխրագույն ընդգծում</string>
     <string name="color_scheme_black_desc">Սև և կարմիր, կարմիր ընդգծում</string>
     <string name="color_scheme_black_monochrome_desc">Ամբողջովին սև, բաց մոխրագույն ընդգծում</string>
+    <string name="color_scheme_graphite_desc">Ամբողջովին մուգ մոխրագույն, կարմիր ընդգծում</string>
     <string name="color_scheme_dark_grey_oled_desc">Սև և մուգ մոխրագույն, կարմիր ընդգծում, առանց լոգոյի</string>
     <string name="color_scheme_teal_oled_desc">Սև և փիրուզագույն, փիրուզագույն ընդգծում, առանց լոգոյի</string>
     <string name="color_scheme_dark_blue_oled_desc">Սև և մուգ մոխրագույն, ակվամարին ընդգծում, առանց լոգոյի</string>

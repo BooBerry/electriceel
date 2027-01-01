@@ -142,12 +142,51 @@ public class ColorSchemeSettingsTest {
     }
 
     /**
-     * A flat theme has the same colors in every skin (see SkinThemesTest), and says so
+     * Graphite is only in the other skins (#296): the classic list has it only while it's the one picked, as the gradients, and
+     * says it's Black / Dark Grey, which it is there
+     */
+    @Test
+    public void classicListsGraphiteOnlyWhenPicked() {
+        getMainUI().setSkinId(MainUIData.SKIN_CLASSIC);
+        getMainUI().setColorScheme(getScheme(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE));
+        String graphite = getContext().getString(R.string.color_scheme_graphite);
+
+        assertFalse(titles(themeRows()).contains(graphite));
+
+        getMainUI().setColorScheme(getScheme(MainUIData.COLOR_SCHEME_GRAPHITE));
+        List<OptionItem> rows = themeRows();
+        OptionItem row = rows.get(titles(rows).indexOf(graphite));
+
+        assertTrue(row.isSelected());
+        assertEquals(getContext().getString(R.string.color_scheme_dark_grey_desc), row.getDescription());
+    }
+
+    /**
+     * The other skins list Graphite after Black / Dark Grey, the modern skin's Dark Grey before #285, with its own colors
+     */
+    @Test
+    public void otherSkinsListGraphiteAfterBlackDarkGrey() {
+        getMainUI().setColorScheme(getScheme(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE));
+
+        for (int skinId : new int[] {MainUIData.SKIN_MODERN, MainUIData.SKIN_HYBRID, MainUIData.SKIN_HYBRID_CLASSIC_PLAYER}) {
+            getMainUI().setSkinId(skinId);
+            List<OptionItem> rows = themeRows();
+            List<String> titles = titles(rows);
+            int graphite = titles.indexOf(getContext().getString(R.string.color_scheme_graphite));
+
+            assertEquals("Skin " + skinId, titles.indexOf("Black / Dark Grey") + 1, graphite);
+            assertEquals("Skin " + skinId, "All dark grey, red accent", rows.get(graphite).getDescription());
+        }
+    }
+
+    /**
+     * A flat theme has the same colors in every skin (see SkinThemesTest), and says so. Not Graphite, which is Black / Dark Grey
+     * in the classic skin (see classicListsGraphiteOnlyWhenPicked).
      */
     @Test
     public void flatThemesSayTheSameInEverySkin() {
         for (ColorScheme scheme : getMainUI().getColorSchemes()) {
-            if (scheme.isGradient()) {
+            if (scheme.isModernOnly()) {
                 continue;
             }
 

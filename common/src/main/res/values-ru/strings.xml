@@ -1166,6 +1166,7 @@
     <string name="color_scheme_dark_blue_oled">Чёрный / Тёмно-серый (OLED)</string>
     <string name="color_scheme_black">Чёрный / Красный</string>
     <string name="color_scheme_black_monochrome">Чёрный</string>
+    <string name="color_scheme_graphite">Графит</string>
     <string name="color_scheme_electric_blue_desc">Иссиня-чёрный и тёмно-синий, синий акцент</string>
     <string name="color_scheme_red_desc">Тёмно-серый и красный, красный акцент</string>
     <string name="color_scheme_dark_grey_desc">Чёрный и тёмно-серый, красный акцент</string>
@@ -1174,6 +1175,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Тёмно-серый и серый, серый акцент</string>
     <string name="color_scheme_black_desc">Чёрный и красный, красный акцент</string>
     <string name="color_scheme_black_monochrome_desc">Полностью чёрный, светло-серый акцент</string>
+    <string name="color_scheme_graphite_desc">Полностью тёмно-серый, красный акцент</string>
     <string name="color_scheme_dark_grey_oled_desc">Чёрный и тёмно-серый, красный акцент, без логотипа</string>
     <string name="color_scheme_teal_oled_desc">Чёрный и бирюзовый, бирюзовый акцент, без логотипа</string>
     <string name="color_scheme_dark_blue_oled_desc">Чёрный и тёмно-серый, аквамариновый акцент, без логотипа</string>

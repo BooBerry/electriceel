@@ -1276,6 +1276,7 @@
   <string name="color_scheme_dark_blue_oled">Đen / Xám đậm (OLED)</string>
   <string name="color_scheme_black">Đen / Đỏ</string>
   <string name="color_scheme_black_monochrome">Đen</string>
+  <string name="color_scheme_graphite">Than chì</string>
   <string name="color_scheme_electric_blue_desc">Xanh navy và xanh dương đậm, màu nhấn xanh dương</string>
   <string name="color_scheme_red_desc">Xám đậm và đỏ, màu nhấn đỏ</string>
   <string name="color_scheme_dark_grey_desc">Đen và xám đậm, màu nhấn đỏ</string>
@@ -1284,6 +1285,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Xám đậm và xám, màu nhấn xám</string>
   <string name="color_scheme_black_desc">Đen và đỏ, màu nhấn đỏ</string>
   <string name="color_scheme_black_monochrome_desc">Đen toàn bộ, màu nhấn xám nhạt</string>
+  <string name="color_scheme_graphite_desc">Xám đậm toàn bộ, màu nhấn đỏ</string>
   <string name="color_scheme_dark_grey_oled_desc">Đen và xám đậm, màu nhấn đỏ, không có logo</string>
   <string name="color_scheme_teal_oled_desc">Đen và xanh mòng két, màu nhấn xanh mòng két, không có logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Đen và xám đậm, màu nhấn xanh lơ, không có logo</string>
