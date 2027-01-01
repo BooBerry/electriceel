@@ -642,6 +642,8 @@
     <string name="screen_dimming_timeout_min">%s min</string>
     <string name="mark_all_channels_watched">Mark all channels as watched</string>
     <string name="remove_watched_videos">Remove watched videos</string>
+    <string name="remove_watched_videos_automatically">Remove watched videos automatically</string>
+    <string name="remove_watched_videos_automatically_desc">A video leaves your Watch later playlist once more than 95% of it is watched, wherever it was played from. Not live streams, nor while playing incognito. Needs a signed-in account.</string>
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
     <string name="player_buttons">Setup player buttons</string>

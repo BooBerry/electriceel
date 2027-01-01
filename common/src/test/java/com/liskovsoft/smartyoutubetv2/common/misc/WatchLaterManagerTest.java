@@ -412,6 +412,111 @@ public class WatchLaterManagerTest {
     }
 
     /**
+     * Removed in the app (e.g. watched, see VideoStateController): known for the cards made before, of the account it was removed
+     * from, till it's added back
+     */
+    @Test
+    public void removalInTheAppIsKnownTillAddedBack() {
+        Video later1 = createVideo("later1");
+        Video later2 = createVideo("later2");
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false);
+        // Another playlist
+        edit("PLother", "later2", false);
+
+        assertTrue(mManager.isRemovedInApp(later1));
+        assertFalse(mManager.isRemovedInApp(later2));
+        mAccount = OTHER_ACCOUNT;
+        assertFalse(mManager.isRemovedInApp(later1));
+        mAccount = null;
+        assertFalse(mManager.isRemovedInApp(later1));
+        mAccount = ACCOUNT;
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", true);
+
+        assertFalse(mManager.isRemovedInApp(later1));
+    }
+
+    /**
+     * A list read that has it again (e.g. added back on another device) ends it. One read while it was removed doesn't: the load
+     * began before the removal.
+     */
+    @Test
+    public void listThatHasItAgainEndsTheRemoval() {
+        setMode(mData, WatchLaterData.MODE_MARK);
+        PublishSubject<List<String>> load = PublishSubject.create();
+        mPendingLoad = load;
+        mManager.resolve().subscribe();
+        mPendingLoad = null;
+        Video later1 = createVideo("later1");
+        Video later2 = createVideo("later2");
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false);
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later2", false);
+        load.onNext(mWatchLater.get(ACCOUNT));
+        load.onComplete();
+
+        assertTrue(mManager.isRemovedInApp(later1));
+        assertTrue(mManager.isRemovedInApp(later2));
+
+        mWatchLater.put(ACCOUNT, Collections.singletonList("later1"));
+        mManager.reload();
+
+        assertFalse(mManager.isRemovedInApp(later1));
+        assertTrue(mManager.isRemovedInApp(later2));
+    }
+
+    /**
+     * Its card made before leaves the playlist itself, its section and its row of Home, in every mode of the setting. Elsewhere it's
+     * a video like any other.
+     */
+    @Test
+    public void cardsOfThePlaylistLeaveOnceRemovedInTheApp() {
+        Video inSection = createVideo("later1");
+        Video otherInSection = createVideo("later2");
+        Video inPlaylist = createVideo("later1");
+        inPlaylist.playlistId = WatchLaterManager.WATCH_LATER_PLAYLIST_ID;
+        Video inSubscriptions = createVideo("later1");
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false);
+
+        VideoGroup section = createGroup(MediaGroup.TYPE_WATCH_LATER);
+        section.add(inSection);
+        section.add(otherInSection);
+        VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
+        home.add(inPlaylist);
+        VideoGroup subscriptions = createGroup(MediaGroup.TYPE_SUBSCRIPTIONS);
+        subscriptions.add(inSubscriptions);
+
+        assertEquals(1, section.getSize());
+        assertEquals("later2", section.get(0).videoId);
+        assertEquals(0, home.getSize());
+        assertEquals(1, subscriptions.getSize());
+    }
+
+    /**
+     * The card shown before the removal goes when the filters are applied again (see ShownVideoFilter), and shows again once the video
+     * is added back
+     */
+    @Test
+    public void shownCardFollowsTheRemoval() {
+        VideoGroup section = createGroup(MediaGroup.TYPE_WATCH_LATER);
+        section.add(createVideo("later1"));
+        section.add(createVideo("later2"));
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false);
+        section.refilter(null);
+
+        assertEquals(1, section.getSize());
+        assertEquals("later2", section.get(0).videoId);
+
+        edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", true);
+        section.refilter(null);
+
+        assertEquals(2, section.getSize());
+    }
+
+    /**
      * The list is read before the group is created (see HiddenVideoResolverTest)
      */
     @Test

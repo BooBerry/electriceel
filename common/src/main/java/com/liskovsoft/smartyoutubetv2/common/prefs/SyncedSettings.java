@@ -199,6 +199,7 @@ public final class SyncedSettings {
         add("general.rememberPinnedPosition", 62, Type.BOOL, "Remember the pinned sections' position");
         add("general.searchExitShortcut", 68, Type.INT, "Search exit shortcut");
         add("general.remapSToSpeedToggle", 72, Type.BOOL, "S key toggles the speed");
+        add("general.removeWatchedFromWatchLater", 74, Type.BOOL, "Remove watched videos from Watch later");
         // The account's own state, not settings: on every device of the account
         add("general.lastPlaylistId", 13, Type.STRING, "Last playlist added to");
         add("general.lastPlaylistTitle", 28, Type.STRING, "Last playlist added to (title)");
