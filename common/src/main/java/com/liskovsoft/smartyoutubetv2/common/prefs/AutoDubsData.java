@@ -6,7 +6,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
 /**
  * The dubs YouTube makes by itself (AI): whether they're kept from playing for the audio language, the video's original audio instead
- * (see TrackSelectorManager#filterByLanguage). Off by default. The creator's own dubs always play.<br/>
+ * (see TrackSelectorManager#filterByLanguage). On by default. The creator's own dubs always play.<br/>
  * Each account has its own value. Kept apart from {@link PlayerData#VIDEO_PLAYER_DATA}: SmartTube adds its values at the end of that
  * one.
  */
@@ -29,7 +29,7 @@ public class AutoDubsData extends DataSaverBase {
     }
 
     public boolean isPreventEnabled() {
-        return getBoolean(PREVENT_INDEX, false);
+        return getBoolean(PREVENT_INDEX, true);
     }
 
     public void setPreventEnabled(boolean prevent) {

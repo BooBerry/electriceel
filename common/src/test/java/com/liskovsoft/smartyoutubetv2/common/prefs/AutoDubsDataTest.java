@@ -37,21 +37,21 @@ public class AutoDubsDataTest {
     }
 
     /**
-     * The audio language plays whatever dub it has, as before the setting
+     * An auto-dub plays only for those who turn this off
      */
     @Test
-    public void offByDefault() {
-        assertFalse(getData().isPreventEnabled());
+    public void onByDefault() {
+        assertTrue(getData().isPreventEnabled());
     }
 
     @Test
     public void valueSurvivesRestart() {
-        getData().setPreventEnabled(true);
+        getData().setPreventEnabled(false);
         getData().persistNow();
         ShadowLooper.shadowMainLooper().idle();
         AutoDubsData.resetInstanceForTesting();
 
-        assertTrue(getData().isPreventEnabled());
+        assertFalse(getData().isPreventEnabled());
     }
 
     @Test
@@ -60,17 +60,17 @@ public class AutoDubsDataTest {
         AutoDubsData data = getData();
 
         prefs.onAccountChanged(FIRST_ACCOUNT);
-        data.setPreventEnabled(true);
+        data.setPreventEnabled(false);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
 
         prefs.onAccountChanged(SECOND_ACCOUNT);
 
         // Starts from the default, not the other account's value
-        assertFalse(data.isPreventEnabled());
+        assertTrue(data.isPreventEnabled());
 
         prefs.onAccountChanged(FIRST_ACCOUNT);
 
-        assertTrue(data.isPreventEnabled());
+        assertFalse(data.isPreventEnabled());
     }
 
     /**

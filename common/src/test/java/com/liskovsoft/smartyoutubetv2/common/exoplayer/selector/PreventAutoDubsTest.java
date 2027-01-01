@@ -47,7 +47,7 @@ public class PreventAutoDubsTest {
     public void tearDown() {
         Context context = RuntimeEnvironment.getApplication();
         PlayerData.instance(context).setAudioLanguage(mAudioLanguage);
-        AutoDubsData.instance(context).setPreventEnabled(false);
+        AutoDubsData.instance(context).setPreventEnabled(true); // the default
     }
 
     @Test
