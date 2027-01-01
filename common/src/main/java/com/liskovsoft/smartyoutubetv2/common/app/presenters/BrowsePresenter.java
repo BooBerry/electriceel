@@ -418,9 +418,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mSectionsMapping.put(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, blockedAiChannels);
         mSectionsMapping.put(MediaGroup.TYPE_HIDDEN_VIDEOS,
                 new BrowseSection(MediaGroup.TYPE_HIDDEN_VIDEOS, getContext().getString(R.string.unhide), BrowseSection.TYPE_ROW, R.drawable.icon_unhide, false));
-        // The account's only (its playlists, its inbox and bell channels): signed out, the sign-in message without a request (see
-        // authCheck). Asked, they were refused (Playlists HTTP 401, Notifications HTTP 400) and recorded as browse errors, 24 of them
-        // in 8 submissions (835A3C7V, 5SNM7Z2D ×8), while the user saw "Sign in".
+        // The account's (its playlists, its inbox and bell channels): signed out, the sign-in message without a request, but the
+        // playlists kept on this device when there are some (see authCheck). Asked, they were refused (Playlists HTTP 401,
+        // Notifications HTTP 400) and recorded as browse errors, 24 of them in 8 submissions (835A3C7V, 5SNM7Z2D ×8), while the user
+        // saw "Sign in".
         mSectionsMapping.put(MediaGroup.TYPE_USER_PLAYLISTS, new BrowseSection(MediaGroup.TYPE_USER_PLAYLISTS, getContext().getString(R.string.header_playlists), BrowseSection.TYPE_ROW, R.drawable.icon_playlist, true));
         mSectionsMapping.put(MediaGroup.TYPE_NOTIFICATIONS, new BrowseSection(MediaGroup.TYPE_NOTIFICATIONS, getContext().getString(R.string.header_notifications), BrowseSection.TYPE_GRID, R.drawable.icon_notification, true));
         mSectionsMapping.put(MediaGroup.TYPE_PLAYBACK_QUEUE, new BrowseSection(MediaGroup.TYPE_PLAYBACK_QUEUE, getContext().getString(R.string.playback_queue_category_title), BrowseSection.TYPE_GRID, R.drawable.icon_queue, false));
@@ -2331,7 +2332,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         getView().showProgressBar(true);
 
-        if (getSignInService().isSigned()) {
+        // Signed out, the Playlists section has the playlists kept on this device (e.g. restored from a SmartTube backup, #299)
+        if (getSignInService().isSigned() || (isPlaylistsSection() && YouTubeMediaItemService.instance().hasPlaylistsOnDevice())) {
             callback.run();
         } else if (getView() != null) {
             if (isHistorySection() && !VideoStateService.instance(getContext()).isEmpty()) {
