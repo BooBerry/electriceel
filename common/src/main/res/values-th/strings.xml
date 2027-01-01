@@ -1098,6 +1098,10 @@
     <string name="added_to_home_rows">เพิ่มลงในหน้าแรกแล้ว</string>
     <string name="removed_from_home_rows">นำออกจากหน้าแรกแล้ว</string>
     <string name="audio_voice_boost">เพิ่มเสียงพูด</string>
+    <string name="audio_prefer_drc">ใช้ DRC เป็นหลัก</string>
+    <string name="audio_prefer_drc_desc">ทำให้เสียงดังและเสียงเบามีระดับใกล้เคียงกัน เฉพาะวิดีโอที่มีเท่านั้น</string>
+    <string name="audio_prefer_voice_boost">ใช้เพิ่มเสียงพูดเป็นหลัก</string>
+    <string name="audio_prefer_voice_boost_desc">ทำให้เสียงพูดดังกว่าเพลงและเสียงอื่น เฉพาะวิดีโอที่มีเท่านั้น คำเตือน: หากเปิด DRC ด้วย จะใช้การเพิ่มเสียงพูดแทน DRC</string>
     <string name="video_ai_upscaled">อัปสเกลด้วย AI</string>
     <string name="disable_history">ปิดประวัติ</string>
     <string name="enable_history">เปิดประวัติ</string>
@@ -1160,6 +1164,8 @@
     <string name="sony_frame_drop_fix">แก้ไขการตกเฟรม #1</string>
     <string name="sony_frame_drop_fix_desc">แก้ไขอาการกระตุกบนทีวี Sony และอุปกรณ์อื่นบางรุ่น หมายเหตุ: อาจมีปัญหาการซิงโครไนซ์เสียง</string>
     <string name="audio_language">ภาษาเสียง</string>
+    <string name="prevent_auto_dubs">ป้องกันพากย์อัตโนมัติ</string>
+    <string name="prevent_auto_dubs_desc">เมื่อภาษาเสียงมีเพียงเสียงพากย์อัตโนมัติของ YouTube ระบบจะเล่นเสียงต้นฉบับแทน เสียงพากย์ของครีเอเตอร์ยังคงเล่นตามปกติ</string>
     <string name="old_home_look">หน้าตาเดิมของส่วนหน้าหลัก</string>
     <string name="old_channel_look">หน้าตาเดิมของหน้าช่อง</string>
     <string name="hide_shorts_everywhere">ซ่อน Shorts ทุกที่</string>

@@ -1113,7 +1113,13 @@
     <string name="sony_frame_drop_fix_desc">Исправляет лаги на телевизорах Сони и некоторых других устройствах. Внимание: возможны проблемы с синхронизацией аудио.
     </string>
     <string name="audio_language">Язык аудио</string>
+    <string name="prevent_auto_dubs">Запретить автодубляж</string>
+    <string name="prevent_auto_dubs_desc">Если на языке аудио есть только автоматический дубляж YouTube, вместо него воспроизводится оригинальное аудио. Дубляж автора воспроизводится как обычно.</string>
     <string name="audio_voice_boost">Усиление голоса</string>
+    <string name="audio_prefer_drc">Предпочитать DRC</string>
+    <string name="audio_prefer_drc_desc">Сближает громкость громких и тихих звуков. Только для видео, где это есть.</string>
+    <string name="audio_prefer_voice_boost">Предпочитать усиление голоса</string>
+    <string name="audio_prefer_voice_boost_desc">Делает речь громче музыки и других звуков. Только для видео, где это есть. Внимание: если включён и DRC, вместо него используется усиление голоса.</string>
     <string name="video_ai_upscaled">Увеличено ИИ</string>
     <string name="old_home_look">Старый вид Главного раздела</string>
     <string name="old_channel_look">Старый вид страницы Канала</string>

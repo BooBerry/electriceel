@@ -1107,7 +1107,13 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="sony_frame_drop_fix">תיקון נפילת פריימים #1</string>
     <string name="sony_frame_drop_fix_desc">תיקון תקיעות בטלוויזיית Sony ובכמה מכשירים אחרים. הערה: ייתכנו בעיות עם סנכרון שמע.</string>
     <string name="audio_language">שפת שמע</string>
+    <string name="prevent_auto_dubs">מניעת דיבוב אוטומטי</string>
+    <string name="prevent_auto_dubs_desc">כשהדיבוב האוטומטי של YouTube הוא היחיד בשפת השמע, יושמע במקומו השמע המקורי. דיבובים של היוצר ימשיכו להתנגן.</string>
     <string name="audio_voice_boost">הגברת דיבור</string>
+    <string name="audio_prefer_drc">העדפת DRC</string>
+    <string name="audio_prefer_drc_desc">מקרב בין העוצמה של צלילים חזקים לחלשים. רק בסרטונים שיש בהם.</string>
+    <string name="audio_prefer_voice_boost">העדפת הגברת דיבור</string>
+    <string name="audio_prefer_voice_boost_desc">הופך את הדיבור לחזק יותר מהמוזיקה ומצלילים אחרים. רק בסרטונים שיש בהם. אזהרה: אם גם DRC מופעל, נעשה שימוש בהגברת דיבור במקומו.</string>
     <string name="video_ai_upscaled">שודרג ב-AI</string>
     <string name="old_home_look">מראה ישן של מדור הבית</string>
     <string name="old_channel_look">מראה ישן של דף הערוץ</string>

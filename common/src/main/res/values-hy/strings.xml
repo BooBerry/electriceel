@@ -1106,6 +1106,10 @@
     <string name="added_to_home_rows">Ավելացվեց Գլխավոր էջին</string>
     <string name="removed_from_home_rows">Հեռացվեց Գլխավոր էջից</string>
     <string name="audio_voice_boost">Ձայնի ուժեղացում</string>
+    <string name="audio_prefer_drc">Նախընտրել DRC-ն</string>
+    <string name="audio_prefer_drc_desc">Մոտեցնում է բարձր և ցածր ձայների ուժգնությունը։ Միայն այն տեսանյութերի համար, որոնք ունեն այն։</string>
+    <string name="audio_prefer_voice_boost">Նախընտրել ձայնի ուժեղացումը</string>
+    <string name="audio_prefer_voice_boost_desc">Խոսքը դարձնում է ավելի բարձր, քան երաժշտությունը և մյուս ձայները։ Միայն այն տեսանյութերի համար, որոնք ունեն այն։ Զգուշացում. եթե DRC-ն նույնպես միացված է, դրա փոխարեն օգտագործվում է ձայնի ուժեղացումը։</string>
     <string name="video_ai_upscaled">Մեծացված AI-ով</string>
     <string name="disable_history">Անջատել պատմությունը</string>
     <string name="enable_history">Միացնել պատմությունը</string>
@@ -1168,6 +1172,8 @@
     <string name="sony_frame_drop_fix">Կադրերի կորստի ուղղում #1</string>
     <string name="sony_frame_drop_fix_desc">Ուղղում է կախումները Sony հեռուստացույցներում և որոշ այլ սարքերում։ Նշում. հնարավոր են ձայնի համաժամացման խնդիրներ։</string>
     <string name="audio_language">Ձայնի լեզու</string>
+    <string name="prevent_auto_dubs">Կանխել ավտոմատ կրկնօրինակումը</string>
+    <string name="prevent_auto_dubs_desc">Եթե ձայնի լեզվով կա միայն YouTube-ի ավտոմատ կրկնօրինակումը, դրա փոխարեն նվագարկվում է բնօրինակ ձայնը։ Հեղինակի կրկնօրինակումները շարունակում են նվագարկվել։</string>
     <string name="old_home_look">Գլխավոր բաժնի հին տեսքը</string>
     <string name="old_channel_look">Ալիքի էջի հին տեսքը</string>
     <string name="hide_shorts_everywhere">Թաքցնել Shorts-ը ամենուր</string>

@@ -1126,6 +1126,10 @@
     <string name="added_to_home_rows">Dodano na Početnu</string>
     <string name="removed_from_home_rows">Uklonjeno s Početne</string>
     <string name="audio_voice_boost">Pojačanje glasa</string>
+    <string name="audio_prefer_drc">Preferiraj DRC</string>
+    <string name="audio_prefer_drc_desc">Približava glasnoću glasnih i tihih zvukova. Samo za videozapise koji ga imaju.</string>
+    <string name="audio_prefer_voice_boost">Preferiraj pojačanje glasa</string>
+    <string name="audio_prefer_voice_boost_desc">Govor je glasniji od glazbe i drugih zvukova. Samo za videozapise koji ga imaju. Upozorenje: ako je uključen i DRC, umjesto njega koristi se pojačanje glasa.</string>
     <string name="video_ai_upscaled">Povećano UI-jem</string>
     <string name="disable_history">Onemogući povijest</string>
     <string name="enable_history">Omogući povijest</string>
@@ -1183,6 +1187,8 @@
     <string name="sony_frame_drop_fix">Ispravak ispuštanja sličica #1</string>
     <string name="sony_frame_drop_fix_desc">Ispravlja zastajkivanje na Sony televizorima i nekim drugim uređajima. Napomena: moguće su poteškoće sa sinkronizacijom zvuka.</string>
     <string name="audio_language">Jezik zvuka</string>
+    <string name="prevent_auto_dubs">Spriječi automatsku sinkronizaciju</string>
+    <string name="prevent_auto_dubs_desc">Kad je na jeziku zvuka dostupna samo automatska sinkronizacija YouTubea, umjesto nje reproducira se izvorni zvuk. Autorove sinkronizacije i dalje se reproduciraju.</string>
     <string name="old_home_look">Stari izgled odjeljka Početna</string>
     <string name="old_channel_look">Stari izgled stranice kanala</string>
     <string name="hide_shorts_everywhere">Sakrij Shorts posvuda</string>

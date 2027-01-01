@@ -1075,7 +1075,13 @@
   <string name="sony_frame_drop_fix">Corrección de caída de fotogramas #1</string>
   <string name="sony_frame_drop_fix_desc">Corrixir atrasos na TV Sony e nalgúns outros dispositivos. Nota: posibles problemas coa sincronización de son.</string>
   <string name="audio_language">Linguaxe do son</string>
+  <string name="prevent_auto_dubs">Evitar a dobraxe automática</string>
+  <string name="prevent_auto_dubs_desc">Se a dobraxe automática de YouTube é a única no idioma do son, reprodúcese o son orixinal. As dobraxes do creador séguense reproducindo.</string>
     <string name="audio_voice_boost">Realce da voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Achega o volume dos sons fortes e dos suaves. Só para os vídeos que o teñen.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce da voz</string>
+    <string name="audio_prefer_voice_boost_desc">Fai que a voz soe máis forte que a música e os demais sons. Só para os vídeos que o teñen. Aviso: se DRC tamén está activado, úsase o realce da voz no seu lugar.</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antigo da sección Inicio</string>
   <string name="old_channel_look">Aspecto antigo da páxina da Canle</string>

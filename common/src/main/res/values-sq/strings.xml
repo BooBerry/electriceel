@@ -1074,7 +1074,13 @@
   <string name="sony_frame_drop_fix">Rregullo uljen e frekuencës #1</string>
   <string name="sony_frame_drop_fix_desc">Rregullo ngadalësimet në televizorët Sony dhe disa pajisje të tjera. Shënim: mund të ketë probleme me sinkronizimin e tingullit.</string>
   <string name="audio_language">Gjuha e tingullit</string>
+  <string name="prevent_auto_dubs">Parandalo dublimin automatik</string>
+  <string name="prevent_auto_dubs_desc">Kur dublimi automatik i YouTube është i vetmi në gjuhën e tingullit, luhet tingulli origjinal. Dublimet e krijuesit luhen gjithsesi.</string>
     <string name="audio_voice_boost">Përforcim i zërit</string>
+    <string name="audio_prefer_drc">Prefero DRC</string>
+    <string name="audio_prefer_drc_desc">Afron volumin e tingujve të lartë dhe të ulët. Vetëm për videot që e kanë.</string>
+    <string name="audio_prefer_voice_boost">Prefero përforcimin e zërit</string>
+    <string name="audio_prefer_voice_boost_desc">E bën të folurën më të lartë se muzika dhe tingujt e tjerë. Vetëm për videot që e kanë. Kujdes: nëse është aktiv edhe DRC, në vend të tij përdoret përforcimi i zërit.</string>
     <string name="video_ai_upscaled">Zmadhuar me IA</string>
   <string name="old_home_look">Pamja e vjetër e seksionit Kryefaqe</string>
   <string name="old_channel_look">Pamja e vjetër e faqes Kanali</string>

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoDubsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -38,6 +39,7 @@ import java.util.TreeSet;
 
 public class TrackSelectorManager implements TrackSelectorCallback {
     private final Context mContext;
+    private final AutoDubsData mAutoDubsData;
     public static final int RENDERER_INDEX_UNKNOWN = -1;
     public static final int RENDERER_INDEX_VIDEO = 0;
     public static final int RENDERER_INDEX_AUDIO = 1;
@@ -69,6 +71,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
+        // Made here, on the main thread: the playback one reads it (see #filterByLanguage)
+        mAutoDubsData = AutoDubsData.instance(mContext);
     }
 
     public void invalidate() {
@@ -871,7 +875,23 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
-        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+        if (!(originTrack instanceof AudioTrack)) {
+            return trackGroupList;
+        }
+
+        boolean isTranslated = trackGroupList.length > 2; // non-translated list has max 2 groups
+
+        // A list of 2 groups too: an original and its auto-dub, in one codec
+        if (isAutoDubPrevented(originTrack)) {
+            MediaTrack[][] notAutoDubbedTracks = excludeByLanguage(trackGroupList, AUTO_DUBBED_LANGUAGE);
+
+            // Nothing but auto-dubs: one of them plays, not silence
+            if (notAutoDubbedTracks.length > 0) {
+                trackGroupList = notAutoDubbedTracks;
+            }
+        }
+
+        if (!isTranslated) {
             return trackGroupList;
         }
 
@@ -1015,6 +1035,19 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     /**
+     * Prevent auto-dubs is on (see AutoDubsData), and the track asked for isn't an auto-dub the user picked for this video
+     */
+    private boolean isAutoDubPrevented(MediaTrack originTrack) {
+        if (!mAutoDubsData.isPreventEnabled()) {
+            return false;
+        }
+
+        // A saved one goes by the audio language, whatever its own is (see #filterByLanguage)
+        return originTrack.isSaved || originTrack.format == null
+                || !Helpers.contains(originTrack.format.language, AUTO_DUBBED_LANGUAGE);
+    }
+
+    /**
      * Drops the tracks whose language label contains any of the given audio contents, e.g. "de (dubbed-auto)"
      */
     private static MediaTrack[][] excludeByLanguage(MediaTrack[][] trackGroupList, String... audioContents) {
@@ -1151,10 +1184,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
+        // So is DRC
+        String drcTag = TrackSelectorUtil.isDrc(format) ? "drc" : "";
         // Nor an upscaled video the real one
         String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + srTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + drcTag + srTag + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

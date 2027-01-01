@@ -1100,6 +1100,8 @@
   <string name="sony_frame_drop_fix">Correcció de pèrdua de fotogrames n.º 1</string>
   <string name="sony_frame_drop_fix_desc">Soluciona les alentiments en televisors Sony i alguns altres dispositius. Nota: possibles problemes de sincronització d\'àudio.</string>
   <string name="audio_language">Idioma de l\'àudio</string>
+  <string name="prevent_auto_dubs">Evita el doblatge automàtic</string>
+  <string name="prevent_auto_dubs_desc">Quan el doblatge automàtic de YouTube és l\'únic en l\'idioma de l\'àudio, es reprodueix l\'àudio original. Els doblatges del creador es continuen reproduint.</string>
   <string name="old_home_look">Aspecte antic de la secció Inici</string>
   <string name="old_channel_look">Aspecte antic de la pàgina del canal</string>
   <string name="hide_shorts_everywhere">Amaga els Shorts a tot arreu</string>
@@ -1569,6 +1571,10 @@
     <string name="added_to_home_rows">Afegit a Inici</string>
     <string name="removed_from_home_rows">Eliminat d\'Inici</string>
     <string name="audio_voice_boost">Realç de la veu</string>
+    <string name="audio_prefer_drc">Prefereix DRC</string>
+    <string name="audio_prefer_drc_desc">Acosta el volum dels sons forts i dels fluixos. Només per als vídeos que en tenen.</string>
+    <string name="audio_prefer_voice_boost">Prefereix el realç de la veu</string>
+    <string name="audio_prefer_voice_boost_desc">Fa que la parla soni més forta que la música i els altres sons. Només per als vídeos que en tenen. Atenció: si DRC també està activat, al seu lloc s\'utilitza el realç de la veu.</string>
     <string name="video_ai_upscaled">Ampliat amb IA</string>
     <string name="modern_who_is_watching">Qui està mirant?</string>
     <string name="modern_add_account">Afegeix un compte</string>

@@ -1033,7 +1033,13 @@
   <string name="sony_frame_drop_fix">رفع افت فریم شماره ۱</string>
   <string name="sony_frame_drop_fix_desc">رفع مشکل تاخیر در تلویزیون‌های سونی و برخی دستگاه‌های دیگر. توجه: ممکن است مشکلات همگام‌سازی صدا وجود داشته باشد.</string>
   <string name="audio_language">زبان صدا</string>
+  <string name="prevent_auto_dubs">جلوگیری از دوبله خودکار</string>
+  <string name="prevent_auto_dubs_desc">اگر تنها دوبله موجود به زبان صدا دوبله خودکار YouTube باشد، به‌جای آن صدای اصلی پخش می‌شود. دوبله‌های خود سازنده همچنان پخش می‌شوند.</string>
     <string name="audio_voice_boost">تقویت گفتار</string>
+    <string name="audio_prefer_drc">ترجیح DRC</string>
+    <string name="audio_prefer_drc_desc">بلندی صداهای بلند و آرام را به هم نزدیک می‌کند. فقط برای ویدیوهایی که آن را دارند.</string>
+    <string name="audio_prefer_voice_boost">ترجیح تقویت گفتار</string>
+    <string name="audio_prefer_voice_boost_desc">گفتار را بلندتر از موسیقی و صداهای دیگر می‌کند. فقط برای ویدیوهایی که آن را دارند. هشدار: اگر DRC هم روشن باشد، به‌جای آن از تقویت گفتار استفاده می‌شود.</string>
     <string name="video_ai_upscaled">ارتقایافته با هوش مصنوعی</string>
   <string name="old_home_look">ظاهر قدیمی بخش صفحه اصلی</string>
   <string name="hide_shorts_everywhere">پنهان کردن کوته ویدیوها در همه جا</string>

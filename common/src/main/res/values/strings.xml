@@ -1194,7 +1194,13 @@
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>
     <string name="audio_language">Audio language</string>
+    <string name="prevent_auto_dubs">Prevent auto-dubs</string>
+    <string name="prevent_auto_dubs_desc">When YouTube\'s automatic dub is the only one in the audio language, the original audio plays instead. The creator\'s own dubs still play.</string>
     <string name="audio_voice_boost">Voice boost</string>
+    <string name="audio_prefer_drc">Prefer DRC</string>
+    <string name="audio_prefer_drc_desc">Brings loud and quiet sounds closer in volume. Only for videos that have it.</string>
+    <string name="audio_prefer_voice_boost">Prefer Voice boost</string>
+    <string name="audio_prefer_voice_boost_desc">Makes speech louder than music and other sounds. Only for videos that have it. Warning: if DRC is on too, Voice boost is used instead of it.</string>
     <string name="video_ai_upscaled">AI-upscaled</string>
     <string name="old_home_look">Old look of the Home section</string>
     <string name="old_channel_look">Old look of the Channel page</string>

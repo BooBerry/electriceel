@@ -1112,7 +1112,13 @@
     <string name="sony_frame_drop_fix">Oprava výpadkov prehrávania #1</string>
     <string name="sony_frame_drop_fix_desc">Opravuje sekanie na Sony TV a iných zariadeniach. Poznámka: môžu nastať problémy so synchronizáciou audia.</string>
     <string name="audio_language">Jazyk zvuku</string>
+    <string name="prevent_auto_dubs">Zabrániť automatickému dabingu</string>
+    <string name="prevent_auto_dubs_desc">Ak je v jazyku zvuku len automatický dabing od YouTube, namiesto neho sa prehrá pôvodný zvuk. Dabing od autora sa prehráva naďalej.</string>
     <string name="audio_voice_boost">Zosilnenie hlasu</string>
+    <string name="audio_prefer_drc">Preferovať DRC</string>
+    <string name="audio_prefer_drc_desc">Zbližuje hlasitosť hlasných a tichých zvukov. Len pri videách, ktoré ho majú.</string>
+    <string name="audio_prefer_voice_boost">Preferovať zosilnenie hlasu</string>
+    <string name="audio_prefer_voice_boost_desc">Reč je hlasnejšia ako hudba a ostatné zvuky. Len pri videách, ktoré ho majú. Upozornenie: ak je zapnuté aj DRC, namiesto neho sa použije zosilnenie hlasu.</string>
     <string name="video_ai_upscaled">Zväčšené pomocou AI</string>
     <string name="old_home_look">Starý vzhľad sekcie Domov</string>
     <string name="old_channel_look">Starý vzhľad sekcie Kanály</string>

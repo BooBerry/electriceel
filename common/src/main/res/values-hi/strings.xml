@@ -1066,7 +1066,13 @@
   <string name="hide_shorts_everywhere">शॉर्ट्स को हर जगह छुपाएं</string>
   <string name="old_home_look">होम अनुभाग का पुराना स्वरुप</string>
   <string name="audio_language">ऑडियो भाषा</string>
+  <string name="prevent_auto_dubs">स्वचालित डबिंग रोकें</string>
+  <string name="prevent_auto_dubs_desc">जब ऑडियो भाषा में सिर्फ़ YouTube की स्वचालित डबिंग हो, तो उसकी जगह मूल ऑडियो चलता है। क्रिएटर की अपनी डबिंग फिर भी चलती है।</string>
     <string name="audio_voice_boost">आवाज़ बूस्ट</string>
+    <string name="audio_prefer_drc">DRC को प्राथमिकता दें</string>
+    <string name="audio_prefer_drc_desc">तेज़ और धीमी आवाज़ों के वॉल्यूम का अंतर घटाता है। केवल उन वीडियो के लिए जिनमें यह है।</string>
+    <string name="audio_prefer_voice_boost">आवाज़ बूस्ट को प्राथमिकता दें</string>
+    <string name="audio_prefer_voice_boost_desc">बोली को संगीत और बाकी आवाज़ों से तेज़ करता है। केवल उन वीडियो के लिए जिनमें यह है। चेतावनी: अगर DRC भी चालू है, तो उसकी जगह आवाज़ बूस्ट का इस्तेमाल होता है।</string>
     <string name="video_ai_upscaled">AI से अपस्केल</string>
   <string name="content_block_exclude_channel">इस चैनल को SponsorBlock से बाहर करें</string>
   <string name="content_block_stop_excluding_channel">इस चैनल को SponsorBlock में जोड़े</string>
