@@ -1033,8 +1033,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     public void setPlayingAudio(int variant, boolean isSurround) {
         if (hasChannelAudio()) {
-            getRules().changeChannelRule(getRules().getChannelId(), getRules().getChannelName(),
-                    rule -> rule.withAudioVariant(variant).withSurround(isSurround ? 1 : 0));
+            // Not picked, only shown: still as the other channels', or Night mode's
+            boolean isVariantSame = variant == getPlayingAudioVariant();
+            boolean isSurroundSame = isSurround == isPlayingSurroundSound();
+
+            getRules().changeChannelRule(getRules().getChannelId(), getRules().getChannelName(), rule -> rule
+                    .withAudioVariant(isVariantSame && rule.audioVariant == PlaybackRules.SAME ? PlaybackRules.SAME : variant)
+                    .withSurround(isSurroundSame && rule.surround == PlaybackRules.SAME ? PlaybackRules.SAME : isSurround ? 1 : 0));
         } else {
             boolean isNightVariant = getRules().isStableVolumePlaying() && variant == AutoAudio.VARIANT_STABLE_VOLUME;
 

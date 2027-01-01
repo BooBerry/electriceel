@@ -214,6 +214,18 @@ public class RemoteController extends BasePlayerController implements OnDataChan
         );
     }
 
+    private void setVolume(int volume, boolean isStep) {
+        SleepTimerController sleepTimer = getController(SleepTimerController.class);
+        Runnable change = () -> Utils.setVolume(getContext(), getPlayer(), volume);
+
+        // FIX (fork): its fade would set the volume of before again
+        if (sleepTimer != null) {
+            sleepTimer.changeVolume(change, isStep);
+        } else {
+            change.run();
+        }
+    }
+
     private void postVolumeChange(int volume) {
         if (isRemoteDisabled()) {
             return;
@@ -541,7 +553,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                     volume = Utils.getVolume(getContext(), getPlayer()) + command.getDelta();
                 }
 
-                Utils.setVolume(getContext(), getPlayer(), volume);
+                setVolume(volume, command.getDelta() != -1);
                 mVolumeSelfChangeMs = System.currentTimeMillis();
 
                 if (command.getDelta() != -1) { // using phone volume sliders

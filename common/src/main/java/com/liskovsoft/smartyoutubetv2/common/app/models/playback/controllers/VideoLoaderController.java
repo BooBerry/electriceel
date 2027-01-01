@@ -1794,10 +1794,7 @@ public class VideoLoaderController extends BasePlayerController {
                 continue;
             }
 
-            // E.g. video/mp4; codecs="av01.0.09M.08"
-            int start = mimeType.indexOf("codecs=\"");
-            int end = start != -1 ? mimeType.indexOf('"', start + 8) : -1;
-            String codecs = end != -1 ? mimeType.substring(start + 8, end) : null;
+            String codecs = TrackSelectorUtil.getCodecs(mimeType);
             MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
             track.format = Format.createVideoSampleFormat(format.getITag(), MimeTypes.getVideoMediaMimeType(codecs), codecs,
                     Helpers.parseInt(format.getBitrate()), Format.NO_VALUE, format.getWidth(), format.getHeight(),

@@ -233,6 +233,34 @@ public class PlaybackRulesTest {
     }
 
     /**
+     * The channel's own surround sound changed in the player: the rest is still the other channels', Night mode's isn't saved for the day
+     */
+    @Test
+    public void pickedForTheChannel_theRestStaysAsTheOthers() {
+        save(rule().withSurround(0));
+        startNight();
+        play("v", CHANNEL);
+        assertEquals(AutoAudio.VARIANT_STABLE_VOLUME, data().getPlayingAudioVariant());
+
+        data().setPlayingAudio(data().getPlayingAudioVariant(), true);
+        assertTrue(data().isPlayingSurroundSound());
+        rules().setNightEnabled(false);
+        play("v2", CHANNEL);
+        assertEquals(AutoAudio.VARIANT_NONE, data().getPlayingAudioVariant());
+        data().setAudioVariant(AutoAudio.VARIANT_VOICE_BOOST);
+        assertEquals(AutoAudio.VARIANT_VOICE_BOOST, data().getPlayingAudioVariant());
+
+        data().setPlayingAudio(AutoAudio.VARIANT_NONE, true);
+        assertEquals("picked", AutoAudio.VARIANT_NONE, data().getPlayingAudioVariant());
+
+        save(new ChannelRule(OTHER, "Other", null, AutoAudio.VARIANT_NONE, PlaybackRules.SAME));
+        play("v3", OTHER);
+        data().setPlayingAudio(AutoAudio.VARIANT_STABLE_VOLUME, data().isPlayingSurroundSound());
+        assertEquals(AutoAudio.VARIANT_STABLE_VOLUME, rules().getChannelRule(OTHER, null).audioVariant);
+        assertEquals(PlaybackRules.SAME, rules().getChannelRule(OTHER, null).surround);
+    }
+
+    /**
      * Files there but not to be read at the start: not taken for none, what's changed meanwhile is kept
      */
     @Test

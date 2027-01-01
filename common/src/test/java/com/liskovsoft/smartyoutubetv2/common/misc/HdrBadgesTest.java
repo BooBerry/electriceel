@@ -47,6 +47,21 @@ public class HdrBadgesTest {
         assertTrue(HdrBadges.isHdrPlayable(formats, true, true));
     }
 
+    /**
+     * Or by its codecs alone (PQ, HLG), as the player tells it
+     */
+    @Test
+    public void toldByTheCodecsToo() {
+        for (String codecs : new String[] {"vp09.02.51.10.01.09.16.09.00", "vp09.02.51.10.01.09.18.09.00"}) {
+            List<MediaFormat> formats = Collections.singletonList(format("999", "video/webm; codecs=\"" + codecs + "\"", "1080p"));
+            assertTrue(codecs, HdrBadges.isHdrPlayable(formats, true, false));
+            assertFalse("no decoder", HdrBadges.isHdrPlayable(formats, false, true));
+        }
+
+        assertFalse(HdrBadges.isHdrPlayable(Arrays.asList(format("999", "video/webm; codecs=\"vp09.00.51.08.01.01.01.01.00\"", "1080p"),
+                format("999", "video/webm", "1080p"), format("999", null, null)), true, true));
+    }
+
     private static MediaFormat format(String itag, String mimeType, String qualityLabel) {
         return (MediaFormat) Proxy.newProxyInstance(MediaFormat.class.getClassLoader(), new Class<?>[]{MediaFormat.class},
                 (proxy, method, args) -> {

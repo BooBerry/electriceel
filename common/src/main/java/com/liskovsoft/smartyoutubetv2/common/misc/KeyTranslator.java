@@ -77,6 +77,12 @@ public abstract class KeyTranslator {
     }
 
     /**
+     * Before the action of a key runs
+     */
+    protected void onActionKey() {
+    }
+
+    /**
      * NOTE: 'sendKey' won't work with Android 13
      */
     public final boolean translateOld(KeyEvent event) {
@@ -85,6 +91,7 @@ public abstract class KeyTranslator {
         KeyAction action = mActionMapping.get(event.getKeyCode());
         if (action != null && checkEvent(event)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                onActionKey();
                 action.run();
             }
             handled = true;
@@ -109,6 +116,7 @@ public abstract class KeyTranslator {
         KeyAction action = mActionMapping.get(event.getKeyCode());
         if (action != null && checkEvent(event)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                onActionKey();
                 action.run();
             }
             KeyTrace.onRemapped(event, null, action.getLabelResId());

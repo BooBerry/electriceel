@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.lang.ref.WeakReference;
@@ -45,6 +46,10 @@ public class SleepTimerController extends BasePlayerController {
      * The player's before the fade
      */
     private float mVolume;
+    /**
+     * The fade mVolume was set at (see #changeVolume)
+     */
+    private float mVolumeFade = 1;
     /**
      * The one faded: its volume is back once a card's preview plays instead
      */
@@ -93,6 +98,7 @@ public class SleepTimerController extends BasePlayerController {
         }
 
         mVolume = Math.min(volume, 1);
+        mVolumeFade = 1;
         mFadedPlayer = new WeakReference<>(getPlayer());
 
         return getFadedVolume();
@@ -103,6 +109,50 @@ public class SleepTimerController extends BasePlayerController {
      */
     float getUnfadedVolume() {
         return mFade == 1 || isEmbedPlayer() ? getPlayer().getVolume() : mVolume;
+    }
+
+    /**
+     * The phone changes the player's volume (the device's own isn't faded). While it fades, a lower one fades on from there, and it's the
+     * one after it: a mute stays one. A louder one turns the timer off, as a key does.
+     *
+     * @param isStep up or down, not to a volume
+     */
+    void changeVolume(Runnable change, boolean isStep) {
+        PlaybackView player = getPlayer();
+
+        if (mFade == 1 || isEmbedPlayer() || player == null) {
+            change.run();
+            return;
+        }
+
+        float before = player.getVolume();
+        change.run();
+        float volume = player.getVolume();
+
+        if (volume < before) {
+            mVolume = volume;
+            mVolumeFade = mFade;
+        } else if (volume > before) {
+            // A step up from the full volume, not from the faded one
+            mVolume = isStep ? Math.min(mVolume + volume - before, Math.min(PlaybackRules.instance(getContext()).getVolumeLimit(), 1)) : volume;
+            cancelFade();
+        }
+    }
+
+    /**
+     * A key was pressed
+     *
+     * @return false when it doesn't fade
+     */
+    public boolean cancelFade() {
+        if (mFade == 1) {
+            return false;
+        }
+
+        setOption(OFF);
+        MessageHelpers.showMessage(getContext(), R.string.sleep_timer_canceled);
+
+        return true;
     }
 
     private void tick() {
@@ -185,6 +235,7 @@ public class SleepTimerController extends BasePlayerController {
         // Not the settings' volume: it may have been changed for this video only (the volume keys)
         if (mFade == 1 && player != null) {
             mVolume = player.getVolume();
+            mVolumeFade = 1;
         }
 
         mFade = fade;
@@ -204,15 +255,14 @@ public class SleepTimerController extends BasePlayerController {
      * Squared: evenly to the ear
      */
     private float getFadedVolume() {
-        return mVolume * mFade * mFade;
+        float fade = Math.min(mFade / mVolumeFade, 1); // sought back: not louder than set
+
+        return mVolume * fade * fade;
     }
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        if (mFade < 1) {
-            setOption(OFF);
-            MessageHelpers.showMessage(getContext(), R.string.sleep_timer_canceled);
-        } else if (mIsFired) {
+        if (!cancelFade() && mIsFired) {
             mIsFired = false;
 
             if (getPlayer() != null) {

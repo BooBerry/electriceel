@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SleepTimerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -190,6 +191,19 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
 
         if (controller != null) {
             controller.stepVideoFormat(up);
+        }
+    }
+
+    /**
+     * FIX (fork): a remapped key doesn't come to the player (see SleepTimerController#onKeyDown)
+     */
+    @Override
+    protected void onActionKey() {
+        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
+        SleepTimerController sleepTimer = playbackPresenter != null ? playbackPresenter.getController(SleepTimerController.class) : null;
+
+        if (sleepTimer != null) {
+            sleepTimer.cancelFade();
         }
     }
 

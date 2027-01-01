@@ -237,6 +237,17 @@ public class TrackSelectorUtil {
         return String.format("<font color=\"%s\">%s</font>", color, input);
     }
 
+    /**
+     * E.g. av01.0.09M.08 of video/mp4; codecs="av01.0.09M.08", null for none
+     */
+    @Nullable
+    public static String getCodecs(@Nullable String mimeType) {
+        int start = mimeType != null ? mimeType.indexOf("codecs=\"") : -1;
+        int end = start != -1 ? mimeType.indexOf('"', start + 8) : -1;
+
+        return end != -1 ? mimeType.substring(start + 8, end) : null;
+    }
+
     public static boolean isHdrFormat(Format format) {
         if (format == null) {
             return false;

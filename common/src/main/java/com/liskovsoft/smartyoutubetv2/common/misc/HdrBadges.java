@@ -305,7 +305,9 @@ public final class HdrBadges {
     private static boolean isHdr(MediaFormat format) {
         String label = format.getQualityLabel();
 
-        return TrackSelectorUtil.isHdrFormat(format.getITag(), null) || (label != null && label.toUpperCase(Locale.US).contains(LABEL));
+        // FIX (fork): by the codecs too, as the player's selection
+        return TrackSelectorUtil.isHdrFormat(format.getITag(), TrackSelectorUtil.getCodecs(format.getMimeType()))
+                || (label != null && label.toUpperCase(Locale.US).contains(LABEL));
     }
 
     @VisibleForTesting

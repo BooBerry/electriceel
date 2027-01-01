@@ -3,9 +3,12 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.content.Context;
 import android.os.Looper;
 
+import android.view.KeyEvent;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -230,6 +233,121 @@ public class SleepTimerControllerTest {
             rules.setNightVolumeLimit(50);
             ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
         }
+    }
+
+    /**
+     * The phone's volume, where the device's own is fixed
+     */
+    @Test
+    public void thePhonesVolumeWhileItFades() {
+        ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", true);
+
+        try {
+            for (int muted : new int[] {0, 5}) {
+                fadeHalf();
+                fromPhone(muted, false);
+                assertEquals(muted / 100f, mVolume, 0);
+                pass(1);
+                assertTrue(mVolume <= muted / 100f);
+                pass(20);
+                assertFalse(mIsPlaying);
+                assertEquals("after it", muted / 100f, mVolume, 0);
+            }
+
+            // Of a slider, one step after the other
+            fadeHalf();
+            fromPhone(Math.round(mVolume * 100) - 5, true);
+            float lowered = mVolume;
+            pass(1);
+            assertTrue(mVolume < lowered && mVolume > lowered / 2);
+            fromPhone(0, true);
+            pass(1);
+            assertEquals(0, mVolume, 0);
+
+            // Louder: the user is there
+            fadeHalf();
+            fromPhone(60, false);
+            assertEquals(0.6f, mVolume, 0);
+            assertEquals(SleepTimerController.OFF, mTimer.getOption());
+            pass(MINUTE);
+            assertEquals(0.6f, mVolume, 0);
+            assertTrue(mIsPlaying);
+
+            fadeHalf();
+            fromPhone(Math.round(mVolume * 100) + 5, true);
+            assertEquals("of the full volume", 0.85f, mVolume, 0.01f);
+            assertTrue(mIsPlaying);
+
+            // The end of the video
+            mVolume = 0.8f;
+            mPositionMs = 585_000;
+            mTimer.setOption(SleepTimerController.END_OF_VIDEO);
+            assertEquals(0.2f, mVolume, 0.01f);
+            fromPhone(0, false);
+            mPositionMs = 590_000;
+            pass(1);
+            assertEquals(0, mVolume, 0);
+            mPositionMs = 100_000; // sought back
+            pass(1);
+            assertEquals(0, mVolume, 0);
+
+            mTimer.setOption(SleepTimerController.OFF);
+            mVolume = 0.8f;
+            mPositionMs = 585_000;
+            mTimer.setOption(SleepTimerController.END_OF_VIDEO);
+            fromPhone(10, false);
+            mPositionMs = 573_000; // sought back, still in the fade
+            pass(1);
+            assertEquals("not louder", 0.1f, mVolume, 0);
+        } finally {
+            ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
+        }
+    }
+
+    /**
+     * A key remapped to an action (the volume) is taken before the player gets it
+     */
+    @Test
+    public void aRemappedKeyWhileItFades_turnsItOff() {
+        PlaybackPresenter presenter = PlaybackPresenter.instance(RuntimeEnvironment.getApplication());
+        presenter.setView(mPlayer);
+        SleepTimerController timer = presenter.getController(SleepTimerController.class);
+
+        try {
+            timer.setOption(15);
+            pass(15 * MINUTE - 15);
+            assertEquals(0.2f, mVolume, 0.03f);
+
+            float[] atAction = {0};
+            PlayerKeyTranslator translator = new PlayerKeyTranslator(RuntimeEnvironment.getApplication()) {
+                @Override
+                protected void initActionMapping() {
+                    getActionMapping().put(KeyEvent.KEYCODE_CHANNEL_DOWN, new KeyAction(0, () -> atAction[0] = mVolume));
+                }
+            };
+            translator.apply();
+            translator.translate(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN));
+
+            assertEquals("the action starts from it", 0.8f, atAction[0], 0);
+            assertEquals(SleepTimerController.OFF, timer.getOption());
+            assertEquals(0.8f, mVolume, 0);
+        } finally {
+            timer.setOption(SleepTimerController.OFF);
+            presenter.setView(null);
+        }
+    }
+
+    private void fadeHalf() {
+        mTimer.setOption(SleepTimerController.OFF);
+        mVolume = 0.8f;
+        mIsPlaying = true;
+        mTimer.setOption(15);
+        pass(15 * MINUTE - 15);
+        assertEquals(0.2f, mVolume, 0.03f);
+    }
+
+    private void fromPhone(int volume, boolean isStep) {
+        mTimer.changeVolume(() -> Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, volume), isStep);
     }
 
     private void setLimit(PlaybackRules rules, int percents) {
