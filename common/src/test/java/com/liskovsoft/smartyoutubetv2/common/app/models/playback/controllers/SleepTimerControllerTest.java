@@ -337,6 +337,112 @@ public class SleepTimerControllerTest {
         }
     }
 
+    /**
+     * The same video loaded again (e.g. after a network loss) keeps what the phone set, another one doesn't
+     */
+    @Test
+    public void thePhonesVolumeThroughAReload() {
+        ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", true);
+        mVideo.videoId = "video";
+
+        try {
+            mStates.onVideoLoaded(mVideo);
+            assertEquals(1, mVolume, 0);
+
+            for (int volume : new int[] {0, 5}) {
+                // No timer
+                Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, volume);
+                reload(false);
+                assertEquals(volume / 100f, mVolume, 0);
+                reload(true);
+                assertEquals(volume / 100f, mVolume, 0);
+                reload(true);
+                assertEquals(volume / 100f, mVolume, 0);
+
+                // While it fades
+                for (boolean isNewPlayer : new boolean[] {false, true}) {
+                    mStates.restoreVolume();
+                    assertEquals(1, mVolume, 0);
+                    mIsPlaying = true;
+                    mTimer.setOption(15);
+                    pass(15 * MINUTE - 15);
+                    fromPhone(volume, false);
+                    pass(1);
+                    float faded = mVolume;
+                    reload(isNewPlayer);
+                    assertEquals(faded, mVolume, 0.0001f);
+                    pass(1);
+                    assertTrue(mVolume <= faded);
+                    pass(20);
+                    assertFalse(mIsPlaying);
+                    assertEquals("after it", volume / 100f, mVolume, 0);
+                }
+            }
+
+            // Muted while it's loading
+            mStates.restoreVolume();
+            mStates.onNewVideo(mVideo);
+            Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, 0);
+            mStates.onVideoLoaded(mVideo);
+            assertEquals(0, mVolume, 0);
+
+            // Turned up again
+            Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, 100);
+            reload(true);
+            assertEquals(1, mVolume, 0);
+
+            // Another video, and this one opened again after the player closed
+            Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, 0);
+            Video next = new Video();
+            next.videoId = "next";
+            mStates.onNewVideo(next);
+            mStates.onVideoLoaded(next);
+            assertEquals(1, mVolume, 0);
+
+            Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, 0);
+            mStates.onEngineReleased();
+            mStates.onFinish();
+            mVolume = 1;
+            mStates.onNewVideo(mVideo);
+            mStates.onVideoLoaded(mVideo);
+            assertEquals(1, mVolume, 0);
+
+            // Night mode's limit
+            PlaybackRules rules = PlaybackRules.instance(RuntimeEnvironment.getApplication());
+            rules.setNightStart(0);
+            rules.setNightEnd(0);
+            rules.setNightVolumeLimit(50);
+            rules.setNightEnabled(true);
+            reload(false);
+            assertEquals(0.5f, mVolume, 0);
+            Utils.setVolume(RuntimeEnvironment.getApplication(), mPlayer, 5);
+            reload(true);
+            assertEquals(0.05f, mVolume, 0);
+            rules.setNightVolumeLimit(3);
+            reload(true);
+            assertEquals(0.03f, mVolume, 0);
+        } finally {
+            PlaybackRules.instance(RuntimeEnvironment.getApplication()).setNightEnabled(false);
+            PlaybackRules.instance(RuntimeEnvironment.getApplication()).setNightVolumeLimit(50);
+            ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
+        }
+    }
+
+    /**
+     * @param isNewPlayer the engine restarted: its volume is full until the video is loaded
+     */
+    private void reload(boolean isNewPlayer) {
+        if (isNewPlayer) {
+            mStates.onEngineReleased();
+            mVolume = 1;
+            mStates.onEngineInitialized();
+        }
+
+        mVideo.fromReload = true;
+        mStates.onNewVideo(mVideo);
+        mStates.onVideoLoaded(mVideo);
+    }
+
     private void fadeHalf() {
         mTimer.setOption(SleepTimerController.OFF);
         mVolume = 0.8f;

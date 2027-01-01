@@ -244,6 +244,24 @@ public class AudioMenuTest {
             assertEquals(OPUS, mSet);
             assertEquals(OPUS, getData().getSavedAudioFormat());
 
+            // The codec alone changed: a voice boost or stable volume track saved stays too
+            for (FormatItem saved : Arrays.asList(OPUS_VB, OPUS_DRC)) {
+                getData().setFormat(saved);
+                startNight(rules);
+                open().get(CODEC_ORDER).options.get(0).onSelect(true);
+                assertEquals(AutoAudio.ORDER_OPUS_AAC, getData().getAudioCodecOrder());
+                assertTrue(AutoAudio.isAuto(mSet));
+                assertEquals(saved, getData().getSavedAudioFormat());
+                open().get(CODEC_ORDER).options.get(1).onSelect(true);
+            }
+
+            rules.setNightEnabled(false);
+            rules.onNewVideo(false);
+            assertEquals("the day's", OPUS_DRC, getData().getSavedAudioFormat());
+            assertFalse(AutoAudio.isAuto(getData().getFormat(FormatItem.TYPE_AUDIO)));
+            assertEquals(AutoAudio.ORDER_AAC_OPUS, getData().getAudioCodecOrder());
+            getData().setFormat(OPUS);
+
             // Automatic's own
             startNight(rules);
             item(open(), SURROUND).onSelect(true);

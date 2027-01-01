@@ -97,8 +97,14 @@ public class SleepTimerController extends BasePlayerController {
             return volume;
         }
 
-        mVolume = Math.min(volume, 1);
-        mVolumeFade = 1;
+        volume = Math.min(volume, 1);
+
+        // The phone's (see #changeVolume), set again by a reload: it fades on
+        if (volume != mVolume) {
+            mVolume = volume;
+            mVolumeFade = 1;
+        }
+
         mFadedPlayer = new WeakReference<>(getPlayer());
 
         return getFadedVolume();

@@ -204,6 +204,10 @@ public class VideoStateController extends BasePlayerController {
      */
     private float mVolumeLimit = Float.POSITIVE_INFINITY;
     private float mRestoredVolume = -1;
+    /**
+     * Set lower for this video only (see keepVolume), for its reloads
+     */
+    private float mKeptVolume = Float.POSITIVE_INFINITY;
 
     @Override
     public void onInit() {
@@ -238,6 +242,12 @@ public class VideoStateController extends BasePlayerController {
 
         mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
+
+        if (item != null && getVideo() != null && Helpers.equals(item.videoId, getVideo().videoId)) {
+            keepVolume();
+        } else {
+            forgetVolume();
+        }
 
         if (item == null || !item.fromReload) {
             PlaybackRules.instance(getContext()).onNewVideo(item != null && item.equals(getVideo()));
@@ -326,6 +336,9 @@ public class VideoStateController extends BasePlayerController {
         if (getPlayer() == null) {
             return;
         }
+
+        keepVolume();
+        mRestoredVolume = -1; // the next player's isn't set yet
 
         // Save previous state
         if (getPlayer().containsMedia()) {
@@ -663,6 +676,7 @@ public class VideoStateController extends BasePlayerController {
     public void onFinish() {
         mIncognito = false;
         mIsPlayStatePending = false;
+        mKeptVolume = Float.POSITIVE_INFINITY;
     }
 
     private void clearStateOfNextVideo() {
@@ -898,7 +912,9 @@ public class VideoStateController extends BasePlayerController {
         // Player thinks that subs not enabled if I enable it too early (e.g. on source change event).
         //restoreSubtitleFormat();
 
-        restoreVolume();
+        // FIX (fork): a reload set the settings' volume again over the phone's (a mute too)
+        keepVolume();
+        restoreVolume(isEmbedPlayer() ? Float.POSITIVE_INFINITY : mKeptVolume);
         restorePitch();
     }
 
@@ -1447,6 +1463,7 @@ public class VideoStateController extends BasePlayerController {
      * The volume of the settings, with the video's normalization and the Shorts' half
      */
     public void restoreVolume() {
+        mKeptVolume = Float.POSITIVE_INFINITY;
         restoreVolume(Float.POSITIVE_INFINITY);
     }
 
@@ -1454,15 +1471,34 @@ public class VideoStateController extends BasePlayerController {
      * FIX (fork): a volume set lower for this video only (the volume keys, the phone) stays
      */
     private void applyVolumeLimit() {
-        if (getVideo() == null || getPlayer() == null) {
+        // Not set yet: the video's load does (see restoreState)
+        if (getVideo() == null || getPlayer() == null || mRestoredVolume < 0) {
             return;
         }
 
+        restoreVolume(getLoweredVolume());
+    }
+
+    private float getLoweredVolume() {
         SleepTimerController sleepTimer = getController(SleepTimerController.class);
         float volume = sleepTimer != null ? sleepTimer.getUnfadedVolume() : getPlayer().getVolume();
         boolean isLowered = mRestoredVolume >= 0 && volume < Math.min(mRestoredVolume, 1) - 0.005f;
 
-        restoreVolume(isLowered ? volume : Float.POSITIVE_INFINITY);
+        return isLowered ? volume : Float.POSITIVE_INFINITY;
+    }
+
+    /**
+     * As it is now. What was kept stays while the player is a new one, whose volume isn't set yet.
+     */
+    private void keepVolume() {
+        if (mRestoredVolume >= 0 && getPlayer() != null && !isEmbedPlayer()) {
+            mKeptVolume = getLoweredVolume();
+        }
+    }
+
+    private void forgetVolume() {
+        mKeptVolume = Float.POSITIVE_INFINITY;
+        mRestoredVolume = -1;
     }
 
     /**
