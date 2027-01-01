@@ -126,6 +126,10 @@ If the installation fails, either your **disk space is full** or the update didn
     alt="Buy me a coffee"
     height="80">](https://buymeacoffee.com/edgan)
 
+[<img src="./assets/icons/patreon.png"
+    alt="Patreon"
+    height="134">](https://www.patreon.com/cw/ElectricEel)
+
 ## Test hardware
 - [Nvidia Shield Pro 2017](https://www.nvidia.com/en-us/shield/shield-tv-pro/)
   * 3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet
