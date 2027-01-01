@@ -40,6 +40,7 @@ import io.reactivex.subjects.BehaviorSubject;
  * Videos added or removed in the app count right away (see {@link #onPlaylistEdited}), and it's read again at once
  * when YouTube changed it (see {@link #reload}).<br/>
  * The cards already shown follow each change, in every row and on every screen that has the video (see {@link OnChanged}).
+ * The cards of the playlist itself leave it once their video is removed in the app (see {@link #isRemovedInApp}).
  */
 public class WatchLaterManager {
     private static final String TAG = WatchLaterManager.class.getSimpleName();
@@ -65,6 +66,8 @@ public class WatchLaterManager {
     private final Map<String, Boolean> mPendingEdits = new ConcurrentHashMap<>();
     // The accounts whose running load might read the list as it was before YouTube changed it (see reload)
     private final Set<String> mStaleLoads = ConcurrentHashMap.newKeySet();
+    // By account: the videos removed in the app since it started and not added back, with the time (see isRemovedInApp)
+    private final Map<String, Map<String, Long>> mRemovedInApp = new ConcurrentHashMap<>();
     private String mFailedAccount;
     private long mFailedTimeMs;
     // The list saved on disk is known
@@ -168,6 +171,20 @@ public class WatchLaterManager {
         Snapshot snapshot = mSnapshot;
 
         return getData().getMode() != WatchLaterData.MODE_SHOW && snapshot != null && snapshot.account.equals(mAccountSource.getAccount());
+    }
+
+    /**
+     * The card was made before its video was removed from the signed-in account's Watch later in the app (e.g. watched, see
+     * VideoStateController), and it wasn't added back since: the cards of the playlist itself shown before go (see VideoGroup), in
+     * every mode of the Watch later setting. A card made after is of a list read since, which hasn't it unless it was added back
+     * elsewhere. Till a list read here has it again too.
+     */
+    public boolean isRemovedInApp(Video video) {
+        String account = mAccountSource.getAccount();
+        Map<String, Long> removed = account != null ? mRemovedInApp.get(account) : null;
+        Long removedTimeMs = video != null && video.videoId != null && removed != null ? removed.get(video.videoId) : null;
+
+        return removedTimeMs != null && video.timestamp <= removedTimeMs;
     }
 
     /**
@@ -319,6 +336,14 @@ public class WatchLaterManager {
         }
 
         mPendingEdits.clear();
+
+        // In it again: added back elsewhere. One removed while it loaded isn't in it (see mPendingEdits).
+        Map<String, Long> removed = mRemovedInApp.get(account);
+
+        if (removed != null) {
+            removed.keySet().removeAll(result);
+        }
+
         Snapshot previous = mSnapshot;
         mSnapshot = new Snapshot(account, Collections.unmodifiableSet(result), System.currentTimeMillis());
         mFailedAccount = null;
@@ -393,6 +418,18 @@ public class WatchLaterManager {
             mPendingEdits.put(videoId, isAdded);
         }
 
+        String account = mAccountSource.getAccount();
+
+        if (account != null) {
+            Map<String, Long> removed = mRemovedInApp.computeIfAbsent(account, key -> new ConcurrentHashMap<>());
+
+            if (isAdded) {
+                removed.remove(videoId);
+            } else {
+                removed.put(videoId, System.currentTimeMillis());
+            }
+        }
+
         Snapshot snapshot = mSnapshot;
 
         if (snapshot == null || !snapshot.account.equals(mAccountSource.getAccount()) || snapshot.videoIds.contains(videoId) == isAdded) {
@@ -433,6 +470,7 @@ public class WatchLaterManager {
         mLoadStartTimes.clear();
         mPendingEdits.clear();
         mStaleLoads.clear();
+        mRemovedInApp.clear();
         mFailedAccount = null;
         mRestored.onNext(true);
     }

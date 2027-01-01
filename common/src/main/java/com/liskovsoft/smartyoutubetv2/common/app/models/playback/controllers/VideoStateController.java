@@ -20,6 +20,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTr
 import com.liskovsoft.smartyoutubetv2.common.misc.HomeScreenProgress;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -35,6 +36,11 @@ public class VideoStateController extends BasePlayerController {
      * The start of the video. Above 0, as a {@link Video#pendingPosMs} of 0 means "none".
      */
     public static final long START_POSITION_MS = 100;
+    /**
+     * Watched past it, the video leaves Watch later (see syncWithWatchLater): as Hide watched takes a video out of the top row of Home
+     * (see VideoGroup.isWatchedSuggestion)
+     */
+    private static final float WATCH_LATER_WATCHED_PERCENT = 95;
     private static final String TAG = VideoStateController.class.getSimpleName();
     /**
      * A video shorter than this is a short one, e.g. a music video: as long as the setting for them says (see
@@ -106,6 +112,11 @@ public class VideoStateController extends BasePlayerController {
     private boolean mIncognito;
     private final Runnable mUpdateHistory = this::saveState;
     private long mNewVideoTimeMs;
+    /**
+     * Its removal from Watch later was sent in this playback (see syncWithWatchLater): not sent again at each save
+     */
+    @Nullable
+    private String mRemovedFromWatchLaterId;
     @Nullable
     private Boolean mIsRestoreActualLive;
     /**
@@ -198,6 +209,8 @@ public class VideoStateController extends BasePlayerController {
         }
 
         mLeftVideo = null;
+        // Saved for the one before: played again (e.g. added back), the video is removed again
+        mRemovedFromWatchLaterId = null;
 
         if (item != null && !item.equals(getVideo())) {
             mNewVideoTimeMs = System.currentTimeMillis();
@@ -834,6 +847,7 @@ public class VideoStateController extends BasePlayerController {
         if (!isBeginEmbed()) {
             updateHistory();
             syncWithNotifications();
+            syncWithWatchLater();
         }
     }
 
@@ -1443,6 +1457,42 @@ public class VideoStateController extends BasePlayerController {
         if (getGeneralData().isHideWatchedFromNotificationsEnabled()) { // remove any watched length
             MediaServiceManager.instance().hideNotification(video);
         }
+    }
+
+    /**
+     * Watched past {@link #WATCH_LATER_WATCHED_PERCENT} in this playback, the video leaves the account's Watch later while the
+     * setting is on (see GeneralData#isRemoveWatchedFromWatchLaterEnabled), wherever it's played from (#91). Once a playback:
+     * the position is saved at each tick, seek, play end and release. Not a live stream, whose window's end is where it plays, nor
+     * incognito. Not sent when the list the app keeps fresh hasn't it (see WatchLaterManager#isListKnown).
+     */
+    private void syncWithWatchLater() {
+        Video video = getVideo();
+
+        // Its progress is this playback's once the player has it and knows its length (see savePosition), the card's before. Left
+        // before its length is known (e.g. at once), it's saved as watched to its end.
+        if (video == null || video.videoId == null || video.isLive || mIncognito || getPlayer() == null || !getPlayer().containsMedia()
+                || getPlayer().getDurationMs() <= 0 || video.percentWatched <= WATCH_LATER_WATCHED_PERCENT || video.videoId.equals(mRemovedFromWatchLaterId)
+                || !getGeneralData().isRemoveWatchedFromWatchLaterEnabled()) {
+            return;
+        }
+
+        WatchLaterManager watchLater = WatchLaterManager.instance(getContext());
+
+        if (watchLater.isListKnown() && !watchLater.isInWatchLater(video.videoId)) {
+            return;
+        }
+
+        mRemovedFromWatchLaterId = video.videoId;
+        removeFromWatchLater(video);
+    }
+
+    /**
+     * Sends the removal of the watched video from Watch later (see syncWithWatchLater)
+     */
+    @VisibleForTesting
+    void removeFromWatchLater(Video video) {
+        // Signed out, nothing is sent. The failure is logged.
+        MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(video, false, error -> {});
     }
 
     private boolean isLiveEnd() {

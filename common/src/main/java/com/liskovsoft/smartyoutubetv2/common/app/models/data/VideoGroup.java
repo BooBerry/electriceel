@@ -996,8 +996,8 @@ public class VideoGroup {
     private boolean isFiltered(Video video) {
         return isServiceHidden(video) || isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video)
                 || isHiddenCategory(video) || isOld(video) || isHiddenDuration(video) || isHiddenViews(video) || isHiddenCollaboration(video)
-                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
-                || isHiddenExploreTopic(video)
+                || isHiddenWatchLater(video) || isRemovedFromWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video)
+                || isHiddenStreamed(video) || isHiddenTopChannel(video) || isHiddenExploreTopic(video)
                 || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
                 || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isWatchedShort(video) || isHiddenOpened(video)
                 || isOtherKind(video);
@@ -1565,6 +1565,22 @@ public class VideoGroup {
         video.isInWatchLater = true;
 
         return false;
+    }
+
+    /**
+     * A card of the Watch later playlist itself (its section, its search, its row in Home or in Playlists) whose video was removed
+     * from it in the app after the card was made (e.g. watched, see VideoStateController#syncWithWatchLater): it goes, as the card
+     * removed with its menu does (see BrowsePresenter.onVideoMenuAction), and shows again once the video is added back (see
+     * WatchLaterManager.OnChanged). Not a playlist card, whose video id is its first video's (see isHideableCard).
+     */
+    private boolean isRemovedFromWatchLater(Video video) {
+        // No context before the app is initialized (GlobalPreferences)
+        if (!isHideableCard(video) || GlobalPreferences.context() == null
+                || (getType() != MediaGroup.TYPE_WATCH_LATER && !WatchLaterManager.isWatchLaterPlaylist(this, video))) {
+            return false;
+        }
+
+        return WatchLaterManager.instance(GlobalPreferences.context()).isRemovedInApp(video);
     }
 
     /**
