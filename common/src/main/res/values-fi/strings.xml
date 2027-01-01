@@ -1028,6 +1028,8 @@
   <string name="sony_frame_drop_fix">Frame drop korjaus #1</string>
   <string name="sony_frame_drop_fix_desc">Korjaa viiveet Sony TV:ssä ja joissakin muissa laitteissa. Huomautus: voi aiheuttaa ongelmia äänen synkronoinnissa</string>
   <string name="audio_language">Ääniraidan kieli</string>
+  <string name="prevent_auto_dubs">Estä automaattinen jälkiäänitys</string>
+  <string name="prevent_auto_dubs_desc">Jos ääniraidan kielellä on vain YouTuben automaattinen jälkiäänitys, sen sijaan toistetaan alkuperäinen ääni. Tekijän omat jälkiäänitykset toistetaan edelleen.</string>
     <string name="audio_voice_boost">Puheen korostus</string>
     <string name="video_ai_upscaled">Tekoälyllä skaalattu</string>
   <string name="old_home_look">Päämenun vanha ulkoasu</string>

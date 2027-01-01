@@ -1186,6 +1186,8 @@
     <string name="sony_frame_drop_fix">Kadrų praradimo pataisa Nr. 1</string>
     <string name="sony_frame_drop_fix_desc">Ištaiso strigimus „Sony“ televizoriuose ir kai kuriuose kituose įrenginiuose. Pastaba: galimos garso sinchronizavimo problemos.</string>
     <string name="audio_language">Garso kalba</string>
+    <string name="prevent_auto_dubs">Neleisti automatinio dubliavimo</string>
+    <string name="prevent_auto_dubs_desc">Kai garso kalba yra tik automatinis „YouTube“ dubliavimas, vietoj jo leidžiamas originalus garsas. Kūrėjo dubliavimas leidžiamas kaip įprasta.</string>
     <string name="old_home_look">Senas skilties Pradžia vaizdas</string>
     <string name="old_channel_look">Senas kanalo puslapio vaizdas</string>
     <string name="hide_shorts_everywhere">Slėpti Shorts visur</string>

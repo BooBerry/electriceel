@@ -1100,6 +1100,8 @@
     <string name="sony_frame_drop_fix">Correggi salto fotogrammi #1</string>
     <string name="sony_frame_drop_fix_desc">Correggi ritardi sulle TV Sony e su alcuni altri dispositivi. Nota: possibili problemi con la sincronizzazione audio.</string>
     <string name="audio_language">Lingua audio</string>
+    <string name="prevent_auto_dubs">Evita il doppiaggio automatico</string>
+    <string name="prevent_auto_dubs_desc">Se il doppiaggio automatico di YouTube è l\'unico nella lingua audio, viene riprodotto l\'audio originale. I doppiaggi del creator vengono comunque riprodotti.</string>
     <string name="audio_voice_boost">Potenziamento voce</string>
     <string name="video_ai_upscaled">Upscaling IA</string>
     <string name="old_home_look">Il vecchio aspetto della sezione Home</string>

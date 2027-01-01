@@ -1094,6 +1094,8 @@
     <string name="sony_frame_drop_fix">Correção de fotogramas #1</string>
     <string name="sony_frame_drop_fix_desc">Corrige a lentidão em dispositivos Sony e outros. Nota: podem ocorrer problemas de sincronização de áudio.</string>
     <string name="audio_language">Idioma do áudio</string>
+    <string name="prevent_auto_dubs">Evitar a dobragem automática</string>
+    <string name="prevent_auto_dubs_desc">Quando a dobragem automática do YouTube é a única no idioma do áudio, é reproduzido o áudio original. As dobragens do criador continuam a ser reproduzidas.</string>
     <string name="audio_voice_boost">Realce de voz</string>
     <string name="video_ai_upscaled">Ampliado por IA</string>
     <string name="old_home_look">Reverter para anterior aspeto de Início</string>

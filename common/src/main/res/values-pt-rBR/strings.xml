@@ -1094,6 +1094,8 @@
   <string name="sony_frame_drop_fix">Correção de queda de quadros #1</string>
   <string name="sony_frame_drop_fix_desc">Corrige travamentos em TVs Sony e alguns outros dispositivos. Observação: possíveis problemas com a sincronização de áudio.</string>
   <string name="audio_language">Linguagem do áudio</string>
+  <string name="prevent_auto_dubs">Evitar dublagem automática</string>
+  <string name="prevent_auto_dubs_desc">Quando a dublagem automática do YouTube é a única no idioma do áudio, o áudio original é reproduzido. As dublagens do criador continuam sendo reproduzidas.</string>
     <string name="audio_voice_boost">Realce de voz</string>
     <string name="video_ai_upscaled">Ampliado por IA</string>
   <string name="old_home_look">Voltar para a aparência antiga da seção \"Início\"</string>

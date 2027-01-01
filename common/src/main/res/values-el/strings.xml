@@ -1028,6 +1028,8 @@
   <string name="sony_frame_drop_fix">Διόρθωση μείωσης καρέ #1</string>
   <string name="sony_frame_drop_fix_desc">Διορθώστε καθυστερήσεις στην τηλεόραση Sony και σε ορισμένες άλλες συσκευές. Σημείωση: πιθανά προβλήματα με το συγχρονισμό ήχου.</string>
   <string name="audio_language">Γλώσσα ήχου</string>
+  <string name="prevent_auto_dubs">Αποτροπή αυτόματης μεταγλώττισης</string>
+  <string name="prevent_auto_dubs_desc">Όταν στη γλώσσα ήχου υπάρχει μόνο η αυτόματη μεταγλώττιση του YouTube, αναπαράγεται ο αρχικός ήχος. Οι μεταγλωττίσεις του δημιουργού αναπαράγονται κανονικά.</string>
     <string name="audio_voice_boost">Ενίσχυση φωνής</string>
     <string name="video_ai_upscaled">Αναβάθμιση με ΤΝ</string>
   <string name="old_home_look">Παλιά εμφάνιση της ενότητας Αρχική</string>

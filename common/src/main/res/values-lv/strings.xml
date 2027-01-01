@@ -1177,6 +1177,8 @@
     <string name="sony_frame_drop_fix">Kadru zuduma labojums #1</string>
     <string name="sony_frame_drop_fix_desc">Novērš aizkavēšanos Sony televizoros un dažās citās ierīcēs. Piezīme: iespējamas problēmas ar audio sinhronizāciju.</string>
     <string name="audio_language">Audio valoda</string>
+    <string name="prevent_auto_dubs">Novērst automātisko dublējumu</string>
+    <string name="prevent_auto_dubs_desc">Ja audio valodā ir tikai YouTube automātiskais dublējums, tā vietā tiek atskaņots oriģinālais audio. Autora dublējumi joprojām tiek atskaņoti.</string>
     <string name="old_home_look">Vecais sākuma sadaļas izskats</string>
     <string name="old_channel_look">Vecais kanāla lapas izskats</string>
     <string name="hide_shorts_everywhere">Paslēpt Shorts visur</string>

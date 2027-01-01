@@ -1063,6 +1063,8 @@
   <string name="sony_frame_drop_fix">丢帧修复 #1</string>
   <string name="sony_frame_drop_fix_desc">修复索尼电视和一些其他设备上的延迟问题。注意：可能存在音频同步问题。</string>
   <string name="audio_language">音频语言</string>
+  <string name="prevent_auto_dubs">阻止自动配音</string>
+  <string name="prevent_auto_dubs_desc">音频语言只有 YouTube 自动配音时，改为播放原始音频。创作者自己的配音仍会播放。</string>
     <string name="audio_voice_boost">人声增强</string>
     <string name="video_ai_upscaled">AI 超分</string>
   <string name="old_home_look">旧版首页</string>

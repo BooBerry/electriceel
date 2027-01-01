@@ -1014,6 +1014,8 @@
   <string name="sony_frame_drop_fix">影格遺失修正 #1</string>
   <string name="sony_frame_drop_fix_desc">修正 Sony 電視與其他部分裝置上的延遲問題。注意：可能會出現音訊同步問題。</string>
   <string name="audio_language">音軌語言</string>
+  <string name="prevent_auto_dubs">防止自動配音</string>
+  <string name="prevent_auto_dubs_desc">音軌語言只有 YouTube 自動配音時，改為播放原始音訊。創作者自己的配音仍會播放。</string>
     <string name="audio_voice_boost">人聲增強</string>
     <string name="video_ai_upscaled">AI 升頻</string>
   <string name="old_home_look">舊版首頁區塊外觀</string>

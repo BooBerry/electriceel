@@ -1063,6 +1063,8 @@
   <string name="sony_frame_drop_fix">Kaadrikao parandus #1</string>
   <string name="sony_frame_drop_fix_desc">Paranda viivitused Sony teleris ja mõnes muus seadmes. Märkus: võimalikud probleemid heli sünkroonimisega.</string>
   <string name="audio_language">Heli keel</string>
+  <string name="prevent_auto_dubs">Väldi automaatset dubleerimist</string>
+  <string name="prevent_auto_dubs_desc">Kui heli keeles on ainult YouTube\'i automaatne dubleering, esitatakse selle asemel originaalheli. Autori enda dubleeringud esitatakse endiselt.</string>
     <string name="audio_voice_boost">Hääle võimendus</string>
     <string name="video_ai_upscaled">TI-ga suurendatud</string>
   <string name="old_home_look">Kodu jaotise vana välimus</string>

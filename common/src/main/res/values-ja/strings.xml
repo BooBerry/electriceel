@@ -1091,6 +1091,8 @@
     <string name="sony_frame_drop_fix">フレームドロップの修正 #1</string>
     <string name="sony_frame_drop_fix_desc">Sony 製のテレビやその他デバイスの遅延を修正します。注意: 音声の同期に問題が発生する可能性があります。</string>
     <string name="audio_language">音声の言語</string>
+    <string name="prevent_auto_dubs">自動吹き替えを防ぐ</string>
+    <string name="prevent_auto_dubs_desc">音声の言語にYouTubeの自動吹き替えしかない場合は、代わりに元の音声を再生します。クリエイター自身の吹き替えは引き続き再生されます。</string>
     <string name="audio_voice_boost">ボイスブースト</string>
     <string name="video_ai_upscaled">AI アップスケール</string>
     <string name="old_home_look">ホームセクションを古い外観に戻す</string>

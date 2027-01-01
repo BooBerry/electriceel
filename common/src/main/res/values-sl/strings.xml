@@ -1187,6 +1187,8 @@
     <string name="sony_frame_drop_fix">Popravek izpuščanja sličic #1</string>
     <string name="sony_frame_drop_fix_desc">Popravi zatikanje na televizorjih Sony in nekaterih drugih napravah. Opomba: možne težave s sinhronizacijo zvoka.</string>
     <string name="audio_language">Jezik zvoka</string>
+    <string name="prevent_auto_dubs">Prepreči samodejno sinhronizacijo</string>
+    <string name="prevent_auto_dubs_desc">Če je v jeziku zvoka na voljo le samodejna sinhronizacija YouTuba, se namesto nje predvaja izvirni zvok. Ustvarjalčeve sinhronizacije se še vedno predvajajo.</string>
     <string name="old_home_look">Star videz razdelka Domov</string>
     <string name="old_channel_look">Star videz strani kanala</string>
     <string name="hide_shorts_everywhere">Skrij Shorts povsod</string>

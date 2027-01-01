@@ -1100,6 +1100,8 @@
   <string name="sony_frame_drop_fix">Correcció de pèrdua de fotogrames n.º 1</string>
   <string name="sony_frame_drop_fix_desc">Soluciona les alentiments en televisors Sony i alguns altres dispositius. Nota: possibles problemes de sincronització d\'àudio.</string>
   <string name="audio_language">Idioma de l\'àudio</string>
+  <string name="prevent_auto_dubs">Evita el doblatge automàtic</string>
+  <string name="prevent_auto_dubs_desc">Quan el doblatge automàtic de YouTube és l\'únic en l\'idioma de l\'àudio, es reprodueix l\'àudio original. Els doblatges del creador es continuen reproduint.</string>
   <string name="old_home_look">Aspecte antic de la secció Inici</string>
   <string name="old_channel_look">Aspecte antic de la pàgina del canal</string>
   <string name="hide_shorts_everywhere">Amaga els Shorts a tot arreu</string>

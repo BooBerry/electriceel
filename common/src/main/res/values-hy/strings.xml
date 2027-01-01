@@ -1168,6 +1168,8 @@
     <string name="sony_frame_drop_fix">Կադրերի կորստի ուղղում #1</string>
     <string name="sony_frame_drop_fix_desc">Ուղղում է կախումները Sony հեռուստացույցներում և որոշ այլ սարքերում։ Նշում. հնարավոր են ձայնի համաժամացման խնդիրներ։</string>
     <string name="audio_language">Ձայնի լեզու</string>
+    <string name="prevent_auto_dubs">Կանխել ավտոմատ կրկնօրինակումը</string>
+    <string name="prevent_auto_dubs_desc">Եթե ձայնի լեզվով կա միայն YouTube-ի ավտոմատ կրկնօրինակումը, դրա փոխարեն նվագարկվում է բնօրինակ ձայնը։ Հեղինակի կրկնօրինակումները շարունակում են նվագարկվել։</string>
     <string name="old_home_look">Գլխավոր բաժնի հին տեսքը</string>
     <string name="old_channel_look">Ալիքի էջի հին տեսքը</string>
     <string name="hide_shorts_everywhere">Թաքցնել Shorts-ը ամենուր</string>

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AutoChaptersData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoDubsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
@@ -540,6 +541,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
     private void appendAudioOptionsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
+
+        // Taken by the next video
+        AutoDubsData autoDubsData = AutoDubsData.instance(getContext());
+        options.add(UiOptionItem.from(getContext().getString(R.string.prevent_auto_dubs),
+                getContext().getString(R.string.prevent_auto_dubs_desc),
+                option -> autoDubsData.setPreventEnabled(option.isSelected()),
+                autoDubsData.isPreventEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_audio_focus),
                 option -> mPlayerTweaksData.setAudioFocusEnabled(option.isSelected()),

@@ -1183,6 +1183,8 @@
     <string name="sony_frame_drop_fix">Ispravak ispuštanja sličica #1</string>
     <string name="sony_frame_drop_fix_desc">Ispravlja zastajkivanje na Sony televizorima i nekim drugim uređajima. Napomena: moguće su poteškoće sa sinkronizacijom zvuka.</string>
     <string name="audio_language">Jezik zvuka</string>
+    <string name="prevent_auto_dubs">Spriječi automatsku sinkronizaciju</string>
+    <string name="prevent_auto_dubs_desc">Kad je na jeziku zvuka dostupna samo automatska sinkronizacija YouTubea, umjesto nje reproducira se izvorni zvuk. Autorove sinkronizacije i dalje se reproduciraju.</string>
     <string name="old_home_look">Stari izgled odjeljka Početna</string>
     <string name="old_channel_look">Stari izgled stranice kanala</string>
     <string name="hide_shorts_everywhere">Sakrij Shorts posvuda</string>

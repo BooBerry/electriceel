@@ -1099,6 +1099,8 @@
   <string name="sony_frame_drop_fix">კადრების ვარდნის გასწორება #1</string>
   <string name="sony_frame_drop_fix_desc">Sony TV-სა და სხვა ზოგიერთ მოწყობილობაზე შეფერხებების გამოსწორება. შენიშვნა: აუდიო სინქრონიზაციასთან დაკავშირებული შესაძლო პრობლემები. </string>
   <string name="audio_language">აუდიოს ენა</string>
+  <string name="prevent_auto_dubs">ავტომატური დუბლირების აკრძალვა</string>
+  <string name="prevent_auto_dubs_desc">თუ აუდიოს ენაზე მხოლოდ YouTube-ის ავტომატური დუბლირებაა, მის ნაცვლად ორიგინალი აუდიო დაიკვრება. ავტორის დუბლირება კვლავ დაიკვრება.</string>
   <string name="audio_voice_boost">ხმის გაძლიერება</string>
   <string name="video_ai_upscaled">AI-ით გადიდებული</string>
   <string name="old_home_look">მთავარი განყოფილების ძველი სახე</string>

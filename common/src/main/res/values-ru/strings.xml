@@ -1113,6 +1113,8 @@
     <string name="sony_frame_drop_fix_desc">Исправляет лаги на телевизорах Сони и некоторых других устройствах. Внимание: возможны проблемы с синхронизацией аудио.
     </string>
     <string name="audio_language">Язык аудио</string>
+    <string name="prevent_auto_dubs">Запретить автодубляж</string>
+    <string name="prevent_auto_dubs_desc">Если на языке аудио есть только автоматический дубляж YouTube, вместо него воспроизводится оригинальное аудио. Дубляж автора воспроизводится как обычно.</string>
     <string name="audio_voice_boost">Усиление голоса</string>
     <string name="video_ai_upscaled">Увеличено ИИ</string>
     <string name="old_home_look">Старый вид Главного раздела</string>

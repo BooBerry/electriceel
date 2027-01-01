@@ -1034,6 +1034,8 @@
   <string name="sony_frame_drop_fix">Corrección de caída de fotogramas #1</string>
   <string name="sony_frame_drop_fix_desc">Soluciona los retrasos en Sony TV y algunos otros dispositivos. Nota: posibles problemas con la sincronización de audio.</string>
   <string name="audio_language">Idioma de audio</string>
+  <string name="prevent_auto_dubs">Evitar el doblaje automático</string>
+  <string name="prevent_auto_dubs_desc">Si el doblaje automático de YouTube es el único en el idioma de audio, se reproduce el audio original. Los doblajes del creador se siguen reproduciendo.</string>
     <string name="audio_voice_boost">Realce de voz</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antiguo de la sección Inicio</string>

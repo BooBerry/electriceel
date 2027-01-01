@@ -1094,6 +1094,8 @@
     <string name="sony_frame_drop_fix">Frame-Drop-Fix #1</string>
     <string name="sony_frame_drop_fix_desc">Behebt Verzögerungen/Lags auf Sony-TV und einigen anderen Geräten. Hinweis: Mögliche Probleme mit der Audio-Synchronisation.</string>
     <string name="audio_language">Audio-Sprache</string>
+    <string name="prevent_auto_dubs">Automatische Synchronisation verhindern</string>
+    <string name="prevent_auto_dubs_desc">Gibt es in der Audio-Sprache nur die automatische Synchronisation von YouTube, wird stattdessen der Originalton abgespielt. Synchronfassungen des Creators werden weiterhin abgespielt.</string>
     <string name="audio_voice_boost">Stimmverstärkung</string>
     <string name="video_ai_upscaled">KI-hochskaliert</string>
     <string name="old_home_look">Altes Aussehen der Startseite</string>

@@ -1031,6 +1031,8 @@
   <string name="sony_frame_drop_fix">Képkocka eldobása #1</string>
   <string name="sony_frame_drop_fix_desc">Javítja a késleltetést / késést a Sony TV-n és néhány más eszközön.</string>
   <string name="audio_language">Hang nyelve</string>
+  <string name="prevent_auto_dubs">Automatikus szinkron mellőzése</string>
+  <string name="prevent_auto_dubs_desc">Ha a hang nyelvén csak a YouTube automatikus szinkronja érhető el, helyette az eredeti hang szól. Az alkotó saját szinkronjai továbbra is lejátszódnak.</string>
     <string name="audio_voice_boost">Beszédkiemelés</string>
     <string name="video_ai_upscaled">MI-vel felskálázva</string>
   <string name="old_home_look">A Kezdőlap régi megjelenése</string>

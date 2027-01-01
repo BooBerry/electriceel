@@ -1065,6 +1065,8 @@
   <string name="sony_frame_drop_fix">프레임 드랍 수정 #1</string>
   <string name="sony_frame_drop_fix_desc">소니 TV 및 일부 다른 장치의 지연을 수정합니다. 참고: 오디오 동기화에 문제가 있을 수 있습니다.</string>
   <string name="audio_language">오디오 언어</string>
+  <string name="prevent_auto_dubs">자동 더빙 방지</string>
+  <string name="prevent_auto_dubs_desc">오디오 언어로 된 더빙이 YouTube 자동 더빙뿐이면 대신 원본 오디오를 재생합니다. 크리에이터가 직접 추가한 더빙은 그대로 재생됩니다.</string>
     <string name="audio_voice_boost">음성 강화</string>
     <string name="video_ai_upscaled">AI 업스케일</string>
   <string name="old_home_look">홈 섹션의 이전 모습</string>

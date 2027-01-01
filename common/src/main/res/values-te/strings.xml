@@ -1172,6 +1172,8 @@
     <string name="sony_frame_drop_fix">ఫ్రేమ్ డ్రాప్ పరిష్కారం #1</string>
     <string name="sony_frame_drop_fix_desc">Sony టీవీ మరియు కొన్ని ఇతర పరికరాల్లో లాగ్‌లను పరిష్కరిస్తుంది. గమనిక: ఆడియో సమకాలీకరణతో సమస్యలు ఉండవచ్చు.</string>
     <string name="audio_language">ఆడియో భాష</string>
+    <string name="prevent_auto_dubs">స్వయంచాలక డబ్బింగ్‌ను నిరోధించు</string>
+    <string name="prevent_auto_dubs_desc">ఆడియో భాషలో YouTube స్వయంచాలక డబ్బింగ్ మాత్రమే ఉన్నప్పుడు, దానికి బదులుగా అసలు ఆడియో ప్లే అవుతుంది. సృష్టికర్త సొంత డబ్బింగ్‌లు ఎప్పటిలాగే ప్లే అవుతాయి.</string>
     <string name="old_home_look">హోమ్ విభాగం యొక్క పాత రూపం</string>
     <string name="old_channel_look">ఛానెల్ పేజీ యొక్క పాత రూపం</string>
     <string name="hide_shorts_everywhere">షార్ట్స్‌ను ప్రతిచోటా దాచండి</string>

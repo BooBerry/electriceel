@@ -1160,6 +1160,8 @@
     <string name="sony_frame_drop_fix">แก้ไขการตกเฟรม #1</string>
     <string name="sony_frame_drop_fix_desc">แก้ไขอาการกระตุกบนทีวี Sony และอุปกรณ์อื่นบางรุ่น หมายเหตุ: อาจมีปัญหาการซิงโครไนซ์เสียง</string>
     <string name="audio_language">ภาษาเสียง</string>
+    <string name="prevent_auto_dubs">ป้องกันพากย์อัตโนมัติ</string>
+    <string name="prevent_auto_dubs_desc">เมื่อภาษาเสียงมีเพียงเสียงพากย์อัตโนมัติของ YouTube ระบบจะเล่นเสียงต้นฉบับแทน เสียงพากย์ของครีเอเตอร์ยังคงเล่นตามปกติ</string>
     <string name="old_home_look">หน้าตาเดิมของส่วนหน้าหลัก</string>
     <string name="old_channel_look">หน้าตาเดิมของหน้าช่อง</string>
     <string name="hide_shorts_everywhere">ซ่อน Shorts ทุกที่</string>

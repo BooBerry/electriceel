@@ -1027,6 +1027,8 @@
   <string name="play_video_incognito">Phát ở chế độ ẩn danh</string>
   <string name="dialog_notification">Thông báo về bản cập nhật với hộp thoại</string>
   <string name="audio_language">Ngôn ngữ âm thanh</string>
+  <string name="prevent_auto_dubs">Chặn lồng tiếng tự động</string>
+  <string name="prevent_auto_dubs_desc">Khi ngôn ngữ âm thanh chỉ có bản lồng tiếng tự động của YouTube, âm thanh gốc sẽ được phát thay thế. Các bản lồng tiếng của nhà sáng tạo vẫn được phát.</string>
     <string name="audio_voice_boost">Tăng cường giọng nói</string>
     <string name="video_ai_upscaled">Nâng cấp bằng AI</string>
   <string name="player_ui_animations">Bật hoạt ảnh của bảng điều khiển</string>

@@ -1056,6 +1056,8 @@
   <string name="sony_frame_drop_fix">Поправка на капка рамка #1</string>
   <string name="sony_frame_drop_fix_desc">Поправяне на забавянията при Sony TV и някои други устройства. Забележка: възможни са проблеми със синхронизацията на звука.</string>
   <string name="audio_language">Език на аудиото</string>
+  <string name="prevent_auto_dubs">Без автоматичен дублаж</string>
+  <string name="prevent_auto_dubs_desc">Когато на езика на аудиото има само автоматичен дублаж от YouTube, вместо него се възпроизвежда оригиналното аудио. Дублажите на автора се възпроизвеждат както обикновено.</string>
     <string name="audio_voice_boost">Усилване на гласа</string>
     <string name="video_ai_upscaled">Увеличено с ИИ</string>
   <string name="old_home_look">Стар вид на раздел Начало</string>

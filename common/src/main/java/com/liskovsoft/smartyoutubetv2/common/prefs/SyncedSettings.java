@@ -255,6 +255,9 @@ public final class SyncedSettings {
         // The chapters YouTube makes by itself (Electric Eel)
         section("Player", AutoChaptersData.class.getSimpleName(), true);
         add("player.autoChapters", AutoChaptersData.SHOW_INDEX, Type.BOOL, "Automatic chapters");
+        // The dubs YouTube makes by itself (Electric Eel)
+        section("Player", AutoDubsData.class.getSimpleName(), true);
+        add("player.preventAutoDubs", AutoDubsData.PREVENT_INDEX, Type.BOOL, "Prevent auto-dubs");
 
         section("Player tweaks", PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, true);
         // Not the workarounds of hardware, decoders, streams and audio output: 0-5, 7-10, 12, 18, 21, 26-30, 34, 38, 42, 47, 51, 54, 59

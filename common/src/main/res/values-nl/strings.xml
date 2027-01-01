@@ -1082,6 +1082,8 @@
   <string name="sony_frame_drop_fix">Sony frame drop-oplossing #1</string>
   <string name="sony_frame_drop_fix_desc">Verhelp vertragingen op Sony TV en enkele andere apparaten. Let op: mogelijke problemen met audiosynchronisatie.</string>
   <string name="audio_language">Audiotaal</string>
+  <string name="prevent_auto_dubs">Automatische nasynchronisatie voorkomen</string>
+  <string name="prevent_auto_dubs_desc">Als YouTubes automatische nasynchronisatie de enige in de audiotaal is, wordt de originele audio afgespeeld. Nasynchronisaties van de maker worden nog steeds afgespeeld.</string>
     <string name="audio_voice_boost">Stemversterking</string>
     <string name="video_ai_upscaled">AI-opgeschaald</string>
   <string name="old_home_look">Oude look van de Home-sectie</string>
