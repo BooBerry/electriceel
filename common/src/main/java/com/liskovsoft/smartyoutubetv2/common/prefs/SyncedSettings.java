@@ -448,7 +448,7 @@ public final class SyncedSettings {
         choices("ui.colorScheme", 8, "Navy / Dark Blue (Electric Blue)", 0, "Dark Grey / Teal", 4, "Black / Teal (OLED)",
                 2, "Dark Grey / Red", 1, "Black / Dark Grey, red accent", 3, "Black / Dark Grey (OLED), red accent", 5, "Dark Grey / Grey",
                 6, "Black / Dark Grey, aqua accent", 7, "Black / Dark Grey (OLED), aqua accent", 48, "Black / Red",
-                47, "Black",
+                47, "Black", 49, "Graphite",
                 20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
                 26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
                 32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 46, "Electric Blue Gradient", 36, "Mint Apple",

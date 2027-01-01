@@ -246,7 +246,7 @@ public class ThemePickedInPanelTest {
     private int findRow(int schemeId) {
         int row = 0;
         for (ColorScheme scheme : getData().getColorSchemes()) {
-            if (scheme.isGradient() && !scheme.equals(getData().getColorScheme())) {
+            if (scheme.isModernOnly() && !scheme.equals(getData().getColorScheme())) {
                 continue;
             }
             if (scheme.id == schemeId) {

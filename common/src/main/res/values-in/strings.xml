@@ -1273,6 +1273,7 @@
   <string name="color_scheme_dark_blue_oled">Hitam / Abu-abu gelap (OLED)</string>
   <string name="color_scheme_black">Hitam / Merah</string>
   <string name="color_scheme_black_monochrome">Hitam</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Biru navy dan biru tua, aksen biru</string>
   <string name="color_scheme_red_desc">Abu-abu gelap dan merah, aksen merah</string>
   <string name="color_scheme_dark_grey_desc">Hitam dan abu-abu gelap, aksen merah</string>
@@ -1281,6 +1282,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Abu-abu gelap dan abu-abu, aksen abu-abu</string>
   <string name="color_scheme_black_desc">Hitam dan merah, aksen merah</string>
   <string name="color_scheme_black_monochrome_desc">Serba hitam, aksen abu-abu muda</string>
+  <string name="color_scheme_graphite_desc">Serba abu-abu gelap, aksen merah</string>
   <string name="color_scheme_dark_grey_oled_desc">Hitam dan abu-abu gelap, aksen merah, tanpa logo</string>
   <string name="color_scheme_teal_oled_desc">Hitam dan hijau kebiruan, aksen hijau kebiruan, tanpa logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Hitam dan abu-abu gelap, aksen akua, tanpa logo</string>

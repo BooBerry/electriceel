@@ -1295,6 +1295,7 @@
     <string name="color_scheme_dark_blue_oled">Црна / Тамно сива (ОЛЕД)</string>
     <string name="color_scheme_black">Црна / Црвена</string>
     <string name="color_scheme_black_monochrome">Црна</string>
+    <string name="color_scheme_graphite">Графит</string>
     <string name="color_scheme_electric_blue_desc">Тегет и тамно плава, плави нагласак</string>
     <string name="color_scheme_red_desc">Тамно сива и црвена, црвени нагласак</string>
     <string name="color_scheme_dark_grey_desc">Црна и тамно сива, црвени нагласак</string>
@@ -1303,6 +1304,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Тамно сива и сива, сиви нагласак</string>
     <string name="color_scheme_black_desc">Црна и црвена, црвени нагласак</string>
     <string name="color_scheme_black_monochrome_desc">Потпуно црна, светло сиви нагласак</string>
+    <string name="color_scheme_graphite_desc">Потпуно тамно сива, црвени нагласак</string>
     <string name="color_scheme_dark_grey_oled_desc">Црна и тамно сива, црвени нагласак, без логотипа</string>
     <string name="color_scheme_teal_oled_desc">Црна и тиркизна, тиркизни нагласак, без логотипа</string>
     <string name="color_scheme_dark_blue_oled_desc">Црна и тамно сива, аквамарин нагласак, без логотипа</string>

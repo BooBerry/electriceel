@@ -1282,6 +1282,7 @@
   <string name="color_scheme_dark_blue_oled">검정색 / 어두운 회색 (OLED)</string>
   <string name="color_scheme_black">검정색 / 빨간색</string>
   <string name="color_scheme_black_monochrome">검정색</string>
+  <string name="color_scheme_graphite">그래파이트</string>
   <string name="color_scheme_electric_blue_desc">네이비, 진한 파란색, 파란색 강조</string>
   <string name="color_scheme_red_desc">어두운 회색, 빨간색, 빨간색 강조</string>
   <string name="color_scheme_dark_grey_desc">검정색, 어두운 회색, 빨간색 강조</string>
@@ -1290,6 +1291,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">어두운 회색, 회색, 회색 강조</string>
   <string name="color_scheme_black_desc">검정색, 빨간색, 빨간색 강조</string>
   <string name="color_scheme_black_monochrome_desc">전체 검정색, 밝은 회색 강조</string>
+  <string name="color_scheme_graphite_desc">전체 어두운 회색, 빨간색 강조</string>
   <string name="color_scheme_dark_grey_oled_desc">검정색, 어두운 회색, 빨간색 강조, 로고 없음</string>
   <string name="color_scheme_teal_oled_desc">검정색, 청록색, 청록색 강조, 로고 없음</string>
   <string name="color_scheme_dark_blue_oled_desc">검정색, 어두운 회색, 아쿠아색 강조, 로고 없음</string>

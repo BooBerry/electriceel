@@ -1331,6 +1331,7 @@
   <string name="color_scheme_dark_blue_oled">Czarny / Ciemnoszary (OLED)</string>
   <string name="color_scheme_black">Czarny / Czerwony</string>
   <string name="color_scheme_black_monochrome">Czarny</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Granatowy i ciemnoniebieski, niebieski akcent</string>
   <string name="color_scheme_red_desc">Ciemnoszary i czerwony, czerwony akcent</string>
   <string name="color_scheme_dark_grey_desc">Czarny i ciemnoszary, czerwony akcent</string>
@@ -1339,6 +1340,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Ciemnoszary i szary, szary akcent</string>
   <string name="color_scheme_black_desc">Czarny i czerwony, czerwony akcent</string>
   <string name="color_scheme_black_monochrome_desc">Cały czarny, jasnoszary akcent</string>
+  <string name="color_scheme_graphite_desc">Cały ciemnoszary, czerwony akcent</string>
   <string name="color_scheme_dark_grey_oled_desc">Czarny i ciemnoszary, czerwony akcent, bez logo</string>
   <string name="color_scheme_teal_oled_desc">Czarny i turkusowy, turkusowy akcent, bez logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Czarny i ciemnoszary, akwamarynowy akcent, bez logo</string>

@@ -196,6 +196,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * Electric Blue's colors as a gradient (GradientThemes): the default color scheme of the modern and hybrid skins
      */
     public static final int COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT = 46;
+    /**
+     * The modern theme's own dark grey, flat, with its red accent: the modern skin's Dark Grey before it took Black / Dark Grey's
+     * classic colors (#296). Only in the modern and hybrid skins (see ColorScheme#isModernOnly).
+     */
+    public static final int COLOR_SCHEME_GRAPHITE = 49;
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;
@@ -684,6 +689,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.DarkGrey.Browse",
                 "App.Theme.DarkGrey.Preferences",
                 mContext));
+        // Black / Dark Grey in the classic skin, as the gradients (see ColorScheme#isModernOnly)
+        mColorSchemes.add(new ColorScheme(
+                COLOR_SCHEME_GRAPHITE,
+                R.string.color_scheme_graphite,
+                R.string.color_scheme_graphite_desc,
+                "App.Theme.DarkGrey.Player",
+                "App.Theme.DarkGrey.Browse",
+                "App.Theme.DarkGrey.Preferences",
+                mContext));
         mColorSchemes.add(new ColorScheme(
                 0,
                 R.string.color_scheme_teal,
@@ -1074,10 +1088,19 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
 
         /**
-         * Its colors in a skin, in a few words: the same in each, but a gradient's, which is Dark Grey in the classic one
+         * Without a look of its own in the classic skin, which shows it as Black / Dark Grey (its classic themes are Dark
+         * Grey's): the gradients, Custom and Graphite
+         */
+        public boolean isModernOnly() {
+            return isGradient() || id == COLOR_SCHEME_GRAPHITE;
+        }
+
+        /**
+         * Its colors in a skin, in a few words: the same in each, but a modern-only one's, which is Black / Dark Grey in the
+         * classic one
          */
         public int getDescriptionResId(int skinId) {
-            return skinId == SKIN_CLASSIC && isGradient() ? R.string.color_scheme_dark_grey_desc : mDescriptionResId;
+            return skinId == SKIN_CLASSIC && isModernOnly() ? R.string.color_scheme_dark_grey_desc : mDescriptionResId;
         }
     }
 

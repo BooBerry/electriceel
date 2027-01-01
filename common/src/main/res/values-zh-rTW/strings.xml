@@ -1330,6 +1330,7 @@
   <string name="color_scheme_dark_blue_oled">黑色 / 深灰色（OLED）</string>
   <string name="color_scheme_black">黑色 / 紅色</string>
   <string name="color_scheme_black_monochrome">黑色</string>
+  <string name="color_scheme_graphite">石墨</string>
   <string name="color_scheme_electric_blue_desc">海軍藍和深藍色，藍色強調色</string>
   <string name="color_scheme_red_desc">深灰色和紅色，紅色強調色</string>
   <string name="color_scheme_dark_grey_desc">黑色和深灰色，紅色強調色</string>
@@ -1338,6 +1339,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">深灰色和灰色，灰色強調色</string>
   <string name="color_scheme_black_desc">黑色和紅色，紅色強調色</string>
   <string name="color_scheme_black_monochrome_desc">全黑，淺灰色強調色</string>
+  <string name="color_scheme_graphite_desc">全深灰色，紅色強調色</string>
   <string name="color_scheme_dark_grey_oled_desc">黑色和深灰色，紅色強調色，無標誌</string>
   <string name="color_scheme_teal_oled_desc">黑色和藍綠色，藍綠色強調色，無標誌</string>
   <string name="color_scheme_dark_blue_oled_desc">黑色和深灰色，水藍色強調色，無標誌</string>

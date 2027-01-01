@@ -1285,6 +1285,7 @@
   <string name="color_scheme_dark_blue_oled">Sort / Mørkegrå (OLED)</string>
   <string name="color_scheme_black">Sort / Rød</string>
   <string name="color_scheme_black_monochrome">Sort</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Marineblå og mørkeblå, blå accent</string>
   <string name="color_scheme_red_desc">Mørkegrå og rød, rød accent</string>
   <string name="color_scheme_dark_grey_desc">Sort og mørkegrå, rød accent</string>
@@ -1293,6 +1294,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Mørkegrå og grå, grå accent</string>
   <string name="color_scheme_black_desc">Sort og rød, rød accent</string>
   <string name="color_scheme_black_monochrome_desc">Helt sort, lysegrå accent</string>
+  <string name="color_scheme_graphite_desc">Helt mørkegrå, rød accent</string>
   <string name="color_scheme_dark_grey_oled_desc">Sort og mørkegrå, rød accent, uden logo</string>
   <string name="color_scheme_teal_oled_desc">Sort og blågrøn, blågrøn accent, uden logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Sort og mørkegrå, akvablå accent, uden logo</string>

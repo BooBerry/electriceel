@@ -1329,6 +1329,7 @@
   <string name="color_scheme_dark_blue_oled">Noir / Gris foncé (OLED)</string>
   <string name="color_scheme_black">Noir / Rouge</string>
   <string name="color_scheme_black_monochrome">Noir</string>
+  <string name="color_scheme_graphite">Graphite</string>
   <string name="color_scheme_electric_blue_desc">Bleu marine et bleu foncé, accent bleu</string>
   <string name="color_scheme_red_desc">Gris foncé et rouge, accent rouge</string>
   <string name="color_scheme_dark_grey_desc">Noir et gris foncé, accent rouge</string>
@@ -1337,6 +1338,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gris foncé et gris, accent gris</string>
   <string name="color_scheme_black_desc">Noir et rouge, accent rouge</string>
   <string name="color_scheme_black_monochrome_desc">Tout noir, accent gris clair</string>
+  <string name="color_scheme_graphite_desc">Tout gris foncé, accent rouge</string>
   <string name="color_scheme_dark_grey_oled_desc">Noir et gris foncé, accent rouge, sans logo</string>
   <string name="color_scheme_teal_oled_desc">Noir et bleu sarcelle, accent bleu sarcelle, sans logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Noir et gris foncé, accent aqua, sans logo</string>

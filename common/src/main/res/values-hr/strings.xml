@@ -1238,6 +1238,7 @@
     <string name="color_scheme_dark_blue_oled">Crna / Tamnosiva (OLED)</string>
     <string name="color_scheme_black">Crna / Crvena</string>
     <string name="color_scheme_black_monochrome">Crna</string>
+    <string name="color_scheme_graphite">Grafit</string>
     <string name="color_scheme_electric_blue_desc">Mornarsko plava i tamnoplava, plavi naglasak</string>
     <string name="color_scheme_red_desc">Tamnosiva i crvena, crveni naglasak</string>
     <string name="color_scheme_dark_grey_desc">Crna i tamnosiva, crveni naglasak</string>
@@ -1246,6 +1247,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Tamnosiva i siva, sivi naglasak</string>
     <string name="color_scheme_black_desc">Crna i crvena, crveni naglasak</string>
     <string name="color_scheme_black_monochrome_desc">Sve crno, svijetlosivi naglasak</string>
+    <string name="color_scheme_graphite_desc">Sve tamnosivo, crveni naglasak</string>
     <string name="color_scheme_dark_grey_oled_desc">Crna i tamnosiva, crveni naglasak, bez logotipa</string>
     <string name="color_scheme_teal_oled_desc">Crna i tirkizna, tirkizni naglasak, bez logotipa</string>
     <string name="color_scheme_dark_blue_oled_desc">Crna i tamnosiva, akvamarin naglasak, bez logotipa</string>

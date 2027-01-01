@@ -1312,6 +1312,7 @@
   <string name="color_scheme_dark_blue_oled">Zwart / Donkergrijs (OLED)</string>
   <string name="color_scheme_black">Zwart / Rood</string>
   <string name="color_scheme_black_monochrome">Zwart</string>
+  <string name="color_scheme_graphite">Grafiet</string>
   <string name="color_scheme_electric_blue_desc">Marineblauw en donkerblauw, blauw accent</string>
   <string name="color_scheme_red_desc">Donkergrijs en rood, rood accent</string>
   <string name="color_scheme_dark_grey_desc">Zwart en donkergrijs, rood accent</string>
@@ -1320,6 +1321,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Donkergrijs en grijs, grijs accent</string>
   <string name="color_scheme_black_desc">Zwart en rood, rood accent</string>
   <string name="color_scheme_black_monochrome_desc">Helemaal zwart, lichtgrijs accent</string>
+  <string name="color_scheme_graphite_desc">Helemaal donkergrijs, rood accent</string>
   <string name="color_scheme_dark_grey_oled_desc">Zwart en donkergrijs, rood accent, zonder logo</string>
   <string name="color_scheme_teal_oled_desc">Zwart en blauwgroen, blauwgroen accent, zonder logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Zwart en donkergrijs, aquablauw accent, zonder logo</string>

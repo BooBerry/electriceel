@@ -1156,6 +1156,7 @@
   <string name="color_scheme_dark_blue_oled">შავი / მუქი რუხი (OLED)</string>
   <string name="color_scheme_black">შავი / წითელი</string>
   <string name="color_scheme_black_monochrome">შავი</string>
+  <string name="color_scheme_graphite">გრაფიტი</string>
   <string name="color_scheme_electric_blue_desc">საზღვაო ლურჯი და მუქი ლურჯი, ლურჯი აქცენტი</string>
   <string name="color_scheme_red_desc">მუქი რუხი და წითელი, წითელი აქცენტი</string>
   <string name="color_scheme_dark_grey_desc">შავი და მუქი რუხი, წითელი აქცენტი</string>
@@ -1164,6 +1165,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">მუქი რუხი და რუხი, რუხი აქცენტი</string>
   <string name="color_scheme_black_desc">შავი და წითელი, წითელი აქცენტი</string>
   <string name="color_scheme_black_monochrome_desc">მთლიანად შავი, ღია რუხი აქცენტი</string>
+  <string name="color_scheme_graphite_desc">მთლიანად მუქი რუხი, წითელი აქცენტი</string>
   <string name="color_scheme_dark_grey_oled_desc">შავი და მუქი რუხი, წითელი აქცენტი, ლოგოს გარეშე</string>
   <string name="color_scheme_teal_oled_desc">შავი და ფირუზისფერი, ფირუზისფერი აქცენტი, ლოგოს გარეშე</string>
   <string name="color_scheme_dark_blue_oled_desc">შავი და მუქი რუხი, აკვამარინისფერი აქცენტი, ლოგოს გარეშე</string>

@@ -687,6 +687,9 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
      * Focus Scroll strategy.
      */
     private int mFocusScrollStrategy = BaseGridView.FOCUS_SCROLL_ALIGNED;
+
+    // MOD: the selected view isn't put back in its place after a layout (see getSelectedStart)
+    private static final int NO_KEPT_START = Integer.MIN_VALUE;
     /**
      * Defines how item view is aligned in the window.
      */
@@ -2104,6 +2107,76 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
         }
     }
 
+    /**
+     * MOD: Where the selected view starts before the items are laid out again, to put it back there (see keepSelectedInPlace). The
+     * selected item may be gone (e.g. a filter hides its card): the one selected in its place starts where it was. Not when every item is
+     * another (notifyDataSetChanged, e.g. a page of a dialog opens): a list goes from its top then.
+     * @param selectedView the view of the item selected now, null when it isn't laid out
+     */
+    private int getSelectedStart(View selectedView) {
+        View focusedView = mBaseGridView.getFocusedChild();
+
+        if (focusedView != null && ((LayoutParams) focusedView.getLayoutParams()).isItemRemoved()) {
+            selectedView = focusedView;
+        }
+
+        return selectedView != null && !((LayoutParams) selectedView.getLayoutParams()).isViewInvalid()
+                ? getViewStart(selectedView) : NO_KEPT_START;
+    }
+
+    /**
+     * MOD: A grid that only scrolls to show the selected view whole (FOCUS_SCROLL_ITEM) doesn't align to it after a layout from scratch,
+     * which puts the first view laid out at the start of the grid, even one that was before it. Once items were removed or added, the
+     * views jumped towards the end, the selected one out of sight.
+     * @param remainingScroll how far a scroll goes on after the layout: it brings the view into sight
+     */
+    private void keepSelectedInPlace(int start, int remainingScroll) {
+        View selectedView = findViewByPosition(mFocusPosition);
+
+        if (selectedView == null) {
+            return;
+        }
+
+        scrollDirectionPrimary(getViewStart(selectedView) - start);
+
+        boolean isReversed = (mFlag & PF_REVERSE_FLOW_PRIMARY) != 0;
+
+        // No room after the last item while others are out of sight before it (e.g. all after the selected one are gone), and none before
+        // the first one: a short row is at its start
+        if (mGrid.getLastVisibleIndex() == mState.getItemCount() - 1) {
+            closeRoom(!isReversed, remainingScroll);
+        }
+
+        if (mGrid.getFirstVisibleIndex() == 0) {
+            closeRoom(isReversed, remainingScroll);
+        }
+
+        if (remainingScroll == 0 && getNoneAlignedPosition(selectedView, sTwoInts)) {
+            scrollDirectionPrimary(sTwoInts[0]);
+        }
+    }
+
+    /**
+     * MOD: Scrolls the views to the edge of the grid when there's room between them
+     * @param isMax the right or bottom edge, else the left or top one
+     */
+    private void closeRoom(boolean isMax, int remainingScroll) {
+        WindowAlignment.Axis axis = mWindowAlignment.mainAxis();
+        int distance = (isMax ? mGrid.findRowMax(true, null) - (axis.getSize() - axis.getPaddingMax())
+                : mGrid.findRowMin(false, null) - axis.getPaddingMin()) - remainingScroll;
+
+        if (isMax ? distance < 0 : distance > 0) {
+            scrollDirectionPrimary(distance);
+        }
+    }
+
+    /**
+     * MOD: The edge of the view the items before it are at
+     */
+    private int getViewStart(View view) {
+        return (mFlag & PF_REVERSE_FLOW_PRIMARY) != 0 ? getViewMax(view) : getViewMin(view);
+    }
+
     @VisibleForTesting
     public static class OnLayoutCompleteListener {
         public void onLayoutCompleted(RecyclerView.State state) {
@@ -2305,7 +2378,12 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
             deltaSecondary = state.getRemainingScrollHorizontal();
             deltaPrimary = state.getRemainingScrollVertical();
         }
+        // MOD: the grid doesn't align to the selected view: it's laid out again where it is
+        int keptStart = mFocusScrollStrategy == BaseGridView.FOCUS_SCROLL_ITEM && !isSmoothScrolling()
+                ? getSelectedStart(savedFocusView) : NO_KEPT_START;
         if (layoutInit()) {
+            // MOD: nothing moves
+            keptStart = NO_KEPT_START;
             mFlag |= PF_FAST_RELAYOUT;
             // If grid view is empty, we will start from mFocusPosition
             mGrid.setStart(mFocusPosition);
@@ -2325,7 +2403,7 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
             mFlag = (mFlag & ~PF_IN_LAYOUT_SEARCH_FOCUS)
                     | (hadFocus ? PF_IN_LAYOUT_SEARCH_FOCUS : 0);
             int startFromPosition, endPos;
-            if (scrollToFocus && (firstVisibleIndex < 0 || mFocusPosition > lastVisibleIndex
+            if ((scrollToFocus || keptStart != NO_KEPT_START) && (firstVisibleIndex < 0 || mFocusPosition > lastVisibleIndex
                     || mFocusPosition < firstVisibleIndex)) {
                 startFromPosition = endPos = mFocusPosition;
             } else {
@@ -2361,6 +2439,9 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
             oldFirstVisible = mGrid.getFirstVisibleIndex();
             oldLastVisible = mGrid.getLastVisibleIndex();
             focusToViewInLayout(hadFocus, scrollToFocus, -deltaPrimary, -deltaSecondary);
+            if (keptStart != NO_KEPT_START) {
+                keepSelectedInPlace(keptStart, deltaPrimary);
+            }
             // MOD: fix RecycleView crash on Droidlogic
             try {
                 appendVisibleItems();

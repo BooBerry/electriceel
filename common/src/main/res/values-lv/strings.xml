@@ -1232,6 +1232,7 @@
     <string name="color_scheme_dark_blue_oled">Melna / Tumši pelēka (OLED)</string>
     <string name="color_scheme_black">Melna / Sarkana</string>
     <string name="color_scheme_black_monochrome">Melna</string>
+    <string name="color_scheme_graphite">Grafīts</string>
     <string name="color_scheme_electric_blue_desc">Jūras zila un tumši zila, zils akcents</string>
     <string name="color_scheme_red_desc">Tumši pelēka un sarkana, sarkans akcents</string>
     <string name="color_scheme_dark_grey_desc">Melna un tumši pelēka, sarkans akcents</string>
@@ -1240,6 +1241,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Tumši pelēka un pelēka, pelēks akcents</string>
     <string name="color_scheme_black_desc">Melna un sarkana, sarkans akcents</string>
     <string name="color_scheme_black_monochrome_desc">Pilnībā melna, gaiši pelēks akcents</string>
+    <string name="color_scheme_graphite_desc">Pilnībā tumši pelēka, sarkans akcents</string>
     <string name="color_scheme_dark_grey_oled_desc">Melna un tumši pelēka, sarkans akcents, bez logotipa</string>
     <string name="color_scheme_teal_oled_desc">Melna un zilganzaļa, zilganzaļš akcents, bez logotipa</string>
     <string name="color_scheme_dark_blue_oled_desc">Melna un tumši pelēka, akvamarīna akcents, bez logotipa</string>
