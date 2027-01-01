@@ -215,6 +215,8 @@
   <string name="msg_live_no_media">%s چیزی برای پخش این پخش زنده ندارد. در حال امتحان کلاینت دیگر…</string>
   <string name="msg_live_head_switch">سرور پخش زنده پاسخ نداد: %s. در حال امتحان کلاینت دیگر…</string>
   <string name="msg_live_head_wait">پخش زنده در حال حاضر ویدیو نمی‌فرستد. در انتظار…</string>
+  <string name="msg_live_ad_break">پخش زنده در میان‌برنامهٔ تبلیغاتی است. در انتظار پایان آن…</string>
+  <string name="msg_live_ad_break_dash">برای ادامهٔ پخش در میان‌برنامه‌های تبلیغاتی، \"%s\" را روشن کنید</string>
   <string name="msg_live_no_rewind">این پخش زنده را نمی‌توان به عقب برگرداند</string>
   <string name="msg_subtitles_original_for_video">زیرنویس‌های ترجمه‌شده بارگیری نشدند: %s. زیرنویس‌های اصلی برای این ویدیو نشان داده می‌شوند.</string>
   <string name="msg_subtitles_off_for_video">زیرنویس‌ها بارگیری نشدند، برای همین برای این ویدیو خاموش هستند.</string>
@@ -1033,7 +1035,13 @@
   <string name="sony_frame_drop_fix">رفع افت فریم شماره ۱</string>
   <string name="sony_frame_drop_fix_desc">رفع مشکل تاخیر در تلویزیون‌های سونی و برخی دستگاه‌های دیگر. توجه: ممکن است مشکلات همگام‌سازی صدا وجود داشته باشد.</string>
   <string name="audio_language">زبان صدا</string>
+  <string name="prevent_auto_dubs">جلوگیری از دوبله خودکار</string>
+  <string name="prevent_auto_dubs_desc">اگر تنها دوبله موجود به زبان صدا دوبله خودکار YouTube باشد، به‌جای آن صدای اصلی پخش می‌شود. دوبله‌های خود سازنده همچنان پخش می‌شوند.</string>
     <string name="audio_voice_boost">تقویت گفتار</string>
+    <string name="audio_prefer_drc">ترجیح DRC</string>
+    <string name="audio_prefer_drc_desc">بلندی صداهای بلند و آرام را به هم نزدیک می‌کند. فقط برای ویدیوهایی که آن را دارند.</string>
+    <string name="audio_prefer_voice_boost">ترجیح تقویت گفتار</string>
+    <string name="audio_prefer_voice_boost_desc">گفتار را بلندتر از موسیقی و صداهای دیگر می‌کند. فقط برای ویدیوهایی که آن را دارند. هشدار: اگر DRC هم روشن باشد، به‌جای آن از تقویت گفتار استفاده می‌شود.</string>
     <string name="video_ai_upscaled">ارتقایافته با هوش مصنوعی</string>
   <string name="old_home_look">ظاهر قدیمی بخش صفحه اصلی</string>
   <string name="hide_shorts_everywhere">پنهان کردن کوته ویدیوها در همه جا</string>
@@ -1077,6 +1085,8 @@
   <string name="client_order">ترتیب کلاینت‌های YouTube</string>
   <string name="client_signed_in">%s (وارد شده، بهترین برای Premium)</string>
   <string name="player_client">کلاینت یوتیوب</string>
+  <string name="prefer_dash_live_streams">ترجیح DASH برای پخش زنده</string>
+  <string name="prefer_dash_live_streams_desc">اگر کلاینتی از YouTube آن را داشته باشد، پخش زنده را به‌جای SABR با DASH پخش می‌کند. پخش‌هایی که SABR عقب نمی‌برد، عقب می‌روند. کلاینت‌های DASH بیشتر از TV خطا می‌دهند.</string>
   <string name="dialog_notification">اعلان بروزرسانی‌ها از طریق کادر بازشو</string>
   <string name="default_stack_desc">موتور شبکه داخلی. این موتور ممکن است در برخی شرایط ثبات بهتری داشته باشد.</string>
   <string name="screensaver_timout">زمان محافظ صفحه</string>

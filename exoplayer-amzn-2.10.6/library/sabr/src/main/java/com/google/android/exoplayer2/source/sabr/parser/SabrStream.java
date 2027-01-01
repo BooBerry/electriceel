@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolE
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.UnknownPartError;
 import com.google.android.exoplayer2.source.sabr.parser.models.FormatSelector;
+import com.google.android.exoplayer2.source.sabr.parser.models.SabrAdBreak;
 import com.google.android.exoplayer2.source.sabr.parser.parts.FormatInitializedSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSeekSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSegmentDataSabrPart;
@@ -32,6 +33,7 @@ import com.google.android.exoplayer2.source.sabr.parser.ump.UMPDecoder;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPart;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
+import com.google.android.exoplayer2.source.sabr.protos.videostreaming.CuepointList;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
@@ -93,6 +95,7 @@ public class SabrStream {
             UMPPartId.SABR_CONTEXT_UPDATE,
             UMPPartId.SABR_CONTEXT_SENDING_POLICY,
             UMPPartId.RELOAD_PLAYER_RESPONSE,
+            UMPPartId.CUEPOINT_LIST, // a live stream's ad break at the segment asked for (see SabrAdBreak)
             //UMPPartId.SNACKBAR_MESSAGE // ???
     };
     private final int[] IGNORED_PARTS = {
@@ -110,7 +113,7 @@ public class SabrStream {
     private final SabrProcessor processor;
     private final NoSegmentsTracker noNewSegmentsTracker;
     /**
-     * The parts not known that were told (see #nextKnownUMPPart): each once a stream, as it comes in each response (e.g. 69)
+     * The parts not known that were told (see #nextKnownUMPPart): each once a stream, as it may come in each response
      */
     private final Set<Integer> unknownPartTypes;
     /**
@@ -179,6 +182,10 @@ public class SabrStream {
      * Of an init request's response, the parts read so far (see #getInitResponseParts), null for another's. On the loader's thread.
      */
     @Nullable private StringBuilder initResponseParts;
+    /**
+     * Of the response being read (see #getResponseAdBreak). On the loader's thread.
+     */
+    @Nullable private SabrAdBreak responseAdBreak;
     /**
      * Of an init request's response, the media parts read since the last other part: told as one (see #getInitResponseParts)
      */
@@ -399,6 +406,7 @@ public class SabrStream {
         processor.onResponseStart();
         responseLastSequenceNumber = -1;
         responseStartPolicyCount = nextRequestPolicyCount;
+        responseAdBreak = null;
         initResponseParts = isInitRequest ? new StringBuilder() : null;
         initResponseMediaParts = 0;
         initResponseMediaBytes = 0;
@@ -409,6 +417,20 @@ public class SabrStream {
      */
     public boolean hasResponsePolicy() {
         return nextRequestPolicyCount != responseStartPolicyCount;
+    }
+
+    /**
+     * The ad break the response being read, or read last, told for the segment asked for, null for none: with no media in it, the server
+     * holds the stream for the break (see DefaultSabrChunkSource#getHoldingAdBreak)
+     */
+    @Nullable
+    public SabrAdBreak getResponseAdBreak() {
+        return responseAdBreak;
+    }
+
+    @Nullable
+    public String getVideoId() {
+        return videoId;
     }
 
     /**
@@ -713,6 +735,9 @@ public class SabrStream {
             case UMPPartId.SABR_CONTEXT_SENDING_POLICY:
                 processSabrContextSendingPolicy(part);
                 return null;
+            case UMPPartId.CUEPOINT_LIST:
+                processCuepointList(part);
+                return null;
             case UMPPartId.RELOAD_PLAYER_RESPONSE:
                 return processReloadPlayerResponse(part);
             case UMPPartId.LIVE_METADATA:
@@ -994,6 +1019,27 @@ public class SabrStream {
         processor.processSabrContextSendingPolicy(sabrCtxSendingPolicy);
     }
 
+    private void processCuepointList(UMPPart part) {
+        CuepointList cuepoints;
+
+        try {
+            cuepoints = CuepointList.parseFrom(part.toStream());
+        } catch (IOException e) {
+            throw partError(e);
+        }
+
+        if (logDetail) {
+            Log.d(TAG, "Process CuepointList: %s", cuepoints);
+        }
+
+        // The response has one for each track asked for, of the same break
+        SabrAdBreak adBreak = SabrAdBreak.from(cuepoints);
+
+        if (adBreak != null) {
+            responseAdBreak = adBreak;
+        }
+    }
+
     /**
      * Request to reload initial player info with the token.<br/>
      * Player info url: <b>www.youtube.com/youtubei/v1/player</b><br/>
@@ -1092,7 +1138,7 @@ public class SabrStream {
                             part.partId, part.size, part.data.getPosition(), peekHex(part)));
                 }
 
-                // Not needed (e.g. 53, in each response): not told. Not known (e.g. 69, in each response too): told once a stream.
+                // Not needed (e.g. 53, in each response): not told. Not known (it may come in each response too): told once a stream.
                 boolean ignored = contains(IGNORED_PARTS, part.partId);
 
                 if (!ignored && unknownPartTypes.add(part.partId)) {

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoDubsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -39,6 +40,7 @@ import java.util.TreeSet;
 
 public class TrackSelectorManager implements TrackSelectorCallback {
     private final Context mContext;
+    private final AutoDubsData mAutoDubsData;
     public static final int RENDERER_INDEX_UNKNOWN = -1;
     public static final int RENDERER_INDEX_VIDEO = 0;
     public static final int RENDERER_INDEX_AUDIO = 1;
@@ -70,6 +72,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
+        // Made here, on the main thread: the playback one reads it (see #filterByLanguage)
+        mAutoDubsData = AutoDubsData.instance(mContext);
     }
 
     public void invalidate() {
@@ -887,7 +891,9 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         PlayerData playerData = PlayerData.instance(mContext);
 
-        return AutoAudio.pick(tracks.isEmpty() ? all : tracks, playerData.getPlayingAudioVariant(), playerData.isPlayingSurroundSound(),
+        List<MediaTrack> playable = tracks.isEmpty() ? all : tracks;
+
+        return AutoAudio.pick(playable, playerData.getPlayingAudioVariant(AutoAudio.hasVoiceBoost(playable)), playerData.isPlayingSurroundSound(),
                 playerData.getAudioCodecOrder());
     }
 
@@ -992,9 +998,25 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Trying to filter languages preferred by the user
      */
     private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
+        if (!(originTrack instanceof AudioTrack)) {
+            return trackGroupList;
+        }
+
+        boolean isShort = trackGroupList.length <= 2;
+
+        // A list of 2 groups too: an original and its auto-dub, in one codec
+        if (isAutoDubPrevented(originTrack)) {
+            MediaTrack[][] notAutoDubbedTracks = excludeByLanguage(trackGroupList, AUTO_DUBBED_LANGUAGE);
+
+            // Nothing but auto-dubs: one of them plays, not silence
+            if (notAutoDubbedTracks.length > 0) {
+                trackGroupList = notAutoDubbedTracks;
+            }
+        }
+
         // FIX (fork): one or two groups may have several languages too: the dub with the higher bitrate played over the language chosen, or
         // over the original. A list in one language stays whole below. So does a short one for a track picked without a language.
-        if (!(originTrack instanceof AudioTrack) || (trackGroupList.length <= 2 && isPickedWithoutLanguage(originTrack))) {
+        if (isShort && isPickedWithoutLanguage(originTrack)) {
             return trackGroupList;
         }
 
@@ -1169,6 +1191,19 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     /**
+     * Prevent auto-dubs is on (see AutoDubsData), and the track asked for isn't an auto-dub the user picked for this video
+     */
+    private boolean isAutoDubPrevented(MediaTrack originTrack) {
+        if (!mAutoDubsData.isPreventEnabled()) {
+            return false;
+        }
+
+        // A saved one goes by the audio language, whatever its own is (see #filterByLanguage)
+        return originTrack.isSaved || originTrack.format == null
+                || !Helpers.contains(originTrack.format.language, AUTO_DUBBED_LANGUAGE);
+    }
+
+    /**
      * Drops the tracks whose language label contains any of the given audio contents, e.g. "de (dubbed-auto)"
      */
     private static MediaTrack[][] excludeByLanguage(MediaTrack[][] trackGroupList, String... audioContents) {
@@ -1305,7 +1340,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
-        // FIX (fork): so is DRC (stable volume)
+        // So is DRC
         String drcTag = TrackSelectorUtil.isDrc(format) ? "drc" : "";
         // FIX (fork): nor the surround track the stereo one. Dolby without its channels told is 5.1.
         String channelTag = mediaTrack instanceof AudioTrack && AutoAudio.isSurround(format) ? Math.max(format.channelCount, 6) + "ch" : "";

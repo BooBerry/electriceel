@@ -206,6 +206,8 @@
   <string name="msg_live_no_media">%s ei pysty toistamaan tätä suoraa lähetystä. Kokeillaan toista asiakasta…</string>
   <string name="msg_live_head_switch">Suoran lähetyksen palvelin ei vastannut: %s. Kokeillaan toista asiakasta…</string>
   <string name="msg_live_head_wait">Livelähetys ei lähetä videota juuri nyt. Odotetaan…</string>
+  <string name="msg_live_ad_break">Livelähetyksessä on mainoskatko. Odotetaan sen päättymistä…</string>
+  <string name="msg_live_ad_break_dash">Ota \"%s\" käyttöön, jotta toisto jatkuu mainoskatkojen aikana</string>
   <string name="msg_live_no_rewind">Tätä livelähetystä ei voi kelata taaksepäin</string>
   <string name="msg_subtitles_original_for_video">Käännetyt tekstitykset eivät latautuneet: %s. Tälle videolle näytetään alkuperäiset.</string>
   <string name="msg_subtitles_off_for_video">Tekstitykset eivät latautuneet, joten ne ovat pois päältä tällä videolla.</string>
@@ -1028,7 +1030,13 @@
   <string name="sony_frame_drop_fix">Frame drop korjaus #1</string>
   <string name="sony_frame_drop_fix_desc">Korjaa viiveet Sony TV:ssä ja joissakin muissa laitteissa. Huomautus: voi aiheuttaa ongelmia äänen synkronoinnissa</string>
   <string name="audio_language">Ääniraidan kieli</string>
+  <string name="prevent_auto_dubs">Estä automaattinen jälkiäänitys</string>
+  <string name="prevent_auto_dubs_desc">Jos ääniraidan kielellä on vain YouTuben automaattinen jälkiäänitys, sen sijaan toistetaan alkuperäinen ääni. Tekijän omat jälkiäänitykset toistetaan edelleen.</string>
     <string name="audio_voice_boost">Puheen korostus</string>
+    <string name="audio_prefer_drc">Suosi DRC:tä</string>
+    <string name="audio_prefer_drc_desc">Tasoittaa kovien ja hiljaisten äänten voimakkuutta. Vain videoille, joissa se on.</string>
+    <string name="audio_prefer_voice_boost">Suosi puheen korostusta</string>
+    <string name="audio_prefer_voice_boost_desc">Tekee puheesta musiikkia ja muita ääniä kovemman. Vain videoille, joissa se on. Varoitus: jos myös DRC on käytössä, sen sijasta käytetään puheen korostusta.</string>
     <string name="video_ai_upscaled">Tekoälyllä skaalattu</string>
   <string name="old_home_look">Päämenun vanha ulkoasu</string>
   <string name="hide_shorts_everywhere">Piilota Shorts-videot kaikkialta</string>
@@ -1141,6 +1149,8 @@
   <string name="client_order">YouTube-asiakasohjelmien järjestys</string>
   <string name="client_signed_in">%s (kirjautunut, paras Premiumille)</string>
   <string name="player_client">YouTube-asiakas</string>
+  <string name="prefer_dash_live_streams">Suosi DASHia livelähetyksissä</string>
+  <string name="prefer_dash_live_streams_desc">Toistaa livelähetykset DASHilla SABRin sijaan, kun jollakin YouTube-asiakkaalla on se. Myös niitä voi kelata taaksepäin, joita SABR ei voi. DASH-asiakkaat epäonnistuvat useammin kuin TV.</string>
   <string name="old_channel_look">Kanavatilausten vanha ulkoasu</string>
   <string name="remember_position_pinned">Muista viimeksi katsottu sijainti soittolistoissa</string>
   <string name="unknown_source_error">Tuntematon lähdevirhe</string>

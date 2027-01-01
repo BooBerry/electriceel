@@ -61,4 +61,6 @@ enum UmpPartId {
   PLAYBACK_DEBUG_INFO = 66;
   // Directive to show the user a notification message.
   SNACKBAR_MESSAGE = 67;
+  // A live stream's ad breaks at the segment asked for.
+  CUEPOINT_LIST = 69;
 }

@@ -62,6 +62,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     static final String AUTO_AUDIO_DATA = "auto_audio_data";
     /**
+     * Prefer DRC and Prefer Voice boost (see #isDrcPreferred, #isVoiceBoostPreferred), the account's, on their own as the keep mode
+     */
+    static final String AUDIO_COPIES_DATA = "audio_copies_data";
+    /**
      * The videos the error fixer turned the subtitles off for (see #setSubtitlesOffFor), by video ID, till when (wall clock): kept apart
      * from the profile's data, which is synced
      */
@@ -192,7 +196,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private final UnreadGuard mUnreadGuard;
     private final SettingsRecord mAfrKeepMode; // on, the lowest rate
     private final SettingsRecord mAfrSkipRates; // the lists of the frame rates, of the refresh rates
-    private final SettingsRecord mAutoAudio; // the codec order, the variant, surround
+    private final SettingsRecord mAutoAudio; // the codec order, the variant (once, see moveAudioVariant), surround
+    private final SettingsRecord mAudioCopies; // Prefer DRC, Prefer Voice boost
     private boolean mIsSameAccount; // read again (see restoreKeepingAutoEdits)
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
@@ -242,6 +247,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrSkipRates = new SettingsRecord(mPrefs, AFR_SKIP_RATES_DATA, Helpers.mergeList(new ArrayList<>()),
                 Helpers.mergeList(new ArrayList<>()));
         mAutoAudio = new SettingsRecord(mPrefs, AUTO_AUDIO_DATA, AutoAudio.ORDER_OPUS_AAC, AutoAudio.VARIANT_NONE, false);
+        mAudioCopies = new SettingsRecord(mPrefs, AUDIO_COPIES_DATA, false, false);
         PlaybackRules.instance(context); // read on the player's thread later
         mPrefs.addListener(this);
         initSubtitleStyles();
@@ -469,6 +475,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
         mAutoAudio.saveEdits();
+        mAudioCopies.saveEdits();
 
         mAutoEdits = edits;
         mAutoCodecOrder = (mAutoEdits & AUTO_CODEC_ORDER) != 0 ? codecOrder : mAutoCodecOrder;
@@ -682,6 +689,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * The audio format asks for the DRC and voice boost copies too, when they're preferred (see #isDrcPreferred)
+     */
     public FormatItem getFormat(int type) {
         FormatItem format = null;
 
@@ -691,6 +701,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 break;
             case FormatItem.TYPE_AUDIO:
                 format = mIsSoundOff ? FormatItem.NO_AUDIO : getPlayingAudioFormat();
+
+                // FIX (fork): Automatic looks for them itself (see #getPlayingAudioVariant)
+                if (!mIsSoundOff && !AutoAudio.isAuto(format)) {
+                    format = ExoFormatItem.withAudioCopies(format, isDrcPreferred(), isVoiceBoostPreferred());
+                }
                 break;
             case FormatItem.TYPE_SUBTITLE:
                 format = mSubtitleFormat;
@@ -885,7 +900,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * The audio format chosen in the settings, kept while the sound is off
+     * The audio format chosen in the settings, kept while the sound is off, without the copies preferred (see #isDrcPreferred)
      */
     public FormatItem getSavedAudioFormat() {
         return mAudioFormat;
@@ -904,15 +919,35 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * Voice boost or stable volume (DRC), for the videos that have it: one of AutoAudio's VARIANT_. Of the Automatic audio format.
+     * Prefer Voice boost or Prefer DRC (see #isVoiceBoostPreferred, #isDrcPreferred) as one of AutoAudio's VARIANT_: voice boost with
+     * both on
      */
     public int getAudioVariant() {
-        return mAutoAudio.getInt(1);
+        return isVoiceBoostPreferred() ? AutoAudio.VARIANT_VOICE_BOOST : isDrcPreferred() ? AutoAudio.VARIANT_STABLE_VOLUME : AutoAudio.VARIANT_NONE;
     }
 
+    /**
+     * One of them alone. Not changed, both stay on.
+     */
     public void setAudioVariant(int variant) {
-        mAutoAudio.set(1, variant);
-        mAutoAudio.save();
+        if (variant != getAudioVariant()) {
+            mAudioCopies.set(0, variant == AutoAudio.VARIANT_STABLE_VOLUME);
+            mAudioCopies.set(1, variant == AutoAudio.VARIANT_VOICE_BOOST);
+            mAudioCopies.save();
+        }
+    }
+
+    /**
+     * Voice boost and DRC were the Automatic audio format's own before SmartTube had Prefer DRC and Prefer Voice boost: moved there once,
+     * while that format is the one chosen, and nothing is saved there yet
+     */
+    private void moveAudioVariant() {
+        int variant = mAutoAudio.getInt(1);
+
+        if (variant != AutoAudio.VARIANT_NONE && AutoAudio.isAuto(mAudioFormat) && !mAudioCopies.hasEdits()
+                && "".equals(mPrefs.getProfileDataIfReadable(AUDIO_COPIES_DATA))) {
+            setAudioVariant(variant);
+        }
     }
 
     /**
@@ -940,6 +975,16 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return hasChannelAudio() || getRules().isStableVolumePlaying() ? FormatItem.AUDIO_AUTO_QUALITY : mAudioFormat;
     }
 
+    /**
+     * @param hasVoiceBoost without it, DRC plays when it's preferred too
+     */
+    public int getPlayingAudioVariant(boolean hasVoiceBoost) {
+        PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
+        boolean isOfRules = rule != null && rule.audioVariant != PlaybackRules.SAME || getRules().isStableVolumePlaying();
+
+        return !isOfRules && !hasVoiceBoost && isDrcPreferred() ? AutoAudio.VARIANT_STABLE_VOLUME : getPlayingAudioVariant();
+    }
+
     public int getPlayingAudioVariant() {
         PlaybackRules.ChannelRule rule = getRules().getPlayingChannelRule();
 
@@ -951,7 +996,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             return AutoAudio.VARIANT_STABLE_VOLUME;
         }
 
-        return isAudioOfRulesOnly() ? AutoAudio.VARIANT_NONE : getAudioVariant();
+        return getAudioVariant();
     }
 
     public boolean isPlayingSurroundSound() {
@@ -965,7 +1010,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * Automatic plays for the channel or Night mode only: its options in the settings aren't in use, they may be of before
+     * Automatic plays for the channel or Night mode only: its Surround sound in the settings isn't in use, it may be of before
      */
     private boolean isAudioOfRulesOnly() {
         return !AutoAudio.isAuto(mAudioFormat) && AutoAudio.isAuto(getPlayingAudioFormat());
@@ -992,12 +1037,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         } else {
             boolean isNightVariant = getRules().isStableVolumePlaying() && variant == AutoAudio.VARIANT_STABLE_VOLUME;
 
-            // Not changed: Night mode's isn't saved for the day. Automatic takes over from another format without one of before.
+            // Not changed: Night mode's isn't saved for the day
             if (!isNightVariant) {
                 setAudioVariant(variant);
                 getRules().dropNightSound();
-            } else if (!AutoAudio.isAuto(mAudioFormat)) {
-                setAudioVariant(AutoAudio.VARIANT_NONE);
             }
 
             setSurroundSoundEnabled(isSurround);
@@ -1013,6 +1056,31 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private PlaybackRules getRules() {
         return PlaybackRules.instance(mPrefs.getContext());
+    }
+
+    /**
+     * Videos play in their DRC copy of the audio format chosen, if they have one, before a higher bitrate. A track picked in the
+     * player goes before it, for its video. Off, only a DRC format chosen in the settings does.
+     */
+    public boolean isDrcPreferred() {
+        return mAudioCopies.getBoolean(0);
+    }
+
+    public void setDrcPreferred(boolean prefer) {
+        mAudioCopies.set(0, prefer);
+        mAudioCopies.save();
+    }
+
+    /**
+     * As DRC (see #isDrcPreferred), and before it with both on
+     */
+    public boolean isVoiceBoostPreferred() {
+        return mAudioCopies.getBoolean(1);
+    }
+
+    public void setVoiceBoostPreferred(boolean prefer) {
+        mAudioCopies.set(1, prefer);
+        mAudioCopies.save();
     }
 
     public boolean isSoundOff() {
@@ -1678,6 +1746,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrKeepMode.read(mIsSameAccount);
         mAfrSkipRates.read(mIsSameAccount);
         mAutoAudio.read(mIsSameAccount);
+        mAudioCopies.read(mIsSameAccount);
+        moveAudioVariant();
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1717,6 +1787,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
         mAutoAudio.saveEdits();
+        mAudioCopies.saveEdits();
 
         if (mUnreadGuard.readBeforeSave()) {
             mPrefs.setProfileData(VIDEO_PLAYER_DATA, getState());
@@ -1788,11 +1859,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrKeepMode.saveEdits();
         mAfrSkipRates.saveEdits();
         mAutoAudio.saveEdits();
+        mAudioCopies.saveEdits();
     }
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
+        // The AFR's settings and the audio format are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA,
+        // AFR_SKIP_RATES_DATA and AUDIO_COPIES_DATA
         if (keys.contains(VIDEO_PLAYER_DATA)) {
             // The same account's: its changes not saved yet stay
             restoreKeepingAutoEdits(() -> restoreStateAgain("settings synced"));

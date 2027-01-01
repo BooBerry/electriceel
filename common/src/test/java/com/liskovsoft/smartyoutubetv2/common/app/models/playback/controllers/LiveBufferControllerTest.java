@@ -39,6 +39,7 @@ public class LiveBufferControllerTest {
     private boolean mIsPlaying;
     private boolean mIsPinned;
     private boolean mIsEmbed;
+    private boolean mIsAdBreak;
     private boolean mIsSabr;
     private boolean mIsStall;
     private boolean mIsTooSlow;
@@ -252,6 +253,29 @@ public class LiveBufferControllerTest {
     }
 
     /**
+     * Its server holds it for the broadcaster's ad break: ErrorFixerController's message, and no buffer bridges it. The hold is known no
+     * more as it ends.
+     */
+    @Test
+    public void anAdBreak_nothingToldAndTheBufferStays() {
+        for (int i = 0; i < 3; i++) {
+            mIsAdBreak = i != 1; // one told of in the stall only
+            LiveHeadWaits.onAdHold(C.TRACK_TYPE_VIDEO, 5_000);
+            begin();
+            mIsAdBreak = true;
+            pass(20_000);
+            mIsAdBreak = false;
+            end();
+            assertEquals((i + 1) + " / ad break, 20.0s", LiveBufferController.getStalls());
+        }
+
+        assertEquals(6_000, getBufferMs());
+        assertEquals(0, ShadowToast.shownToastCount());
+        stall(1_000);
+        assertEquals("the connection's again", "4 / slow loading, 1.0s", LiveBufferController.getStalls());
+    }
+
+    /**
      * The sound at the head, the video not loaded: its loads are slow
      */
     @Test
@@ -411,6 +435,12 @@ public class LiveBufferControllerTest {
                 return mIsSabr ? PlayerFailure.PROTOCOL_SABR : PlayerFailure.PROTOCOL_HLS;
             }
         };
+        private final ErrorFixerController mFixer = new ErrorFixerController() {
+            @Override
+            boolean isHeldForAdBreak() {
+                return mIsAdBreak;
+            }
+        };
 
         private TestController() {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -419,7 +449,8 @@ public class LiveBufferControllerTest {
         @Override
         @SuppressWarnings("unchecked")
         protected <T extends PlayerEventListener> T getController(Class<T> clazz) {
-            return clazz == VideoStateController.class ? (T) mState : clazz == VideoLoaderController.class ? (T) mLoader : null;
+            return clazz == VideoStateController.class ? (T) mState : clazz == VideoLoaderController.class ? (T) mLoader
+                    : clazz == ErrorFixerController.class ? (T) mFixer : null;
         }
 
         @Override

@@ -218,6 +218,8 @@
     <string name="msg_live_no_media">%s nema ništa za reprodukciju ovog prijenosa uživo. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_switch">Poslužitelj prijenosa uživo nije odgovorio: %s. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_wait">Prijenos uživo trenutno ne šalje video. Čekam…</string>
+    <string name="msg_live_ad_break">U prijenosu uživo je reklamna pauza. Čekam da završi…</string>
+    <string name="msg_live_ad_break_dash">Uključite \"%s\" da bi se reprodukcija nastavila tijekom reklamnih pauza</string>
     <string name="msg_live_no_rewind">Ovaj prijenos uživo ne može se premotati unatrag</string>
     <string name="msg_subtitles_original_for_video">Prevedeni podnaslovi nisu se učitali: %s. Za ovaj videozapis prikazuju se izvorni.</string>
     <string name="msg_subtitles_off_for_video">Podnaslovi se nisu učitali, pa su za ovaj videozapis isključeni.</string>
@@ -1053,6 +1055,8 @@
     <string name="client_order">Redoslijed YouTube klijenata</string>
     <string name="client_signed_in">%s (prijavljen, najbolji za Premium)</string>
     <string name="player_client">YouTube klijent</string>
+    <string name="prefer_dash_live_streams">Daj prednost DASH-u za prijenose uživo</string>
+    <string name="prefer_dash_live_streams_desc">Reproducira prijenose uživo putem DASH-a umjesto SABR-a kad ga neki YouTube klijent ima. Mogu se premotati i oni koje SABR ne može. Klijenti s DASH-om zakazuju češće od TV-a.</string>
     <string name="header_blocked_ai_channels">Blokirani UI kanali</string>
     <string name="blocked_ai_channels_message">Kanali čije je videozapise AiSList sakrio iz vaših feedova otkad je aplikacija pokrenuta, ne cijeli popis</string>
     <string name="blocked_channel_not_found">Nije pronađen na YouTubeu</string>
@@ -1126,6 +1130,10 @@
     <string name="added_to_home_rows">Dodano na Početnu</string>
     <string name="removed_from_home_rows">Uklonjeno s Početne</string>
     <string name="audio_voice_boost">Pojačanje glasa</string>
+    <string name="audio_prefer_drc">Preferiraj DRC</string>
+    <string name="audio_prefer_drc_desc">Približava glasnoću glasnih i tihih zvukova. Samo za videozapise koji ga imaju.</string>
+    <string name="audio_prefer_voice_boost">Preferiraj pojačanje glasa</string>
+    <string name="audio_prefer_voice_boost_desc">Govor je glasniji od glazbe i drugih zvukova. Samo za videozapise koji ga imaju. Upozorenje: ako je uključen i DRC, umjesto njega koristi se pojačanje glasa.</string>
     <string name="video_ai_upscaled">Povećano UI-jem</string>
     <string name="disable_history">Onemogući povijest</string>
     <string name="enable_history">Omogući povijest</string>
@@ -1183,6 +1191,8 @@
     <string name="sony_frame_drop_fix">Ispravak ispuštanja sličica #1</string>
     <string name="sony_frame_drop_fix_desc">Ispravlja zastajkivanje na Sony televizorima i nekim drugim uređajima. Napomena: moguće su poteškoće sa sinkronizacijom zvuka.</string>
     <string name="audio_language">Jezik zvuka</string>
+    <string name="prevent_auto_dubs">Spriječi automatsku sinkronizaciju</string>
+    <string name="prevent_auto_dubs_desc">Kad je na jeziku zvuka dostupna samo automatska sinkronizacija YouTubea, umjesto nje reproducira se izvorni zvuk. Autorove sinkronizacije i dalje se reproduciraju.</string>
     <string name="old_home_look">Stari izgled odjeljka Početna</string>
     <string name="old_channel_look">Stari izgled stranice kanala</string>
     <string name="hide_shorts_everywhere">Sakrij Shorts posvuda</string>

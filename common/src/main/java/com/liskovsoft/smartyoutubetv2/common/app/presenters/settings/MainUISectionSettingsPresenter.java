@@ -63,6 +63,9 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.sidebar),
                 () -> MainUISettingsPresenter.instance(context).showSidebar(), R.drawable.settings_sections)
                 .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSidebarRows(rows)).setRebuildable());
+        items.add(new SettingsItem(context.getString(R.string.watch_later),
+                () -> MainUISettingsPresenter.instance(context).showWatchLater(), R.drawable.settings_watch_later)
+                .setPanel(rows -> MainUISettingsPresenter.instance(context).appendWatchLaterRows(rows)));
         // Nothing to pick from with one skin
         if (Skins.getSkinIds().size() > 1) {
             items.add(new SettingsItem(context.getString(R.string.settings_skins),

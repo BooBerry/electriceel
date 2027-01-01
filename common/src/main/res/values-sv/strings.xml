@@ -228,6 +228,8 @@
   <string name="msg_live_no_media">%s har inget att spela upp den här livesändningen med. Provar en annan klient…</string>
   <string name="msg_live_head_switch">Livesändningens server svarade inte: %s. Provar en annan klient…</string>
   <string name="msg_live_head_wait">Livesändningen skickar ingen video just nu. Väntar…</string>
+  <string name="msg_live_ad_break">Livesändningen har reklampaus. Väntar på att den ska ta slut…</string>
+  <string name="msg_live_ad_break_dash">Slå på \"%s\" för att fortsätta uppspelningen under reklampauser</string>
   <string name="msg_live_no_rewind">Den här livesändningen kan inte spolas tillbaka</string>
   <string name="msg_subtitles_original_for_video">De översatta undertexterna lästes inte in: %s. Originalundertexterna visas för den här videon.</string>
   <string name="msg_subtitles_off_for_video">Undertexterna lästes inte in, så de är av för den här videon.</string>
@@ -1085,6 +1087,8 @@
   <string name="client_order">Ordning för YouTube-klienter</string>
   <string name="client_signed_in">%s (inloggad, bäst för Premium)</string>
   <string name="player_client">YouTube-klient</string>
+  <string name="prefer_dash_live_streams">Föredra DASH för livesändningar</string>
+  <string name="prefer_dash_live_streams_desc">Spelar livesändningar via DASH i stället för SABR när en YouTube-klient har det. Det går att spola tillbaka dem som SABR inte kan. Klienterna med DASH misslyckas oftare än TV.</string>
   <string name="cronet_desc">Cronet är Chromiums nätverksstack. Cronet kan minska latensen och öka nätverksprestandan, vilket kan hjälpa med buffringsproblem.</string>
   <string name="unlock_all_formats">Lås upp alla videoformat</string>
   <string name="unlock_all_formats_desc">På vissa enheter rapporterar den fasta programvaran felaktigt att vissa format inte stöds, även om de stöds.\n(t.ex. smart-tv:ar med 1080p-upplösning brukar rapportera att 4K inte stöds).</string>
@@ -1100,7 +1104,13 @@
   <string name="sony_frame_drop_fix">Korrigering för tappade bildrutor 1</string>
   <string name="sony_frame_drop_fix_desc">Åtgärdar hackig uppspelning på Sony-tv:ar och vissa andra enheter. OBS! Eventuella problem med ljudsynkronisering.</string>
   <string name="audio_language">Ljudspråk</string>
+  <string name="prevent_auto_dubs">Förhindra automatisk dubbning</string>
+  <string name="prevent_auto_dubs_desc">När YouTubes automatiska dubbning är den enda på ljudspråket spelas originalljudet i stället. Kreatörens egna dubbningar spelas fortfarande.</string>
     <string name="audio_voice_boost">Röstförstärkning</string>
+    <string name="audio_prefer_drc">Föredra DRC</string>
+    <string name="audio_prefer_drc_desc">För höga och låga ljud närmare varandra i volym. Endast för videor som har det.</string>
+    <string name="audio_prefer_voice_boost">Föredra röstförstärkning</string>
+    <string name="audio_prefer_voice_boost_desc">Gör tal högre än musik och andra ljud. Endast för videor som har det. Varning: Om DRC också är på används röstförstärkning i stället för DRC.</string>
     <string name="video_ai_upscaled">AI-uppskalad</string>
   <string name="old_home_look">Gammalt utseende för avsnittet Hem</string>
   <string name="old_channel_look">Gammalt utseende för kanalsidan</string>

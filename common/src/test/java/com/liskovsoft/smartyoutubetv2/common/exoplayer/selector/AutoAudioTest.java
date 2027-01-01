@@ -120,6 +120,26 @@ public class AutoAudioTest {
     }
 
     /**
+     * SmartTube's Prefer DRC and Prefer Voice boost: of Automatic too. Both on, voice boost goes first, DRC without it.
+     */
+    @Test
+    public void thePreferredCopies() {
+        getData().setDrcPreferred(true);
+        assertSame(OPUS_DRC, select(OPUS, OPUS_DRC, OPUS_VB));
+        getData().setVoiceBoostPreferred(true);
+        assertSame(OPUS_VB, select(OPUS, OPUS_DRC, OPUS_VB));
+        assertSame(OPUS_DRC, select(OPUS, OPUS_DRC));
+        getData().setDrcPreferred(false);
+        assertSame(OPUS, select(OPUS, OPUS_DRC));
+
+        // A format chosen, its copy
+        getData().setDrcPreferred(true);
+        getData().setVoiceBoostPreferred(false);
+        assertSame(OPUS_DRC, select(false, ExoFormatItem.from(FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, OPUS.id,
+                OPUS.codecs, -1, -1, -1, "en", false, OPUS.bitrate, false, false), new Format[][] {{OPUS, OPUS_DRC, OPUS_VB}}));
+    }
+
+    /**
      * No Dolby decoder, and a TV without Dolby: silent if it was picked
      */
     @Test

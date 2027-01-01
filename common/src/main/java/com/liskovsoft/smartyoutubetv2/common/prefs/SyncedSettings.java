@@ -199,6 +199,7 @@ public final class SyncedSettings {
         add("general.rememberPinnedPosition", 62, Type.BOOL, "Remember the pinned sections' position");
         add("general.searchExitShortcut", 68, Type.INT, "Search exit shortcut");
         add("general.remapSToSpeedToggle", 72, Type.BOOL, "S key toggles the speed");
+        add("general.removeWatchedFromWatchLater", 74, Type.BOOL, "Remove watched videos from Watch later");
         // The account's own state, not settings: on every device of the account
         add("general.lastPlaylistId", 13, Type.STRING, "Last playlist added to");
         add("general.lastPlaylistTitle", 28, Type.STRING, "Last playlist added to (title)");
@@ -211,7 +212,8 @@ public final class SyncedSettings {
         // 16-18, 35, 44, 45 AFR, 20 and 62 audio delay, 24 legacy codecs, 25 sleep timer, 30 aspect ratio, 32 time correction,
         // 40 volume, 47 last subtitles, 48 last speed, 49 rotation, 50 zoom, 57 speed of each video, 60 last audio languages,
         // 61 flip, 63 sound off, 64 audio only. Nor 15 the speed: the one playing, read back as 1.0 unless the same speed is kept for
-        // every video (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change
+        // every video (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change. Nor Prefer DRC and
+        // Prefer Voice boost (PlayerData.AUDIO_COPIES_DATA), as the audio format: for the device's speakers
         add("player.okButtonBehavior", 0, Type.INT, "OK button");
         add("player.uiHideTimeoutSec", 1, Type.INT, "Hide the controls after (s)");
         add("player.seekPreviewMode", 3, Type.INT, "Seek preview");
@@ -256,6 +258,9 @@ public final class SyncedSettings {
         // The chapters YouTube makes by itself (Electric Eel)
         section("Player", AutoChaptersData.class.getSimpleName(), true);
         add("player.autoChapters", AutoChaptersData.SHOW_INDEX, Type.BOOL, "Automatic chapters");
+        // The dubs YouTube makes by itself (Electric Eel)
+        section("Player", AutoDubsData.class.getSimpleName(), true);
+        add("player.preventAutoDubs", AutoDubsData.PREVENT_INDEX, Type.BOOL, "Prevent auto-dubs");
 
         section("Player tweaks", PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, true);
         // Not the workarounds of hardware, decoders, streams and audio output: 0-5, 7-10, 12, 18, 21, 26-30, 34, 38, 42, 47, 51, 54, 59

@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package sabr.videostreaming;
+
+import "sabr/videostreaming/time_range.proto";
+
+option java_multiple_files = true;
+option java_package = "com.google.android.exoplayer2.source.sabr.protos.videostreaming";
+option optimize_for = LITE_RUNTIME;
+
+// A live stream's ad break, as the HLS playlists' #EXT-X-CUEPOINT tags have it.
+message Cuepoint {
+  enum CuepointEvent {
+    CUEPOINT_EVENT_UNKNOWN = 0;
+    START = 1;
+    CONTINUE = 2;
+    STOP = 3;
+    INSERTION = 4;
+    PREDICT_START = 5;
+    PREFETCH = 6;
+  }
+
+  // 1 = ad
+  optional int32 type = 1;
+  optional CuepointEvent event = 2;
+  optional double total_duration_sec = 3;
+  // From the break's start to the start of the segment told of (see CuepointInfo).
+  optional double playhead_time_sec = 4;
+  optional string context = 5;
+  // e.g. yt-broadcast:GTaENpC2aF0.2-1798764958816
+  optional string identifier = 6;
+  optional double playhead_time_at_start_sec = 7;
+  optional double media_time_since_start_sec = 8;
+  // Of the break's first segment.
+  optional int64 start_sequence_number = 9;
+}
+
+message CuepointInfo {
+  optional Cuepoint cuepoint = 1;
+  // 1 = audio, 2 = video
+  optional int32 track_type = 2;
+  // Of the segment asked for, and its time.
+  optional int64 sequence_number = 3;
+  optional TimeRange time_range = 4;
+}
+
+message CuepointList {
+  repeated CuepointInfo cuepoints = 1;
+}

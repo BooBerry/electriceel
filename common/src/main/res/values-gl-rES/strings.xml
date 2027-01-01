@@ -222,6 +222,8 @@
   <string name="msg_live_no_media">%s non ten nada para reproducir esta emisión en directo. Probando outro cliente…</string>
   <string name="msg_live_head_switch">O servidor da emisión en directo non respondeu: %s. Probando outro cliente…</string>
   <string name="msg_live_head_wait">A emisión en directo non está a enviar vídeo agora mesmo. Agardando…</string>
+  <string name="msg_live_ad_break">A emisión en directo está nunha pausa publicitaria. Agardando a que remate…</string>
+  <string name="msg_live_ad_break_dash">Activa \"%s\" para seguir reproducindo durante as pausas publicitarias</string>
   <string name="msg_live_no_rewind">Esta emisión en directo non se pode rebobinar</string>
   <string name="msg_subtitles_original_for_video">Os subtítulos traducidos non se cargaron: %s. Amósanse os orixinais neste vídeo.</string>
   <string name="msg_subtitles_off_for_video">Os subtítulos non se cargaron, así que están desactivados neste vídeo.</string>
@@ -1060,6 +1062,8 @@
   <string name="client_order">Orde dos clientes de YouTube</string>
   <string name="client_signed_in">%s (coa sesión iniciada, o mellor para Premium)</string>
   <string name="player_client">Cliente de YouTube</string>
+  <string name="prefer_dash_live_streams">Preferir DASH para as emisións en directo</string>
+  <string name="prefer_dash_live_streams_desc">Reproduce as emisións en directo por DASH en vez de SABR cando un cliente de YouTube o ten. Pódense rebobinar as que SABR non pode. Os clientes con DASH fallan máis que TV.</string>
   <string name="cronet_desc">Cronet é Conxunto de protocolos de rede de Chromium. Cronet pode reducir a latencia e aumentar o rendemento da rede, o que pode axudar cos problemas de almacenamento na memoria intermedia.</string>
   <string name="unlock_all_formats">Desbloquear todos os formatos de vídeo</string>
   <string name="unlock_all_formats_desc">Nalgúns dispositivos, o firmware indica incorrectamente que algúns formatos non son compatibles, aínda que o sexan.\n(por exemplo, os televisores intelixentes de 1080p adoitan indicar que 4k non son compatibles).</string>
@@ -1075,7 +1079,13 @@
   <string name="sony_frame_drop_fix">Corrección de caída de fotogramas #1</string>
   <string name="sony_frame_drop_fix_desc">Corrixir atrasos na TV Sony e nalgúns outros dispositivos. Nota: posibles problemas coa sincronización de son.</string>
   <string name="audio_language">Linguaxe do son</string>
+  <string name="prevent_auto_dubs">Evitar a dobraxe automática</string>
+  <string name="prevent_auto_dubs_desc">Se a dobraxe automática de YouTube é a única no idioma do son, reprodúcese o son orixinal. As dobraxes do creador séguense reproducindo.</string>
     <string name="audio_voice_boost">Realce da voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Achega o volume dos sons fortes e dos suaves. Só para os vídeos que o teñen.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce da voz</string>
+    <string name="audio_prefer_voice_boost_desc">Fai que a voz soe máis forte que a música e os demais sons. Só para os vídeos que o teñen. Aviso: se DRC tamén está activado, úsase o realce da voz no seu lugar.</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antigo da sección Inicio</string>
   <string name="old_channel_look">Aspecto antigo da páxina da Canle</string>

@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">У %s няма нічога для прайгравання гэтай трансляцыі. Спрабуем іншы кліент…</string>
     <string name="msg_live_head_switch">Сервер трансляцыі не адказаў: %s. Спрабуем іншы кліент…</string>
     <string name="msg_live_head_wait">Трансляцыя зараз не перадае відэа. Чаканне…</string>
+    <string name="msg_live_ad_break">У трансляцыі рэкламная паўза. Чаканне яе заканчэння…</string>
+    <string name="msg_live_ad_break_dash">Уключыце \"%s\", каб прайграванне не спынялася падчас рэкламных паўз</string>
     <string name="msg_live_no_rewind">Гэтую трансляцыю нельга пераматаць назад</string>
     <string name="msg_subtitles_original_for_video">Перакладзеныя субцітры не загрузіліся: %s. Для гэтага відэа паказаны арыгінальныя.</string>
     <string name="msg_subtitles_off_for_video">Субцітры не загрузіліся, таму для гэтага відэа яны адключаны.</string>
@@ -1110,6 +1112,8 @@
     <string name="client_order">Парадак кліентаў YouTube</string>
     <string name="client_signed_in">%s (з уваходам ва ўліковы запіс, найлепшы для Premium)</string>
     <string name="player_client">Кліент YouTube</string>
+    <string name="prefer_dash_live_streams">Аддаваць перавагу DASH для трансляцый</string>
+    <string name="prefer_dash_live_streams_desc">Прайгравае трансляцыі праз DASH, а не SABR, калі ён ёсць у кліента YouTube. Працуе перамотка назад там, дзе SABR яе не дае. Кліенты з DASH збояць часцей за TV.</string>
     <string name="cronet_desc">Cronet — гэта сеткавы стэк Chromium. Cronet можа паменшыць затрымку і павысіць прадукцыйнасць сеткі, што можа дапамагчы вырашыць праблемы з буферызацыяй.</string>
     <string name="unlock_all_formats">Разблакіраваць усе фарматы відэа</string>
     <string name="unlock_all_formats_desc">На некаторых прыладах прашыўка памылкова паведамляе, што некаторыя фарматы не падтрымліваюцца, нават калі гэта не так.\n(напрыклад, смарт-тэлевізары з раздзяляльнасцю 1080p звычайна паведамляюць, што фармат 4K не падтрымліваецца).</string>
@@ -1125,7 +1129,13 @@
     <string name="sony_frame_drop_fix">Выпраўленне прапускання кадраў №1</string>
     <string name="sony_frame_drop_fix_desc">Выпраўляе затарможванні на тэлевізарах Sony і некаторых іншых прыладах. Заўвага: магчымыя праблемы з сінхранізацыяй аўдыя.</string>
     <string name="audio_language">Мова аўдыя</string>
+    <string name="prevent_auto_dubs">Забараніць аўтадубляж</string>
+    <string name="prevent_auto_dubs_desc">Калі на мове аўдыя ёсць толькі аўтаматычны дубляж YouTube, замест яго прайграецца арыгінальнае аўдыя. Дубляж ад аўтара прайграецца як звычайна.</string>
     <string name="audio_voice_boost">Узмацненне голасу</string>
+    <string name="audio_prefer_drc">Аддаваць перавагу DRC</string>
+    <string name="audio_prefer_drc_desc">Збліжае гучнасць гучных і ціхіх гукаў. Толькі для відэа, дзе гэта ёсць.</string>
+    <string name="audio_prefer_voice_boost">Аддаваць перавагу ўзмацненню голасу</string>
+    <string name="audio_prefer_voice_boost_desc">Робіць гаворку гучнейшай за музыку і іншыя гукі. Толькі для відэа, дзе гэта ёсць. Увага: калі DRC таксама ўключаны, замест яго выкарыстоўваецца ўзмацненне голасу.</string>
     <string name="video_ai_upscaled">Павялічана ШІ</string>
     <string name="old_home_look">Стары выгляд галоўнага раздзела</string>
     <string name="old_channel_look">Стары выгляд старонкі канала</string>

@@ -206,6 +206,8 @@
   <string name="msg_live_no_media">%s không có gì để phát buổi phát trực tiếp này. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_switch">Máy chủ của buổi phát trực tiếp không phản hồi: %s. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_wait">Buổi phát trực tiếp hiện không gửi video. Đang chờ…</string>
+  <string name="msg_live_ad_break">Buổi phát trực tiếp đang tạm nghỉ quảng cáo. Đang chờ kết thúc…</string>
+  <string name="msg_live_ad_break_dash">Bật \"%s\" để tiếp tục phát trong lúc tạm nghỉ quảng cáo</string>
   <string name="msg_live_no_rewind">Không thể tua lại buổi phát trực tiếp này</string>
   <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được: %s. Phụ đề gốc được hiển thị cho video này.</string>
   <string name="msg_subtitles_off_for_video">Phụ đề không tải được, nên đã tắt cho video này.</string>
@@ -1027,7 +1029,13 @@
   <string name="play_video_incognito">Phát ở chế độ ẩn danh</string>
   <string name="dialog_notification">Thông báo về bản cập nhật với hộp thoại</string>
   <string name="audio_language">Ngôn ngữ âm thanh</string>
+  <string name="prevent_auto_dubs">Chặn lồng tiếng tự động</string>
+  <string name="prevent_auto_dubs_desc">Khi ngôn ngữ âm thanh chỉ có bản lồng tiếng tự động của YouTube, âm thanh gốc sẽ được phát thay thế. Các bản lồng tiếng của nhà sáng tạo vẫn được phát.</string>
     <string name="audio_voice_boost">Tăng cường giọng nói</string>
+    <string name="audio_prefer_drc">Ưu tiên DRC</string>
+    <string name="audio_prefer_drc_desc">Thu hẹp chênh lệch âm lượng giữa âm thanh to và nhỏ. Chỉ dành cho video có sẵn.</string>
+    <string name="audio_prefer_voice_boost">Ưu tiên tăng cường giọng nói</string>
+    <string name="audio_prefer_voice_boost_desc">Làm giọng nói to hơn nhạc và các âm thanh khác. Chỉ dành cho video có sẵn. Cảnh báo: nếu DRC cũng đang bật, tăng cường giọng nói sẽ được dùng thay cho DRC.</string>
     <string name="video_ai_upscaled">Nâng cấp bằng AI</string>
   <string name="player_ui_animations">Bật hoạt ảnh của bảng điều khiển</string>
   <string name="trending_searches">Tìm kiếm nổi bật</string>
@@ -1082,6 +1090,8 @@
   <string name="client_order">Thứ tự ứng dụng khách YouTube</string>
   <string name="client_signed_in">%s (đã đăng nhập, tốt nhất cho Premium)</string>
   <string name="player_client">Ứng dụng khách YouTube</string>
+  <string name="prefer_dash_live_streams">Ưu tiên DASH cho buổi phát trực tiếp</string>
+  <string name="prefer_dash_live_streams_desc">Phát trực tiếp qua DASH thay vì SABR khi một máy khách YouTube có DASH. Tua lại được cả những buổi phát mà SABR không tua lại được. Các máy khách có DASH hay lỗi hơn TV.</string>
   <string name="cronet_desc">Cronet là lớp giao thức mạng cho Chromium. Cronet có thể giảm độ trễ và tăng hiệu suất mạng, và có thể giúp giải quyết các vấn đề về bộ đệm.</string>
   <string name="okhttp_desc">Trình xử lý mạng này là trình xử lý nhanh nhất và có độ ổn định tốt.</string>
   <string name="select_channel_section">Mở phần tương ứng khi ứng dụng được khởi chạy từ kênh ATV</string>

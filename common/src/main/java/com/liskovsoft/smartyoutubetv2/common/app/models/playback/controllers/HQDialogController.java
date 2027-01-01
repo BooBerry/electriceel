@@ -90,7 +90,7 @@ public class HQDialogController extends BasePlayerController {
         Format format = AutoAudio.getFormat(playing);
         List<OptionItem> switches = AppDialogUtil.createAudioSwitches(getContext(),
                 isActive ? getPlayerData().getPlayingAudioVariant() : AutoAudio.getVariant(format),
-                isActive ? getPlayerData().isPlayingSurroundSound() : AutoAudio.isSurround(format), true,
+                isActive ? getPlayerData().isPlayingSurroundSound() : AutoAudio.isSurround(format),
                 // Stable volume off, with nothing Automatic is needed for: the track saved
                 () -> applyAutoAudio(isNightOnly && getPlayerData().getAudioVariant() == AutoAudio.VARIANT_NONE
                         && !getPlayerData().isSurroundSoundEnabled()));

@@ -113,6 +113,7 @@ public class GeneralData implements ProfileChangeListener {
     private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
+    private boolean mIsRemoveWatchedFromWatchLaterEnabled;
     private final UnreadGuard mUnreadGuard;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
 
@@ -629,6 +630,18 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
+    /**
+     * A video leaves the account's Watch later once it's watched (see VideoStateController#syncWithWatchLater). Off by default.
+     */
+    public boolean isRemoveWatchedFromWatchLaterEnabled() {
+        return mIsRemoveWatchedFromWatchLaterEnabled;
+    }
+
+    public void setRemoveWatchedFromWatchLaterEnabled(boolean enable) {
+        mIsRemoveWatchedFromWatchLaterEnabled = enable;
+        persistState();
+    }
+
     public int getDpadUpDownAction() {
         return mDpadUpDownAction;
     }
@@ -760,6 +773,7 @@ public class GeneralData implements ProfileChangeListener {
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
         mChangelogVersion = Helpers.parseStr(split, 73);
+        mIsRemoveWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 74, false);
         mUnreadGuard.onRestored();
     }
 
@@ -792,7 +806,7 @@ public class GeneralData implements ProfileChangeListener {
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
                 mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
                 null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled, mChangelogVersion);
+                mIsRemapSToSpeedToggleEnabled, mChangelogVersion, mIsRemoveWatchedFromWatchLaterEnabled);
     }
 
     @Override

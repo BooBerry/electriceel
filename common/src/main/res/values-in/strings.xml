@@ -225,6 +225,8 @@
   <string name="msg_live_no_media">%s tidak punya apa pun untuk memutar live stream ini. Mencoba klien lain…</string>
   <string name="msg_live_head_switch">Server live stream tidak menjawab: %s. Mencoba klien lain…</string>
   <string name="msg_live_head_wait">Siaran langsung sedang tidak mengirim video. Menunggu…</string>
+  <string name="msg_live_ad_break">Siaran langsung sedang jeda iklan. Menunggu sampai selesai…</string>
+  <string name="msg_live_ad_break_dash">Aktifkan \"%s\" agar pemutaran tetap berjalan saat jeda iklan</string>
   <string name="msg_live_no_rewind">Siaran langsung ini tidak bisa diputar mundur</string>
   <string name="msg_subtitles_original_for_video">Subtitle terjemahan tidak termuat: %s. Subtitle asli ditampilkan untuk video ini.</string>
   <string name="msg_subtitles_off_for_video">Subtitle tidak termuat, jadi dimatikan untuk video ini.</string>
@@ -1048,6 +1050,8 @@
   <string name="client_order">Urutan klien YouTube</string>
   <string name="client_signed_in">%s (masuk, terbaik untuk premium)</string>
   <string name="player_client">Klien YouTube</string>
+  <string name="prefer_dash_live_streams">Utamakan DASH untuk siaran langsung</string>
+  <string name="prefer_dash_live_streams_desc">Memutar siaran langsung lewat DASH, bukan SABR, jika klien YouTube memilikinya. Siaran yang tidak bisa dimundurkan SABR jadi bisa. Klien dengan DASH lebih sering gagal daripada TV.</string>
   <string name="cronet_desc">Cronet adalah tumpukan jaringan Chromium. Cronet dapat mengurangi latensi dan meningkatkan kinerja jaringan, yang dapat membantu mengatasi masalah buffering.</string>
   <string name="unlock_all_formats">Membuka semua format video</string>
   <string name="unlock_all_formats_desc">Pada beberapa perangkat, firmware salah melaporkan beberapa format sebagai format yang tidak didukung, meskipun sebenarnya format tersebut didukung.\n(misalnya, smart TV 1080p cenderung melaporkan 4k sebagai tidak didukung).</string>
@@ -1063,7 +1067,13 @@
   <string name="sony_frame_drop_fix">Perbaikan frame drop #1</string>
   <string name="sony_frame_drop_fix_desc">Memperbaiki lag pada TV Sony dan beberapa perangkat lain. Catatan: kemungkinan masalah dengan sinkronisasi suara.</string>
   <string name="audio_language">Bahasa suara</string>
+  <string name="prevent_auto_dubs">Cegah sulih suara otomatis</string>
+  <string name="prevent_auto_dubs_desc">Jika hanya ada sulih suara otomatis YouTube dalam bahasa suara, audio asli yang diputar. Sulih suara dari kreator tetap diputar.</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="audio_prefer_drc">Utamakan DRC</string>
+    <string name="audio_prefer_drc_desc">Mendekatkan volume suara keras dan pelan. Hanya untuk video yang memilikinya.</string>
+    <string name="audio_prefer_voice_boost">Utamakan penguat suara</string>
+    <string name="audio_prefer_voice_boost_desc">Membuat ucapan lebih keras daripada musik dan suara lain. Hanya untuk video yang memilikinya. Peringatan: jika DRC juga aktif, penguat suara digunakan sebagai pengganti DRC.</string>
     <string name="video_ai_upscaled">Ditingkatkan AI</string>
   <string name="old_home_look">Tampilan lama bagian Beranda</string>
   <string name="old_channel_look">tampilan lama halaman Channel</string>

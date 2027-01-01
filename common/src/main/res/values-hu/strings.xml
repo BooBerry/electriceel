@@ -207,6 +207,8 @@
   <string name="msg_live_no_media">%s: nincs mivel lejátszani ezt az élő közvetítést. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_switch">Az élő közvetítés szervere nem válaszolt: %s. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_wait">Az élő közvetítés most nem küld videót. Várakozás…</string>
+  <string name="msg_live_ad_break">Az élő közvetítésben reklámszünet van. Várakozás a végére…</string>
+  <string name="msg_live_ad_break_dash">Kapcsolja be a(z) \"%s\" beállítást, hogy a lejátszás a reklámszünetekben is folytatódjon</string>
   <string name="msg_live_no_rewind">Ez az élő közvetítés nem tekerhető vissza</string>
   <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be: %s. Ennél a videónál az eredetiek láthatók.</string>
   <string name="msg_subtitles_off_for_video">A feliratok nem töltődtek be, ezért ennél a videónál ki vannak kapcsolva.</string>
@@ -1031,7 +1033,13 @@
   <string name="sony_frame_drop_fix">Képkocka eldobása #1</string>
   <string name="sony_frame_drop_fix_desc">Javítja a késleltetést / késést a Sony TV-n és néhány más eszközön.</string>
   <string name="audio_language">Hang nyelve</string>
+  <string name="prevent_auto_dubs">Automatikus szinkron mellőzése</string>
+  <string name="prevent_auto_dubs_desc">Ha a hang nyelvén csak a YouTube automatikus szinkronja érhető el, helyette az eredeti hang szól. Az alkotó saját szinkronjai továbbra is lejátszódnak.</string>
     <string name="audio_voice_boost">Beszédkiemelés</string>
+    <string name="audio_prefer_drc">A DRC előnyben részesítése</string>
+    <string name="audio_prefer_drc_desc">Közelebb hozza egymáshoz a hangos és a halk hangok hangerejét. Csak azoknál a videóknál, amelyekben van.</string>
+    <string name="audio_prefer_voice_boost">A beszédkiemelés előnyben részesítése</string>
+    <string name="audio_prefer_voice_boost_desc">A beszéd hangosabb lesz a zenénél és a többi hangnál. Csak azoknál a videóknál, amelyekben van. Figyelem: ha a DRC is be van kapcsolva, helyette a beszédkiemelés érvényesül.</string>
     <string name="video_ai_upscaled">MI-vel felskálázva</string>
   <string name="old_home_look">A Kezdőlap régi megjelenése</string>
   <string name="hide_shorts_everywhere">Rövid klipek elrejtése mindenhol</string>
@@ -1062,6 +1070,8 @@
   <string name="client_order">YouTube-kliensek sorrendje</string>
   <string name="client_signed_in">%s (bejelentkezve, a legjobb prémiumhoz)</string>
   <string name="player_client">YouTube-kliens</string>
+  <string name="prefer_dash_live_streams">DASH előnyben részesítése élő közvetítéseknél</string>
+  <string name="prefer_dash_live_streams_desc">Az élő közvetítéseket SABR helyett DASH-sal játssza le, ha van ilyen YouTube-kliens. Az is visszatekerhető, ami SABR-rel nem. A DASH-os kliensek gyakrabban hibáznak, mint a TV.</string>
   <string name="subtitle_remember">Emlékezzen a felirat beállításokra a felvett csatornákon</string>
   <string name="amazon_frame_drop_fix">Képkocka eldobása #2</string>
   <string name="amazon_frame_drop_fix_desc">Amazon Stick eszközökhöz készült. Működhet más eszközökön is.</string>

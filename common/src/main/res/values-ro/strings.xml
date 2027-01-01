@@ -222,6 +222,8 @@
   <string name="msg_live_no_media">%s nu are cu ce reda această transmisiune în direct. Se încearcă alt client…</string>
   <string name="msg_live_head_switch">Serverul transmisiunii în direct nu a răspuns: %s. Se încearcă alt client…</string>
   <string name="msg_live_head_wait">Transmisiunea live nu trimite video acum. Se așteaptă…</string>
+  <string name="msg_live_ad_break">Transmisiunea live este în pauză publicitară. Se așteaptă sfârșitul ei…</string>
+  <string name="msg_live_ad_break_dash">Activați \"%s\" pentru a continua redarea în timpul pauzelor publicitare</string>
   <string name="msg_live_no_rewind">Această transmisiune live nu poate fi derulată înapoi</string>
   <string name="msg_subtitles_original_for_video">Subtitrările traduse nu s-au încărcat: %s. Pentru acest videoclip se afișează cele originale.</string>
   <string name="msg_subtitles_off_for_video">Subtitrările nu s-au încărcat, așa că sunt dezactivate pentru acest videoclip.</string>
@@ -1069,6 +1071,8 @@
   <string name="client_order">Ordinea clienților YouTube</string>
   <string name="client_signed_in">%s (conectat, cel mai bun pentru Premium)</string>
   <string name="player_client">Client YouTube</string>
+  <string name="prefer_dash_live_streams">Preferă DASH pentru transmisiunile live</string>
+  <string name="prefer_dash_live_streams_desc">Redă transmisiunile live prin DASH în loc de SABR când un client YouTube îl are. Se pot derula înapoi și cele pe care SABR nu le poate. Clienții cu DASH eșuează mai des decât TV.</string>
   <string name="cronet_desc">Cronet este stiva de rețea Chromium. Cronet poate reduce latența și crește performanța rețelei, ceea ce poate ajuta la problemele de redare.</string>
   <string name="unlock_all_formats">Deblocați toate formatele video</string>
   <string name="unlock_all_formats_desc">Pe unele dispozitive, firmware-ul raportează incorect unele formate ca neacceptate, chiar dacă sunt.\n (de exemplu, televizoarele inteligente 1080p tind să raporteze 4k ca nefiind acceptate).</string>
@@ -1084,7 +1088,13 @@
   <string name="sony_frame_drop_fix">Rezolvați căderea cadrului #1</string>
   <string name="sony_frame_drop_fix_desc">Remediați întârzierile pe televizoarele Sony și pe alte dispozitive. Notă: posibile probleme cu sincronizarea audio.</string>
   <string name="audio_language">Limba audio</string>
+  <string name="prevent_auto_dubs">Evită dublajul automat</string>
+  <string name="prevent_auto_dubs_desc">Când dublajul automat YouTube este singurul în limba audio, se redă în schimb sunetul original. Dublajele creatorului se redau în continuare.</string>
     <string name="audio_voice_boost">Amplificare voce</string>
+    <string name="audio_prefer_drc">Preferați DRC</string>
+    <string name="audio_prefer_drc_desc">Apropie volumul sunetelor puternice de al celor slabe. Doar pentru videoclipurile care îl au.</string>
+    <string name="audio_prefer_voice_boost">Preferați amplificarea vocii</string>
+    <string name="audio_prefer_voice_boost_desc">Face vorbirea mai tare decât muzica și celelalte sunete. Doar pentru videoclipurile care o au. Atenție: dacă este activat și DRC, în locul lui se folosește amplificarea vocii.</string>
     <string name="video_ai_upscaled">Mărit cu IA</string>
   <string name="old_home_look">Aspectul vechi al secțiunii Acasă</string>
   <string name="old_channel_look">Aspectul vechi a paginii Canal</string>

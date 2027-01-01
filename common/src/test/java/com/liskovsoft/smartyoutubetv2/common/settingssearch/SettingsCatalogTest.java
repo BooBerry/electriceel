@@ -229,6 +229,29 @@ public class SettingsCatalogTest {
     }
 
     /**
+     * #91: the removal of the watched videos from Watch later is in a Watch later card of the User interface, not in Hide content
+     * or in Content filtering
+     */
+    @Test
+    public void build_removeWatchedInTheWatchLaterCardOfTheUserInterface() {
+        Application app = RuntimeEnvironment.getApplication();
+        SettingsCatalog catalog = SettingsCatalog.build(app);
+        String title = app.getString(R.string.remove_watched_videos_automatically);
+        SettingEntry found = null;
+
+        for (SettingEntry entry : catalog.getEntries()) {
+            if (entry.title.equals(title)) {
+                assertNull(entry.toString(), found);
+                found = entry;
+            }
+        }
+
+        assertNotNull(found);
+        assertEquals(found.toString(), app.getString(R.string.settings_main_ui), found.path.get(0));
+        assertEquals(found.toString(), app.getString(R.string.watch_later), found.path.get(found.path.size() - 1));
+    }
+
+    /**
      * The clocks button is in the player buttons too, as the other buttons
      */
     @Test

@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s non ha nulla da riprodurre per questa diretta. Provo un altro client…</string>
     <string name="msg_live_head_switch">Il server della diretta non ha risposto: %s. Provo un altro client…</string>
     <string name="msg_live_head_wait">La diretta non sta inviando video in questo momento. In attesa…</string>
+    <string name="msg_live_ad_break">La diretta è in pausa pubblicitaria. In attesa che finisca…</string>
+    <string name="msg_live_ad_break_dash">Attiva \"%s\" per continuare la riproduzione durante le pause pubblicitarie</string>
     <string name="msg_live_no_rewind">Questa diretta non può essere riavvolta</string>
     <string name="msg_subtitles_original_for_video">I sottotitoli tradotti non sono stati caricati: %s. Per questo video sono mostrati quelli originali.</string>
     <string name="msg_subtitles_off_for_video">I sottotitoli non sono stati caricati, quindi sono disattivati per questo video.</string>
@@ -1085,6 +1087,8 @@
     <string name="client_order">Ordine dei client YouTube</string>
     <string name="client_signed_in">%s (con accesso, il migliore per Premium)</string>
     <string name="player_client">Client YouTube</string>
+    <string name="prefer_dash_live_streams">Preferisci DASH per le dirette</string>
+    <string name="prefer_dash_live_streams_desc">Riproduce le dirette via DASH anziché SABR quando un client YouTube ce l\'ha. Si possono riavvolgere quelle che SABR non può. I client con DASH falliscono più spesso di TV.</string>
     <string name="cronet_desc">Cronet è lo stack di rete di Chromium. Cronet può ridurre la latenza e aumentare le prestazioni di rete, il che può aiutare con problemi di buffering.</string>
     <string name="unlock_all_formats">Sblocca tutti i formati video</string>
     <string name="unlock_all_formats_desc">Su alcuni dispositivi il firmware riporta erroneamente alcuni formati come non supportati, anche se lo sono.\n(ad esempio, le smart TV 1080p tendono a segnalare 4k come non supportato).</string>
@@ -1100,7 +1104,13 @@
     <string name="sony_frame_drop_fix">Correggi salto fotogrammi #1</string>
     <string name="sony_frame_drop_fix_desc">Correggi ritardi sulle TV Sony e su alcuni altri dispositivi. Nota: possibili problemi con la sincronizzazione audio.</string>
     <string name="audio_language">Lingua audio</string>
+    <string name="prevent_auto_dubs">Evita il doppiaggio automatico</string>
+    <string name="prevent_auto_dubs_desc">Se il doppiaggio automatico di YouTube è l\'unico nella lingua audio, viene riprodotto l\'audio originale. I doppiaggi del creator vengono comunque riprodotti.</string>
     <string name="audio_voice_boost">Potenziamento voce</string>
+    <string name="audio_prefer_drc">Preferisci DRC</string>
+    <string name="audio_prefer_drc_desc">Avvicina il volume dei suoni forti e di quelli deboli. Solo per i video che lo hanno.</string>
+    <string name="audio_prefer_voice_boost">Preferisci potenziamento voce</string>
+    <string name="audio_prefer_voice_boost_desc">Rende il parlato più forte della musica e degli altri suoni. Solo per i video che lo hanno. Attenzione: se è attivo anche DRC, al suo posto viene usato il potenziamento voce.</string>
     <string name="video_ai_upscaled">Upscaling IA</string>
     <string name="old_home_look">Il vecchio aspetto della sezione Home</string>
     <string name="old_channel_look">Il vecchio aspetto della pagina del canale</string>

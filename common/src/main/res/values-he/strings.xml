@@ -232,6 +232,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_live_no_media">ל-%s אין במה להפעיל את השידור החי הזה. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_switch">השרת של השידור החי לא ענה: %s. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_wait">השידור החי לא שולח וידאו כרגע. ממתין…</string>
+    <string name="msg_live_ad_break">השידור החי בהפסקת פרסומות. ממתין לסיומה…</string>
+    <string name="msg_live_ad_break_dash">יש להפעיל את \"%s\" כדי שההפעלה תימשך גם בהפסקות פרסומות</string>
     <string name="msg_live_no_rewind">לא ניתן להריץ אחורה את השידור החי הזה</string>
     <string name="msg_subtitles_original_for_video">הכתוביות המתורגמות לא נטענו: %s. מוצגות הכתוביות המקוריות בסרטון הזה.</string>
     <string name="msg_subtitles_off_for_video">הכתוביות לא נטענו, לכן הן כבויות בסרטון הזה.</string>
@@ -1092,6 +1094,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="client_order">סדר לקוחות YouTube</string>
     <string name="client_signed_in">%s (מחובר, הטוב ביותר עבור פרימיום)</string>
     <string name="player_client">לקוח YouTube</string>
+    <string name="prefer_dash_live_streams">העדפת DASH לשידורים חיים</string>
+    <string name="prefer_dash_live_streams_desc">מפעיל שידורים חיים דרך DASH במקום SABR כשיש אותו ללקוח של YouTube. אפשר להריץ אחורה גם שידורים ש-SABR לא יכול. הלקוחות שיש להם DASH נכשלים לעיתים קרובות יותר מ-TV.</string>
     <string name="cronet_desc">ערימת הרשת של Chromium היא Cronet. ערימת הרשת Cronet יכולה להפחית את זמן ההמתנה ולהגביר את ביצועי הרשת, מה שיכול לעזור עם בעיות טעינה.</string>
     <string name="unlock_all_formats">ביטול הנעילה של כל פורמטי הסרטון</string>
     <string name="unlock_all_formats_desc">במכשירים מסוימים הקושחה מדווחת באופן שגוי על פורמטים מסוימים כלא נתמכים, גם אם הם כן.\n(למשל טלוויזיות 1080p חכמות נוטות לדווח על 4K כלא נתמך).</string>
@@ -1107,7 +1111,13 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="sony_frame_drop_fix">תיקון נפילת פריימים #1</string>
     <string name="sony_frame_drop_fix_desc">תיקון תקיעות בטלוויזיית Sony ובכמה מכשירים אחרים. הערה: ייתכנו בעיות עם סנכרון שמע.</string>
     <string name="audio_language">שפת שמע</string>
+    <string name="prevent_auto_dubs">מניעת דיבוב אוטומטי</string>
+    <string name="prevent_auto_dubs_desc">כשהדיבוב האוטומטי של YouTube הוא היחיד בשפת השמע, יושמע במקומו השמע המקורי. דיבובים של היוצר ימשיכו להתנגן.</string>
     <string name="audio_voice_boost">הגברת דיבור</string>
+    <string name="audio_prefer_drc">העדפת DRC</string>
+    <string name="audio_prefer_drc_desc">מקרב בין העוצמה של צלילים חזקים לחלשים. רק בסרטונים שיש בהם.</string>
+    <string name="audio_prefer_voice_boost">העדפת הגברת דיבור</string>
+    <string name="audio_prefer_voice_boost_desc">הופך את הדיבור לחזק יותר מהמוזיקה ומצלילים אחרים. רק בסרטונים שיש בהם. אזהרה: אם גם DRC מופעל, נעשה שימוש בהגברת דיבור במקומו.</string>
     <string name="video_ai_upscaled">שודרג ב-AI</string>
     <string name="old_home_look">מראה ישן של מדור הבית</string>
     <string name="old_channel_look">מראה ישן של דף הערוץ</string>

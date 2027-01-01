@@ -77,6 +77,16 @@ public final class AutoAudio {
         return own == variant ? 2 : own == VARIANT_NONE ? 1 : 0;
     }
 
+    public static boolean hasVoiceBoost(Iterable<MediaTrack> tracks) {
+        for (MediaTrack track : tracks) {
+            if (getVariant(track.format) == VARIANT_VOICE_BOOST) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static int getVariant(@Nullable Format format) {
         return TrackSelectorUtil.isVb(format) ? VARIANT_VOICE_BOOST : TrackSelectorUtil.isDrc(format) ? VARIANT_STABLE_VOLUME : VARIANT_NONE;
     }

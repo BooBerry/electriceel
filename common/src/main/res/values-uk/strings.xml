@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s не має нічого для відтворення цієї трансляції. Пробуємо інший клієнт…</string>
     <string name="msg_live_head_switch">Сервер трансляції не відповів: %s. Пробуємо інший клієнт…</string>
     <string name="msg_live_head_wait">Трансляція зараз не передає відео. Очікування…</string>
+    <string name="msg_live_ad_break">У трансляції рекламна пауза. Очікування її завершення…</string>
+    <string name="msg_live_ad_break_dash">Увімкніть \"%s\", щоб відтворення тривало під час рекламних пауз</string>
     <string name="msg_live_no_rewind">Цю трансляцію не можна перемотати назад</string>
     <string name="msg_subtitles_original_for_video">Перекладені субтитри не завантажилися: %s. Для цього відео показано оригінальні.</string>
     <string name="msg_subtitles_off_for_video">Субтитри не завантажилися, тому для цього відео вони вимкнені.</string>
@@ -1097,6 +1099,8 @@
     <string name="client_order">Порядок клієнтів YouTube</string>
     <string name="client_signed_in">%s (з входом в обліковий запис, найкращий для Premium)</string>
     <string name="player_client">Клієнт YouTube</string>
+    <string name="prefer_dash_live_streams">Віддавати перевагу DASH для трансляцій</string>
+    <string name="prefer_dash_live_streams_desc">Відтворює трансляції через DASH, а не SABR, якщо він є в клієнта YouTube. Можна перемотувати назад і ті, які SABR не перемотує. Клієнти з DASH збоять частіше, ніж TV.</string>
     <string name="cronet_desc">Cronet — мережевий рушій Chromium. Зазвичай швидше за інших. Це може допомогти у проблемах буферизації.</string>
     <string name="unlock_all_formats">Розблокувати усі відео формати</string>
     <string name="unlock_all_formats_desc">Розблокувати формати, які, ймовірно, не підтримуються вашим пристроєм.</string>
@@ -1113,7 +1117,13 @@
     <string name="sony_frame_drop_fix_desc">Виправляє лагання на тв Соні та деяких інших пристроях. Увага: можливі проблеми с синхронизацією аудіо.
     </string>
     <string name="audio_language">Мова аудіо</string>
+    <string name="prevent_auto_dubs">Заборонити автодубляж</string>
+    <string name="prevent_auto_dubs_desc">Якщо мовою аудіо є лише автоматичний дубляж YouTube, замість нього відтворюється оригінальне аудіо. Дубляж автора відтворюється як звичайно.</string>
     <string name="audio_voice_boost">Посилення голосу</string>
+    <string name="audio_prefer_drc">Надавати перевагу DRC</string>
+    <string name="audio_prefer_drc_desc">Зближує гучність гучних і тихих звуків. Лише для відео, де це є.</string>
+    <string name="audio_prefer_voice_boost">Надавати перевагу посиленню голосу</string>
+    <string name="audio_prefer_voice_boost_desc">Робить мовлення гучнішим за музику та інші звуки. Лише для відео, де це є. Увага: якщо DRC теж увімкнено, замість нього використовується посилення голосу.</string>
     <string name="video_ai_upscaled">Збільшено ШІ</string>
     <string name="old_home_look">Старий вигляд розділу Головна</string>
     <string name="old_channel_look">Старий вигляд сторінки Каналу</string>

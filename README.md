@@ -7,7 +7,7 @@
   
 ## Additional features in this "forbidden fruit" fork
 - Automatic video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for a video that keeps buffering, and back up a size at a time after two minutes without buffering on a line fast enough (Settings > Player > Video > Video presets, with Automatic: codec preference and Automatic: max resolution, greyed out unless Automatic is chosen). HDR videos can have a codec preference of their own, e.g. AV1 for all but HDR in VP9, on a box and display that play HDR in both (Automatic: codec preference for HDR). Automatic goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
-- Automatic audio format: the best audio each video has, by the codec preferred (Opus or AAC) and then the bitrate, with Voice boost, Stable volume (DRC) and Surround sound as options (Settings > Player > Audio; Default stays the default)
+- Automatic audio format: the best audio each video has, by the codec preferred (Opus or AAC) and then the bitrate, with Surround sound as an option (Settings > Player > Audio; Default stays the default). Prefer Voice boost and Prefer DRC apply to it too
 - Audio button in the player, like the Audio menu of YouTube's player: Voice boost, Stable volume (DRC), surround sound, codec preference and audio language, applied at once and kept for the next videos (Setup player buttons, off by default)
 - One-time sleep timer: pauses in 15, 30, 60 or 90 minutes or at the end of the video, whatever keys are pressed till then, with the volume fading out over the last 30 seconds; a key pressed while it fades turns it off (Advanced playback settings in the player, or Settings > Player > General > Sleep timer, beside the one that pauses when the remote isn't used)
 - Channel settings: a video quality, Voice boost, Stable volume or surround sound for one channel only (Advanced playback settings in the player > Settings of this channel; the list is in Settings > Player > General > Channel settings)
@@ -161,6 +161,9 @@ If the installation fails, either your **disk space is full** or the update didn
 [<img src="./assets/badges/buymeacoffee_badge.png"
     alt="Buy me a coffee"
     height="80">](https://buymeacoffee.com/edgan)
+[<img src="./assets/badges/patreon_badge.png"
+    alt="Patreon"
+    height="80">](https://www.patreon.com/cw/ElectricEel)
 
 ## Test hardware
 - [Nvidia Shield Pro 2017](https://www.nvidia.com/en-us/shield/shield-tv-pro/)

@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import org.junit.After;
 import org.junit.Before;
@@ -24,7 +26,11 @@ public class PlayerDataAutoAudioTest {
     @Before
     @After
     public void clear() {
+        getPrefs().onAccountChanged(null); // the one TestAccounts.makeUnreadable is of
+        getData().setFormat(getData().getDefaultAudioFormat());
+        ShadowLooper.shadowMainLooper().idle(); // saved
         TestAccounts.clearSaved(getPrefs(), PlayerData.AUTO_AUDIO_DATA);
+        TestAccounts.clearSaved(getPrefs(), PlayerData.AUDIO_COPIES_DATA);
         TestAccounts.clearSaved(getPrefs(), PlayerTweaksData.AUDIO_BUTTON_DATA);
         restart();
     }
@@ -50,6 +56,7 @@ public class PlayerDataAutoAudioTest {
         restart();
 
         getData().setAudioVariant(AutoAudio.VARIANT_VOICE_BOOST);
+        getData().setSurroundSoundEnabled(false);
         getPrefs().persistPendingData();
         TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUTO_AUDIO_DATA);
 
@@ -57,7 +64,55 @@ public class PlayerDataAutoAudioTest {
         getPrefs().persistPendingData();
         restart();
 
-        assertSettings(AutoAudio.ORDER_AAC_OPUS, AutoAudio.VARIANT_VOICE_BOOST, true);
+        assertSettings(AutoAudio.ORDER_AAC_OPUS, AutoAudio.VARIANT_VOICE_BOOST, false);
+    }
+
+    @Test
+    public void thePreferredCopies_changedWhileUnreadable() {
+        getData().setDrcPreferred(true);
+        String data = getPrefs().getProfileData(PlayerData.AUDIO_COPIES_DATA);
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUDIO_COPIES_DATA);
+        restart();
+
+        getData().setVoiceBoostPreferred(true);
+        getPrefs().persistPendingData();
+        TestAccounts.assertNotSaved(getPrefs(), PlayerData.AUDIO_COPIES_DATA);
+
+        TestAccounts.makeReadable(getPrefs(), PlayerData.AUDIO_COPIES_DATA, data);
+        getPrefs().persistPendingData();
+        restart();
+
+        assertTrue(getData().isDrcPreferred());
+        assertTrue(getData().isVoiceBoostPreferred());
+
+        // Both stay on, another audio setting changed in the player
+        getData().setPlayingAudio(getData().getPlayingAudioVariant(), true);
+        assertTrue(getData().isDrcPreferred());
+    }
+
+    /**
+     * Voice boost and DRC were saved with Automatic's settings: moved once, while Automatic is the format
+     */
+    @Test
+    public void theVariantOfBefore() {
+        getPrefs().setProfileData(PlayerData.AUTO_AUDIO_DATA, Helpers.mergeData(AutoAudio.ORDER_AAC_OPUS, AutoAudio.VARIANT_STABLE_VOLUME, true));
+        restart();
+        assertFalse("not in use", getData().isDrcPreferred());
+
+        getData().setFormat(FormatItem.AUDIO_AUTO_QUALITY);
+        ShadowLooper.shadowMainLooper().idle();
+        TestAccounts.makeUnreadable(getPrefs(), PlayerData.AUDIO_COPIES_DATA);
+        restart();
+        assertFalse("maybe saved already", getData().isDrcPreferred());
+
+        TestAccounts.clearSaved(getPrefs(), PlayerData.AUDIO_COPIES_DATA);
+        restart();
+        assertTrue(getData().isDrcPreferred());
+        assertSettings(AutoAudio.ORDER_AAC_OPUS, AutoAudio.VARIANT_STABLE_VOLUME, true);
+
+        getData().setDrcPreferred(false);
+        restart();
+        assertFalse("turned off since", getData().isDrcPreferred());
     }
 
     @Test

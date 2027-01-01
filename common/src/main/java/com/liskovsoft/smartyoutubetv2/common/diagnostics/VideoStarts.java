@@ -1133,6 +1133,12 @@ public final class VideoStarts {
             public void onLiveHead(long positionMs) {
                 LiveHeadWaits.onHead(positionMs);
             }
+
+            @Override
+            public void onLiveAdHold(DefaultSabrChunkSource.LiveAdHold hold) {
+                LiveHeadWaits.onAdHold(hold.trackType, hold.waitMs);
+                LiveAdHolds.onHold(hold);
+            }
         });
         // Whether each track was told its end, with a stall while the loading is held
         DefaultSabrChunkSource.setTrackEndListener(TrackEnds::onTrackEnd);

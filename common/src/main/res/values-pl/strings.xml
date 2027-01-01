@@ -222,6 +222,8 @@
   <string name="msg_live_no_media">%s nie ma nic do odtworzenia tej transmisji na żywo. Próba z innym klientem…</string>
   <string name="msg_live_head_switch">Serwer transmisji na żywo nie odpowiedział: %s. Próba z innym klientem…</string>
   <string name="msg_live_head_wait">Transmisja na żywo nie wysyła teraz obrazu. Czekam…</string>
+  <string name="msg_live_ad_break">W transmisji na żywo trwa przerwa reklamowa. Czekam na jej koniec…</string>
+  <string name="msg_live_ad_break_dash">Włącz \"%s\", aby odtwarzanie trwało także podczas przerw reklamowych</string>
   <string name="msg_live_no_rewind">Tej transmisji na żywo nie można przewinąć do tyłu</string>
   <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały: %s. Dla tego filmu pokazane są oryginalne.</string>
   <string name="msg_subtitles_off_for_video">Napisy się nie wczytały, więc dla tego filmu są wyłączone.</string>
@@ -1077,6 +1079,8 @@
   <string name="client_order">Kolejność klientów YouTube</string>
   <string name="client_signed_in">%s (zalogowany, najlepszy dla Premium)</string>
   <string name="player_client">Klient YouTube</string>
+  <string name="prefer_dash_live_streams">Preferuj DASH w transmisjach na żywo</string>
+  <string name="prefer_dash_live_streams_desc">Odtwarza transmisje na żywo przez DASH zamiast SABR, gdy ma go klient YouTube. Można cofać też te, których SABR nie cofnie. Klienci z DASH zawodzą częściej niż TV.</string>
   <string name="cronet_desc">Cronet jest biblioteką sieciową projektu Chromium. Cronet potrafi zmniejszyć opóźnienia i zwiększyć wydajność operacji sieciowych, czym może pomóc w przypadku problemów z buforowaniem wideo</string>
   <string name="unlock_all_formats">Odblokuj wszystkie formaty wideo</string>
   <string name="unlock_all_formats_desc">W przypadku niektórych urządzeń ich oprogramowanie wewnętrzne (firmware) nieprawidłowo rozpoznaje pewne formaty jako nieobsługiwane.\nNa przykład telewizory Smart TV FHD zwykle zgłaszają format UHD jako nieobsługiwany</string>
@@ -1092,7 +1096,13 @@
   <string name="sony_frame_drop_fix">Poprawka dla gubienia klatek #1</string>
   <string name="sony_frame_drop_fix_desc">Poprawka opóźnień na telewizorach Sony i niektórych innych urządzeniach. UWAGA: możliwe problemy z synchronizacją audio</string>
   <string name="audio_language">Język audio</string>
+  <string name="prevent_auto_dubs">Blokuj automatyczny dubbing</string>
+  <string name="prevent_auto_dubs_desc">Gdy w języku audio dostępny jest tylko automatyczny dubbing YouTube, zamiast niego odtwarzany jest oryginalny dźwięk. Dubbing twórcy jest nadal odtwarzany.</string>
     <string name="audio_voice_boost">Wzmocnienie głosu</string>
+    <string name="audio_prefer_drc">Preferuj DRC</string>
+    <string name="audio_prefer_drc_desc">Zbliża głośność głośnych i cichych dźwięków. Tylko w filmach, które to mają.</string>
+    <string name="audio_prefer_voice_boost">Preferuj wzmocnienie głosu</string>
+    <string name="audio_prefer_voice_boost_desc">Mowa jest głośniejsza od muzyki i innych dźwięków. Tylko w filmach, które to mają. Uwaga: jeśli DRC też jest włączone, zamiast niego używane jest wzmocnienie głosu.</string>
     <string name="video_ai_upscaled">Skalowanie AI</string>
   <string name="old_home_look">Poprzedni wygląd sekcji Główna</string>
   <string name="old_channel_look">Poprzedni wygląd sekcji Kanały</string>

@@ -220,6 +220,8 @@
   <string name="msg_live_no_media">%s no tiene nada para reproducir esta emisión en vivo. Probando otro cliente…</string>
   <string name="msg_live_head_switch">El servidor de la emisión en vivo no respondió: %s. Probando otro cliente…</string>
   <string name="msg_live_head_wait">La emisión en directo no está enviando vídeo ahora mismo. Esperando…</string>
+  <string name="msg_live_ad_break">La emisión en directo está en una pausa publicitaria. Esperando a que termine…</string>
+  <string name="msg_live_ad_break_dash">Activa \"%s\" para seguir reproduciendo durante las pausas publicitarias</string>
   <string name="msg_live_no_rewind">Esta emisión en directo no se puede rebobinar</string>
   <string name="msg_subtitles_original_for_video">Los subtítulos traducidos no se cargaron: %s. Se muestran los originales en este vídeo.</string>
   <string name="msg_subtitles_off_for_video">Los subtítulos no se cargaron, así que están desactivados en este vídeo.</string>
@@ -1034,7 +1036,13 @@
   <string name="sony_frame_drop_fix">Corrección de caída de fotogramas #1</string>
   <string name="sony_frame_drop_fix_desc">Soluciona los retrasos en Sony TV y algunos otros dispositivos. Nota: posibles problemas con la sincronización de audio.</string>
   <string name="audio_language">Idioma de audio</string>
+  <string name="prevent_auto_dubs">Evitar el doblaje automático</string>
+  <string name="prevent_auto_dubs_desc">Si el doblaje automático de YouTube es el único en el idioma de audio, se reproduce el audio original. Los doblajes del creador se siguen reproduciendo.</string>
     <string name="audio_voice_boost">Realce de voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Acerca el volumen de los sonidos fuertes y los suaves. Solo para vídeos que lo tienen.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce de voz</string>
+    <string name="audio_prefer_voice_boost_desc">Hace que la voz suene más fuerte que la música y los demás sonidos. Solo para vídeos que lo tienen. Advertencia: si DRC también está activado, se usa el realce de voz en su lugar.</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antiguo de la sección Inicio</string>
   <string name="hide_shorts_everywhere">Ocultar Shorts en todas partes</string>
@@ -1084,6 +1092,8 @@
   <string name="client_order">Orden de los clientes de YouTube</string>
   <string name="client_signed_in">%s (con sesión iniciada, el mejor para Premium)</string>
   <string name="player_client">Cliente de YouTube</string>
+  <string name="prefer_dash_live_streams">Preferir DASH para las emisiones en directo</string>
+  <string name="prefer_dash_live_streams_desc">Reproduce las emisiones en directo por DASH en vez de SABR cuando un cliente de YouTube lo tiene. Se pueden rebobinar las que SABR no puede. Los clientes con DASH fallan más que TV.</string>
   <string name="dialog_notification">Notificación de la actualización mediante un cuadro de diálogo emergente</string>
   <string name="auto_history">Auto (usar configuración de cuenta)</string>
   <string name="remember_position_subscriptions">Recordar la última posición vista en Suscripciones</string>

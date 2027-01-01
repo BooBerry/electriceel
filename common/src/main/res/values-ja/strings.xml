@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s にはこのライブ配信を再生できるものがありません。別のクライアントを試しています…</string>
     <string name="msg_live_head_switch">ライブ配信のサーバーから応答がありませんでした: %s。別のクライアントを試しています…</string>
     <string name="msg_live_head_wait">ライブ配信は現在映像を送信していません。待機中…</string>
+    <string name="msg_live_ad_break">ライブ配信は広告休憩中です。終了を待っています…</string>
+    <string name="msg_live_ad_break_dash">「%s」をオンにすると、広告休憩中も再生を続けられます</string>
     <string name="msg_live_no_rewind">このライブ配信は巻き戻せません</string>
     <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めませんでした: %s。この動画では元の字幕を表示しています。</string>
     <string name="msg_subtitles_off_for_video">字幕を読み込めなかったため、この動画では字幕をオフにしています。</string>
@@ -1076,6 +1078,8 @@
     <string name="client_order">YouTube クライアントの順序</string>
     <string name="client_signed_in">%s（ログイン済み、プレミアムに最適）</string>
     <string name="player_client">YouTube クライアント</string>
+    <string name="prefer_dash_live_streams">ライブ配信で DASH を優先する</string>
+    <string name="prefer_dash_live_streams_desc">YouTube クライアントに DASH がある場合、ライブ配信を SABR ではなく DASH で再生します。SABR で巻き戻せない配信も巻き戻せます。DASH があるクライアントは TV より失敗しやすくなります。</string>
     <string name="cronet_desc">Cronet は、Chromium のネットワークスタックです。遅延を減らし、ネットワーク性能を向上させることでバッファの問題を解決できます。</string>
     <string name="unlock_all_formats">すべての動画の形式をアンロックする</string>
     <string name="unlock_all_formats_desc">一部のデバイスにおいて、ファームウェアが対応しているフォーマットを非対応と誤認識します。\n(例: 1080p のスマートテレビは、4K に非対応と認識する傾向があります)</string>
@@ -1091,7 +1095,13 @@
     <string name="sony_frame_drop_fix">フレームドロップの修正 #1</string>
     <string name="sony_frame_drop_fix_desc">Sony 製のテレビやその他デバイスの遅延を修正します。注意: 音声の同期に問題が発生する可能性があります。</string>
     <string name="audio_language">音声の言語</string>
+    <string name="prevent_auto_dubs">自動吹き替えを防ぐ</string>
+    <string name="prevent_auto_dubs_desc">音声の言語にYouTubeの自動吹き替えしかない場合は、代わりに元の音声を再生します。クリエイター自身の吹き替えは引き続き再生されます。</string>
     <string name="audio_voice_boost">ボイスブースト</string>
+    <string name="audio_prefer_drc">DRC を優先する</string>
+    <string name="audio_prefer_drc_desc">大きな音と小さな音の音量差を縮めます。対応する動画のみ。</string>
+    <string name="audio_prefer_voice_boost">ボイスブーストを優先する</string>
+    <string name="audio_prefer_voice_boost_desc">話し声を音楽やその他の音より大きくします。対応する動画のみ。注意: DRC もオンの場合は、DRC の代わりにボイスブーストが使われます。</string>
     <string name="video_ai_upscaled">AI アップスケール</string>
     <string name="old_home_look">ホームセクションを古い外観に戻す</string>
     <string name="old_channel_look">チャンネルページを古い外観に戻す</string>

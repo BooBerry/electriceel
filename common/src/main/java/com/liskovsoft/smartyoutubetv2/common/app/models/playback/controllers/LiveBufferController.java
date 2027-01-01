@@ -57,10 +57,11 @@ public class LiveBufferController extends BasePlayerController {
     private boolean mIsUserSought;
     private boolean mIsStreamTold;
     private boolean mIsLoadingTold;
+    private boolean mIsAdBreak;
 
     /**
      * Of the stream opened last: how many times it stalled, and the last one's cause and length, e.g. "2 / stream late, 4.2s", "3 / slow
-     * loading, 6.0s". Null for none.
+     * loading, 6.0s", "1 / ad break, 90.0s". Null for none.
      */
     @Nullable
     public static String getStalls() {
@@ -104,6 +105,12 @@ public class LiveBufferController extends BasePlayerController {
 
         mStallSinceMs = SystemClock.elapsedRealtime();
         Utils.postDelayed(mTellCause, TELL_MS);
+
+        // Its server holds it: no buffer bridges that
+        if (isAdBreak()) {
+            return;
+        }
+
         long bufferMs = getPlayerTweaksData().getLiveBufferMs();
 
         // Far behind live, its segments are there already
@@ -195,7 +202,9 @@ public class LiveBufferController extends BasePlayerController {
             return;
         }
 
-        if (isStreamLate()) {
+        if (isAdBreak()) {
+            mCountedStallMs = -1; // told by ErrorFixerController
+        } else if (isStreamLate()) {
             // Too long for any buffer
             mCountedStallMs = -1;
 
@@ -222,7 +231,7 @@ public class LiveBufferController extends BasePlayerController {
         }
 
         // As it began: the player may wait at the head to fill its buffer after any stall
-        String cause = isSegmentWaited(mStallSinceMs - WAIT_MARGIN_MS, mStallSinceMs + WAIT_MARGIN_MS) ? "stream late, "
+        String cause = isAdBreak() ? "ad break, " : isSegmentWaited(mStallSinceMs - WAIT_MARGIN_MS, mStallSinceMs + WAIT_MARGIN_MS) ? "stream late, "
                 : isLoadingKnown() ? "slow loading, " : "";
         mStalls++;
         sStalls = String.format(Locale.US, "%d / %s%.1fs", mStalls, cause, (SystemClock.elapsedRealtime() - mStallSinceMs) / 1_000f);
@@ -231,7 +240,18 @@ public class LiveBufferController extends BasePlayerController {
 
     private void dropStall() {
         mStallSinceMs = -1;
+        mIsAdBreak = false;
         Utils.removeCallbacks(mTellCause);
+    }
+
+    /**
+     * Once in the stall: the hold isn't known any more as it ends (see LiveAdHolds#clear)
+     */
+    private boolean isAdBreak() {
+        ErrorFixerController fixerController = getController(ErrorFixerController.class);
+        mIsAdBreak |= fixerController != null && fixerController.isHeldForAdBreak();
+
+        return mIsAdBreak;
     }
 
     private boolean isSegmentWaited(long fromMs, long toMs) {

@@ -663,7 +663,9 @@ public final class DiagnosticsReport {
         // As the video's: off with the sound off
         FormatItem audioFormat = playerData.getFormat(FormatItem.TYPE_AUDIO);
         audio.put("requestedFormat", playerData.isSoundOff() ? "off" : describeRequested(PlayerFailure.describeAudio(audioFormat)));
-        audio.put("requestedFormatDefault", audioFormat != null && audioFormat.equals(playerData.getDefaultAudioFormat()));
+        // The one saved: with DRC or voice boost preferred, the one asked for never equals the default
+        audio.put("requestedFormatDefault", !playerData.isSoundOff()
+                && playerData.getSavedAudioFormat().equals(playerData.getDefaultAudioFormat()));
         settings.put("audio", audio);
 
         JSONObject autoFrameRate = new JSONObject();

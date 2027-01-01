@@ -265,6 +265,8 @@
     <string name="msg_live_stream_late">The stream stopped sending video. It\'s on the streamer\'s or YouTube\'s side, not your connection. Waiting for it…</string>
     <string name="msg_live_too_slow">Your connection is too slow for this quality of the stream right now</string>
     <string name="msg_live_slow_loading">The stream is loading too slowly: your connection, or YouTube\'s servers</string>
+    <string name="msg_live_ad_break">The live stream is in an ad break. Waiting for it to end…</string>
+    <string name="msg_live_ad_break_dash">Turn on \"%s\" to keep playing through ad breaks</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load: %s. The original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
@@ -667,6 +669,8 @@
     <string name="screen_dimming_timeout_min">%s min</string>
     <string name="mark_all_channels_watched">Mark all channels as watched</string>
     <string name="remove_watched_videos">Remove watched videos</string>
+    <string name="remove_watched_videos_automatically">Remove watched videos automatically</string>
+    <string name="remove_watched_videos_automatically_desc">A video leaves your Watch later playlist once more than 95% of it is watched, wherever it was played from. Not live streams, nor while playing incognito. Needs a signed-in account.</string>
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
     <string name="player_buttons">Setup player buttons</string>
@@ -1258,6 +1262,8 @@
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>
     <string name="audio_language">Audio language</string>
+    <string name="prevent_auto_dubs">Prevent auto-dubs</string>
+    <string name="prevent_auto_dubs_desc">When YouTube\'s automatic dub is the only one in the audio language, the original audio plays instead. The creator\'s own dubs still play.</string>
     <string name="audio_voice_boost">Voice boost</string>
     <string name="audio_voice_boost_desc">Clearer speech, with quieter music and background sounds</string>
     <!-- YouTube's name of it. DRC: dynamic range compression, an acronym that stays. -->
@@ -1292,6 +1298,10 @@
     <string name="card_desc_night_mode">Stable volume, a volume limit and SDR between the hours you set</string>
     <string name="card_desc_channel_settings">The channels that play in a quality or with an audio of their own</string>
     <string name="audio_not_available">Not available for this video</string>
+    <string name="audio_prefer_drc">Prefer DRC</string>
+    <string name="audio_prefer_drc_desc">Brings loud and quiet sounds closer in volume. Only for videos that have it.</string>
+    <string name="audio_prefer_voice_boost">Prefer Voice boost</string>
+    <string name="audio_prefer_voice_boost_desc">Makes speech louder than music and other sounds. Only for videos that have it. Warning: if DRC is on too, Voice boost is used instead of it.</string>
     <string name="video_ai_upscaled">AI-upscaled</string>
     <string name="old_home_look">Old look of the Home section</string>
     <string name="old_channel_look">Old look of the Channel page</string>

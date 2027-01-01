@@ -9,8 +9,10 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AutoDubsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -34,6 +36,13 @@ public class OriginalAudioSelectionTest {
     public void setUp() {
         mManager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
         PlayerData.instance(RuntimeEnvironment.getApplication()).setAudioLanguage("");
+        // On, it drops the auto-dubs before the language filter that's tested here
+        AutoDubsData.instance(RuntimeEnvironment.getApplication()).setPreventEnabled(false);
+    }
+
+    @After
+    public void tearDown() {
+        AutoDubsData.instance(RuntimeEnvironment.getApplication()).setPreventEnabled(true); // the default
     }
 
     @Test

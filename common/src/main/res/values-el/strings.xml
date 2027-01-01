@@ -205,6 +205,8 @@
   <string name="msg_live_no_media">Το %s δεν έχει τίποτα για να παίξει αυτή τη ζωντανή μετάδοση. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_switch">Ο διακομιστής της ζωντανής μετάδοσης δεν απάντησε: %s. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_wait">Η ζωντανή μετάδοση δεν στέλνει βίντεο αυτή τη στιγμή. Αναμονή…</string>
+  <string name="msg_live_ad_break">Η ζωντανή μετάδοση βρίσκεται σε διαφημιστικό διάλειμμα. Αναμονή για τη λήξη του…</string>
+  <string name="msg_live_ad_break_dash">Ενεργοποιήστε το \"%s\" για να συνεχίζεται η αναπαραγωγή στα διαφημιστικά διαλείμματα</string>
   <string name="msg_live_no_rewind">Αυτή η ζωντανή μετάδοση δεν μπορεί να γυρίσει πίσω</string>
   <string name="msg_subtitles_original_for_video">Οι μεταφρασμένοι υπότιτλοι δεν φορτώθηκαν: %s. Σε αυτό το βίντεο εμφανίζονται οι αρχικοί.</string>
   <string name="msg_subtitles_off_for_video">Οι υπότιτλοι δεν φορτώθηκαν, οπότε είναι απενεργοποιημένοι σε αυτό το βίντεο.</string>
@@ -1028,7 +1030,13 @@
   <string name="sony_frame_drop_fix">Διόρθωση μείωσης καρέ #1</string>
   <string name="sony_frame_drop_fix_desc">Διορθώστε καθυστερήσεις στην τηλεόραση Sony και σε ορισμένες άλλες συσκευές. Σημείωση: πιθανά προβλήματα με το συγχρονισμό ήχου.</string>
   <string name="audio_language">Γλώσσα ήχου</string>
+  <string name="prevent_auto_dubs">Αποτροπή αυτόματης μεταγλώττισης</string>
+  <string name="prevent_auto_dubs_desc">Όταν στη γλώσσα ήχου υπάρχει μόνο η αυτόματη μεταγλώττιση του YouTube, αναπαράγεται ο αρχικός ήχος. Οι μεταγλωττίσεις του δημιουργού αναπαράγονται κανονικά.</string>
     <string name="audio_voice_boost">Ενίσχυση φωνής</string>
+    <string name="audio_prefer_drc">Προτίμηση DRC</string>
+    <string name="audio_prefer_drc_desc">Φέρνει πιο κοντά την ένταση των δυνατών και των χαμηλών ήχων. Μόνο για βίντεο που το έχουν.</string>
+    <string name="audio_prefer_voice_boost">Προτίμηση ενίσχυσης φωνής</string>
+    <string name="audio_prefer_voice_boost_desc">Κάνει την ομιλία πιο δυνατή από τη μουσική και τους άλλους ήχους. Μόνο για βίντεο που την έχουν. Προσοχή: αν είναι ενεργό και το DRC, αντί για αυτό χρησιμοποιείται η ενίσχυση φωνής.</string>
     <string name="video_ai_upscaled">Αναβάθμιση με ΤΝ</string>
   <string name="old_home_look">Παλιά εμφάνιση της ενότητας Αρχική</string>
   <string name="hide_shorts_everywhere">Κρύψτε τα shorts από παντού</string>
@@ -1063,6 +1071,8 @@
   <string name="client_order">Σειρά προγραμμάτων-πελατών YouTube</string>
   <string name="client_signed_in">%s (συνδεδεμένο, το καλύτερο για Premium)</string>
   <string name="player_client">Πρόγραμμα-πελάτης YouTube</string>
+  <string name="prefer_dash_live_streams">Προτίμηση DASH για ζωντανές μεταδόσεις</string>
+  <string name="prefer_dash_live_streams_desc">Αναπαράγει τις ζωντανές μεταδόσεις με DASH αντί για SABR, όταν το έχει client του YouTube. Γυρίζουν πίσω και όσες δεν μπορεί το SABR. Οι clients με DASH αστοχούν πιο συχνά από τον TV.</string>
   <string name="header_shorts">Shorts</string>
   <string name="player_auto_volume">Αυτόματη ρύθμιση έντασης</string>
   <string name="player_ui_on_next">Εμφάνιση της διεπαφής χρήστη του προγράμματος αναπαραγωγής κατά τη μετάβαση στο επόμενο βίντεο</string>

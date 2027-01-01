@@ -211,6 +211,8 @@
   <string name="msg_live_no_media">%s के पास इस लाइव स्ट्रीम को चलाने के लिए कुछ नहीं है। दूसरा क्लाइंट आज़माया जा रहा है…</string>
   <string name="msg_live_head_switch">लाइव स्ट्रीम के सर्वर ने जवाब नहीं दिया: %s। दूसरा क्लाइंट आज़माया जा रहा है…</string>
   <string name="msg_live_head_wait">लाइव स्ट्रीम अभी वीडियो नहीं भेज रही। इंतज़ार किया जा रहा है…</string>
+  <string name="msg_live_ad_break">लाइव स्ट्रीम में विज्ञापन ब्रेक चल रहा है। इसके खत्म होने का इंतज़ार किया जा रहा है…</string>
+  <string name="msg_live_ad_break_dash">विज्ञापन ब्रेक के दौरान भी प्लेबैक जारी रखने के लिए \"%s\" चालू करें</string>
   <string name="msg_live_no_rewind">इस लाइव स्ट्रीम को पीछे नहीं किया जा सकता</string>
   <string name="msg_subtitles_original_for_video">अनुवादित उपशीर्षक लोड नहीं हुए: %s। इस वीडियो के लिए मूल उपशीर्षक दिखाए जा रहे हैं।</string>
   <string name="msg_subtitles_off_for_video">उपशीर्षक लोड नहीं हुए, इसलिए इस वीडियो के लिए वे बंद हैं।</string>
@@ -1036,6 +1038,8 @@
   <string name="client_order">YouTube क्लाइंट का क्रम</string>
   <string name="client_signed_in">%s (साइन इन, Premium के लिए सबसे अच्छा)</string>
   <string name="player_client">YouTube क्लाइंट</string>
+  <string name="prefer_dash_live_streams">लाइव स्ट्रीम के लिए DASH को प्राथमिकता दें</string>
+  <string name="prefer_dash_live_streams_desc">जब किसी YouTube क्लाइंट में DASH हो, तो लाइव स्ट्रीम SABR के बजाय DASH से चलाता है। जिन्हें SABR पीछे नहीं कर सकता, वे भी पीछे होती हैं। DASH वाले क्लाइंट TV से ज़्यादा बार विफल होते हैं।</string>
   <string name="cronet_desc">क्रोनेट क्रोमियम नेटवर्क स्टैक है। क्रोनेट विलंबता को कम कर सकता है और नेटवर्किंग प्रदर्शन को बढ़ा सकता है, जो बफरिंग समस्याओं में मदद कर सकता है।</string>
   <string name="unlock_all_formats">सभी वीडियो प्रारूप अनलॉक करें</string>
   <string name="unlock_all_formats_desc">कुछ डिवाइस पर फ़र्मवेयर कुछ प्रारूपों को असमर्थित के रूप में रिपोर्ट करता है, भले ही वे समर्थित हों।\n(उदाहरण के लिए, 1080p स्मार्ट टीवी 4k को असमर्थित दर्शाता हैं)।</string>
@@ -1066,7 +1070,13 @@
   <string name="hide_shorts_everywhere">शॉर्ट्स को हर जगह छुपाएं</string>
   <string name="old_home_look">होम अनुभाग का पुराना स्वरुप</string>
   <string name="audio_language">ऑडियो भाषा</string>
+  <string name="prevent_auto_dubs">स्वचालित डबिंग रोकें</string>
+  <string name="prevent_auto_dubs_desc">जब ऑडियो भाषा में सिर्फ़ YouTube की स्वचालित डबिंग हो, तो उसकी जगह मूल ऑडियो चलता है। क्रिएटर की अपनी डबिंग फिर भी चलती है।</string>
     <string name="audio_voice_boost">आवाज़ बूस्ट</string>
+    <string name="audio_prefer_drc">DRC को प्राथमिकता दें</string>
+    <string name="audio_prefer_drc_desc">तेज़ और धीमी आवाज़ों के वॉल्यूम का अंतर घटाता है। केवल उन वीडियो के लिए जिनमें यह है।</string>
+    <string name="audio_prefer_voice_boost">आवाज़ बूस्ट को प्राथमिकता दें</string>
+    <string name="audio_prefer_voice_boost_desc">बोली को संगीत और बाकी आवाज़ों से तेज़ करता है। केवल उन वीडियो के लिए जिनमें यह है। चेतावनी: अगर DRC भी चालू है, तो उसकी जगह आवाज़ बूस्ट का इस्तेमाल होता है।</string>
     <string name="video_ai_upscaled">AI से अपस्केल</string>
   <string name="content_block_exclude_channel">इस चैनल को SponsorBlock से बाहर करें</string>
   <string name="content_block_stop_excluding_channel">इस चैनल को SponsorBlock में जोड़े</string>

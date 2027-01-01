@@ -12,6 +12,7 @@ import com.google.android.exoplayer2.source.sabr.manifest.Representation;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrDirectUrlFetcher;
@@ -46,8 +47,10 @@ public final class NextVideoWarmer {
      * @param formatInfo the video's, fetched ahead
      * @param wantedVideo what the video is played in at most (e.g. the settings' format), null for not known
      * @param playingAudio the format of the video before it, null for not known
+     * @param wantedAudio the settings' format: which copy is played, e.g. DRC, null for the one before it
      */
-    public static synchronized void warm(MediaItemFormatInfo formatInfo, @Nullable Format wantedVideo, @Nullable Format playingAudio) {
+    public static synchronized void warm(MediaItemFormatInfo formatInfo, @Nullable Format wantedVideo, @Nullable Format playingAudio,
+                                         @Nullable Format wantedAudio) {
         String videoId = formatInfo.getVideoId();
 
         if (videoId == null || videoId.equals(sVideoId) || formatInfo.isLive() || formatInfo.isUnplayable()
@@ -61,7 +64,7 @@ public final class NextVideoWarmer {
         // Its manifest takes a while to make on a slow box, and a video plays
         RxHelper.runAsync(() -> {
             try {
-                start(videoId, formatInfo, wantedVideo, playingAudio);
+                start(videoId, formatInfo, wantedVideo, playingAudio, wantedAudio);
             } catch (RuntimeException e) { // only a head start: the video's own open says what's wrong with it
                 Log.e(TAG, "Can't warm the next video: %s", e.getMessage());
             }
@@ -107,10 +110,11 @@ public final class NextVideoWarmer {
         });
     }
 
-    private static void start(String videoId, MediaItemFormatInfo formatInfo, @Nullable Format wantedVideo, @Nullable Format playingAudio) {
+    private static void start(String videoId, MediaItemFormatInfo formatInfo, @Nullable Format wantedVideo, @Nullable Format playingAudio,
+                              @Nullable Format wantedAudio) {
         SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
         Format video = findVideo(getFormats(manifest, C.TRACK_TYPE_VIDEO), wantedVideo);
-        Format audio = findAudio(getFormats(manifest, C.TRACK_TYPE_AUDIO), playingAudio);
+        Format audio = findAudio(getFormats(manifest, C.TRACK_TYPE_AUDIO), playingAudio, wantedAudio);
 
         if (video == null && audio == null) {
             return;
@@ -157,11 +161,11 @@ public final class NextVideoWarmer {
             return null;
         }
 
-        MediaTrack origin = toTrack(wanted);
+        MediaTrack origin = toTrack(TrackSelectorManager.RENDERER_INDEX_VIDEO, wanted);
         MediaTrack result = null;
 
         for (Format format : formats) {
-            MediaTrack track = toTrack(format);
+            MediaTrack track = toTrack(TrackSelectorManager.RENDERER_INDEX_VIDEO, format);
 
             if (TrackSelectorUtil.isUnwantedVariant(wanted, format) || origin.inBounds(track) < 0) {
                 continue;
@@ -179,34 +183,45 @@ public final class NextVideoWarmer {
     }
 
     /**
-     * The same itag as the video's before, of the same language when it has it: else of the first one listed
+     * The same itag as the video's before, of the same language when it has it, else of the first one listed: its copy that suits the
+     * wanted format the most (original, DRC or voice boost, see MediaTrack#preferByVariant)
      */
     @VisibleForTesting
     @Nullable
-    static Format findAudio(List<Format> formats, @Nullable Format playing) {
+    static Format findAudio(List<Format> formats, @Nullable Format playing, @Nullable Format wanted) {
         if (playing == null || playing.id == null) {
             return null;
         }
 
-        Format result = null;
+        MediaTrack origin = toTrack(TrackSelectorManager.RENDERER_INDEX_AUDIO, wanted != null ? wanted : playing);
+        MediaTrack result = null;
 
         for (Format format : formats) {
-            if (!TrackSelectorUtil.isSameITag(playing, format) || TrackSelectorUtil.isUnwantedVariant(playing, format)) {
+            if (!TrackSelectorUtil.isSameITag(playing, format) || TrackSelectorUtil.isUnwantedVariant(origin.format, format)) {
                 continue;
             }
 
-            if (playing.language != null && playing.language.equals(format.language)) {
-                return format;
+            MediaTrack track = toTrack(TrackSelectorManager.RENDERER_INDEX_AUDIO, format);
+
+            if (result == null) {
+                result = track;
+                continue;
             }
 
-            result = result != null ? result : format;
+            if (!Helpers.equals(format.language, result.format.language)) {
+                if (playing.language != null && playing.language.equals(format.language)) {
+                    result = track;
+                }
+            } else if (!MediaTrack.preferByVariant(origin, track, result)) { // the one before doesn't suit as well
+                result = track;
+            }
         }
 
-        return result;
+        return result != null ? result.format : null;
     }
 
-    private static MediaTrack toTrack(Format format) {
-        MediaTrack result = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+    private static MediaTrack toTrack(int rendererIndex, Format format) {
+        MediaTrack result = MediaTrack.forRendererIndex(rendererIndex);
         result.format = format;
 
         return result;

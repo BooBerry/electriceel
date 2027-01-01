@@ -105,7 +105,7 @@ public class AppDialogUtil {
     private static final int PLAYER_ENGINE_ID = 147;
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
-    private static final int AUDIO_FORMATS_ID = 150;
+    public static final int AUDIO_FORMATS_ID = 150;
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int AUTO_CODEC_ORDER_ID = 155;
     private static final int AUTO_MAX_SIZE_ID = 156;
@@ -446,21 +446,23 @@ public class AppDialogUtil {
     }
 
     /**
-     * The switches of the Automatic audio format: voice boost and stable volume (one at a time, in YouTube's order), surround sound
+     * Surround sound of the Automatic audio format, in the settings
      */
-    public static List<OptionItem> createAudioSwitches(Context context) {
+    public static OptionItem createSurroundSwitch(Context context) {
         PlayerData playerData = PlayerData.instance(context);
 
-        return createAudioSwitches(context, playerData.getAudioVariant(), playerData.isSurroundSoundEnabled(), false, () -> {});
+        return UiOptionItem.from(context.getString(R.string.audio_surround), context.getString(R.string.audio_surround_desc),
+                option -> playerData.setSurroundSoundEnabled(option.isSelected()), playerData.isSurroundSoundEnabled());
     }
 
     /**
+     * The switches of the video playing: voice boost and stable volume (one at a time, in YouTube's order), surround sound. What's shown
+     * may not be what's saved (another format plays, or its channel's own, see PlayerData#setPlayingAudio), so all of it is saved once
+     * one is changed.
+     *
      * @param variant the one shown on (see AutoAudio)
-     * @param isPlayer of the video playing: what's shown may not be what's saved (another format plays, or its channel's own, see
-     * PlayerData#setPlayingAudio), so all of it is saved once one is changed
      */
-    public static List<OptionItem> createAudioSwitches(Context context, int variant, boolean isSurround, boolean isPlayer, Runnable onSet) {
-        PlayerData playerData = PlayerData.instance(context);
+    public static List<OptionItem> createAudioSwitches(Context context, int variant, boolean isSurround, Runnable onSet) {
         OptionItem[] items = new OptionItem[3];
 
         for (int i = 0; i < 2; i++) {
@@ -476,24 +478,14 @@ public class AppDialogUtil {
                             items[other].setDescription(items[other].getDescription()); // its row is shown again
                         }
 
-                        if (!isPlayer) {
-                            playerData.setAudioVariant(option.isSelected() ? own : AutoAudio.VARIANT_NONE);
-                        } else {
-                            saveAudioSwitches(context, Arrays.asList(items));
-                        }
-
+                        saveAudioSwitches(context, Arrays.asList(items));
                         onSet.run();
                     }, variant == own);
         }
 
         items[2] = UiOptionItem.from(context.getString(R.string.audio_surround), context.getString(R.string.audio_surround_desc),
                 option -> {
-                    if (!isPlayer) {
-                        playerData.setSurroundSoundEnabled(option.isSelected());
-                    } else {
-                        saveAudioSwitches(context, Arrays.asList(items));
-                    }
-
+                    saveAudioSwitches(context, Arrays.asList(items));
                     onSet.run();
                 }, isSurround);
 
