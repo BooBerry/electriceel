@@ -1151,10 +1151,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
+        // So is DRC
+        String drcTag = TrackSelectorUtil.isDrc(format) ? "drc" : "";
         // Nor an upscaled video the real one
         String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + srTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + drcTag + srTag + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

@@ -1035,6 +1035,10 @@
   <string name="sony_frame_drop_fix_desc">Soluciona los retrasos en Sony TV y algunos otros dispositivos. Nota: posibles problemas con la sincronización de audio.</string>
   <string name="audio_language">Idioma de audio</string>
     <string name="audio_voice_boost">Realce de voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Acerca el volumen de los sonidos fuertes y los suaves. Solo para vídeos que lo tienen.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce de voz</string>
+    <string name="audio_prefer_voice_boost_desc">Hace que la voz suene más fuerte que la música y los demás sonidos. Solo para vídeos que lo tienen. Advertencia: si DRC también está activado, se usa el realce de voz en su lugar.</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antiguo de la sección Inicio</string>
   <string name="hide_shorts_everywhere">Ocultar Shorts en todas partes</string>

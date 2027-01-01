@@ -1567,6 +1567,10 @@
     <string name="added_to_home_rows">Afegit a Inici</string>
     <string name="removed_from_home_rows">Eliminat d\'Inici</string>
     <string name="audio_voice_boost">Realç de la veu</string>
+    <string name="audio_prefer_drc">Prefereix DRC</string>
+    <string name="audio_prefer_drc_desc">Acosta el volum dels sons forts i dels fluixos. Només per als vídeos que en tenen.</string>
+    <string name="audio_prefer_voice_boost">Prefereix el realç de la veu</string>
+    <string name="audio_prefer_voice_boost_desc">Fa que la parla soni més forta que la música i els altres sons. Només per als vídeos que en tenen. Atenció: si DRC també està activat, al seu lloc s\'utilitza el realç de la veu.</string>
     <string name="video_ai_upscaled">Ampliat amb IA</string>
     <string name="modern_who_is_watching">Qui està mirant?</string>
     <string name="modern_add_account">Afegeix un compte</string>

@@ -1085,6 +1085,10 @@
   <string name="sony_frame_drop_fix_desc">Remediați întârzierile pe televizoarele Sony și pe alte dispozitive. Notă: posibile probleme cu sincronizarea audio.</string>
   <string name="audio_language">Limba audio</string>
     <string name="audio_voice_boost">Amplificare voce</string>
+    <string name="audio_prefer_drc">Preferați DRC</string>
+    <string name="audio_prefer_drc_desc">Apropie volumul sunetelor puternice de al celor slabe. Doar pentru videoclipurile care îl au.</string>
+    <string name="audio_prefer_voice_boost">Preferați amplificarea vocii</string>
+    <string name="audio_prefer_voice_boost_desc">Face vorbirea mai tare decât muzica și celelalte sunete. Doar pentru videoclipurile care o au. Atenție: dacă este activat și DRC, în locul lui se folosește amplificarea vocii.</string>
     <string name="video_ai_upscaled">Mărit cu IA</string>
   <string name="old_home_look">Aspectul vechi al secțiunii Acasă</string>
   <string name="old_channel_look">Aspectul vechi a paginii Canal</string>

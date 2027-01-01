@@ -1095,6 +1095,10 @@
     <string name="sony_frame_drop_fix_desc">Corrige a lentidão em dispositivos Sony e outros. Nota: podem ocorrer problemas de sincronização de áudio.</string>
     <string name="audio_language">Idioma do áudio</string>
     <string name="audio_voice_boost">Realce de voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Aproxima o volume dos sons altos e baixos. Apenas para vídeos que o têm.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce de voz</string>
+    <string name="audio_prefer_voice_boost_desc">Torna a fala mais alta do que a música e os outros sons. Apenas para vídeos que o têm. Atenção: se o DRC também estiver ativado, é usado o realce de voz em vez dele.</string>
     <string name="video_ai_upscaled">Ampliado por IA</string>
     <string name="old_home_look">Reverter para anterior aspeto de Início</string>
     <string name="old_channel_look">Reverter para anterior aspeto de Canais</string>

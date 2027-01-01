@@ -1029,6 +1029,10 @@
   <string name="sony_frame_drop_fix_desc">Διορθώστε καθυστερήσεις στην τηλεόραση Sony και σε ορισμένες άλλες συσκευές. Σημείωση: πιθανά προβλήματα με το συγχρονισμό ήχου.</string>
   <string name="audio_language">Γλώσσα ήχου</string>
     <string name="audio_voice_boost">Ενίσχυση φωνής</string>
+    <string name="audio_prefer_drc">Προτίμηση DRC</string>
+    <string name="audio_prefer_drc_desc">Φέρνει πιο κοντά την ένταση των δυνατών και των χαμηλών ήχων. Μόνο για βίντεο που το έχουν.</string>
+    <string name="audio_prefer_voice_boost">Προτίμηση ενίσχυσης φωνής</string>
+    <string name="audio_prefer_voice_boost_desc">Κάνει την ομιλία πιο δυνατή από τη μουσική και τους άλλους ήχους. Μόνο για βίντεο που την έχουν. Προσοχή: αν είναι ενεργό και το DRC, αντί για αυτό χρησιμοποιείται η ενίσχυση φωνής.</string>
     <string name="video_ai_upscaled">Αναβάθμιση με ΤΝ</string>
   <string name="old_home_look">Παλιά εμφάνιση της ενότητας Αρχική</string>
   <string name="hide_shorts_everywhere">Κρύψτε τα shorts από παντού</string>

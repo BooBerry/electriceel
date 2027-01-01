@@ -1101,6 +1101,10 @@
     <string name="sony_frame_drop_fix_desc">Correggi ritardi sulle TV Sony e su alcuni altri dispositivi. Nota: possibili problemi con la sincronizzazione audio.</string>
     <string name="audio_language">Lingua audio</string>
     <string name="audio_voice_boost">Potenziamento voce</string>
+    <string name="audio_prefer_drc">Preferisci DRC</string>
+    <string name="audio_prefer_drc_desc">Avvicina il volume dei suoni forti e di quelli deboli. Solo per i video che lo hanno.</string>
+    <string name="audio_prefer_voice_boost">Preferisci potenziamento voce</string>
+    <string name="audio_prefer_voice_boost_desc">Rende il parlato più forte della musica e degli altri suoni. Solo per i video che lo hanno. Attenzione: se è attivo anche DRC, al suo posto viene usato il potenziamento voce.</string>
     <string name="video_ai_upscaled">Upscaling IA</string>
     <string name="old_home_look">Il vecchio aspetto della sezione Home</string>
     <string name="old_channel_look">Il vecchio aspetto della pagina del canale</string>

@@ -1099,6 +1099,10 @@
     <string name="sony_frame_drop_fix_desc">Betulkan kelewatan pada TV Sony dan sesetengah peranti lain. Nota: mungkin terdapat masalah dengan penyegerakan audio.</string>
     <string name="audio_language">Bahasa audio</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="audio_prefer_drc">Utamakan DRC</string>
+    <string name="audio_prefer_drc_desc">Merapatkan kelantangan bunyi kuat dan perlahan. Hanya untuk video yang memilikinya.</string>
+    <string name="audio_prefer_voice_boost">Utamakan penguat suara</string>
+    <string name="audio_prefer_voice_boost_desc">Menjadikan pertuturan lebih kuat daripada muzik dan bunyi lain. Hanya untuk video yang memilikinya. Amaran: jika DRC juga dihidupkan, penguat suara digunakan sebagai ganti DRC.</string>
     <string name="video_ai_upscaled">Ditingkatkan AI</string>
     <string name="old_home_look">Paparan lama bahagian Laman Utama</string>
     <string name="old_channel_look">Paparan lama halaman Saluran</string>

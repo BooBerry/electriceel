@@ -1126,6 +1126,10 @@
     <string name="added_to_home_rows">Dodano na Početnu</string>
     <string name="removed_from_home_rows">Uklonjeno s Početne</string>
     <string name="audio_voice_boost">Pojačanje glasa</string>
+    <string name="audio_prefer_drc">Preferiraj DRC</string>
+    <string name="audio_prefer_drc_desc">Približava glasnoću glasnih i tihih zvukova. Samo za videozapise koji ga imaju.</string>
+    <string name="audio_prefer_voice_boost">Preferiraj pojačanje glasa</string>
+    <string name="audio_prefer_voice_boost_desc">Govor je glasniji od glazbe i drugih zvukova. Samo za videozapise koji ga imaju. Upozorenje: ako je uključen i DRC, umjesto njega koristi se pojačanje glasa.</string>
     <string name="video_ai_upscaled">Povećano UI-jem</string>
     <string name="disable_history">Onemogući povijest</string>
     <string name="enable_history">Omogući povijest</string>

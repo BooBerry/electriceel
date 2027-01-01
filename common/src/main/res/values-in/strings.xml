@@ -1064,6 +1064,10 @@
   <string name="sony_frame_drop_fix_desc">Memperbaiki lag pada TV Sony dan beberapa perangkat lain. Catatan: kemungkinan masalah dengan sinkronisasi suara.</string>
   <string name="audio_language">Bahasa suara</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="audio_prefer_drc">Utamakan DRC</string>
+    <string name="audio_prefer_drc_desc">Mendekatkan volume suara keras dan pelan. Hanya untuk video yang memilikinya.</string>
+    <string name="audio_prefer_voice_boost">Utamakan penguat suara</string>
+    <string name="audio_prefer_voice_boost_desc">Membuat ucapan lebih keras daripada musik dan suara lain. Hanya untuk video yang memilikinya. Peringatan: jika DRC juga aktif, penguat suara digunakan sebagai pengganti DRC.</string>
     <string name="video_ai_upscaled">Ditingkatkan AI</string>
   <string name="old_home_look">Tampilan lama bagian Beranda</string>
   <string name="old_channel_look">tampilan lama halaman Channel</string>

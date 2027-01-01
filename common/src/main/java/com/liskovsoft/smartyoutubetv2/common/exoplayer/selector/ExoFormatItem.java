@@ -400,6 +400,20 @@ public class ExoFormatItem implements FormatItem {
         return from(TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, null, codec, 0, 0, 0, language, false, -1, false, false);
     }
 
+    /**
+     * The audio format with its DRC and voice boost copies wanted too, besides the one it asks for. A new item: the defaults are shared.
+     */
+    public static FormatItem withAudioCopies(FormatItem item, boolean isDrc, boolean isVb) {
+        Format format = item != null && item.getTrack() != null ? item.getTrack().format : null;
+
+        if (format == null || (!isDrc && !isVb)) {
+            return item;
+        }
+
+        return from(TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO, format.id, format.codecs, 0, 0, 0, format.language,
+                item.isPreset(), format.bitrate, isDrc || TrackSelectorUtil.isDrc(format), isVb || TrackSelectorUtil.isVb(format));
+    }
+
     public static FormatItem fromSubtitleParams(String langCode) {
         if (langCode != null) {
             // Only first part or lang code is accepted.

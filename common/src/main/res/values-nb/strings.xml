@@ -1093,6 +1093,10 @@
     <string name="sony_frame_drop_fix_desc">Fikser hakking på Sony TV og noen andre enheter. Merk: mulige problemer med lydsynkronisering.</string>
     <string name="audio_language">Lydspråk</string>
     <string name="audio_voice_boost">Stemmeforsterkning</string>
+    <string name="audio_prefer_drc">Foretrekk DRC</string>
+    <string name="audio_prefer_drc_desc">Bringer høye og lave lyder nærmere hverandre i volum. Bare for videoer som har det.</string>
+    <string name="audio_prefer_voice_boost">Foretrekk stemmeforsterkning</string>
+    <string name="audio_prefer_voice_boost_desc">Gjør tale høyere enn musikk og andre lyder. Bare for videoer som har det. Advarsel: Hvis DRC også er på, brukes stemmeforsterkning i stedet for DRC.</string>
     <string name="video_ai_upscaled">KI-oppskalert</string>
     <string name="old_home_look">Gammelt utseende for Hjem-seksjonen</string>
     <string name="old_channel_look">Gammelt utseende for Kanalsiden</string>

@@ -1066,6 +1066,10 @@
   <string name="sony_frame_drop_fix_desc">소니 TV 및 일부 다른 장치의 지연을 수정합니다. 참고: 오디오 동기화에 문제가 있을 수 있습니다.</string>
   <string name="audio_language">오디오 언어</string>
     <string name="audio_voice_boost">음성 강화</string>
+    <string name="audio_prefer_drc">DRC 선호</string>
+    <string name="audio_prefer_drc_desc">큰 소리와 작은 소리의 음량 차이를 줄입니다. 지원하는 동영상에만 적용됩니다.</string>
+    <string name="audio_prefer_voice_boost">음성 강화 선호</string>
+    <string name="audio_prefer_voice_boost_desc">말소리를 음악이나 다른 소리보다 크게 합니다. 지원하는 동영상에만 적용됩니다. 주의: DRC도 켜져 있으면 DRC 대신 음성 강화가 사용됩니다.</string>
     <string name="video_ai_upscaled">AI 업스케일</string>
   <string name="old_home_look">홈 섹션의 이전 모습</string>
   <string name="old_channel_look">체널 페이지의 이전 모습</string>

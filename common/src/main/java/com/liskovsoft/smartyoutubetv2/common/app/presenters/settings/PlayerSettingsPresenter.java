@@ -567,6 +567,16 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.isKeepAudioAliveEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.audio_prefer_drc),
+                getContext().getString(R.string.audio_prefer_drc_desc),
+                option -> mPlayerData.setDrcPreferred(option.isSelected()),
+                mPlayerData.isDrcPreferred()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.audio_prefer_voice_boost),
+                getContext().getString(R.string.audio_prefer_voice_boost_desc),
+                option -> mPlayerData.setVoiceBoostPreferred(option.isSelected()),
+                mPlayerData.isVoiceBoostPreferred()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.unlock_high_bitrate_audio_formats),
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));

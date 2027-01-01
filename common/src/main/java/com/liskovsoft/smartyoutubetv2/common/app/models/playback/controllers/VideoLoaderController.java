@@ -3291,7 +3291,8 @@ public class VideoLoaderController extends BasePlayerController {
             wanted = playing;
         }
 
-        NextVideoWarmer.warm(formatInfo, getFormat(wanted), getFormat(player.getAudioFormat()));
+        NextVideoWarmer.warm(formatInfo, getFormat(wanted), getFormat(player.getAudioFormat()),
+                getFormat(getPlayerData().getFormat(FormatItem.TYPE_AUDIO)));
     }
 
     private static boolean isBiggerAvailable(@Nullable List<FormatItem> formats, FormatItem wanted, FormatItem playing) {

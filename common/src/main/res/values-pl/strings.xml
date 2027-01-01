@@ -1093,6 +1093,10 @@
   <string name="sony_frame_drop_fix_desc">Poprawka opóźnień na telewizorach Sony i niektórych innych urządzeniach. UWAGA: możliwe problemy z synchronizacją audio</string>
   <string name="audio_language">Język audio</string>
     <string name="audio_voice_boost">Wzmocnienie głosu</string>
+    <string name="audio_prefer_drc">Preferuj DRC</string>
+    <string name="audio_prefer_drc_desc">Zbliża głośność głośnych i cichych dźwięków. Tylko w filmach, które to mają.</string>
+    <string name="audio_prefer_voice_boost">Preferuj wzmocnienie głosu</string>
+    <string name="audio_prefer_voice_boost_desc">Mowa jest głośniejsza od muzyki i innych dźwięków. Tylko w filmach, które to mają. Uwaga: jeśli DRC też jest włączone, zamiast niego używane jest wzmocnienie głosu.</string>
     <string name="video_ai_upscaled">Skalowanie AI</string>
   <string name="old_home_look">Poprzedni wygląd sekcji Główna</string>
   <string name="old_channel_look">Poprzedni wygląd sekcji Kanały</string>

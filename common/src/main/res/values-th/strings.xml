@@ -1098,6 +1098,10 @@
     <string name="added_to_home_rows">เพิ่มลงในหน้าแรกแล้ว</string>
     <string name="removed_from_home_rows">นำออกจากหน้าแรกแล้ว</string>
     <string name="audio_voice_boost">เพิ่มเสียงพูด</string>
+    <string name="audio_prefer_drc">ใช้ DRC เป็นหลัก</string>
+    <string name="audio_prefer_drc_desc">ทำให้เสียงดังและเสียงเบามีระดับใกล้เคียงกัน เฉพาะวิดีโอที่มีเท่านั้น</string>
+    <string name="audio_prefer_voice_boost">ใช้เพิ่มเสียงพูดเป็นหลัก</string>
+    <string name="audio_prefer_voice_boost_desc">ทำให้เสียงพูดดังกว่าเพลงและเสียงอื่น เฉพาะวิดีโอที่มีเท่านั้น คำเตือน: หากเปิด DRC ด้วย จะใช้การเพิ่มเสียงพูดแทน DRC</string>
     <string name="video_ai_upscaled">อัปสเกลด้วย AI</string>
     <string name="disable_history">ปิดประวัติ</string>
     <string name="enable_history">เปิดประวัติ</string>

@@ -1064,6 +1064,10 @@
   <string name="sony_frame_drop_fix_desc">修复索尼电视和一些其他设备上的延迟问题。注意：可能存在音频同步问题。</string>
   <string name="audio_language">音频语言</string>
     <string name="audio_voice_boost">人声增强</string>
+    <string name="audio_prefer_drc">首选 DRC</string>
+    <string name="audio_prefer_drc_desc">缩小大声与小声之间的音量差距。仅适用于提供此音轨的视频。</string>
+    <string name="audio_prefer_voice_boost">首选人声增强</string>
+    <string name="audio_prefer_voice_boost_desc">让说话声比音乐和其他声音更大。仅适用于提供此音轨的视频。警告：如果 DRC 也已开启，将使用人声增强，而不是 DRC。</string>
     <string name="video_ai_upscaled">AI 超分</string>
   <string name="old_home_look">旧版首页</string>
   <string name="old_channel_look">旧版频道</string>

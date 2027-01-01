@@ -1028,6 +1028,10 @@
   <string name="dialog_notification">Thông báo về bản cập nhật với hộp thoại</string>
   <string name="audio_language">Ngôn ngữ âm thanh</string>
     <string name="audio_voice_boost">Tăng cường giọng nói</string>
+    <string name="audio_prefer_drc">Ưu tiên DRC</string>
+    <string name="audio_prefer_drc_desc">Thu hẹp chênh lệch âm lượng giữa âm thanh to và nhỏ. Chỉ dành cho video có sẵn.</string>
+    <string name="audio_prefer_voice_boost">Ưu tiên tăng cường giọng nói</string>
+    <string name="audio_prefer_voice_boost_desc">Làm giọng nói to hơn nhạc và các âm thanh khác. Chỉ dành cho video có sẵn. Cảnh báo: nếu DRC cũng đang bật, tăng cường giọng nói sẽ được dùng thay cho DRC.</string>
     <string name="video_ai_upscaled">Nâng cấp bằng AI</string>
   <string name="player_ui_animations">Bật hoạt ảnh của bảng điều khiển</string>
   <string name="trending_searches">Tìm kiếm nổi bật</string>

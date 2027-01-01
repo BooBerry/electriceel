@@ -1057,6 +1057,10 @@
   <string name="sony_frame_drop_fix_desc">Поправяне на забавянията при Sony TV и някои други устройства. Забележка: възможни са проблеми със синхронизацията на звука.</string>
   <string name="audio_language">Език на аудиото</string>
     <string name="audio_voice_boost">Усилване на гласа</string>
+    <string name="audio_prefer_drc">Предпочитане на DRC</string>
+    <string name="audio_prefer_drc_desc">Доближава силата на силните и тихите звуци. Само за видеоклипове, които го имат.</string>
+    <string name="audio_prefer_voice_boost">Предпочитане на усилване на гласа</string>
+    <string name="audio_prefer_voice_boost_desc">Прави говора по-силен от музиката и другите звуци. Само за видеоклипове, които го имат. Внимание: ако и DRC е включено, вместо него се използва усилването на гласа.</string>
     <string name="video_ai_upscaled">Увеличено с ИИ</string>
   <string name="old_home_look">Стар вид на раздел Начало</string>
   <string name="hide_shorts_everywhere">Скрийте кратките видеа навсякъде</string>

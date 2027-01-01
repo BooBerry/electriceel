@@ -1119,6 +1119,10 @@
     <string name="sony_frame_drop_fix_desc">Opravuje záseky na televizích Sony a jiných zařízeních. Pozor: mohou nastat problémy se synchronizací audia</string>
     <string name="audio_language">Jazyk zvuku</string>
     <string name="audio_voice_boost">Zesílení hlasu</string>
+    <string name="audio_prefer_drc">Preferovat DRC</string>
+    <string name="audio_prefer_drc_desc">Sbližuje hlasitost hlasitých a tichých zvuků. Jen u videí, která ho mají.</string>
+    <string name="audio_prefer_voice_boost">Preferovat zesílení hlasu</string>
+    <string name="audio_prefer_voice_boost_desc">Řeč je hlasitější než hudba a ostatní zvuky. Jen u videí, která ho mají. Upozornění: pokud je zapnuté i DRC, použije se místo něj zesílení hlasu.</string>
     <string name="video_ai_upscaled">Zvětšeno pomocí AI</string>
     <string name="old_home_look">Původní vzhled sekce Domů</string>
     <string name="old_channel_look">Původní vzhled stránky Kanálu</string>

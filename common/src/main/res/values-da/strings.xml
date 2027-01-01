@@ -788,6 +788,10 @@
   <string name="old_home_look">Det gamle udseende af Hjem-sektionen</string>
   <string name="audio_language">Lydsprog</string>
     <string name="audio_voice_boost">Stemmeforstærkning</string>
+    <string name="audio_prefer_drc">Foretræk DRC</string>
+    <string name="audio_prefer_drc_desc">Bringer høje og lave lyde tættere på hinanden i lydstyrke. Kun for videoer, der har det.</string>
+    <string name="audio_prefer_voice_boost">Foretræk stemmeforstærkning</string>
+    <string name="audio_prefer_voice_boost_desc">Gør tale højere end musik og andre lyde. Kun for videoer, der har det. Advarsel: Hvis DRC også er slået til, bruges stemmeforstærkning i stedet for DRC.</string>
     <string name="video_ai_upscaled">AI-opskaleret</string>
   <string name="sony_frame_drop_fix_desc">Retter lag på Sony TV og visse andre enheder. Bemærk: Mulige problemer med lydsynkronisering.</string>
   <string name="sony_frame_drop_fix">Rettelse #1 til tab af frames</string>

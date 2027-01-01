@@ -1115,6 +1115,10 @@
     <string name="added_to_home_rows">Pievienots sadaļai Sākums</string>
     <string name="removed_from_home_rows">Noņemts no sadaļas Sākums</string>
     <string name="audio_voice_boost">Balss pastiprināšana</string>
+    <string name="audio_prefer_drc">Dot priekšroku DRC</string>
+    <string name="audio_prefer_drc_desc">Tuvina skaļu un klusu skaņu skaļumu. Tikai video, kuriem tas ir.</string>
+    <string name="audio_prefer_voice_boost">Dot priekšroku balss pastiprināšanai</string>
+    <string name="audio_prefer_voice_boost_desc">Padara runu skaļāku par mūziku un citām skaņām. Tikai video, kuriem tā ir. Brīdinājums: ja ir ieslēgts arī DRC, tā vietā tiek izmantota balss pastiprināšana.</string>
     <string name="video_ai_upscaled">Palielināts ar MI</string>
     <string name="disable_history">Atspējot vēsturi</string>
     <string name="enable_history">Iespējot vēsturi</string>

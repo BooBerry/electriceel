@@ -1100,6 +1100,10 @@
   <string name="sony_frame_drop_fix_desc">Sony TV-სა და სხვა ზოგიერთ მოწყობილობაზე შეფერხებების გამოსწორება. შენიშვნა: აუდიო სინქრონიზაციასთან დაკავშირებული შესაძლო პრობლემები. </string>
   <string name="audio_language">აუდიოს ენა</string>
   <string name="audio_voice_boost">ხმის გაძლიერება</string>
+  <string name="audio_prefer_drc">DRC-ის უპირატესობა</string>
+  <string name="audio_prefer_drc_desc">აახლოებს ხმამაღალი და ჩუმი ხმების სიმძლავრეს. მხოლოდ იმ ვიდეოებისთვის, რომლებსაც ეს აქვს.</string>
+  <string name="audio_prefer_voice_boost">ხმის გაძლიერების უპირატესობა</string>
+  <string name="audio_prefer_voice_boost_desc">საუბარს მუსიკასა და სხვა ხმებზე ხმამაღალს ხდის. მხოლოდ იმ ვიდეოებისთვის, რომლებსაც ეს აქვს. გაფრთხილება: თუ DRC-იც ჩართულია, მის ნაცვლად ხმის გაძლიერება გამოიყენება.</string>
   <string name="video_ai_upscaled">AI-ით გადიდებული</string>
   <string name="old_home_look">მთავარი განყოფილების ძველი სახე</string>
   <string name="old_channel_look">არხის გვერდის ძველი სახე</string>

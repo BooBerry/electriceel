@@ -1126,6 +1126,10 @@
     <string name="sony_frame_drop_fix_desc">Выпраўляе затарможванні на тэлевізарах Sony і некаторых іншых прыладах. Заўвага: магчымыя праблемы з сінхранізацыяй аўдыя.</string>
     <string name="audio_language">Мова аўдыя</string>
     <string name="audio_voice_boost">Узмацненне голасу</string>
+    <string name="audio_prefer_drc">Аддаваць перавагу DRC</string>
+    <string name="audio_prefer_drc_desc">Збліжае гучнасць гучных і ціхіх гукаў. Толькі для відэа, дзе гэта ёсць.</string>
+    <string name="audio_prefer_voice_boost">Аддаваць перавагу ўзмацненню голасу</string>
+    <string name="audio_prefer_voice_boost_desc">Робіць гаворку гучнейшай за музыку і іншыя гукі. Толькі для відэа, дзе гэта ёсць. Увага: калі DRC таксама ўключаны, замест яго выкарыстоўваецца ўзмацненне голасу.</string>
     <string name="video_ai_upscaled">Павялічана ШІ</string>
     <string name="old_home_look">Стары выгляд галоўнага раздзела</string>
     <string name="old_channel_look">Стары выгляд старонкі канала</string>

@@ -47,6 +47,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     static final String AFR_SKIP_RATES_DATA = "afr_skip_rates_data";
     /**
+     * Prefer DRC and Prefer Voice boost (see #isDrcPreferred, #isVoiceBoostPreferred), the account's, on their own as the keep mode
+     */
+    static final String AUDIO_COPIES_DATA = "audio_copies_data";
+    /**
      * The videos the error fixer turned the subtitles off for (see #setSubtitlesOffFor), by video ID, till when (wall clock): kept apart
      * from the profile's data, which is synced
      */
@@ -162,6 +166,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mAfrKeepModeMinRate;
     private final List<Integer> mAfrSkipFrameRates = new ArrayList<>();
     private final List<Integer> mAfrSkipRefreshRates = new ArrayList<>();
+    private boolean mIsDrcPreferred;
+    private boolean mIsVoiceBoostPreferred;
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
     private List<String> mEnabledSubtitlesPerChannel;
@@ -488,6 +494,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * The audio format asks for the DRC and voice boost copies too, when they're preferred (see #isDrcPreferred)
+     */
     public FormatItem getFormat(int type) {
         FormatItem format = null;
 
@@ -496,7 +505,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 format = mIsVideoOff ? FormatItem.NO_VIDEO : mVideoFormat;
                 break;
             case FormatItem.TYPE_AUDIO:
-                format = mIsSoundOff ? FormatItem.NO_AUDIO : mAudioFormat;
+                format = mIsSoundOff ? FormatItem.NO_AUDIO
+                        : ExoFormatItem.withAudioCopies(mAudioFormat, mIsDrcPreferred, mIsVoiceBoostPreferred);
                 break;
             case FormatItem.TYPE_SUBTITLE:
                 format = mSubtitleFormat;
@@ -691,10 +701,39 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * The audio format chosen in the settings, kept while the sound is off
+     * The audio format chosen in the settings, kept while the sound is off, without the copies preferred (see #isDrcPreferred)
      */
     public FormatItem getSavedAudioFormat() {
         return mAudioFormat;
+    }
+
+    /**
+     * Videos play in their DRC copy of the audio format chosen, if they have one, before a higher bitrate. A track picked in the
+     * player goes before it, for its video. Off, only a DRC format chosen in the settings does.
+     */
+    public boolean isDrcPreferred() {
+        return mIsDrcPreferred;
+    }
+
+    public void setDrcPreferred(boolean prefer) {
+        mIsDrcPreferred = prefer;
+        persistAudioCopies();
+    }
+
+    /**
+     * As DRC (see #isDrcPreferred), and before it with both on
+     */
+    public boolean isVoiceBoostPreferred() {
+        return mIsVoiceBoostPreferred;
+    }
+
+    public void setVoiceBoostPreferred(boolean prefer) {
+        mIsVoiceBoostPreferred = prefer;
+        persistAudioCopies();
+    }
+
+    private void persistAudioCopies() {
+        mPrefs.setProfileData(AUDIO_COPIES_DATA, Helpers.mergeData(mIsDrcPreferred, mIsVoiceBoostPreferred));
     }
 
     public boolean isSoundOff() {
@@ -1329,6 +1368,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0));
         mAfrSkipRefreshRates.clear();
         mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1));
+        String[] audioCopies = Helpers.splitData(mPrefs.getProfileData(AUDIO_COPIES_DATA));
+        mIsDrcPreferred = Helpers.parseBoolean(audioCopies, 0, false);
+        mIsVoiceBoostPreferred = Helpers.parseBoolean(audioCopies, 1, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1408,7 +1450,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
+        // The AFR's settings and the audio format are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA,
+        // AFR_SKIP_RATES_DATA and AUDIO_COPIES_DATA
         if (keys.contains(VIDEO_PLAYER_DATA)) {
             mPersistStateInt.cancel();
             restoreState();

@@ -1015,6 +1015,10 @@
   <string name="sony_frame_drop_fix_desc">修正 Sony 電視與其他部分裝置上的延遲問題。注意：可能會出現音訊同步問題。</string>
   <string name="audio_language">音軌語言</string>
     <string name="audio_voice_boost">人聲增強</string>
+    <string name="audio_prefer_drc">偏好 DRC</string>
+    <string name="audio_prefer_drc_desc">縮小大聲與小聲之間的音量差距。僅適用於有提供的影片。</string>
+    <string name="audio_prefer_voice_boost">偏好人聲增強</string>
+    <string name="audio_prefer_voice_boost_desc">讓說話聲比音樂和其他聲音更大。僅適用於有提供的影片。警告：如果 DRC 也已開啟，會使用人聲增強，而不是 DRC。</string>
     <string name="video_ai_upscaled">AI 升頻</string>
   <string name="old_home_look">舊版首頁區塊外觀</string>
   <string name="hide_shorts_everywhere">在所有地方隱藏 Shorts</string>
