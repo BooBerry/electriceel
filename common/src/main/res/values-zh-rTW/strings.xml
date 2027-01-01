@@ -218,6 +218,8 @@
   <string name="msg_live_no_media">%s 沒有可用來播放這場直播的內容。正在嘗試其他用戶端…</string>
   <string name="msg_live_head_switch">直播伺服器沒有回應：%s。正在嘗試其他用戶端…</string>
   <string name="msg_live_head_wait">直播目前沒有傳送影片。正在等待…</string>
+  <string name="msg_live_ad_break">直播正在插播廣告。正在等待廣告結束…</string>
+  <string name="msg_live_ad_break_dash">開啟「%s」，即可在插播廣告期間繼續播放</string>
   <string name="msg_live_no_rewind">此直播無法倒轉</string>
   <string name="msg_subtitles_original_for_video">翻譯字幕無法載入：%s。這部影片會顯示原始字幕。</string>
   <string name="msg_subtitles_off_for_video">字幕無法載入，因此這部影片的字幕已關閉。</string>
@@ -999,6 +1001,8 @@
   <string name="client_order">YouTube 用戶端順序</string>
   <string name="client_signed_in">%s（已登入，最適合 Premium 會員）</string>
   <string name="player_client">YouTube 用戶端</string>
+  <string name="prefer_dash_live_streams">直播優先使用 DASH</string>
+  <string name="prefer_dash_live_streams_desc">當某個 YouTube 用戶端提供 DASH 時，以 DASH 而非 SABR 播放直播。SABR 無法倒轉的直播也能倒轉。提供 DASH 的用戶端比 TV 更容易失敗。</string>
   <string name="cronet_desc">Cronet 是 Chromium 的網路堆疊。Cronet 可以降低延遲並提升網路效能，有助於緩衝問題。</string>
   <string name="unlock_all_formats">解鎖所有影片格式</string>
   <string name="unlock_all_formats_desc">在某些裝置上，韌體就算有支援，還是會錯誤地回報不支援某些格式。（例如 1080p 解析度的智慧電視傾向於回報不支援 4K 影片）。</string>

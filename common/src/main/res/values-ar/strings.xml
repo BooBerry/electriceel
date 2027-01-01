@@ -215,6 +215,8 @@
   <string name="msg_live_no_media">لا يملك %s ما يشغّل به هذا البث المباشر. جارٍ تجربة عميل آخر…</string>
   <string name="msg_live_head_switch">لم يستجب خادم البث المباشر: %s. جارٍ تجربة عميل آخر…</string>
   <string name="msg_live_head_wait">البث المباشر لا يرسل فيديو الآن. جارٍ الانتظار…</string>
+  <string name="msg_live_ad_break">البث المباشر في فاصل إعلاني. جارٍ انتظار انتهائه…</string>
+  <string name="msg_live_ad_break_dash">شغّل \"%s\" لمواصلة التشغيل أثناء الفواصل الإعلانية</string>
   <string name="msg_live_no_rewind">لا يمكن إرجاع هذا البث المباشر للخلف</string>
   <string name="msg_subtitles_original_for_video">لم يتم تحميل الترجمة المترجمة: %s. تُعرض الترجمة الأصلية لهذا الفيديو.</string>
   <string name="msg_subtitles_off_for_video">لم يتم تحميل الترجمة، لذا هي متوقفة لهذا الفيديو.</string>
@@ -1120,6 +1122,8 @@
   <string name="client_order">ترتيب عملاء YouTube</string>
   <string name="client_signed_in">%s (مسجّل الدخول، الأفضل لـ Premium)</string>
   <string name="player_client">عميل YouTube</string>
+  <string name="prefer_dash_live_streams">تفضيل DASH للبث المباشر</string>
+  <string name="prefer_dash_live_streams_desc">يشغّل البث المباشر عبر DASH بدلًا من SABR عندما يوفره أحد عملاء YouTube. يعمل الإرجاع في البث الذي لا يستطيع SABR إرجاعه. العملاء الذين يوفرون DASH يتعطلون أكثر من TV.</string>
   <string name="dialog_notification">عرض إشعار بالتحديثات من خلال نافذة منبثقة</string>
   <string name="default_stack_desc">محرك الشبكة المدمج. قد يكون لهذا المحرك استقرار أفضل في بعض الحالات.</string>
   <string name="screensaver_timout">مهلة شاشة التوقف</string>

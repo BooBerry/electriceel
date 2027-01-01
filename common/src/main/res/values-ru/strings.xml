@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">У %s нет ничего для воспроизведения этой трансляции. Пробуем другой клиент…</string>
     <string name="msg_live_head_switch">Сервер трансляции не ответил: %s. Пробуем другой клиент…</string>
     <string name="msg_live_head_wait">Трансляция сейчас не передаёт видео. Ожидание…</string>
+    <string name="msg_live_ad_break">В трансляции рекламная пауза. Ожидание её окончания…</string>
+    <string name="msg_live_ad_break_dash">Включите \"%s\", чтобы воспроизведение продолжалось во время рекламных пауз</string>
     <string name="msg_live_no_rewind">Эту трансляцию нельзя перемотать назад</string>
     <string name="msg_subtitles_original_for_video">Переведённые субтитры не загрузились: %s. Для этого видео показаны оригинальные.</string>
     <string name="msg_subtitles_off_for_video">Субтитры не загрузились, поэтому для этого видео они выключены.</string>
@@ -1097,6 +1099,8 @@
     <string name="client_order">Порядок клиентов YouTube</string>
     <string name="client_signed_in">%s (с входом в аккаунт, лучший для Premium)</string>
     <string name="player_client">Клиент YouTube</string>
+    <string name="prefer_dash_live_streams">Предпочитать DASH для трансляций</string>
+    <string name="prefer_dash_live_streams_desc">Воспроизводит трансляции через DASH, а не SABR, если он есть у клиента YouTube. Назад перематываются и те, где SABR не может. Клиенты с DASH сбоят чаще, чем TV.</string>
     <string name="cronet_desc">Cronet — это сетевой стек Chromium. Обычно быстрее других. Это может помочь с проблемами буферизации.</string>
     <string name="unlock_all_formats">Разблокировать все видео форматы</string>
     <string name="unlock_all_formats_desc">Разблокировать форматы, которые, вероятно, не поддерживаются вашим устройством.</string>

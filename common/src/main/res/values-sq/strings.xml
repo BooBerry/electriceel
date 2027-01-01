@@ -222,6 +222,8 @@
   <string name="msg_live_no_media">%s nuk ka asgjë për të luajtur këtë transmetim të drejtpërdrejtë. Po provohet një klient tjetër…</string>
   <string name="msg_live_head_switch">Serveri i transmetimit të drejtpërdrejtë nuk u përgjigj: %s. Po provohet një klient tjetër…</string>
   <string name="msg_live_head_wait">Transmetimi i drejtpërdrejtë nuk po dërgon video tani. Në pritje…</string>
+  <string name="msg_live_ad_break">Transmetimi i drejtpërdrejtë është në pauzë reklamash. Në pritje të mbarimit…</string>
+  <string name="msg_live_ad_break_dash">Aktivizo \"%s\" që luajtja të vazhdojë gjatë pauzave të reklamave</string>
   <string name="msg_live_no_rewind">Ky transmetim i drejtpërdrejtë nuk mund të kthehet pas</string>
   <string name="msg_subtitles_original_for_video">Titrat e përkthyera nuk u ngarkuan: %s. Për këtë video shfaqen ato origjinale.</string>
   <string name="msg_subtitles_off_for_video">Titrat nuk u ngarkuan, prandaj për këtë video janë të çaktivizuara.</string>
@@ -1059,6 +1061,8 @@
   <string name="client_order">Renditja e klientëve të YouTube</string>
   <string name="client_signed_in">%s (i identifikuar, më i miri për Premium)</string>
   <string name="player_client">Klienti i YouTube</string>
+  <string name="prefer_dash_live_streams">Parapëlqe DASH për transmetimet e drejtpërdrejta</string>
+  <string name="prefer_dash_live_streams_desc">I luan transmetimet e drejtpërdrejta me DASH në vend të SABR kur e ka një klient i YouTube. Kthehen pas edhe ato që SABR nuk i kthen dot. Klientët me DASH dështojnë më shpesh se TV.</string>
   <string name="cronet_desc">Cronet është stiva e rrjetit të Chromium. Cronet mund të ul vonesën dhe të rrisë performancën e rrjetit, gjë që mund të ndihmojë në problemet me buferimin.</string>
   <string name="unlock_all_formats">Zhblloko të gjitha formatet e videos</string>
   <string name="unlock_all_formats_desc">Në disa pajisje firmueri njofton gabimisht disa formate si të pambështetura, edhe pse janë.\n(për shembull, televizorët e mençur 1080p priten që të njoftojnë 4k si të pambështetur).</string>

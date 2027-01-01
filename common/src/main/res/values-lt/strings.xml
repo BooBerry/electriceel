@@ -216,6 +216,8 @@
     <string name="msg_live_no_media">%s neturi kuo paleisti šios tiesioginės transliacijos. Bandomas kitas klientas…</string>
     <string name="msg_live_head_switch">Tiesioginės transliacijos serveris neatsakė: %s. Bandomas kitas klientas…</string>
     <string name="msg_live_head_wait">Tiesioginė transliacija dabar nesiunčia vaizdo. Laukiama…</string>
+    <string name="msg_live_ad_break">Tiesioginėje transliacijoje reklamos pertrauka. Laukiama jos pabaigos…</string>
+    <string name="msg_live_ad_break_dash">Įjunkite \"%s\", kad atkūrimas tęstųsi ir per reklamos pertraukas</string>
     <string name="msg_live_no_rewind">Šios tiesioginės transliacijos negalima atsukti atgal</string>
     <string name="msg_subtitles_original_for_video">Išversti subtitrai neįsikėlė: %s. Šiam vaizdo įrašui rodomi originalūs.</string>
     <string name="msg_subtitles_off_for_video">Subtitrai neįsikėlė, todėl šiam vaizdo įrašui jie išjungti.</string>
@@ -1623,6 +1625,8 @@
     <string name="client_order">YouTube klientų tvarka</string>
     <string name="client_signed_in">%s (prisijungta, geriausias Premium naudotojams)</string>
     <string name="player_client">„YouTube“ klientas</string>
+    <string name="prefer_dash_live_streams">Tiesioginėms transliacijoms teikti pirmenybę DASH</string>
+    <string name="prefer_dash_live_streams_desc">Tiesiogines transliacijas leidžia per DASH, o ne SABR, kai jį turi „YouTube“ klientas. Atsukti atgal galima ir tas, kurių SABR negali. Klientai su DASH stringa dažniau nei TV.</string>
     <string name="modern_who_is_watching">Kas žiūri?</string>
     <string name="modern_add_account">Pridėti paskyrą</string>
     <string name="modern_watch_as_guest">Žiūrėti kaip svečiui</string>

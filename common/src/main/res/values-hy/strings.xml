@@ -227,6 +227,8 @@
     <string name="msg_live_no_media">%s-ը չունի ոչինչ այս ուղիղ հեռարձակումը նվագարկելու համար։ Փորձվում է մեկ այլ սպասառու…</string>
     <string name="msg_live_head_switch">Ուղիղ հեռարձակման սերվերը չպատասխանեց՝ %s։ Փորձվում է մեկ այլ սպասառու…</string>
     <string name="msg_live_head_wait">Ուղիղ եթերը հիմա տեսանյութ չի ուղարկում։ Սպասում…</string>
+    <string name="msg_live_ad_break">Ուղիղ եթերում գովազդային ընդմիջում է։ Սպասում ենք դրա ավարտին…</string>
+    <string name="msg_live_ad_break_dash">Միացրեք \"%s\"-ը, որպեսզի նվագարկումը շարունակվի գովազդային ընդմիջումների ժամանակ</string>
     <string name="msg_live_no_rewind">Այս ուղիղ եթերը հնարավոր չէ ետ տալ</string>
     <string name="msg_subtitles_original_for_video">Թարգմանված ենթագրերը չբեռնվեցին: %s։ Այս տեսանյութի համար ցուցադրվում են բնօրինակները։</string>
     <string name="msg_subtitles_off_for_video">Ենթագրերը չբեռնվեցին, ուստի այս տեսանյութի համար անջատված են։</string>
@@ -1575,6 +1577,8 @@
     <string name="client_order">YouTube կլիենտների հերթականություն</string>
     <string name="client_signed_in">%s (մուտք գործած, լավագույնը Premium-ի համար)</string>
     <string name="player_client">YouTube կլիենտ</string>
+    <string name="prefer_dash_live_streams">Նախընտրել DASH-ը ուղիղ եթերների համար</string>
+    <string name="prefer_dash_live_streams_desc">Ուղիղ եթերները նվագարկում է DASH-ով, ոչ թե SABR-ով, եթե YouTube-ի հաճախորդն այն ունի։ Հետ են տրվում նաև SABR-ի չկարողացածները։ DASH-ով հաճախորդները TV-ից հաճախ են ձախողվում։</string>
     <string name="modern_who_is_watching">Ո՞վ է դիտում</string>
     <string name="modern_add_account">Ավելացնել հաշիվ</string>
     <string name="modern_watch_as_guest">Դիտել որպես հյուր</string>

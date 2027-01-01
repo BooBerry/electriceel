@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -190,6 +191,32 @@ public class VideoLoaderControllerTest {
 
         assertTrue(controller.isNoClientLeftForVideo());
         assertEquals(order.get(1), controller.pickNextClientForVideo());
+    }
+
+    /**
+     * Electriceel #300: a live stream its client's server holds for an ad break is asked of a client by its name. Not of one that isn't in
+     * the order, that it plays on already, or that refused it lately.
+     */
+    @Test
+    public void aVideoIsMovedToAClientByItsName() throws Exception {
+        PlayingController controller = new PlayingController(video("GTaENpC2aF0"));
+        setField(controller, "mFormatVideoId", "GTaENpC2aF0");
+        setField(controller, "mFormatClient", "TV");
+
+        assertFalse(controller.moveToClientForVideo("NOT_A_CLIENT", VideoStart.REASON_AD_BREAK));
+        assertFalse(controller.moveToClientForVideo("TV", VideoStart.REASON_AD_BREAK));
+        controller.onClientRefused("VISIONOS");
+        assertFalse(controller.moveToClientForVideo("VISIONOS", VideoStart.REASON_AD_BREAK));
+        assertEquals(0, controller.mReloads);
+        assertNull(VideoInfoService.instance().getPickedClient("GTaENpC2aF0"));
+
+        // Lately no more
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(11));
+        assertTrue(controller.moveToClientForVideo("VISIONOS", VideoStart.REASON_AD_BREAK));
+        assertEquals(1, controller.mReloads);
+        assertEquals(AppClient.VISIONOS, VideoInfoService.instance().getPickedClient("GTaENpC2aF0"));
+        // Not the user's pick
+        assertNull(controller.getPickedClient());
     }
 
     /**

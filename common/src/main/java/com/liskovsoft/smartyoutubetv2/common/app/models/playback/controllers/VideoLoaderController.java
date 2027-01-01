@@ -1901,7 +1901,7 @@ public class VideoLoaderController extends BasePlayerController {
         mPickedClientVideoId = video.videoId;
         mIsPickedClientFallbackShown = false;
         YouTubeServiceManager.instance().pickClient(video.videoId, client);
-        reloadOnceFetched(VideoStart.REASON_PICK_CLIENT);
+        reloadOnceFetched(VideoStart.REASON_PICK_CLIENT, true);
     }
 
     /**
@@ -1930,17 +1930,18 @@ public class VideoLoaderController extends BasePlayerController {
         mPickedStreamTypeVideoId = video.videoId;
         mIsPickedStreamTypeFallbackShown = false;
         YouTubeServiceManager.instance().pickStreamType(video.videoId, type);
-        reloadOnceFetched(VideoStart.REASON_PICK_STREAM_TYPE);
+        reloadOnceFetched(VideoStart.REASON_PICK_STREAM_TYPE, true);
     }
 
     /**
-     * The user picked who's asked for the video playing: it plays on till their formats came, or failed to, then it's reloaded with them.
-     * QWCHB5R3: reloaded at once, a pick of TV left the screen black for 3.9 s while its poToken was made. One that doesn't play has
-     * nothing to play on. Another reload meanwhile, or another video, takes its place (see loadFormatInfo).
+     * The user, or a fix, picked who's asked for the video playing: it plays on till their formats came, or failed to, then it's reloaded
+     * with them. QWCHB5R3: reloaded at once, a pick of TV left the screen black for 3.9 s while its poToken was made. One that doesn't
+     * play has nothing to play on. Another reload meanwhile, or another video, takes its place (see loadFormatInfo).
      *
      * @param reason see #reloadVideo(int, String)
+     * @param isProgressShown over the video that plays on: the user's pick was taken
      */
-    private void reloadOnceFetched(String reason) {
+    private void reloadOnceFetched(String reason, boolean isProgressShown) {
         PlaybackView player = getPlayer();
 
         if (player == null || !player.isPlaying()) {
@@ -1956,7 +1957,10 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        player.showProgressBar(true);
+        if (isProgressShown) {
+            player.showProgressBar(true);
+        }
+
         Runnable reload = () -> {
             // Not taken by another reload, nor asked anew since (e.g. another pick)
             if (mReloadPrefetch == formats && getPlayer() != null) {
@@ -2116,6 +2120,27 @@ public class VideoLoaderController extends BasePlayerController {
         YouTubeServiceManager.instance().pickClient(video.videoId, client);
         mKnownPickVideoId = video.videoId;
         mKnownPickClient = null;
+
+        return true;
+    }
+
+    /**
+     * As pickClientForVideo, and the video is reloaded there: it plays what it has buffered till the client's formats came (see
+     * reloadOnceFetched). For a stream its own client doesn't get the media of (see ErrorFixerController#applyAdHold).
+     *
+     * @param reason see #reloadVideo(int, String)
+     * @return false when nothing was done: it isn't one of the order's, the video plays there already, or a move passes over it (see
+     * isPassedOver)
+     */
+    boolean moveToClientForVideo(String client, String reason) {
+        Video video = getVideo();
+
+        if (getPlayer() == null || video == null || video.videoId == null || client.equals(getFormatClient())
+                || isPassedOver(video.videoId, client) || !pickClientForVideo(client)) {
+            return false;
+        }
+
+        reloadOnceFetched(reason, false);
 
         return true;
     }

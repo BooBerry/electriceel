@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s não tem nada para reproduzir esta transmissão em direto. A tentar outro cliente…</string>
     <string name="msg_live_head_switch">O servidor da transmissão em direto não respondeu: %s. A tentar outro cliente…</string>
     <string name="msg_live_head_wait">A emissão em direto não está a enviar vídeo neste momento. A aguardar…</string>
+    <string name="msg_live_ad_break">A emissão em direto está num intervalo publicitário. A aguardar que termine…</string>
+    <string name="msg_live_ad_break_dash">Ative \"%s\" para continuar a reprodução durante os intervalos publicitários</string>
     <string name="msg_live_no_rewind">Esta emissão em direto não pode ser recuada</string>
     <string name="msg_subtitles_original_for_video">As legendas traduzidas não carregaram: %s. São mostradas as originais neste vídeo.</string>
     <string name="msg_subtitles_off_for_video">As legendas não carregaram, por isso estão desligadas neste vídeo.</string>
@@ -1079,6 +1081,8 @@
     <string name="client_order">Ordem dos clientes do YouTube</string>
     <string name="client_signed_in">%s (com sessão iniciada, o melhor para Premium)</string>
     <string name="player_client">Cliente do YouTube</string>
+    <string name="prefer_dash_live_streams">Preferir DASH nas emissões em direto</string>
+    <string name="prefer_dash_live_streams_desc">Reproduz as emissões em direto por DASH em vez de SABR quando um cliente do YouTube o tem. É possível recuar as que o SABR não consegue. Os clientes com DASH falham mais do que o TV.</string>
     <string name="cronet_desc">Cronet é a \'stack\' de rede usada por Chromium. Pode reduzir a latência e melhorar o desempenho de rede, o que ajuda nos problemas de \'buffer\'.</string>
     <string name="unlock_all_formats">Desbloquear todos os formatos de vídeo</string>
     <string name="unlock_all_formats_desc">Em alguns dispositivos, o firmware reporta alguns formatos como não suportados, mesmo que o sejam.\nExemplo: TV inteligentes com resolução 1080p tendem a reportar o formato 4k como não suportado)</string>

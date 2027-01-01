@@ -42,4 +42,5 @@ public class UMPPartId {
     public static final int PREWARM_CONNECTION = 65;
     public static final int PLAYBACK_DEBUG_INFO = 66;
     public static final int SNACKBAR_MESSAGE = 67;
+    public static final int CUEPOINT_LIST = 69;
 }

@@ -232,6 +232,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_live_no_media">ל-%s אין במה להפעיל את השידור החי הזה. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_switch">השרת של השידור החי לא ענה: %s. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_wait">השידור החי לא שולח וידאו כרגע. ממתין…</string>
+    <string name="msg_live_ad_break">השידור החי בהפסקת פרסומות. ממתין לסיומה…</string>
+    <string name="msg_live_ad_break_dash">יש להפעיל את \"%s\" כדי שההפעלה תימשך גם בהפסקות פרסומות</string>
     <string name="msg_live_no_rewind">לא ניתן להריץ אחורה את השידור החי הזה</string>
     <string name="msg_subtitles_original_for_video">הכתוביות המתורגמות לא נטענו: %s. מוצגות הכתוביות המקוריות בסרטון הזה.</string>
     <string name="msg_subtitles_off_for_video">הכתוביות לא נטענו, לכן הן כבויות בסרטון הזה.</string>
@@ -1092,6 +1094,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="client_order">סדר לקוחות YouTube</string>
     <string name="client_signed_in">%s (מחובר, הטוב ביותר עבור פרימיום)</string>
     <string name="player_client">לקוח YouTube</string>
+    <string name="prefer_dash_live_streams">העדפת DASH לשידורים חיים</string>
+    <string name="prefer_dash_live_streams_desc">מפעיל שידורים חיים דרך DASH במקום SABR כשיש אותו ללקוח של YouTube. אפשר להריץ אחורה גם שידורים ש-SABR לא יכול. הלקוחות שיש להם DASH נכשלים לעיתים קרובות יותר מ-TV.</string>
     <string name="cronet_desc">ערימת הרשת של Chromium היא Cronet. ערימת הרשת Cronet יכולה להפחית את זמן ההמתנה ולהגביר את ביצועי הרשת, מה שיכול לעזור עם בעיות טעינה.</string>
     <string name="unlock_all_formats">ביטול הנעילה של כל פורמטי הסרטון</string>
     <string name="unlock_all_formats_desc">במכשירים מסוימים הקושחה מדווחת באופן שגוי על פורמטים מסוימים כלא נתמכים, גם אם הם כן.\n(למשל טלוויזיות 1080p חכמות נוטות לדווח על 4K כלא נתמך).</string>

@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s nemá nič, čím by tento živý prenos prehral. Skúša sa iný klient…</string>
     <string name="msg_live_head_switch">Server živého prenosu neodpovedal: %s. Skúša sa iný klient…</string>
     <string name="msg_live_head_wait">Živý prenos teraz neposiela obraz. Čakám…</string>
+    <string name="msg_live_ad_break">V živom prenose je reklamná prestávka. Čakám, kým sa skončí…</string>
+    <string name="msg_live_ad_break_dash">Zapnite \"%s\", aby prehrávanie pokračovalo aj počas reklamných prestávok</string>
     <string name="msg_live_no_rewind">Tento živý prenos sa nedá pretočiť späť</string>
     <string name="msg_subtitles_original_for_video">Preložené titulky sa nenačítali: %s. Pri tomto videu sa zobrazujú pôvodné.</string>
     <string name="msg_subtitles_off_for_video">Titulky sa nenačítali, preto sú pri tomto videu vypnuté.</string>
@@ -1097,6 +1099,8 @@
     <string name="client_order">Poradie klientov YouTube</string>
     <string name="client_signed_in">%s (prihlásený, najlepší pre prémium)</string>
     <string name="player_client">Klient YouTube</string>
+    <string name="prefer_dash_live_streams">Uprednostniť DASH pri živých prenosoch</string>
+    <string name="prefer_dash_live_streams_desc">Prehráva živé prenosy cez DASH namiesto SABR, keď ho má klient YouTube. Späť sa dajú pretočiť aj tie, pri ktorých to SABR nevie. Klienti s DASH zlyhávajú častejšie než TV.</string>
     <string name="cronet_desc">Cronet je Chromium sieťový zásobník. Môže znížiť oneskorenie a zvýšiť výkon siete, čo môže pomôcť pri problémoch s ukladaním do medzipamäte.</string>
     <string name="unlock_all_formats">Odblokovať všetky video formáty</string>
     <string name="unlock_all_formats_desc">Na niektorých zariadeniach hlási firmvér niektoré formáty ako nepodporované aj keď podporované sú.\n(napr. smart televízie s rozlíšením 1080p majú tendenciu hlásiť 4K ako nepodporované).</string>

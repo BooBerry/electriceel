@@ -436,6 +436,8 @@
     <string name="msg_live_no_media">%s har ingenting å spille av denne direktesendingen med. Prøver en annen klient…</string>
     <string name="msg_live_head_switch">Direktesendingens server svarte ikke: %s. Prøver en annen klient…</string>
     <string name="msg_live_head_wait">Direktesendingen sender ikke video akkurat nå. Venter…</string>
+    <string name="msg_live_ad_break">Direktesendingen har reklamepause. Venter på at den skal ta slutt…</string>
+    <string name="msg_live_ad_break_dash">Slå på \"%s\" for å fortsette avspillingen under reklamepauser</string>
     <string name="msg_live_no_rewind">Denne direktesendingen kan ikke spoles tilbake</string>
     <string name="msg_subtitles_original_for_video">De oversatte undertekstene ble ikke lastet inn: %s. De originale vises for denne videoen.</string>
     <string name="msg_subtitles_off_for_video">Undertekstene ble ikke lastet inn, så de er slått av for denne videoen.</string>
@@ -1077,6 +1079,8 @@
     <string name="client_order">Rekkefølge for YouTube-klienter</string>
     <string name="client_signed_in">%s (pålogget, best for Premium)</string>
     <string name="player_client">YouTube-klient</string>
+    <string name="prefer_dash_live_streams">Foretrekk DASH for direktesendinger</string>
+    <string name="prefer_dash_live_streams_desc">Spiller direktesendinger over DASH i stedet for SABR når en YouTube-klient har det. Du kan spole tilbake i dem SABR ikke kan. Klientene som har DASH, feiler oftere enn TV.</string>
     <string name="cronet_desc">Cronet er nettverksstabelen til Chromium. Cronet kan redusere ventetiden og øke nettverksytelsen, noe som kan hjelpe med bufferproblemer.</string>
     <string name="unlock_all_formats">Lås opp alle videoformater</string>
     <string name="unlock_all_formats_desc">På noen enheter rapporterer fastvaren feilaktig at noen formater ikke støttes, selv om de er det.\n(f.eks. har 1080p smart-TVer en tendens til å rapportere 4k som ikke støttet).</string>

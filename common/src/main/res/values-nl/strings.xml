@@ -224,6 +224,8 @@
   <string name="msg_live_no_media">%s heeft niets om deze livestream af te spelen. Een andere client wordt geprobeerd…</string>
   <string name="msg_live_head_switch">De server van de livestream antwoordde niet: %s. Een andere client wordt geprobeerd…</string>
   <string name="msg_live_head_wait">De livestream stuurt nu geen video. Wachten…</string>
+  <string name="msg_live_ad_break">De livestream heeft een reclamepauze. Wachten tot die voorbij is…</string>
+  <string name="msg_live_ad_break_dash">Schakel \"%s\" in om tijdens reclamepauzes te blijven kijken</string>
   <string name="msg_live_no_rewind">Deze livestream kan niet worden teruggespoeld</string>
   <string name="msg_subtitles_original_for_video">De vertaalde ondertiteling is niet geladen: %s. De originele wordt getoond voor deze video.</string>
   <string name="msg_subtitles_off_for_video">De ondertiteling is niet geladen, dus die staat uit voor deze video.</string>
@@ -1068,6 +1070,8 @@
   <string name="client_order">Volgorde van YouTube-clients</string>
   <string name="client_signed_in">%s (ingelogd, het beste voor Premium)</string>
   <string name="player_client">YouTube-client</string>
+  <string name="prefer_dash_live_streams">DASH verkiezen voor livestreams</string>
+  <string name="prefer_dash_live_streams_desc">Speelt livestreams af via DASH in plaats van SABR als een YouTube-client het heeft. Terugspoelen werkt ook waar SABR het niet kan. De clients met DASH falen vaker dan TV.</string>
   <string name="cronet_desc">Cronet is de Chromium-netwerkstack. Cronet kan de latentie verminderen en de netwerkprestaties verbeteren, wat kan helpen bij bufferingsproblemen.</string>
   <string name="unlock_all_formats">Ontgrendel alle videoformaten</string>
   <string name="okhttp_desc">Deze netwerkengine is het snelst en is stabiel.</string>
