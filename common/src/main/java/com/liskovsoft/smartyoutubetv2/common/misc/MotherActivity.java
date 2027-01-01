@@ -188,15 +188,7 @@ public class MotherActivity extends FragmentActivity {
             return true;
         }
 
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            // The user is back: the screen is kept on again as before the sleep timer (see VideoStateController#checkSleepTimer)
-            mScreensaverManager.setSleepAllowed(false);
-            boolean isKeepScreenOff = mScreensaverManager.isScreenOff() && Helpers.equalsAny(event.getKeyCode(),
-                    new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN});
-            if (!isKeepScreenOff) {
-                mScreensaverManager.enable();
-            }
-        }
+        wakeOnKey(event);
 
         boolean isTaken;
 
@@ -216,6 +208,24 @@ public class MotherActivity extends FragmentActivity {
         KeyTrace.end(this, press, isTaken);
 
         return isTaken;
+    }
+
+    /**
+     * A key press wakes the dimmed screen and starts its timeout again. For a screen that takes a key before this class' dispatch
+     * gets it (e.g. Back from a list on a settings page): the dim stayed over what the key did.
+     */
+    protected final void wakeOnKey(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) {
+            return;
+        }
+
+        // The user is back: the screen is kept on again as before the sleep timer (see VideoStateController#checkSleepTimer)
+        mScreensaverManager.setSleepAllowed(false);
+        boolean isKeepScreenOff = mScreensaverManager.isScreenOff() && Helpers.equalsAny(event.getKeyCode(),
+                new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN});
+        if (!isKeepScreenOff) {
+            mScreensaverManager.enable();
+        }
     }
 
     /**

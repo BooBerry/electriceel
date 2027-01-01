@@ -34,6 +34,7 @@ public class ModernChannelUploadsActivity extends LeanbackActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP
                 && mFragment != null && mFragment.onUpKey()) {
+            wakeOnKey(event);
             return true;
         }
 

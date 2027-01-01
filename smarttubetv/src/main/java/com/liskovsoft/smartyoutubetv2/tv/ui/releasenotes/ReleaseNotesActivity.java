@@ -51,11 +51,13 @@ public class ReleaseNotesActivity extends LeanbackActivity {
                 mFragment.hideImage();
             }
 
+            wakeOnKey(event);
             KeyTrace.onTaken(this, event);
             return true;
         }
 
         if (KeyHelpers.isNavigationKey(keyCode)) {
+            wakeOnKey(event);
             KeyTrace.onTaken(this, event);
             return true;
         }
