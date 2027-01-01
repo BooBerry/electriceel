@@ -1098,8 +1098,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         boolean isClassic = skinId == MainUIData.SKIN_CLASSIC;
 
         for (ColorScheme colorScheme : colorSchemes) {
-            // The classic skin has no gradients: shows them as Dark Grey, so only the one picked stays in its list
-            if (isClassic && colorScheme.isGradient() && !colorScheme.equals(mMainUIData.getColorScheme())) {
+            // The classic skin has no gradients, nor Graphite: shows them as Black / Dark Grey, so only the one picked is listed
+            if (isClassic && colorScheme.isModernOnly() && !colorScheme.equals(mMainUIData.getColorScheme())) {
                 continue;
             }
 

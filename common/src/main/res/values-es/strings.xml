@@ -1361,6 +1361,7 @@
   <string name="color_scheme_dark_blue_oled">Negro / Gris oscuro (OLED)</string>
   <string name="color_scheme_black">Negro / Rojo</string>
   <string name="color_scheme_black_monochrome">Negro</string>
+  <string name="color_scheme_graphite">Grafito</string>
   <string name="color_scheme_electric_blue_desc">Azul marino y azul oscuro, acento azul</string>
   <string name="color_scheme_red_desc">Gris oscuro y rojo, acento rojo</string>
   <string name="color_scheme_dark_grey_desc">Negro y gris oscuro, acento rojo</string>
@@ -1369,6 +1370,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gris oscuro y gris, acento gris</string>
   <string name="color_scheme_black_desc">Negro y rojo, acento rojo</string>
   <string name="color_scheme_black_monochrome_desc">Todo negro, acento gris claro</string>
+  <string name="color_scheme_graphite_desc">Todo gris oscuro, acento rojo</string>
   <string name="color_scheme_dark_grey_oled_desc">Negro y gris oscuro, acento rojo, sin logotipo</string>
   <string name="color_scheme_teal_oled_desc">Negro y turquesa, acento turquesa, sin logotipo</string>
   <string name="color_scheme_dark_blue_oled_desc">Negro y gris oscuro, acento aguamarina, sin logotipo</string>

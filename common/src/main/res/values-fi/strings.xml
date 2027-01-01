@@ -1306,6 +1306,7 @@
   <string name="color_scheme_dark_blue_oled">Musta / Tummanharmaa (OLED)</string>
   <string name="color_scheme_black">Musta / Punainen</string>
   <string name="color_scheme_black_monochrome">Musta</string>
+  <string name="color_scheme_graphite">Grafiitti</string>
   <string name="color_scheme_electric_blue_desc">Laivastonsininen ja tummansininen, sininen korostus</string>
   <string name="color_scheme_red_desc">Tummanharmaa ja punainen, punainen korostus</string>
   <string name="color_scheme_dark_grey_desc">Musta ja tummanharmaa, punainen korostus</string>
@@ -1314,6 +1315,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Tummanharmaa ja harmaa, harmaa korostus</string>
   <string name="color_scheme_black_desc">Musta ja punainen, punainen korostus</string>
   <string name="color_scheme_black_monochrome_desc">Kokonaan musta, vaaleanharmaa korostus</string>
+  <string name="color_scheme_graphite_desc">Kokonaan tummanharmaa, punainen korostus</string>
   <string name="color_scheme_dark_grey_oled_desc">Musta ja tummanharmaa, punainen korostus, ei logoa</string>
   <string name="color_scheme_teal_oled_desc">Musta ja sinivihreä, sinivihreä korostus, ei logoa</string>
   <string name="color_scheme_dark_blue_oled_desc">Musta ja tummanharmaa, akvansininen korostus, ei logoa</string>

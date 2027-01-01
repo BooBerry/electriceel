@@ -1336,6 +1336,7 @@
   <string name="color_scheme_dark_blue_oled">Μαύρο / Σκούρο γκρι (OLED)</string>
   <string name="color_scheme_black">Μαύρο / Κόκκινο</string>
   <string name="color_scheme_black_monochrome">Μαύρο</string>
+  <string name="color_scheme_graphite">Γραφίτης</string>
   <string name="color_scheme_electric_blue_desc">Ναυτικό μπλε και σκούρο μπλε, μπλε έμφαση</string>
   <string name="color_scheme_red_desc">Σκούρο γκρι και κόκκινο, κόκκινη έμφαση</string>
   <string name="color_scheme_dark_grey_desc">Μαύρο και σκούρο γκρι, κόκκινη έμφαση</string>
@@ -1344,6 +1345,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Σκούρο γκρι και γκρι, γκρι έμφαση</string>
   <string name="color_scheme_black_desc">Μαύρο και κόκκινο, κόκκινη έμφαση</string>
   <string name="color_scheme_black_monochrome_desc">Όλα μαύρα, ανοιχτή γκρι έμφαση</string>
+  <string name="color_scheme_graphite_desc">Όλα σκούρα γκρι, κόκκινη έμφαση</string>
   <string name="color_scheme_dark_grey_oled_desc">Μαύρο και σκούρο γκρι, κόκκινη έμφαση, χωρίς λογότυπο</string>
   <string name="color_scheme_teal_oled_desc">Μαύρο και βεραμάν, βεραμάν έμφαση, χωρίς λογότυπο</string>
   <string name="color_scheme_dark_blue_oled_desc">Μαύρο και σκούρο γκρι, έμφαση ακουαμαρίνα, χωρίς λογότυπο</string>

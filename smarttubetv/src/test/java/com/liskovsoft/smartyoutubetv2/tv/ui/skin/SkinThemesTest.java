@@ -63,6 +63,7 @@ public class SkinThemesTest {
     private static final int DARK_GREY_MONOCHROME_SCHEME_ID = 5;
     private static final int BLACK_MONOCHROME_SCHEME_ID = 47;
     private static final int BLACK_SCHEME_ID = 48;
+    private static final int GRAPHITE_SCHEME_ID = MainUIData.COLOR_SCHEME_GRAPHITE;
 
     /**
      * A new color scheme can't ship without its look in the modern skin
@@ -87,11 +88,16 @@ public class SkinThemesTest {
 
     /**
      * Behind the cards the hybrid skin has the background of the classic screens in every scheme (e.g. the blue of
-     * Electric Blue), drawn by the window and the background manager.
+     * Electric Blue), drawn by the window and the background manager. But Graphite's, which has no classic look: its own (see
+     * graphiteIsTheModernThemesDarkGrey).
      */
     @Test
     public void hybridCardScreensHaveTheClassicBackground() {
         for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            if (scheme.id == GRAPHITE_SCHEME_ID) {
+                continue;
+            }
+
             int classicThemeResId = scheme.browseThemeResId > 0 ? scheme.browseThemeResId : R.style.App_Theme_Leanback_Browse;
             int expected = resolve(newTheme(classicThemeResId), R.attr.shelfBackground).data;
 
@@ -105,12 +111,13 @@ public class SkinThemesTest {
     }
 
     /**
-     * The flat schemes have the background and the side menu of the classic skin in every skin: their names say these two colors
+     * The flat schemes have the background and the side menu of the classic skin in every skin: their names say these two colors.
+     * Not Graphite, which is only in the other skins.
      */
     @Test
     public void flatSchemesHaveTheClassicColors() {
         for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
-            if (scheme.isGradient()) {
+            if (scheme.isModernOnly()) {
                 continue;
             }
 
@@ -537,7 +544,63 @@ public class SkinThemesTest {
             }
         }
 
-        assertEquals(11, flatSchemes);
+        assertEquals(12, flatSchemes);
+    }
+
+    /**
+     * Graphite is the modern theme's own dark grey (#296): its background and side menu, the expanded rail, the same dark grey,
+     * its red accent and logo, and the regular scrims, as the modern skin's Dark Grey had them before #285. The hybrid skin has
+     * that dark grey behind the cards too, and the text area of the cards of Dark Grey (its classic themes).
+     */
+    @Test
+    public void graphiteIsTheModernThemesDarkGrey() {
+        Resources.Theme graphite = newModernTheme(GRAPHITE_SCHEME_ID);
+        Resources.Theme modern = newTheme(R.style.Theme_Modern);
+        int darkGrey = getContext().getColor(R.color.modern_bg);
+
+        assertEquals(0xFF131313, darkGrey);
+        assertEquals(0xFFFF0033, resolve(graphite, R.attr.modernAccent).data);
+        assertEquals(darkGrey, resolve(graphite, R.attr.modernBackground).data);
+        assertEquals(darkGrey, resolve(graphite, R.attr.modernShelfBackground).data);
+        assertEquals(darkGrey, resolve(graphite, R.attr.modernBrand).data);
+
+        for (int attr : new int[] {R.attr.modernBackground, R.attr.modernBrand, R.attr.modernAccent}) {
+            assertEquals(getContext().getResources().getResourceEntryName(attr), resolve(modern, attr).data,
+                    resolve(graphite, attr).data);
+        }
+
+        assertEquals(R.mipmap.app_logo_semi_red, resolveResId(graphite, R.attr.modernLogo));
+        assertEquals(R.drawable.modern_player_scrim_controls, resolveResId(graphite, R.attr.modernPlayerScrimControls));
+        assertEquals(R.drawable.modern_player_scrim_suggestions, resolveResId(graphite, R.attr.modernPlayerScrimSuggestions));
+        assertEquals(R.drawable.modern_channel_scrim, resolveResId(graphite, R.attr.modernChannelScrim));
+
+        Resources.Theme hybrid = newModernTheme(GRAPHITE_SCHEME_ID);
+        hybrid.applyStyle(R.style.ThemeOverlay_Modern_Hybrid, true);
+        assertEquals(darkGrey, resolve(hybrid, R.attr.shelfBackground).data);
+        assertEquals(darkGrey, resolve(hybrid, android.R.attr.windowBackground).data);
+
+        int darkGreyClassic = getScheme(DARK_GREY_SCHEME_ID).browseThemeResId;
+        assertEquals(darkGreyClassic, getScheme(GRAPHITE_SCHEME_ID).browseThemeResId);
+
+        for (int attr : new int[] {R.attr.cardDefaultBackground, R.attr.cardSelectedBackground}) {
+            assertEquals(getContext().getResources().getResourceEntryName(attr), resolve(newTheme(darkGreyClassic), attr).data,
+                    resolve(graphite, attr).data);
+        }
+    }
+
+    /**
+     * The custom theme #296 made Graphite's colors with is Graphite, exactly: its side panels too, in its dark grey rather than
+     * the nearest dark grey of the custom themes (#101010)
+     */
+    @Test
+    public void customInGraphitesColorsIsGraphite() {
+        CustomTheme custom = CustomTheme.decode("DF:131313,131313,FF0033");
+        assertNotNull(custom);
+        assertEquals(GRAPHITE_SCHEME_ID, ModernColorScheme.flatScheme(getContext().getResources(), custom));
+
+        ContextThemeWrapper panel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+        ModernColorScheme.applyCustomScheme(getContext().getResources(), panel.getTheme(), custom);
+        assertEquals(0xFF131313, resolve(panel.getTheme(), R.attr.modernPrefPanelBackground).data);
     }
 
     /**
