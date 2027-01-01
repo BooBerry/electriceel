@@ -225,6 +225,8 @@
     <string name="msg_live_no_media">%s нема ништа за пуштање овог преноса уживо. Покушава се други клијент…</string>
     <string name="msg_live_head_switch">Сервер преноса уживо није одговорио: %s. Покушава се други клијент…</string>
     <string name="msg_live_head_wait">Пренос уживо тренутно не шаље видео. Чекам…</string>
+    <string name="msg_live_ad_break">У преносу уживо је рекламна пауза. Чекам да се заврши…</string>
+    <string name="msg_live_ad_break_dash">Укључите \"%s\" да би се репродукција наставила током рекламних пауза</string>
     <string name="msg_live_no_rewind">Овај пренос уживо не може да се премота уназад</string>
     <string name="msg_subtitles_original_for_video">Преведени титлови се нису учитали: %s. За овај видео се приказују оригинални.</string>
     <string name="msg_subtitles_off_for_video">Титлови се нису учитали, па су за овај видео искључени.</string>
@@ -1086,6 +1088,8 @@
     <string name="client_order">Редослед YouTube клијената</string>
     <string name="client_signed_in">%s (пријављен, најбољи за премијум)</string>
     <string name="player_client">YouTube клијент</string>
+    <string name="prefer_dash_live_streams">Дај предност DASH-у за преносе уживо</string>
+    <string name="prefer_dash_live_streams_desc">Репродукује преносе уживо преко DASH-а уместо SABR-а када га неки YouTube клијент има. Могу да се премотају и они које SABR не може. Клијенти са DASH-ом отказују чешће од TV-а.</string>
     <string name="cronet_desc">Кронет је Хромиум мрежни стек. Кронет може смањити кашњење и побољшати перформансе мреже, што може помоћи са проблемима баферовања.</string>
     <string name="unlock_all_formats">Откључај све видео формате</string>
     <string name="unlock_all_formats_desc">На неким уређајима фирмвер нетачно пријављује да одређени формати нису подржани, иако јесу.\n(нпр. 1080п паметни телевизори често пријављују да 4к није подржан).</string>

@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s tiada apa-apa untuk memainkan strim langsung ini. Mencuba klien lain…</string>
     <string name="msg_live_head_switch">Pelayan strim langsung tidak menjawab: %s. Mencuba klien lain…</string>
     <string name="msg_live_head_wait">Strim langsung tidak menghantar video sekarang. Menunggu…</string>
+    <string name="msg_live_ad_break">Strim langsung sedang dalam rehat iklan. Menunggu sehingga tamat…</string>
+    <string name="msg_live_ad_break_dash">Hidupkan \"%s\" untuk meneruskan main balik semasa rehat iklan</string>
     <string name="msg_live_no_rewind">Strim langsung ini tidak boleh diundur</string>
     <string name="msg_subtitles_original_for_video">Sari kata terjemahan tidak dimuatkan: %s. Sari kata asal ditunjukkan untuk video ini.</string>
     <string name="msg_subtitles_off_for_video">Sari kata tidak dimuatkan, jadi ia dimatikan untuk video ini.</string>
@@ -1083,6 +1085,8 @@
     <string name="client_order">Susunan klien YouTube</string>
     <string name="client_signed_in">%s (log masuk, terbaik untuk Premium)</string>
     <string name="player_client">Klien YouTube</string>
+    <string name="prefer_dash_live_streams">Utamakan DASH untuk strim langsung</string>
+    <string name="prefer_dash_live_streams_desc">Memainkan strim langsung melalui DASH, bukan SABR, apabila klien YouTube ada. Strim yang SABR tidak boleh undur boleh diundur. Klien dengan DASH lebih kerap gagal berbanding TV.</string>
     <string name="cronet_desc">Cronet ialah tindanan rangkaian Chromium. Cronet boleh mengurangkan kependaman dan meningkatkan prestasi rangkaian, yang boleh membantu dengan isu penimbalan.</string>
     <string name="unlock_all_formats">Buka kunci semua format video</string>
     <string name="unlock_all_formats_desc">Pada sesetengah peranti perisian tegar melaporkan secara salah sesetengah format sebagai tidak disokong, walaupun disokong.\n(cth. TV pintar 1080p cenderung melaporkan 4k sebagai tidak disokong).</string>

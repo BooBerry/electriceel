@@ -508,6 +508,8 @@
   <string name="msg_live_no_media">%s har intet at afspille denne livestream med. Prøver en anden klient…</string>
   <string name="msg_live_head_switch">Livestreamens server svarede ikke: %s. Prøver en anden klient…</string>
   <string name="msg_live_head_wait">Livestreamen sender ikke video lige nu. Venter…</string>
+  <string name="msg_live_ad_break">Livestreamen holder reklamepause. Venter på, at den slutter…</string>
+  <string name="msg_live_ad_break_dash">Slå \"%s\" til for at fortsætte afspilningen under reklamepauser</string>
   <string name="msg_live_no_rewind">Denne livestream kan ikke spoles tilbage</string>
   <string name="msg_subtitles_original_for_video">De oversatte undertekster blev ikke indlæst: %s. De originale vises for denne video.</string>
   <string name="msg_subtitles_off_for_video">Underteksterne blev ikke indlæst, så de er slået fra for denne video.</string>
@@ -1096,6 +1098,8 @@
   <string name="client_order">Rækkefølge af YouTube-klienter</string>
   <string name="client_signed_in">%s (logget ind, bedst til premium)</string>
   <string name="player_client">YouTube-klient</string>
+  <string name="prefer_dash_live_streams">Foretræk DASH til livestreams</string>
+  <string name="prefer_dash_live_streams_desc">Afspiller livestreams via DASH i stedet for SABR, når en YouTube-klient har det. Man kan spole tilbage i dem, SABR ikke kan. Klienterne med DASH fejler oftere end TV.</string>
   <string name="cronet_desc">Cronet er Chromium-netværksstakken. Den kan reducere forsinkelsen og øge netværkets ydeevne, hvilket kan hjælpe med bufferproblemer.</string>
   <string name="unlock_all_formats">Lås op for alle videoformater</string>
   <string name="unlock_all_formats_desc">På nogle enheder rapporterer firmwaren forkert nogle formater som ikke-understøttede, selv hvis de er.\n(F.eks. har 1080p smart-TV\'er en tendens til at rapportere 4K som ikke-understøttet.)</string>

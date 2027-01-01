@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s hat nichts, um diesen Livestream abzuspielen. Ein anderer Client wird versucht…</string>
     <string name="msg_live_head_switch">Der Server des Livestreams hat nicht geantwortet: %s. Ein anderer Client wird versucht…</string>
     <string name="msg_live_head_wait">Der Livestream sendet gerade kein Video. Es wird darauf gewartet…</string>
+    <string name="msg_live_ad_break">Im Livestream läuft eine Werbepause. Es wird auf ihr Ende gewartet…</string>
+    <string name="msg_live_ad_break_dash">Schalten Sie \"%s\" ein, damit die Wiedergabe in Werbepausen weiterläuft</string>
     <string name="msg_live_no_rewind">Dieser Livestream kann nicht zurückgespult werden</string>
     <string name="msg_subtitles_original_for_video">Die übersetzten Untertitel wurden nicht geladen: %s. Für dieses Video werden die Originaluntertitel angezeigt.</string>
     <string name="msg_subtitles_off_for_video">Die Untertitel wurden nicht geladen, daher sind sie für dieses Video aus.</string>
@@ -1079,6 +1081,8 @@
     <string name="client_order">Reihenfolge der YouTube-Clients</string>
     <string name="client_signed_in">%s (angemeldet, am besten für Premium)</string>
     <string name="player_client">YouTube-Client</string>
+    <string name="prefer_dash_live_streams">DASH für Livestreams bevorzugen</string>
+    <string name="prefer_dash_live_streams_desc">Spielt Livestreams über DASH statt SABR ab, wenn ein YouTube-Client es hat. Zurückspulen geht auch da, wo SABR es nicht kann. Clients mit DASH fallen öfter aus als TV.</string>
     <string name="cronet_desc">Cronet ist die Netzwerk-Engine von Chromium. Cronet kann die Latenz verringern und die Netzwerkleistung erhöhen, was bei Pufferproblemen helfen kann.</string>
     <string name="unlock_all_formats">Alle Video-Formate freischalten</string>
     <string name="unlock_all_formats_desc">Bei einigen Geräten meldet die Firmware fälschlicherweise, dass einige Formate nicht unterstützt werden, auch wenn sie es sind.\n(z.B. melden 1080p-Smart-TVs oft, dass 4k nicht unterstützt wird).</string>

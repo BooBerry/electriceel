@@ -27,7 +27,7 @@ public final class LiveHeadWaits {
      * is timed for a minute at most, two tracks.
      */
     private static final int MAX_KEPT = 500;
-    private static final ArrayDeque<long[]> sWaits = new ArrayDeque<>(); // {told, waitMs, trackType}
+    private static final ArrayDeque<long[]> sWaits = new ArrayDeque<>(); // {told, waitMs, trackType, 1 for an ad break's hold}
     private static long sSeekMs = Long.MIN_VALUE;
     private static long sHeadPositionMs = -1;
     @VisibleForTesting
@@ -37,7 +37,19 @@ public final class LiveHeadWaits {
     }
 
     public static synchronized void onWait(int trackType, long waitMs) {
-        sWaits.addLast(new long[]{sClock.now(), waitMs, trackType});
+        addWait(trackType, waitMs, false);
+    }
+
+    /**
+     * A request answered with no media too, and the next one waits, but for the broadcaster's ad break (see LiveAdHolds): a row of a start,
+     * not a wait for the head (see #countWithin)
+     */
+    public static synchronized void onAdHold(int trackType, long waitMs) {
+        addWait(trackType, waitMs, true);
+    }
+
+    private static void addWait(int trackType, long waitMs, boolean isAdHold) {
+        sWaits.addLast(new long[]{sClock.now(), waitMs, trackType, isAdHold ? 1 : 0});
 
         if (sWaits.size() > MAX_KEPT) {
             sWaits.removeFirst();
@@ -60,8 +72,9 @@ public final class LiveHeadWaits {
 
     /**
      * The ones told between the times, from then for as long as the next request waits, cut to the end, as stages of a start's buffering
-     * (in the clock's time), e.g. "video, next asked in 1250 ms". One told before is of the stream before. Past MAX_ROWS, one row from
-     * the first told to the end of the last, with how many there were of each track, e.g. "12 waits, video 7, audio 5".
+     * (in the clock's time), e.g. "video, next asked in 1250 ms", or "video, held for an ad break, next asked in 5000 ms". One told before
+     * is of the stream before. Past MAX_ROWS, one row from the first told to the end of the last, with how many there were of each track,
+     * e.g. "12 waits, video 7, audio 5", and how many of them for an ad break, e.g. ", 12 for an ad break".
      */
     static synchronized List<VideoStart.Stage> take(long fromMs, long toMs) {
         List<long[]> told = new ArrayList<>();
@@ -76,7 +89,8 @@ public final class LiveHeadWaits {
 
         if (told.size() <= MAX_ROWS) {
             for (long[] wait : told) {
-                String detail = String.format(Locale.US, "%s, next asked in %d ms", describeTrack(wait[2]), wait[1]);
+                String detail = String.format(Locale.US, "%s%s, next asked in %d ms", describeTrack(wait[2]),
+                        isAdHold(wait) ? ", held for an ad break" : "", wait[1]);
                 result.add(new VideoStart.Stage(VideoStarts.STAGE_LIVE_HEAD, detail, 1, wait[0], getEndMs(wait, toMs)));
             }
 
@@ -85,10 +99,15 @@ public final class LiveHeadWaits {
 
         int videoWaits = 0;
         int audioWaits = 0;
+        int adHolds = 0;
         long endMs = told.get(0)[0];
 
         for (long[] wait : told) {
             endMs = Math.max(endMs, getEndMs(wait, toMs));
+
+            if (isAdHold(wait)) {
+                adHolds++;
+            }
 
             if (wait[2] == C.TRACK_TYPE_VIDEO) {
                 videoWaits++;
@@ -97,10 +116,15 @@ public final class LiveHeadWaits {
             }
         }
 
-        String detail = String.format(Locale.US, "%d waits, video %d, audio %d", told.size(), videoWaits, audioWaits);
+        String detail = String.format(Locale.US, "%d waits, video %d, audio %d%s", told.size(), videoWaits, audioWaits,
+                adHolds > 0 ? ", " + adHolds + " for an ad break" : "");
         result.add(new VideoStart.Stage(VideoStarts.STAGE_LIVE_HEAD, detail, 1, told.get(0)[0], endMs));
 
         return result;
+    }
+
+    private static boolean isAdHold(long[] wait) {
+        return wait[3] == 1;
     }
 
     private static String describeTrack(long trackType) {
@@ -118,14 +142,14 @@ public final class LiveHeadWaits {
      * The waits told in the last ms given: a live stall with some is the stream's head standing still, its server answering that
      * the next segment isn't there yet (see ErrorFixerController#runLongBufferingAction). Not one told before the last seek: a rewind
      * from the head buffers where the segments exist, and with the head's last wait counted, it was taken for a stream that ended and
-     * reloaded at its live end (xCLTpcx9aO8, 2026-12-21: 3 of 10 rewinds).
+     * reloaded at its live end (xCLTpcx9aO8, 2026-12-21: 3 of 10 rewinds). Nor an ad break's hold (see #onAdHold).
      */
     public static synchronized int countWithin(long windowMs) {
         long nowMs = sClock.now();
         int result = 0;
 
         for (long[] wait : sWaits) {
-            if (wait[0] >= sSeekMs && nowMs - wait[0] <= windowMs) {
+            if (!isAdHold(wait) && wait[0] >= sSeekMs && nowMs - wait[0] <= windowMs) {
                 result++;
             }
         }

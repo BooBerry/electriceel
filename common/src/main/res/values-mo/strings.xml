@@ -228,6 +228,8 @@
     <string name="msg_live_no_media">%s nu are cu ce reda această transmisiune în direct. Se încearcă alt client…</string>
     <string name="msg_live_head_switch">Serverul transmisiunii în direct nu a răspuns: %s. Se încearcă alt client…</string>
     <string name="msg_live_head_wait">Transmisiunea live nu trimite video acum. Se așteaptă…</string>
+    <string name="msg_live_ad_break">Transmisiunea live este în pauză publicitară. Se așteaptă sfârșitul ei…</string>
+    <string name="msg_live_ad_break_dash">Activați \"%s\" pentru a continua redarea în timpul pauzelor publicitare</string>
     <string name="msg_live_no_rewind">Această transmisiune live nu poate fi derulată înapoi</string>
     <string name="msg_subtitles_original_for_video">Subtitrările traduse nu s-au încărcat: %s. Pentru acest videoclip se afișează cele originale.</string>
     <string name="msg_subtitles_off_for_video">Subtitrările nu s-au încărcat, așa că sunt dezactivate pentru acest videoclip.</string>
@@ -1600,6 +1602,8 @@
     <string name="client_order">Ordinea clienților YouTube</string>
     <string name="client_signed_in">%s (conectat, cel mai bun pentru Premium)</string>
     <string name="player_client">Client YouTube</string>
+    <string name="prefer_dash_live_streams">Preferă DASH pentru transmisiunile live</string>
+    <string name="prefer_dash_live_streams_desc">Redă transmisiunile live prin DASH în loc de SABR când un client YouTube îl are. Se pot derula înapoi și cele pe care SABR nu le poate. Clienții cu DASH eșuează mai des decât TV.</string>
     <string name="modern_who_is_watching">Cine se uită?</string>
     <string name="modern_add_account">Adaugă un cont</string>
     <string name="modern_watch_as_guest">Vizionează ca invitat</string>

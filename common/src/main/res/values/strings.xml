@@ -246,6 +246,8 @@
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
     <string name="msg_live_head_switch">The live stream\'s server didn\'t answer: %s. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
+    <string name="msg_live_ad_break">The live stream is in an ad break. Waiting for it to end…</string>
+    <string name="msg_live_ad_break_dash">Turn on \"%s\" to keep playing through ad breaks</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load: %s. The original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>

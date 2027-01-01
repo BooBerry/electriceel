@@ -228,6 +228,8 @@
   <string name="msg_live_no_media">%s-ს არაფერი აქვს ამ პირდაპირი ტრანსლაციის დასაკრავად. ცდილობს სხვა კლიენტს…</string>
   <string name="msg_live_head_switch">პირდაპირი ტრანსლაციის სერვერმა არ უპასუხა: %s. ცდილობს სხვა კლიენტს…</string>
   <string name="msg_live_head_wait">პირდაპირი ეთერი ახლა ვიდეოს არ აგზავნის. ლოდინი…</string>
+  <string name="msg_live_ad_break">პირდაპირ ეთერში სარეკლამო პაუზაა. დასრულების ლოდინი…</string>
+  <string name="msg_live_ad_break_dash">ჩართეთ \"%s\", რომ დაკვრა სარეკლამო პაუზების დროსაც გაგრძელდეს</string>
   <string name="msg_live_no_rewind">ამ პირდაპირი ეთერის უკან გადახვევა შეუძლებელია</string>
   <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა: %s. ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
   <string name="msg_subtitles_off_for_video">სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის გამორთულია.</string>
@@ -1084,6 +1086,8 @@
   <string name="client_order">YouTube კლიენტების თანმიმდევრობა</string>
   <string name="client_signed_in">%s (შესული, საუკეთესო პრემიუმისთვის)</string>
   <string name="player_client">YouTube კლიენტი</string>
+  <string name="prefer_dash_live_streams">DASH-ის უპირატესობა პირდაპირი ეთერებისთვის</string>
+  <string name="prefer_dash_live_streams_desc">პირდაპირ ეთერებს SABR-ის ნაცვლად DASH-ით უკრავს, თუ YouTube-ის რომელიმე კლიენტს აქვს. უკან გადაიხვევა ისიც, რასაც SABR ვერ ახვევს. DASH-ის მქონე კლიენტები TV-ზე ხშირად ფერხდება.</string>
   <string name="cronet_desc">Cronet არის Chromium-ის ქსელური დასტა. Cronet-ს შეუძლია შეამციროს შეყოვნება და გაზარდოს ქსელის მუშაობა, რაც დაგეხმარებათ ბუფერიზაციის პრობლემების მოგვარებაში.</string>
   <string name="unlock_all_formats">ყველა ვიდეოფორმატის განბლოკვა</string>
   <string name="unlock_all_formats_desc">ზოგიერთ მოწყობილობაზე პროგრამული უზრუნველყოფა არასწორად აფიქსირებს ზოგიერთ ფორმატს, როგორც მხარდაუჭერელს, მაშინაც კი, თუ ისინი მხარდაუჭერელია.\n(მაგ. 1080p ჭკვიანი ტელევიზორები, როგორც წესი, 4k ფორმატს, როგორც მხარდაუჭერელს, აფიქსირებენ)</string>

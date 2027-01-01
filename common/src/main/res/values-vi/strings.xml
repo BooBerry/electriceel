@@ -206,6 +206,8 @@
   <string name="msg_live_no_media">%s không có gì để phát buổi phát trực tiếp này. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_switch">Máy chủ của buổi phát trực tiếp không phản hồi: %s. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_wait">Buổi phát trực tiếp hiện không gửi video. Đang chờ…</string>
+  <string name="msg_live_ad_break">Buổi phát trực tiếp đang tạm nghỉ quảng cáo. Đang chờ kết thúc…</string>
+  <string name="msg_live_ad_break_dash">Bật \"%s\" để tiếp tục phát trong lúc tạm nghỉ quảng cáo</string>
   <string name="msg_live_no_rewind">Không thể tua lại buổi phát trực tiếp này</string>
   <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được: %s. Phụ đề gốc được hiển thị cho video này.</string>
   <string name="msg_subtitles_off_for_video">Phụ đề không tải được, nên đã tắt cho video này.</string>
@@ -1088,6 +1090,8 @@
   <string name="client_order">Thứ tự ứng dụng khách YouTube</string>
   <string name="client_signed_in">%s (đã đăng nhập, tốt nhất cho Premium)</string>
   <string name="player_client">Ứng dụng khách YouTube</string>
+  <string name="prefer_dash_live_streams">Ưu tiên DASH cho buổi phát trực tiếp</string>
+  <string name="prefer_dash_live_streams_desc">Phát trực tiếp qua DASH thay vì SABR khi một máy khách YouTube có DASH. Tua lại được cả những buổi phát mà SABR không tua lại được. Các máy khách có DASH hay lỗi hơn TV.</string>
   <string name="cronet_desc">Cronet là lớp giao thức mạng cho Chromium. Cronet có thể giảm độ trễ và tăng hiệu suất mạng, và có thể giúp giải quyết các vấn đề về bộ đệm.</string>
   <string name="okhttp_desc">Trình xử lý mạng này là trình xử lý nhanh nhất và có độ ổn định tốt.</string>
   <string name="select_channel_section">Mở phần tương ứng khi ứng dụng được khởi chạy từ kênh ATV</string>

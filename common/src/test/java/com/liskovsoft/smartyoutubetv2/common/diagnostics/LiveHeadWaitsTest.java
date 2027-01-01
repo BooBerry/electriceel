@@ -95,6 +95,26 @@ public class LiveHeadWaitsTest {
     }
 
     /**
+     * An ad break's hold (electriceel #300) is a row of the start too, but no stand at the head, whose fixes don't end it
+     */
+    @Test
+    public void anAdBreaksHoldIsARowAndNoWaitForTheHead() {
+        mNow.set(11_000);
+        LiveHeadWaits.onAdHold(C.TRACK_TYPE_VIDEO, 5_000);
+
+        assertEquals(0, LiveHeadWaits.countWithin(10_000));
+        List<VideoStart.Stage> stages = LiveHeadWaits.take(10_500, 20_000);
+        assertEquals(1, stages.size());
+        assertEquals("video, held for an ad break, next asked in 5000 ms", stages.get(0).detail);
+
+        for (int i = 0; i < LiveHeadWaits.MAX_ROWS; i++) {
+            LiveHeadWaits.onWait(C.TRACK_TYPE_AUDIO, 250);
+        }
+
+        assertEquals("9 waits, video 1, audio 8, 1 for an ad break", LiveHeadWaits.take(10_500, 20_000).get(0).detail);
+    }
+
+    /**
      * Past the rows shown, one row from the first to the end of the last, with how many of each track
      */
     @Test

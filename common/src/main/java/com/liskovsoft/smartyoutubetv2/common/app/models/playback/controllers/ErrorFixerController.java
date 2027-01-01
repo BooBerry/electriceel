@@ -19,6 +19,7 @@ import com.google.android.exoplayer2.audio.AudioSink;
 import com.google.android.exoplayer2.audio.AudioTrackCounts;
 import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer.DecoderErrorException;
 import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer.DecoderInitializationException;
+import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource.LiveAdHold;
 import com.google.android.exoplayer2.source.sabr.SabrRefusedRequest;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
@@ -52,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveAdHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveHeadWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
@@ -72,6 +74,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SurfaceChanges;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.RestartableDataSource;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DecoderErrorFallback;
@@ -311,6 +314,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * the head (see checkLiveHeadEnd)
      */
     private static final long LIVE_HEAD_END_CHECK_MS = 2_000;
+    /**
+     * The client a live stream is moved to when its own is held for an ad break (see applyAdHold): its server sends it the break's segments
+     * as any others, TV's and IOS's don't get them (electriceel #300, GTaENpC2aF0: 52 of 52 through a break of 190 s)
+     */
+    private static final String AD_BREAK_CLIENT = AppClient.VISIONOS.name();
+    /**
+     * A stream that stays on its held client is sent past the break again this long after the last time, still held (see leaveAdBreak)
+     */
+    private static final long AD_BREAK_RETRY_MS = 15_000;
+    /**
+     * As AD_BREAK_RETRY_MS, for a break whose end isn't told: it's looked for at the live position
+     */
+    private static final long AD_BREAK_NO_END_RETRY_MS = 30_000;
+    /**
+     * Within the first segment after the break, whose times are rounded
+     */
+    private static final long AD_BREAK_END_MARGIN_MS = 500;
     /**
      * A live stream played this far behind its head is played from its DVR window: its loads aren't paced by the stream (see
      * isLiveBehindHead). A few segments of the longest, past the live buffer of the official app (15 s).
@@ -663,6 +683,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private String mLiveHeadStandVideoId;
     private long mLiveHeadStandMs;
     private int mLiveHeadStandRepeats;
+    /**
+     * The ad break a live stream was moved to another client for (see moveOffAdHold): once a break. The one the user was told of (see
+     * waitForAdBreakEnd). Each by its video and its name (see getAdBreakKey), null for none.
+     */
+    @Nullable
+    private String mAdBreakMovedKey;
+    @Nullable
+    private String mAdBreakToldKey;
+    /**
+     * The ad break the live stream stands in, or before, on its held client, null for none since it played: how many times it was sent past
+     * it, and when it was last, or when it was found standing there (elapsed realtime, see leaveAdBreak)
+     */
+    @Nullable
+    private String mAdBreakStandKey;
+    private int mAdBreakTries;
+    private long mAdBreakTryMs;
+    private final Runnable mApplyAdHold = this::applyAdHold;
     /**
      * When the player last began to buffer (elapsed realtime), -1 when it isn't: its position has stood since (see getLiveStandGapMs)
      */
@@ -1141,6 +1178,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     public void onInit() {
         mVideoLoaderController = getController(VideoLoaderController.class);
         MainThreadHolds.setUiDescriber(mUiDescriber);
+        LiveAdHolds.setListener(() -> Utils.post(mApplyAdHold));
     }
 
     /**
@@ -3849,6 +3887,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // #28-#49: a one-hour window of 1 s segments has playlists of 5 MB, 10-13 s each there, and a reload every 20 s threw them
             // away half loaded: 19 records in 10 min, and one picture.
             Log.d(TAG, "A live stream's playlists still arrive: left to them");
+        } else if (getLiveAdHold() != null) {
+            // Its server holds it for an ad break, and no other client plays it: a reload goes back to the same place. Waited in place, and
+            // sent past the break once it's over (see waitForAdBreakEnd, which runs as it buffers). One record for the stand.
+            addAdBreakDetails(failure, getLiveAdHold());
+            failure.action("ad_break_wait");
+            mBufferingDetector.onStartBuffering();
+            isHeld = holdLiveHeadStand(failure);
         } else if (applyLiveUnreachableWait(failure)) {
             Log.d(TAG, "A live stream's start can't reach its server: waiting for the network");
         } else if (isLiveHeadFarBehind(getBufferingMs()) && !isLiveEndSeekSpent()) {
@@ -3947,14 +3992,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * A live stream's server told the player's requests in the last LIVE_HEAD_WAIT_WINDOW_MS that the next segment isn't there yet, and
-     * none of its loads failed on its connection
+     * A live stream's server told the player's requests in the last LIVE_HEAD_WAIT_WINDOW_MS that the next segment isn't there yet, or
+     * that it holds it for an ad break (see getLiveAdHold), and none of its loads failed on its connection
      */
     private boolean isLiveHeadWaiting() {
         Video video = getVideo();
 
         return getPlayer() != null && video != null && video.isLive && !video.isLiveEnd
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) > 0
+                && (LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) > 0 || getLiveAdHold() != null)
                 && !LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
                 && Connections.getStuckConnection(STUCK_CONNECTION_MS) == null;
     }
@@ -4016,9 +4061,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (!isSought) {
             mLiveEndSeekVideoId = video.videoId;
             mLiveEndSeekMs = nowMs;
-            long endMs = getPlayer().getDurationMs() - LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled());
             failure.action("seek_live_end");
-            getPlayer().setPositionMs(Math.max(0, endMs));
+            getPlayer().setPositionMs(Math.max(0, getLivePositionMs()));
             return;
         }
 
@@ -4361,13 +4405,20 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * ended, and its metadata is read at once (see checkLiveEnd). Each of RFH1606Q's 9 ends froze the picture 20 s first, till the
      * stall was called (#92, #94, #106, #109: on #109 the play ended 0.9 s after the check). Asked again while it buffers till its server
      * tells a wait: a stream that buffers far from its end isn't checked (see checkLiveEnd), nor one checked lately (see
-     * getLiveEndCheckMs). Then again while it stands there (see recheckLiveHeadEnd).
+     * getLiveEndCheckMs). Then again while it stands there (see recheckLiveHeadEnd). One its server holds for an ad break is looked after
+     * here too, for as long as it stands (see waitForAdBreakEnd).
      */
     private void checkLiveHeadEnd() {
         Video video = getVideo();
 
         if (getPlayer() == null || video == null || !video.isLive || video.isLiveEnd || getPlayer().isPlaying()
                 || !getPlayer().getPlayWhenReady() || mVideoLoaderController.isFixPending()) {
+            return;
+        }
+
+        if (waitForAdBreakEnd()) {
+            Utils.removeCallbacks(mRecheckLiveHeadEnd);
+            Utils.postDelayed(mCheckLiveHeadEnd, LIVE_HEAD_END_CHECK_MS);
             return;
         }
 
@@ -4382,6 +4433,174 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         Utils.postDelayed(mCheckLiveHeadEnd, LIVE_HEAD_END_CHECK_MS);
+    }
+
+    /**
+     * A live stream's server told a request of the player that it holds its media back for the broadcaster's ad break (see LiveAdHolds),
+     * which the official app fills with its own ads. Told as the first segment of the break is asked for, 10-15 s before the picture would
+     * stand still: the stream goes to the client that gets the break's segments, and plays what it has buffered till that one's formats
+     * came. K7D9RQA1: a news channel stood still at each of its breaks, 2-4 min, and after them too, till it was opened again: TV gets no
+     * media for a place before a break's end, however long the break is over.<br/>
+     * Not while it's paused: it's told again as it plays on. Nor a card's preview.
+     */
+    @VisibleForTesting
+    void applyAdHold() {
+        LiveAdHold hold = getLiveAdHold();
+
+        if (hold == null || mPausedSinceMs >= 0 || mVideoLoaderController.isFixPending() || moveOffAdHold(hold)) {
+            return;
+        }
+
+        // It stands already, its server's waits for the head taken for its end's (see checkLiveHeadEnd): the break's are looked for now
+        if (getBufferingMs() >= LIVE_HEAD_END_CHECK_MS) {
+            checkLiveHeadEnd();
+        }
+    }
+
+    /**
+     * The last hold for an ad break the server of the live stream told since it plays from here (see LiveAdHolds), as lately as a wait for
+     * the head counts, null for none
+     */
+    @Nullable
+    private LiveAdHold getLiveAdHold() {
+        Video video = getVideo();
+
+        return isLiveStream() && video.videoId != null ? LiveAdHolds.getLast(video.videoId, LIVE_HEAD_WAIT_WINDOW_MS) : null;
+    }
+
+    private static String getAdBreakKey(LiveAdHold hold) {
+        return hold.videoId + " " + hold.breakId;
+    }
+
+    /**
+     * To AD_BREAK_CLIENT, for this video, remembered for it once it plays there (see VideoLoaderController#confirmClientPick). Once a
+     * break: back on a held client in it, that one couldn't play it. The user is told of the setting that saves the move.
+     *
+     * @return whether the video is reloaded there
+     */
+    private boolean moveOffAdHold(LiveAdHold hold) {
+        String breakKey = getAdBreakKey(hold);
+
+        if (isEmbedPlayer() || breakKey.equals(mAdBreakMovedKey)
+                || !mVideoLoaderController.moveToClientForVideo(AD_BREAK_CLIENT, VideoStart.REASON_AD_BREAK)) {
+            return false;
+        }
+
+        mAdBreakMovedKey = breakKey;
+        PlayerFailure failure = newFailure(PlayerFailure.KIND_STALL);
+        failure.buffered(getPlayer().getBufferedPositionMs(), getPlayer().getPositionMs());
+        addAdBreakDetails(failure, hold);
+        failure.action("client_for_video:" + AD_BREAK_CLIENT).action("reload_video");
+        failure.record();
+        MessageHelpers.showLongMessage(getContext(), getLiveDashSuggestion());
+
+        return true;
+    }
+
+    /**
+     * "Prefer DASH for live streams" plays a live stream from a client that isn't held for an ad break from its start on (see
+     * MediaServiceData#isLiveDashPreferred). By its name in the settings.
+     *
+     * @return null when it's on already: no client had DASH for this one
+     */
+    @Nullable
+    private String getLiveDashSuggestion() {
+        return MediaServiceData.instance().isLiveDashPreferred() ? null
+                : getContext().getString(R.string.msg_live_ad_break_dash, getContext().getString(R.string.prefer_dash_live_streams));
+    }
+
+    /**
+     * The live stream stands, its server holding it for an ad break, and it can't be moved off its client (see moveOffAdHold): the user is
+     * told, once a break, and it's sent past the break once that's over.
+     *
+     * @return false when it isn't held
+     */
+    private boolean waitForAdBreakEnd() {
+        LiveAdHold hold = getLiveAdHold();
+
+        if (hold == null) {
+            return false;
+        }
+
+        if (moveOffAdHold(hold)) {
+            return true;
+        }
+
+        String breakKey = getAdBreakKey(hold);
+
+        if (!breakKey.equals(mAdBreakStandKey)) {
+            mAdBreakStandKey = breakKey;
+            mAdBreakTries = 0;
+            mAdBreakTryMs = SystemClock.elapsedRealtime();
+        }
+
+        if (isAdBreakLeaveDue(hold)) {
+            leaveAdBreak(hold);
+        } else if (!isEmbedPlayer() && !breakKey.equals(mAdBreakToldKey)) {
+            mAdBreakToldKey = breakKey;
+            String message = getContext().getString(R.string.msg_live_ad_break);
+            String suggestion = getLiveDashSuggestion();
+            // One message: a second one takes the first one's place
+            MessageHelpers.showLongMessage(getContext(), suggestion != null ? message + "\n" + suggestion : message);
+        }
+
+        return true;
+    }
+
+    /**
+     * The break is over for a viewer at the live position: its end is there to be played. Of one whose end isn't told, now and then.
+     */
+    private boolean isAdBreakLeaveDue(LiveAdHold hold) {
+        long sinceMs = SystemClock.elapsedRealtime() - mAdBreakTryMs;
+        long livePositionMs = getLivePositionMs();
+
+        if (hold.endPositionMs < 0) {
+            return livePositionMs >= 0 && sinceMs >= AD_BREAK_NO_END_RETRY_MS;
+        }
+
+        return livePositionMs >= hold.endPositionMs && (mAdBreakTries == 0 || sinceMs >= AD_BREAK_RETRY_MS);
+    }
+
+    /**
+     * From a place before the break's end its server sends nothing, after the break too: the player goes to the first segment after it, or
+     * to the live position when the end isn't told. Held there all the same, it's reloaded from there.
+     */
+    private void leaveAdBreak(LiveAdHold hold) {
+        boolean isSought = mAdBreakTries > 0;
+        mAdBreakTries++;
+        mAdBreakTryMs = SystemClock.elapsedRealtime();
+
+        if (isSought && hold.endPositionMs >= 0) {
+            PlayerFailure failure = newFailure(PlayerFailure.KIND_STALL);
+            addAdBreakDetails(failure, hold);
+            failure.action("reload_video");
+            endLiveHeadStand("reload");
+            mVideoLoaderController.reloadVideo(0, VideoStart.REASON_AD_BREAK);
+            failure.record();
+            return;
+        }
+
+        Log.d(TAG, "The live stream's ad break is over: playing on after it");
+        endLiveHeadStand("ad_break_end");
+        getPlayer().setPositionMs(hold.endPositionMs >= 0 ? hold.endPositionMs + AD_BREAK_END_MARGIN_MS : getLivePositionMs());
+    }
+
+    /**
+     * How long the break is (adBreakMs), and how long till its end is at the live position (adBreakLeftMs, below 0 once it's past it)
+     */
+    private void addAdBreakDetails(PlayerFailure failure, LiveAdHold hold) {
+        failure.detail("adBreakMs", hold.durationMs >= 0 ? hold.durationMs : null);
+        long livePositionMs = getLivePositionMs();
+        failure.detail("adBreakLeftMs", hold.endPositionMs >= 0 && livePositionMs >= 0 ? hold.endPositionMs - livePositionMs : null);
+    }
+
+    /**
+     * Where a live stream joined now is played from (see LiveEdge), -1 when its window isn't known
+     */
+    private long getLivePositionMs() {
+        long durationMs = getPlayer().getDurationMs();
+
+        return durationMs > 0 ? Math.max(0, durationMs - LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled())) : -1;
     }
 
     /**
@@ -4462,6 +4681,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
         // At another position: a stand there is another one, and the head's waits so far aren't its
         LiveHeadWaits.onSeek();
+        LiveAdHolds.clear();
         stopBufferingChecks();
         endLiveHeadStand("seek");
         // Needed to detect additional buffering (e.g. hanged clients).
@@ -4532,6 +4752,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         LoadErrors.onPlay();
         mSabrErrorFixAttempts = 0;
         mStallRetries.reset();
+        mAdBreakStandKey = null;
         // A video played after it: the DNS fix stays
         mDnsFixFrom = -1;
         // It came: stuck again another time (e.g. opened again), it's reloaded again
@@ -4611,6 +4832,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     public void onSourceChanged(Video item) {
         mFetchRetries.reset();
         mSourceChangedMs = SystemClock.elapsedRealtime();
+        // Of the source before, maybe another client's
+        LiveAdHolds.clear();
         mIsLiveStartSentBack = false;
         Utils.removeCallbacks(mCheckLiveStart);
 
@@ -4723,6 +4946,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Opened again, the same live stream is another viewing: its end may be sought again, first (see applyLiveEndSeek)
         mLiveEndSeekVideoId = null;
         mLiveEndSeekSpentVideoId = null;
+        // ...and an ad break it's in may move it, be told of and be left anew (see waitForAdBreakEnd)
+        mAdBreakMovedKey = null;
+        mAdBreakToldKey = null;
+        mAdBreakStandKey = null;
         // Opened again, a video has every client asked without a wait first (see applyServerErrorWait)
         mFaultedClients.clear();
         Utils.removeCallbacks(mCheckAudioPlayed);
@@ -8685,7 +8912,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long positionMs = getPlayer().getPositionMs();
 
         return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= LIVE_BEHIND_HEAD_MS
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0 && getLiveAdHold() == null;
     }
 
     /**
@@ -8707,7 +8934,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         return durationMs > 0 && positionMs >= 0
                 && durationMs - positionMs >= LiveEdge.getThresholdMs(getPlayerTweaksData().isBufferOnStreamsDisabled())
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0 && getLiveAdHold() == null;
     }
 
     private static boolean isDropsLongAfterReport(PlayerFailure failure) {
@@ -8734,7 +8961,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Object loadedAheadMs = failure.getDetail("videoLoadedAheadMs");
 
         return loadedAheadMs instanceof Number && ((Number) loadedAheadMs).longValue() <= 0
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0 && getLiveAdHold() == null;
     }
 
     /**

@@ -220,6 +220,8 @@
   <string name="msg_live_no_media">%s no tiene nada para reproducir esta emisión en vivo. Probando otro cliente…</string>
   <string name="msg_live_head_switch">El servidor de la emisión en vivo no respondió: %s. Probando otro cliente…</string>
   <string name="msg_live_head_wait">La emisión en directo no está enviando vídeo ahora mismo. Esperando…</string>
+  <string name="msg_live_ad_break">La emisión en directo está en una pausa publicitaria. Esperando a que termine…</string>
+  <string name="msg_live_ad_break_dash">Activa \"%s\" para seguir reproduciendo durante las pausas publicitarias</string>
   <string name="msg_live_no_rewind">Esta emisión en directo no se puede rebobinar</string>
   <string name="msg_subtitles_original_for_video">Los subtítulos traducidos no se cargaron: %s. Se muestran los originales en este vídeo.</string>
   <string name="msg_subtitles_off_for_video">Los subtítulos no se cargaron, así que están desactivados en este vídeo.</string>
@@ -1090,6 +1092,8 @@
   <string name="client_order">Orden de los clientes de YouTube</string>
   <string name="client_signed_in">%s (con sesión iniciada, el mejor para Premium)</string>
   <string name="player_client">Cliente de YouTube</string>
+  <string name="prefer_dash_live_streams">Preferir DASH para las emisiones en directo</string>
+  <string name="prefer_dash_live_streams_desc">Reproduce las emisiones en directo por DASH en vez de SABR cuando un cliente de YouTube lo tiene. Se pueden rebobinar las que SABR no puede. Los clientes con DASH fallan más que TV.</string>
   <string name="dialog_notification">Notificación de la actualización mediante un cuadro de diálogo emergente</string>
   <string name="auto_history">Auto (usar configuración de cuenta)</string>
   <string name="remember_position_subscriptions">Recordar la última posición vista en Suscripciones</string>

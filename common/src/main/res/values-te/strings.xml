@@ -204,6 +204,8 @@
     <string name="msg_live_no_media">ఈ లైవ్ స్ట్రీమ్‌ను ప్లే చేయడానికి %s వద్ద ఏమీ లేదు. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
     <string name="msg_live_head_switch">లైవ్ స్ట్రీమ్ సర్వర్ స్పందించలేదు: %s. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
     <string name="msg_live_head_wait">లైవ్ స్ట్రీమ్ ఇప్పుడు వీడియో పంపడం లేదు. వేచి ఉంది…</string>
+    <string name="msg_live_ad_break">లైవ్ స్ట్రీమ్‌లో ప్రకటనల విరామం నడుస్తోంది. అది ముగిసే వరకు వేచి ఉంది…</string>
+    <string name="msg_live_ad_break_dash">ప్రకటనల విరామాల సమయంలో కూడా ప్లేబ్యాక్ కొనసాగడానికి \"%s\"ను ఆన్ చేయండి</string>
     <string name="msg_live_no_rewind">ఈ లైవ్ స్ట్రీమ్‌ను వెనక్కి తిప్పలేరు</string>
     <string name="msg_subtitles_original_for_video">అనువదించిన ఉపశీర్షికలు లోడ్ కాలేదు: %s. ఈ వీడియోకు అసలు ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
     <string name="msg_subtitles_off_for_video">ఉపశీర్షికలు లోడ్ కాలేదు, కాబట్టి ఈ వీడియోకు అవి ఆఫ్‌లో ఉన్నాయి.</string>
@@ -1579,6 +1581,8 @@
     <string name="client_order">YouTube క్లయింట్‌ల క్రమం</string>
     <string name="client_signed_in">%s (సైన్ ఇన్ చేయబడింది, Premium కోసం ఉత్తమమైనది)</string>
     <string name="player_client">YouTube క్లయింట్</string>
+    <string name="prefer_dash_live_streams">లైవ్ స్ట్రీమ్‌లకు DASHకు ప్రాధాన్యం ఇవ్వండి</string>
+    <string name="prefer_dash_live_streams_desc">YouTube క్లయింట్‌లో DASH ఉన్నప్పుడు లైవ్ స్ట్రీమ్‌లను SABRకు బదులు DASHతో ప్లే చేస్తుంది. SABR వెనక్కి తిప్పలేని వాటినీ తిప్పవచ్చు. DASH ఉన్న క్లయింట్‌లు TV కంటే తరచుగా విఫలమవుతాయి.</string>
     <string name="modern_who_is_watching">ఎవరు చూస్తున్నారు?</string>
     <string name="modern_add_account">ఖాతాను జోడించండి</string>
     <string name="modern_watch_as_guest">అతిథిగా చూడండి</string>

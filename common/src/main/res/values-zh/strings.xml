@@ -222,6 +222,8 @@
   <string name="msg_live_no_media">%s 没有可用于播放此直播的内容。正在尝试其他客户端…</string>
   <string name="msg_live_head_switch">直播服务器没有响应：%s。正在尝试其他客户端…</string>
   <string name="msg_live_head_wait">直播目前没有发送视频。正在等待…</string>
+  <string name="msg_live_ad_break">直播正在插播广告。正在等待广告结束…</string>
+  <string name="msg_live_ad_break_dash">开启“%s”可在插播广告期间继续播放</string>
   <string name="msg_live_no_rewind">此直播无法回退</string>
   <string name="msg_subtitles_original_for_video">翻译字幕未能加载：%s。此视频显示原始字幕。</string>
   <string name="msg_subtitles_off_for_video">字幕未能加载，因此此视频的字幕已关闭。</string>
@@ -1048,6 +1050,8 @@
   <string name="client_order">YouTube 客户端顺序</string>
   <string name="client_signed_in">%s（已登录，最适合 Premium 会员）</string>
   <string name="player_client">YouTube 客户端</string>
+  <string name="prefer_dash_live_streams">直播优先使用 DASH</string>
+  <string name="prefer_dash_live_streams_desc">当某个 YouTube 客户端提供 DASH 时，用 DASH 而不是 SABR 播放直播。SABR 无法回退的直播也能回退。提供 DASH 的客户端比 TV 更容易失败。</string>
   <string name="cronet_desc">Cronet是Chromium的网络协议栈。可以降低延迟并提升网络性能，有助于解决缓冲问题。</string>
   <string name="unlock_all_formats">解锁所有视频格式</string>
   <string name="unlock_all_formats_desc">某些设备的固件会错误地将某些格式报告为不受支持，即使这些格式实际上是支持的。\n（例如，1080p智能电视往往会将4k视频报告为不受支持）。</string>

@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.audio.AudioSink;
 import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
+import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource.LiveAdHold;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.SabrRefusedRequest;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenPartError;
@@ -36,6 +37,7 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveAdHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveHeadWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
@@ -67,6 +69,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.app.PoTokenGate;
+import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 
 import org.chromium.net.NetworkException;
@@ -172,6 +175,7 @@ public class ErrorFixerControllerTest {
         Connections.resetForTesting();
         Connections.onPrepare();
         LiveHeadWaits.resetForTesting();
+        LiveAdHolds.resetForTesting();
         ProtectionStatuses.resetForTesting(null);
         NetworkEngineFallback.resetForTesting();
         FrameThinning.onNewVideo();
@@ -192,6 +196,7 @@ public class ErrorFixerControllerTest {
         VideoStarts.onPrepare();
         LoadErrors.resetForTesting();
         Connections.resetForTesting();
+        LiveAdHolds.resetForTesting();
         ProtectionStatuses.resetForTesting(null);
         NetworkEngineFallback.resetForTesting();
         // A test's player played at its own speed (see ErrorFixerController#onPlay)
@@ -3012,6 +3017,213 @@ public class ErrorFixerControllerTest {
         assertEquals("other_fix", events.get(0).getJSONObject("details").getString("headStandEnd"));
         assertEquals(Arrays.asList("reload_video"), getActions(events.get(1)));
         assertEquals(1, controller.mReloads.size());
+    }
+
+    /**
+     * Electriceel #300: TV's server sent no media of a live stream for its broadcaster's ad break. Told as the picture still plays, it goes
+     * to VISIONOS, which gets the break's segments. Once a break: back on a held client in it, that one couldn't play it.
+     */
+    @Test
+    public void aLiveStreamHeldForAnAdBreakGoesToVisionOsOnceABreak() throws Exception {
+        TestController controller = new TestController(live(), "TV", playerStub(atMs(600_000, 615_000)));
+        controller.mIsMovedByName = true;
+        controller.onPlay();
+
+        LiveAdHolds.onHold(adHold("break1", 780_000));
+        controller.applyAdHold();
+        controller.applyAdHold();
+
+        assertEquals(Collections.singletonList("VISIONOS"), controller.mMovedTo);
+        List<JSONObject> events = mLog.readAll();
+        assertEquals(1, events.size());
+        assertEquals(Arrays.asList("client_for_video:VISIONOS", "reload_video"), getActions(events.get(0)));
+        assertEquals(190_000, events.get(0).getJSONObject("details").getLong("adBreakMs"));
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals(liveDashSuggestion(), ShadowToast.getTextOfLatestToast());
+
+        LiveAdHolds.onHold(adHold("break2", 2_000_000));
+        controller.applyAdHold();
+
+        assertEquals(Arrays.asList("VISIONOS", "VISIONOS"), controller.mMovedTo);
+    }
+
+    /**
+     * "Prefer DASH for live streams" isn't suggested to a user who has it on
+     */
+    @Test
+    public void aSettingThatsOnIsntSuggestedInAnAdBreak() throws Exception {
+        boolean isPreferred = MediaServiceData.instance().isLiveDashPreferred();
+        MediaServiceData.instance().setLiveDashPreferred(true);
+
+        try {
+            TestController controller = new TestController(live(), "TV", playerStub(atMs(600_000, 615_000)));
+            controller.mIsMovedByName = true;
+            controller.onPlay();
+            LiveAdHolds.onHold(adHold("break1", 780_000));
+            controller.applyAdHold();
+
+            assertEquals(1, controller.mMovedTo.size());
+            assertEquals(0, ShadowToast.shownToastCount());
+
+            // It can't be moved: told of the break alone
+            controller.mIsMovedByName = false;
+            controller.onBuffering();
+            holdForSeconds(controller, 4);
+
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_live_ad_break), ShadowToast.getTextOfLatestToast());
+        } finally {
+            MediaServiceData.instance().setLiveDashPreferred(isPreferred);
+        }
+    }
+
+    /**
+     * Another video's hold, or one told while it's paused, moves nothing
+     */
+    @Test
+    public void aPausedLiveStreamOrAnotherVideosAdBreakMovesNothing() throws Exception {
+        TestController controller = new TestController(live(), "TV", playerStub(atMs(600_000, 615_000)));
+        controller.mIsMovedByName = true;
+        controller.onPlay();
+
+        LiveAdHolds.onHold(new LiveAdHold("another", C.TRACK_TYPE_VIDEO, 5_000, "break1", 190_000, 780_000));
+        controller.applyAdHold();
+        assertTrue(controller.mMovedTo.isEmpty());
+
+        controller.onPause();
+        LiveAdHolds.onHold(adHold("break1", 780_000));
+        controller.applyAdHold();
+        assertTrue(controller.mMovedTo.isEmpty());
+
+        controller.onPlay();
+        controller.applyAdHold();
+        assertEquals(1, controller.mMovedTo.size());
+    }
+
+    /**
+     * With no VISIONOS to go to it stands through the break, the user told once. From a place before the break's end its server sends
+     * nothing after the break either: once the live position is past the end, it's sent there, and held there all the same, reloaded.
+     */
+    @Test
+    public void aLiveStreamLeftOnAHeldClientIsSentPastTheAdBreakOnceItsOver() throws Exception {
+        Map<String, Object> answers = atMs(600_000, 615_000);
+        List<Long> sought = new ArrayList<>();
+        TestController controller = new TestController(live(), "TV", seekablePlayerStub(answers, sought));
+        controller.onPlay();
+        controller.onBuffering();
+
+        holdForSeconds(controller, 20);
+
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_live_ad_break) + "\n" + liveDashSuggestion(),
+                ShadowToast.getTextOfLatestToast());
+        assertTrue(sought.isEmpty());
+        assertEquals(0, controller.mReloads.size());
+
+        answers.put("getDurationMs", 780_000 + LiveEdge.getBufferMs(getTweaks().isBufferOnStreamsDisabled()));
+        holdForSeconds(controller, 4);
+
+        assertEquals(Collections.singletonList(780_500L), sought);
+        assertEquals(0, controller.mReloads.size());
+
+        holdForSeconds(controller, 20);
+
+        assertEquals(1, sought.size());
+        assertEquals(1, controller.mReloads.size());
+        assertEquals(1, ShadowToast.shownToastCount());
+    }
+
+    /**
+     * A break whose end isn't told is looked past at the live position, now and then
+     */
+    @Test
+    public void aLiveStreamHeldForAnAdBreakWithNoEndIsSentToTheLivePosition() throws Exception {
+        List<Long> sought = new ArrayList<>();
+        TestController controller = new TestController(live(), "TV", seekablePlayerStub(atMs(600_000, 715_000), sought));
+        controller.onPlay();
+        controller.onBuffering();
+
+        for (int i = 0; i < 6; i++) {
+            LiveAdHolds.onHold(new LiveAdHold("GTaENpC2aF0", C.TRACK_TYPE_VIDEO, 5_000, "break1", -1, -1));
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+        }
+
+        assertTrue(sought.isEmpty());
+
+        for (int i = 0; i < 3; i++) {
+            LiveAdHolds.onHold(new LiveAdHold("GTaENpC2aF0", C.TRACK_TYPE_VIDEO, 5_000, "break1", -1, -1));
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+        }
+
+        assertEquals(Collections.singletonList(715_000 - LiveEdge.getBufferMs(getTweaks().isBufferOnStreamsDisabled())), sought);
+    }
+
+    /**
+     * Its long stall in the break isn't reloaded, which goes back to the same place: one record, as it plays
+     */
+    @Test
+    public void aLongStallInAnAdBreakWaitsInPlace() throws Exception {
+        TestController controller = new TestController(live(), "TV", playerStub(atMs(600_000, 900_000)));
+        controller.onPlay();
+        LiveAdHolds.onHold(adHold("break1", 1_000_000));
+
+        controller.onLongBuffering();
+
+        assertTrue(mLog.readAll().isEmpty());
+        assertEquals(0, controller.mReloads.size());
+
+        controller.onPlay();
+
+        List<JSONObject> events = mLog.readAll();
+        assertEquals(1, events.size());
+        assertEquals(Collections.singletonList("ad_break_wait"), getActions(events.get(0)));
+        assertEquals(1_000_000 - 900_000 + LiveEdge.getBufferMs(getTweaks().isBufferOnStreamsDisabled()),
+                events.get(0).getJSONObject("details").getLong("adBreakLeftMs"));
+    }
+
+    /**
+     * By the setting's own name
+     */
+    private static String liveDashSuggestion() {
+        return RuntimeEnvironment.getApplication().getString(R.string.msg_live_ad_break_dash,
+                RuntimeEnvironment.getApplication().getString(R.string.prefer_dash_live_streams));
+    }
+
+    private static Video live() {
+        Video live = video("GTaENpC2aF0");
+        live.isLive = true;
+        return live;
+    }
+
+    private static LiveAdHold adHold(String breakId, long endPositionMs) {
+        return new LiveAdHold("GTaENpC2aF0", C.TRACK_TYPE_VIDEO, 5_000, breakId, 190_000, endPositionMs);
+    }
+
+    /**
+     * Its server answers each request with the break, one every 4 s
+     */
+    private static void holdForSeconds(TestController controller, int seconds) {
+        for (int i = 0; i < seconds; i += 4) {
+            LiveAdHolds.onHold(adHold("break1", 780_000));
+            controller.applyAdHold();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+        }
+    }
+
+    /**
+     * @param answers by method name, read at each call
+     */
+    private static PlaybackView seekablePlayerStub(Map<String, Object> answers, List<Long> sought) {
+        PlaybackView stub = playerStub(answers);
+
+        return (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("setPositionMs".equals(method.getName())) {
+                        sought.add((Long) args[0]);
+                        return null;
+                    }
+
+                    return method.invoke(stub, args);
+                });
     }
 
     /**
@@ -8267,6 +8479,11 @@ public class ErrorFixerControllerTest {
          */
         private int mReloadPrefetches;
         /**
+         * The clients a move by name was asked for (see VideoLoaderController#moveToClientForVideo), and whether it's made
+         */
+        private final List<String> mMovedTo = new ArrayList<>();
+        private boolean mIsMovedByName;
+        /**
          * Of the video's formats, null when it has none
          */
         private String mClient;
@@ -8345,6 +8562,15 @@ public class ErrorFixerControllerTest {
                 @Override
                 public String pickNextClientForVideo() {
                     return mNextClient;
+                }
+
+                @Override
+                boolean moveToClientForVideo(String client, String reason) {
+                    if (mIsMovedByName) {
+                        mMovedTo.add(client);
+                    }
+
+                    return mIsMovedByName;
                 }
 
                 @Override

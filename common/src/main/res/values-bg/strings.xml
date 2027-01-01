@@ -206,6 +206,8 @@
   <string name="msg_live_no_media">%s няма с какво да пусне това предаване на живо. Опитва се друг клиент…</string>
   <string name="msg_live_head_switch">Сървърът на предаването на живо не отговори: %s. Опитва се друг клиент…</string>
   <string name="msg_live_head_wait">Предаването на живо не изпраща видео в момента. Изчакване…</string>
+  <string name="msg_live_ad_break">В предаването на живо има рекламна пауза. Изчакване да свърши…</string>
+  <string name="msg_live_ad_break_dash">Включете \"%s\", за да продължи възпроизвеждането по време на рекламните паузи</string>
   <string name="msg_live_no_rewind">Това предаване на живо не може да се превърта назад</string>
   <string name="msg_subtitles_original_for_video">Преведените субтитри не се заредиха: %s. За това видео са показани оригиналните.</string>
   <string name="msg_subtitles_off_for_video">Субтитрите не се заредиха, затова са изключени за това видео.</string>
@@ -1041,6 +1043,8 @@
   <string name="client_order">Ред на клиентите на YouTube</string>
   <string name="client_signed_in">%s (с вход в профила, най-добрият за Premium)</string>
   <string name="player_client">Клиент на YouTube</string>
+  <string name="prefer_dash_live_streams">Предпочитане на DASH за предавания на живо</string>
+  <string name="prefer_dash_live_streams_desc">Възпроизвежда предаванията на живо през DASH вместо SABR, когато клиент на YouTube го има. Превъртането назад работи там, където SABR не може. Клиентите с DASH отказват по-често от TV.</string>
   <string name="cronet_desc">Cronet е мрежовият стек на Chromium. Cronet може да намали латентността и да увеличи производителността на мрежата, което може да помогне при проблеми с буферирането.</string>
   <string name="unlock_all_formats">Отключване на всички видео формати</string>
   <string name="unlock_all_formats_desc">При някои устройства фърмуерът некоректно съобщава за някои формати като неподдържани, дори и да са такива.\n(напр. 1080p смарт телевизорите обикновено съобщават, че 4k не се поддържа).</string>

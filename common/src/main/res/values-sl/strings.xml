@@ -352,6 +352,8 @@
   <string name="msg_live_no_media">%s nima ničesar za predvajanje tega prenosa v živo. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_switch">Strežnik prenosa v živo ni odgovoril: %s. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_wait">Prenos v živo trenutno ne pošilja videa. Čakam…</string>
+  <string name="msg_live_ad_break">V prenosu v živo je oglasni premor. Čakam, da se konča…</string>
+  <string name="msg_live_ad_break_dash">Vklopi \"%s\", da se predvajanje nadaljuje tudi med oglasnimi premori</string>
   <string name="msg_live_no_rewind">Tega prenosa v živo ni mogoče previti nazaj</string>
   <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili: %s. Za ta videoposnetek so prikazani izvirni.</string>
   <string name="msg_subtitles_off_for_video">Podnapisi se niso naložili, zato so za ta videoposnetek izklopljeni.</string>
@@ -1624,6 +1626,8 @@
     <string name="client_order">Vrstni red odjemalcev YouTube</string>
     <string name="client_signed_in">%s (prijavljen, najboljši za Premium)</string>
     <string name="player_client">Odjemalec YouTube</string>
+    <string name="prefer_dash_live_streams">Prednostno uporabi DASH za prenose v živo</string>
+    <string name="prefer_dash_live_streams_desc">Prenose v živo predvaja prek DASH namesto SABR, kadar ga ima odjemalec YouTube. Nazaj se previjejo tudi tisti, ki jih SABR ne more. Odjemalci z DASH odpovejo pogosteje kot TV.</string>
     <string name="modern_who_is_watching">Kdo gleda?</string>
     <string name="modern_add_account">Dodaj račun</string>
     <string name="modern_watch_as_guest">Glej kot gost</string>

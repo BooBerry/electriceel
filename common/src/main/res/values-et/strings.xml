@@ -206,6 +206,8 @@
   <string name="msg_live_no_media">Kliendil %s pole midagi, millega seda otseülekannet esitada. Proovitakse teist klienti…</string>
   <string name="msg_live_head_switch">Otseülekande server ei vastanud: %s. Proovitakse teist klienti…</string>
   <string name="msg_live_head_wait">Otseülekanne ei saada praegu videot. Ootan…</string>
+  <string name="msg_live_ad_break">Otseülekandes on reklaamipaus. Ootan selle lõppu…</string>
+  <string name="msg_live_ad_break_dash">Lülita sisse \"%s\", et taasesitus jätkuks ka reklaamipauside ajal</string>
   <string name="msg_live_no_rewind">Seda otseülekannet ei saa tagasi kerida</string>
   <string name="msg_subtitles_original_for_video">Tõlgitud subtiitrid ei laadinud: %s. Selle video jaoks kuvatakse originaalsed.</string>
   <string name="msg_subtitles_off_for_video">Subtiitrid ei laadinud, seega on need selle video jaoks väljas.</string>
@@ -1048,6 +1050,8 @@
   <string name="client_order">YouTube klientide järjekord</string>
   <string name="client_signed_in">%s (sisse logitud, parim Premiumi jaoks)</string>
   <string name="player_client">YouTube\'i klient</string>
+  <string name="prefer_dash_live_streams">Eelista otseülekannetes DASH-i</string>
+  <string name="prefer_dash_live_streams_desc">Esitab otseülekandeid SABR-i asemel DASH-iga, kui mõnel YouTube\'i kliendil see on. Tagasi saab kerida ka neid, mida SABR ei saa. DASH-iga kliendid tõrguvad sagedamini kui TV.</string>
   <string name="cronet_desc">Cronet on Chromiumi võrgutarkvara. Võib aidata puhverdusprobleemide korral.</string>
   <string name="unlock_all_formats">Lase kasutada kõiki videovorminguid</string>
   <string name="unlock_all_formats_desc">Mõnes seadmes teatab operatsioonisüsteem valesti, et mõni videovorming pole toetatud, kuigi tegelikkuses on.\n(näiteks 1080p nutitelerid teatavad tihti, et 4K ei toetata).</string>

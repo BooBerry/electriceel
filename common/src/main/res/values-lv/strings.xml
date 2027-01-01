@@ -227,6 +227,8 @@
     <string name="msg_live_no_media">%s nav nekā, ar ko atskaņot šo tiešraidi. Tiek mēģināts cits klients…</string>
     <string name="msg_live_head_switch">Tiešraides serveris neatbildēja: %s. Tiek mēģināts cits klients…</string>
     <string name="msg_live_head_wait">Tiešraide pašlaik nesūta video. Gaida…</string>
+    <string name="msg_live_ad_break">Tiešraidē ir reklāmas pauze. Gaida tās beigas…</string>
+    <string name="msg_live_ad_break_dash">Ieslēdziet \"%s\", lai atskaņošana turpinātos arī reklāmas paužu laikā</string>
     <string name="msg_live_no_rewind">Šo tiešraidi nevar attīt atpakaļ</string>
     <string name="msg_subtitles_original_for_video">Tulkotie subtitri netika ielādēti: %s. Šim video tiek rādīti oriģinālie.</string>
     <string name="msg_subtitles_off_for_video">Subtitri netika ielādēti, tāpēc šim video tie ir izslēgti.</string>
@@ -1599,6 +1601,8 @@
     <string name="client_order">YouTube klientu secība</string>
     <string name="client_signed_in">%s (pierakstījies, labākais Premium lietotājiem)</string>
     <string name="player_client">YouTube klients</string>
+    <string name="prefer_dash_live_streams">Tiešraidēm dot priekšroku DASH</string>
+    <string name="prefer_dash_live_streams_desc">Atskaņo tiešraides ar DASH, nevis SABR, ja kādam YouTube klientam tas ir. Var attīt atpakaļ arī tās, kuras SABR nevar. Klienti ar DASH kļūdās biežāk nekā TV.</string>
     <string name="modern_who_is_watching">Kurš skatās?</string>
     <string name="modern_add_account">Pievienot kontu</string>
     <string name="modern_watch_as_guest">Skatīties kā viesim</string>

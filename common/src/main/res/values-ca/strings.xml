@@ -218,6 +218,8 @@
   <string name="msg_live_no_media">%s no té res per reproduir aquesta emissió en directe. S\'està provant un altre client…</string>
   <string name="msg_live_head_switch">El servidor de l\'emissió en directe no ha respost: %s. S\'està provant un altre client…</string>
   <string name="msg_live_head_wait">L\'emissió en directe no envia vídeo ara mateix. Esperant…</string>
+  <string name="msg_live_ad_break">L\'emissió en directe està en una pausa publicitària. Esperant que acabi…</string>
+  <string name="msg_live_ad_break_dash">Activeu \"%s\" per continuar la reproducció durant les pauses publicitàries</string>
   <string name="msg_live_no_rewind">Aquesta emissió en directe no es pot rebobinar</string>
   <string name="msg_subtitles_original_for_video">Els subtítols traduïts no s\'han carregat: %s. Es mostren els originals en aquest vídeo.</string>
   <string name="msg_subtitles_off_for_video">Els subtítols no s\'han carregat, així que estan desactivats en aquest vídeo.</string>
@@ -988,6 +990,8 @@
   <string name="client_order">Ordre dels clients de YouTube</string>
   <string name="client_signed_in">%s (amb sessió iniciada, el millor per a Premium)</string>
   <string name="player_client">Client de YouTube</string>
+  <string name="prefer_dash_live_streams">Prefereix DASH per a les emissions en directe</string>
+  <string name="prefer_dash_live_streams_desc">Reprodueix les emissions en directe per DASH en lloc de SABR quan un client de YouTube en té. Es poden rebobinar les que SABR no pot. Els clients amb DASH fallen més sovint que TV.</string>
   <string name="open_comments">Obrir comentaris</string>
   <string name="place_comments_left">Col·loca el comentaris a l\'esquerra</string>
   <string name="search_exit_shortcut">Sortiu de l\'cerca</string>

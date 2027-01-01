@@ -218,6 +218,8 @@
     <string name="msg_live_no_media">%s nema ništa za reprodukciju ovog prijenosa uživo. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_switch">Poslužitelj prijenosa uživo nije odgovorio: %s. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_wait">Prijenos uživo trenutno ne šalje video. Čekam…</string>
+    <string name="msg_live_ad_break">U prijenosu uživo je reklamna pauza. Čekam da završi…</string>
+    <string name="msg_live_ad_break_dash">Uključite \"%s\" da bi se reprodukcija nastavila tijekom reklamnih pauza</string>
     <string name="msg_live_no_rewind">Ovaj prijenos uživo ne može se premotati unatrag</string>
     <string name="msg_subtitles_original_for_video">Prevedeni podnaslovi nisu se učitali: %s. Za ovaj videozapis prikazuju se izvorni.</string>
     <string name="msg_subtitles_off_for_video">Podnaslovi se nisu učitali, pa su za ovaj videozapis isključeni.</string>
@@ -1053,6 +1055,8 @@
     <string name="client_order">Redoslijed YouTube klijenata</string>
     <string name="client_signed_in">%s (prijavljen, najbolji za Premium)</string>
     <string name="player_client">YouTube klijent</string>
+    <string name="prefer_dash_live_streams">Daj prednost DASH-u za prijenose uživo</string>
+    <string name="prefer_dash_live_streams_desc">Reproducira prijenose uživo putem DASH-a umjesto SABR-a kad ga neki YouTube klijent ima. Mogu se premotati i oni koje SABR ne može. Klijenti s DASH-om zakazuju češće od TV-a.</string>
     <string name="header_blocked_ai_channels">Blokirani UI kanali</string>
     <string name="blocked_ai_channels_message">Kanali čije je videozapise AiSList sakrio iz vaših feedova otkad je aplikacija pokrenuta, ne cijeli popis</string>
     <string name="blocked_channel_not_found">Nije pronađen na YouTubeu</string>

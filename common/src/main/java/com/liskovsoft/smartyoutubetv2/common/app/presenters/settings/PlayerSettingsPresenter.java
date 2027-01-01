@@ -9,6 +9,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -37,8 +38,10 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
+import java.text.Collator;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class PlayerSettingsPresenter extends BasePresenter<Void> {
@@ -207,14 +210,32 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The rows of the panel showAudio shows (see SettingsPanel)
+     * The rows of the panel showAudio shows (see SettingsPanel), alphabetical as the cards are (see SettingsCardsPresenter)
      */
     public void appendAudioRows(SettingsRows settingsPresenter) {
-        appendAudioFormatsCategory(settingsPresenter);
-        appendAudioLanguageCategory(settingsPresenter);
-        appendAudioDelayCategory(settingsPresenter);
-        appendMasterVolumeCategory(settingsPresenter);
-        appendAudioOptionsCategory(settingsPresenter);
+        List<OptionCategory> categories = SettingsPanel.collect(rows -> {
+            appendAudioFormatsCategory(rows);
+            appendAudioLanguageCategory(rows);
+            appendAudioDelayCategory(rows);
+            appendMasterVolumeCategory(rows);
+            appendAudioOptionsCategory(rows);
+        });
+
+        Collator collator = createTitleCollator();
+        Collections.sort(categories, (row1, row2) -> collator.compare(row1.title.toString(), row2.title.toString()));
+
+        for (OptionCategory category : categories) {
+            settingsPresenter.appendCategory(category);
+        }
+    }
+
+    /**
+     * Compares titles in the language of the app
+     */
+    private static Collator createTitleCollator() {
+        Collator collator = Collator.getInstance();
+        collator.setStrength(Collator.SECONDARY);
+        return collator;
     }
 
     /**
@@ -588,6 +609,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.unlock_high_bitrate_audio_formats),
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));
+
+        // Alphabetical, as the rows of the panel
+        Collator collator = createTitleCollator();
+        Collections.sort(options, (option1, option2) -> collator.compare(option1.getTitle().toString(), option2.getTitle().toString()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio_options), options);
     }

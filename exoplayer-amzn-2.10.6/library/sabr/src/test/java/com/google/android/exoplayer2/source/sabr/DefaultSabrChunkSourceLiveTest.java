@@ -13,31 +13,43 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.source.SampleQueue;
 import com.google.android.exoplayer2.source.TrackGroup;
+import com.google.android.exoplayer2.source.chunk.BaseMediaChunkOutput;
 import com.google.android.exoplayer2.source.chunk.ChunkHolder;
 import com.google.android.exoplayer2.source.chunk.ContainerMediaChunk;
 import com.google.android.exoplayer2.source.chunk.MediaChunk;
+import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource.LiveAdHold;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.Period;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SegmentTemplate;
+import com.google.android.exoplayer2.source.sabr.parser.models.SabrAdBreakTest;
+import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.BufferedRange;
+import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
+import com.google.android.exoplayer2.source.sabr.protos.videostreaming.NextRequestPolicy;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.VideoPlaybackAbrRequest;
 import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
+import com.google.android.exoplayer2.upstream.ByteArrayDataSource;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.DefaultAllocator;
 import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -57,6 +69,10 @@ public class DefaultSabrChunkSourceLiveTest {
     private static final long START_SEGMENT_TIME_US = 1_957_547_035_080L;
     private static final long LIVE_POSITION_US = 86_400_000_000L;
     private static final long WINDOW_MS = 48 * 60 * 60 * 1_000L;
+    /**
+     * Before the recorded ad break (see SabrAdBreakTest)
+     */
+    private static final long AD_STREAM_OFFSET_US = 1_331_000_000_000L;
 
     @Test
     public void aLiveSeekAsksTheServerForTheMediaTime() throws Exception {
@@ -143,6 +159,114 @@ public class DefaultSabrChunkSourceLiveTest {
         } finally {
             DefaultSabrChunkSource.setLiveHeadWaitListener(null);
         }
+    }
+
+    /**
+     * K7D9RQA1: TV gets no media of a live stream for the segments of its broadcaster's ad break, and each answer was told as a wait for
+     * the head, which never ended at that place. Told as the break, with its end on the player's timeline.
+     */
+    @Test
+    public void aLiveRequestHeldForAnAdBreakIsntTheHeadsWait() throws Exception {
+        List<LiveAdHold> holds = new ArrayList<>();
+
+        // The segment asked for is 267995
+        assertEquals(0, countHeadWaits(adBreakResponse(267_997), holds));
+
+        assertEquals(1, holds.size());
+        LiveAdHold hold = holds.get(0);
+        assertEquals("test", hold.videoId);
+        assertEquals(C.TRACK_TYPE_AUDIO, hold.trackType);
+        assertEquals(5_000, hold.waitMs);
+        assertEquals(189_989, hold.durationMs);
+        assertEquals(1_331_826_288 - AD_STREAM_OFFSET_US / 1_000, hold.endPositionMs, 10);
+    }
+
+    /**
+     * The break's segment isn't made yet: any client waits for it
+     */
+    @Test
+    public void aRequestPastTheHeadWaitsForItInAnAdBreakToo() throws Exception {
+        List<LiveAdHold> holds = new ArrayList<>();
+
+        assertEquals(1, countHeadWaits(adBreakResponse(267_994), holds));
+
+        assertTrue(holds.isEmpty());
+    }
+
+    @Test
+    public void onlyASegmentKnownToExistIsHeldForAnAdBreak() {
+        assertTrue(DefaultSabrChunkSource.isHeldForAdBreak(100, 100));
+        assertTrue(DefaultSabrChunkSource.isHeldForAdBreak(100, 150));
+        assertFalse(DefaultSabrChunkSource.isHeldForAdBreak(101, 100));
+        assertFalse(DefaultSabrChunkSource.isHeldForAdBreak(-1, 100));
+        assertFalse(DefaultSabrChunkSource.isHeldForAdBreak(100, -1));
+    }
+
+    /**
+     * Loads a live stream's media chunk, answered with the response
+     *
+     * @param holds the ones told are added
+     * @return how many waits for the head were told
+     */
+    private static int countHeadWaits(byte[] response, List<LiveAdHold> holds) throws Exception {
+        int[] waits = new int[1];
+        DefaultSabrChunkSource.setLiveHeadWaitListener(new DefaultSabrChunkSource.LiveHeadWaitListener() {
+            @Override
+            public void onLiveHeadWait(int trackType, long waitMs) {
+                waits[0]++;
+            }
+
+            @Override
+            public void onLiveAdHold(LiveAdHold hold) {
+                holds.add(hold);
+            }
+        });
+
+        try {
+            DefaultSabrChunkSource source = source(manifest(5, AD_STREAM_OFFSET_US, audio()), 0, new ByteArrayDataSource(response));
+            ChunkHolder out = new ChunkHolder();
+            source.getNextChunk(630_000_000, 630_000_000, Collections.emptyList(), out);
+            ContainerMediaChunk chunk = (ContainerMediaChunk) out.chunk;
+            SampleQueue samples = new SampleQueue(new DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE));
+            chunk.init(new BaseMediaChunkOutput(new int[] {C.TRACK_TYPE_AUDIO}, new SampleQueue[] {samples}));
+            chunk.load();
+            source.onChunkLoadCompleted(chunk);
+        } finally {
+            DefaultSabrChunkSource.setLiveHeadWaitListener(null);
+        }
+
+        return waits[0];
+    }
+
+    /**
+     * As the server answers in a break: no media, the break, and 5 s to wait
+     */
+    private static byte[] adBreakResponse(int headSequenceNumber) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        writePart(out, UMPPartId.LIVE_METADATA, LiveMetadata.newBuilder()
+                .setHeadSequenceNumber(headSequenceNumber)
+                .setHeadSequenceTimeMs(1_331_646_560)
+                .build().toByteArray());
+        writePart(out, UMPPartId.CUEPOINT_LIST, SabrAdBreakTest.bytes(SabrAdBreakTest.START));
+        writePart(out, UMPPartId.NEXT_REQUEST_POLICY, NextRequestPolicy.newBuilder().setBackoffTimeMs(5_000).build().toByteArray());
+
+        return out.toByteArray();
+    }
+
+    /**
+     * An id below 128 is one byte, a size below 16384 one or two
+     */
+    private static void writePart(ByteArrayOutputStream out, int partId, byte[] payload) {
+        out.write(partId);
+
+        if (payload.length < 128) {
+            out.write(payload.length);
+        } else {
+            out.write(0x80 | payload.length & 0x3F);
+            out.write(payload.length >> 6);
+        }
+
+        out.write(payload, 0, payload.length);
     }
 
     /**

@@ -81,6 +81,11 @@ public final class VideoStart {
      * SubtitlesLookupController)
      */
     public static final String REASON_SUBTITLES_FOUND = "subtitles_found";
+    /**
+     * Of a reload: its client's server held the live stream for the broadcaster's ad break, and it's asked of another client, or of the
+     * same one after the break (see ErrorFixerController#applyAdHold)
+     */
+    public static final String REASON_AD_BREAK = "ad_break";
 
     /**
      * It played: a frame was shown and the playback ran

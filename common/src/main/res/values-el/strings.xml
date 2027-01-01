@@ -205,6 +205,8 @@
   <string name="msg_live_no_media">Το %s δεν έχει τίποτα για να παίξει αυτή τη ζωντανή μετάδοση. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_switch">Ο διακομιστής της ζωντανής μετάδοσης δεν απάντησε: %s. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_wait">Η ζωντανή μετάδοση δεν στέλνει βίντεο αυτή τη στιγμή. Αναμονή…</string>
+  <string name="msg_live_ad_break">Η ζωντανή μετάδοση βρίσκεται σε διαφημιστικό διάλειμμα. Αναμονή για τη λήξη του…</string>
+  <string name="msg_live_ad_break_dash">Ενεργοποιήστε το \"%s\" για να συνεχίζεται η αναπαραγωγή στα διαφημιστικά διαλείμματα</string>
   <string name="msg_live_no_rewind">Αυτή η ζωντανή μετάδοση δεν μπορεί να γυρίσει πίσω</string>
   <string name="msg_subtitles_original_for_video">Οι μεταφρασμένοι υπότιτλοι δεν φορτώθηκαν: %s. Σε αυτό το βίντεο εμφανίζονται οι αρχικοί.</string>
   <string name="msg_subtitles_off_for_video">Οι υπότιτλοι δεν φορτώθηκαν, οπότε είναι απενεργοποιημένοι σε αυτό το βίντεο.</string>
@@ -1069,6 +1071,8 @@
   <string name="client_order">Σειρά προγραμμάτων-πελατών YouTube</string>
   <string name="client_signed_in">%s (συνδεδεμένο, το καλύτερο για Premium)</string>
   <string name="player_client">Πρόγραμμα-πελάτης YouTube</string>
+  <string name="prefer_dash_live_streams">Προτίμηση DASH για ζωντανές μεταδόσεις</string>
+  <string name="prefer_dash_live_streams_desc">Αναπαράγει τις ζωντανές μεταδόσεις με DASH αντί για SABR, όταν το έχει client του YouTube. Γυρίζουν πίσω και όσες δεν μπορεί το SABR. Οι clients με DASH αστοχούν πιο συχνά από τον TV.</string>
   <string name="header_shorts">Shorts</string>
   <string name="player_auto_volume">Αυτόματη ρύθμιση έντασης</string>
   <string name="player_ui_on_next">Εμφάνιση της διεπαφής χρήστη του προγράμματος αναπαραγωγής κατά τη μετάβαση στο επόμενο βίντεο</string>
