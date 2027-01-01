@@ -127,7 +127,7 @@ If the installation fails, either your **disk space is full** or the update didn
     height="80">](https://buymeacoffee.com/edgan)
 [<img src="./assets/badges/patreon_badge.png"
     alt="Patreon"
-    height="134">](https://www.patreon.com/cw/ElectricEel)
+    height="80">](https://www.patreon.com/cw/ElectricEel)
 
 ## Test hardware
 - [Nvidia Shield Pro 2017](https://www.nvidia.com/en-us/shield/shield-tv-pro/)
