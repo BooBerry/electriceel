@@ -1066,6 +1066,10 @@
   <string name="prevent_auto_dubs">阻止自动配音</string>
   <string name="prevent_auto_dubs_desc">音频语言只有 YouTube 自动配音时，改为播放原始音频。创作者自己的配音仍会播放。</string>
     <string name="audio_voice_boost">人声增强</string>
+    <string name="audio_prefer_drc">首选 DRC</string>
+    <string name="audio_prefer_drc_desc">缩小大声与小声之间的音量差距。仅适用于提供此音轨的视频。</string>
+    <string name="audio_prefer_voice_boost">首选人声增强</string>
+    <string name="audio_prefer_voice_boost_desc">让说话声比音乐和其他声音更大。仅适用于提供此音轨的视频。警告：如果 DRC 也已开启，将使用人声增强，而不是 DRC。</string>
     <string name="video_ai_upscaled">AI 超分</string>
   <string name="old_home_look">旧版首页</string>
   <string name="old_channel_look">旧版频道</string>
@@ -1301,6 +1305,7 @@
   <string name="color_scheme_dark_blue_oled">黑色 / 深灰（OLED）</string>
   <string name="color_scheme_black">黑色 / 红色</string>
   <string name="color_scheme_black_monochrome">黑色</string>
+  <string name="color_scheme_graphite">石墨</string>
   <string name="color_scheme_electric_blue_desc">海军蓝和深蓝，蓝色强调色</string>
   <string name="color_scheme_red_desc">深灰和红色，红色强调色</string>
   <string name="color_scheme_dark_grey_desc">黑色和深灰，红色强调色</string>
@@ -1309,6 +1314,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">深灰和灰色，灰色强调色</string>
   <string name="color_scheme_black_desc">黑色和红色，红色强调色</string>
   <string name="color_scheme_black_monochrome_desc">全黑，浅灰强调色</string>
+  <string name="color_scheme_graphite_desc">全深灰，红色强调色</string>
   <string name="color_scheme_dark_grey_oled_desc">黑色和深灰，红色强调色，无标志</string>
   <string name="color_scheme_teal_oled_desc">黑色和蓝绿，蓝绿强调色，无标志</string>
   <string name="color_scheme_dark_blue_oled_desc">黑色和深灰，水蓝色强调色，无标志</string>

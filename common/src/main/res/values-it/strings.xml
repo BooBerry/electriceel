@@ -1103,6 +1103,10 @@
     <string name="prevent_auto_dubs">Evita il doppiaggio automatico</string>
     <string name="prevent_auto_dubs_desc">Se il doppiaggio automatico di YouTube è l\'unico nella lingua audio, viene riprodotto l\'audio originale. I doppiaggi del creator vengono comunque riprodotti.</string>
     <string name="audio_voice_boost">Potenziamento voce</string>
+    <string name="audio_prefer_drc">Preferisci DRC</string>
+    <string name="audio_prefer_drc_desc">Avvicina il volume dei suoni forti e di quelli deboli. Solo per i video che lo hanno.</string>
+    <string name="audio_prefer_voice_boost">Preferisci potenziamento voce</string>
+    <string name="audio_prefer_voice_boost_desc">Rende il parlato più forte della musica e degli altri suoni. Solo per i video che lo hanno. Attenzione: se è attivo anche DRC, al suo posto viene usato il potenziamento voce.</string>
     <string name="video_ai_upscaled">Upscaling IA</string>
     <string name="old_home_look">Il vecchio aspetto della sezione Home</string>
     <string name="old_channel_look">Il vecchio aspetto della pagina del canale</string>
@@ -1155,6 +1159,7 @@
     <string name="color_scheme_dark_blue_oled">Nero / Grigio scuro (OLED)</string>
     <string name="color_scheme_black">Nero / Rosso</string>
     <string name="color_scheme_black_monochrome">Nero</string>
+    <string name="color_scheme_graphite">Grafite</string>
     <string name="color_scheme_electric_blue_desc">Blu navy e blu scuro, accento blu</string>
     <string name="color_scheme_red_desc">Grigio scuro e rosso, accento rosso</string>
     <string name="color_scheme_dark_grey_desc">Nero e grigio scuro, accento rosso</string>
@@ -1163,6 +1168,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Grigio scuro e grigio, accento grigio</string>
     <string name="color_scheme_black_desc">Nero e rosso, accento rosso</string>
     <string name="color_scheme_black_monochrome_desc">Tutto nero, accento grigio chiaro</string>
+    <string name="color_scheme_graphite_desc">Tutto grigio scuro, accento rosso</string>
     <string name="color_scheme_dark_grey_oled_desc">Nero e grigio scuro, accento rosso, senza logo</string>
     <string name="color_scheme_teal_oled_desc">Nero e verde acqua, accento verde acqua, senza logo</string>
     <string name="color_scheme_dark_blue_oled_desc">Nero e grigio scuro, accento acquamarina, senza logo</string>

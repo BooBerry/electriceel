@@ -1030,6 +1030,10 @@
   <string name="prevent_auto_dubs">Chặn lồng tiếng tự động</string>
   <string name="prevent_auto_dubs_desc">Khi ngôn ngữ âm thanh chỉ có bản lồng tiếng tự động của YouTube, âm thanh gốc sẽ được phát thay thế. Các bản lồng tiếng của nhà sáng tạo vẫn được phát.</string>
     <string name="audio_voice_boost">Tăng cường giọng nói</string>
+    <string name="audio_prefer_drc">Ưu tiên DRC</string>
+    <string name="audio_prefer_drc_desc">Thu hẹp chênh lệch âm lượng giữa âm thanh to và nhỏ. Chỉ dành cho video có sẵn.</string>
+    <string name="audio_prefer_voice_boost">Ưu tiên tăng cường giọng nói</string>
+    <string name="audio_prefer_voice_boost_desc">Làm giọng nói to hơn nhạc và các âm thanh khác. Chỉ dành cho video có sẵn. Cảnh báo: nếu DRC cũng đang bật, tăng cường giọng nói sẽ được dùng thay cho DRC.</string>
     <string name="video_ai_upscaled">Nâng cấp bằng AI</string>
   <string name="player_ui_animations">Bật hoạt ảnh của bảng điều khiển</string>
   <string name="trending_searches">Tìm kiếm nổi bật</string>
@@ -1278,6 +1282,7 @@
   <string name="color_scheme_dark_blue_oled">Đen / Xám đậm (OLED)</string>
   <string name="color_scheme_black">Đen / Đỏ</string>
   <string name="color_scheme_black_monochrome">Đen</string>
+  <string name="color_scheme_graphite">Than chì</string>
   <string name="color_scheme_electric_blue_desc">Xanh navy và xanh dương đậm, màu nhấn xanh dương</string>
   <string name="color_scheme_red_desc">Xám đậm và đỏ, màu nhấn đỏ</string>
   <string name="color_scheme_dark_grey_desc">Đen và xám đậm, màu nhấn đỏ</string>
@@ -1286,6 +1291,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Xám đậm và xám, màu nhấn xám</string>
   <string name="color_scheme_black_desc">Đen và đỏ, màu nhấn đỏ</string>
   <string name="color_scheme_black_monochrome_desc">Đen toàn bộ, màu nhấn xám nhạt</string>
+  <string name="color_scheme_graphite_desc">Xám đậm toàn bộ, màu nhấn đỏ</string>
   <string name="color_scheme_dark_grey_oled_desc">Đen và xám đậm, màu nhấn đỏ, không có logo</string>
   <string name="color_scheme_teal_oled_desc">Đen và xanh mòng két, màu nhấn xanh mòng két, không có logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Đen và xám đậm, màu nhấn xanh lơ, không có logo</string>

@@ -1069,6 +1069,10 @@
   <string name="prevent_auto_dubs">स्वचालित डबिंग रोकें</string>
   <string name="prevent_auto_dubs_desc">जब ऑडियो भाषा में सिर्फ़ YouTube की स्वचालित डबिंग हो, तो उसकी जगह मूल ऑडियो चलता है। क्रिएटर की अपनी डबिंग फिर भी चलती है।</string>
     <string name="audio_voice_boost">आवाज़ बूस्ट</string>
+    <string name="audio_prefer_drc">DRC को प्राथमिकता दें</string>
+    <string name="audio_prefer_drc_desc">तेज़ और धीमी आवाज़ों के वॉल्यूम का अंतर घटाता है। केवल उन वीडियो के लिए जिनमें यह है।</string>
+    <string name="audio_prefer_voice_boost">आवाज़ बूस्ट को प्राथमिकता दें</string>
+    <string name="audio_prefer_voice_boost_desc">बोली को संगीत और बाकी आवाज़ों से तेज़ करता है। केवल उन वीडियो के लिए जिनमें यह है। चेतावनी: अगर DRC भी चालू है, तो उसकी जगह आवाज़ बूस्ट का इस्तेमाल होता है।</string>
     <string name="video_ai_upscaled">AI से अपस्केल</string>
   <string name="content_block_exclude_channel">इस चैनल को SponsorBlock से बाहर करें</string>
   <string name="content_block_stop_excluding_channel">इस चैनल को SponsorBlock में जोड़े</string>
@@ -1155,6 +1159,7 @@
   <string name="color_scheme_dark_blue_oled">काला / गहरा स्लेटी (ओएलईडी)</string>
   <string name="color_scheme_black">काला / लाल</string>
   <string name="color_scheme_black_monochrome">काला</string>
+  <string name="color_scheme_graphite">ग्रेफ़ाइट</string>
   <string name="color_scheme_electric_blue_desc">नेवी ब्लू और गहरा नीला, नीला एक्सेंट</string>
   <string name="color_scheme_red_desc">गहरा स्लेटी और लाल, लाल एक्सेंट</string>
   <string name="color_scheme_dark_grey_desc">काला और गहरा स्लेटी, लाल एक्सेंट</string>
@@ -1163,6 +1168,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">गहरा स्लेटी और स्लेटी, स्लेटी एक्सेंट</string>
   <string name="color_scheme_black_desc">काला और लाल, लाल एक्सेंट</string>
   <string name="color_scheme_black_monochrome_desc">पूरा काला, हल्का स्लेटी एक्सेंट</string>
+  <string name="color_scheme_graphite_desc">पूरा गहरा स्लेटी, लाल एक्सेंट</string>
   <string name="color_scheme_dark_grey_oled_desc">काला और गहरा स्लेटी, लाल एक्सेंट, लोगो नहीं</string>
   <string name="color_scheme_teal_oled_desc">काला और टील, टील एक्सेंट, लोगो नहीं</string>
   <string name="color_scheme_dark_blue_oled_desc">काला और गहरा स्लेटी, एक्वा एक्सेंट, लोगो नहीं</string>

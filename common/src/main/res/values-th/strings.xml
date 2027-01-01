@@ -1098,6 +1098,10 @@
     <string name="added_to_home_rows">เพิ่มลงในหน้าแรกแล้ว</string>
     <string name="removed_from_home_rows">นำออกจากหน้าแรกแล้ว</string>
     <string name="audio_voice_boost">เพิ่มเสียงพูด</string>
+    <string name="audio_prefer_drc">ใช้ DRC เป็นหลัก</string>
+    <string name="audio_prefer_drc_desc">ทำให้เสียงดังและเสียงเบามีระดับใกล้เคียงกัน เฉพาะวิดีโอที่มีเท่านั้น</string>
+    <string name="audio_prefer_voice_boost">ใช้เพิ่มเสียงพูดเป็นหลัก</string>
+    <string name="audio_prefer_voice_boost_desc">ทำให้เสียงพูดดังกว่าเพลงและเสียงอื่น เฉพาะวิดีโอที่มีเท่านั้น คำเตือน: หากเปิด DRC ด้วย จะใช้การเพิ่มเสียงพูดแทน DRC</string>
     <string name="video_ai_upscaled">อัปสเกลด้วย AI</string>
     <string name="disable_history">ปิดประวัติ</string>
     <string name="enable_history">เปิดประวัติ</string>
@@ -1213,6 +1217,7 @@
     <string name="color_scheme_dark_blue_oled">ดำ / เทาเข้ม (OLED)</string>
     <string name="color_scheme_black">ดำ / แดง</string>
     <string name="color_scheme_black_monochrome">ดำ</string>
+    <string name="color_scheme_graphite">กราไฟต์</string>
     <string name="color_scheme_electric_blue_desc">กรมท่าและน้ำเงินเข้ม, สีเน้นน้ำเงิน</string>
     <string name="color_scheme_red_desc">เทาเข้มและแดง, สีเน้นแดง</string>
     <string name="color_scheme_dark_grey_desc">ดำและเทาเข้ม, สีเน้นแดง</string>
@@ -1221,6 +1226,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">เทาเข้มและเทา, สีเน้นเทา</string>
     <string name="color_scheme_black_desc">ดำและแดง, สีเน้นแดง</string>
     <string name="color_scheme_black_monochrome_desc">ดำทั้งหมด, สีเน้นเทาอ่อน</string>
+    <string name="color_scheme_graphite_desc">เทาเข้มทั้งหมด, สีเน้นแดง</string>
     <string name="color_scheme_dark_grey_oled_desc">ดำและเทาเข้ม, สีเน้นแดง, ไม่มีโลโก้</string>
     <string name="color_scheme_teal_oled_desc">ดำและน้ำเงิน-เขียว, สีเน้นน้ำเงิน-เขียว, ไม่มีโลโก้</string>
     <string name="color_scheme_dark_blue_oled_desc">ดำและเทาเข้ม, สีเน้นอควา, ไม่มีโลโก้</string>

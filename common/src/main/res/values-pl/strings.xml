@@ -1095,6 +1095,10 @@
   <string name="prevent_auto_dubs">Blokuj automatyczny dubbing</string>
   <string name="prevent_auto_dubs_desc">Gdy w języku audio dostępny jest tylko automatyczny dubbing YouTube, zamiast niego odtwarzany jest oryginalny dźwięk. Dubbing twórcy jest nadal odtwarzany.</string>
     <string name="audio_voice_boost">Wzmocnienie głosu</string>
+    <string name="audio_prefer_drc">Preferuj DRC</string>
+    <string name="audio_prefer_drc_desc">Zbliża głośność głośnych i cichych dźwięków. Tylko w filmach, które to mają.</string>
+    <string name="audio_prefer_voice_boost">Preferuj wzmocnienie głosu</string>
+    <string name="audio_prefer_voice_boost_desc">Mowa jest głośniejsza od muzyki i innych dźwięków. Tylko w filmach, które to mają. Uwaga: jeśli DRC też jest włączone, zamiast niego używane jest wzmocnienie głosu.</string>
     <string name="video_ai_upscaled">Skalowanie AI</string>
   <string name="old_home_look">Poprzedni wygląd sekcji Główna</string>
   <string name="old_channel_look">Poprzedni wygląd sekcji Kanały</string>
@@ -1329,6 +1333,7 @@
   <string name="color_scheme_dark_blue_oled">Czarny / Ciemnoszary (OLED)</string>
   <string name="color_scheme_black">Czarny / Czerwony</string>
   <string name="color_scheme_black_monochrome">Czarny</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Granatowy i ciemnoniebieski, niebieski akcent</string>
   <string name="color_scheme_red_desc">Ciemnoszary i czerwony, czerwony akcent</string>
   <string name="color_scheme_dark_grey_desc">Czarny i ciemnoszary, czerwony akcent</string>
@@ -1337,6 +1342,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Ciemnoszary i szary, szary akcent</string>
   <string name="color_scheme_black_desc">Czarny i czerwony, czerwony akcent</string>
   <string name="color_scheme_black_monochrome_desc">Cały czarny, jasnoszary akcent</string>
+  <string name="color_scheme_graphite_desc">Cały ciemnoszary, czerwony akcent</string>
   <string name="color_scheme_dark_grey_oled_desc">Czarny i ciemnoszary, czerwony akcent, bez logo</string>
   <string name="color_scheme_teal_oled_desc">Czarny i turkusowy, turkusowy akcent, bez logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Czarny i ciemnoszary, akwamarynowy akcent, bez logo</string>

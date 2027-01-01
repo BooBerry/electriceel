@@ -1078,6 +1078,10 @@
   <string name="prevent_auto_dubs">Evitar a dobraxe automática</string>
   <string name="prevent_auto_dubs_desc">Se a dobraxe automática de YouTube é a única no idioma do son, reprodúcese o son orixinal. As dobraxes do creador séguense reproducindo.</string>
     <string name="audio_voice_boost">Realce da voz</string>
+    <string name="audio_prefer_drc">Preferir DRC</string>
+    <string name="audio_prefer_drc_desc">Achega o volume dos sons fortes e dos suaves. Só para os vídeos que o teñen.</string>
+    <string name="audio_prefer_voice_boost">Preferir realce da voz</string>
+    <string name="audio_prefer_voice_boost_desc">Fai que a voz soe máis forte que a música e os demais sons. Só para os vídeos que o teñen. Aviso: se DRC tamén está activado, úsase o realce da voz no seu lugar.</string>
     <string name="video_ai_upscaled">Escalado con IA</string>
   <string name="old_home_look">Aspecto antigo da sección Inicio</string>
   <string name="old_channel_look">Aspecto antigo da páxina da Canle</string>
@@ -1284,6 +1288,7 @@
   <string name="color_scheme_dark_blue_oled">Negro / Gris escuro (OLED)</string>
   <string name="color_scheme_black">Negro / Vermello</string>
   <string name="color_scheme_black_monochrome">Negro</string>
+  <string name="color_scheme_graphite">Grafito</string>
   <string name="color_scheme_electric_blue_desc">Azul mariño e azul escuro, acento azul</string>
   <string name="color_scheme_red_desc">Gris escuro e vermello, acento vermello</string>
   <string name="color_scheme_dark_grey_desc">Negro e gris escuro, acento vermello</string>
@@ -1292,6 +1297,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gris escuro e gris, acento gris</string>
   <string name="color_scheme_black_desc">Negro e vermello, acento vermello</string>
   <string name="color_scheme_black_monochrome_desc">Todo negro, acento gris claro</string>
+  <string name="color_scheme_graphite_desc">Todo gris escuro, acento vermello</string>
   <string name="color_scheme_dark_grey_oled_desc">Negro e gris escuro, acento vermello, sen logotipo</string>
   <string name="color_scheme_teal_oled_desc">Negro e verde azulado, acento verde azulado, sen logotipo</string>
   <string name="color_scheme_dark_blue_oled_desc">Negro e gris escuro, acento augamariña, sen logotipo</string>

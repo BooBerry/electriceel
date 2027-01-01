@@ -1034,6 +1034,10 @@
   <string name="prevent_auto_dubs">Automatikus szinkron mellőzése</string>
   <string name="prevent_auto_dubs_desc">Ha a hang nyelvén csak a YouTube automatikus szinkronja érhető el, helyette az eredeti hang szól. Az alkotó saját szinkronjai továbbra is lejátszódnak.</string>
     <string name="audio_voice_boost">Beszédkiemelés</string>
+    <string name="audio_prefer_drc">A DRC előnyben részesítése</string>
+    <string name="audio_prefer_drc_desc">Közelebb hozza egymáshoz a hangos és a halk hangok hangerejét. Csak azoknál a videóknál, amelyekben van.</string>
+    <string name="audio_prefer_voice_boost">A beszédkiemelés előnyben részesítése</string>
+    <string name="audio_prefer_voice_boost_desc">A beszéd hangosabb lesz a zenénél és a többi hangnál. Csak azoknál a videóknál, amelyekben van. Figyelem: ha a DRC is be van kapcsolva, helyette a beszédkiemelés érvényesül.</string>
     <string name="video_ai_upscaled">MI-vel felskálázva</string>
   <string name="old_home_look">A Kezdőlap régi megjelenése</string>
   <string name="hide_shorts_everywhere">Rövid klipek elrejtése mindenhol</string>
@@ -1307,6 +1311,7 @@
   <string name="color_scheme_dark_blue_oled">Fekete / Sötétszürke (OLED)</string>
   <string name="color_scheme_black">Fekete / Vörös</string>
   <string name="color_scheme_black_monochrome">Fekete</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Tengerészkék és sötétkék, kék kiemelés</string>
   <string name="color_scheme_red_desc">Sötétszürke és vörös, vörös kiemelés</string>
   <string name="color_scheme_dark_grey_desc">Fekete és sötétszürke, vörös kiemelés</string>
@@ -1315,6 +1320,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Sötétszürke és szürke, szürke kiemelés</string>
   <string name="color_scheme_black_desc">Fekete és vörös, vörös kiemelés</string>
   <string name="color_scheme_black_monochrome_desc">Teljesen fekete, világosszürke kiemelés</string>
+  <string name="color_scheme_graphite_desc">Teljesen sötétszürke, vörös kiemelés</string>
   <string name="color_scheme_dark_grey_oled_desc">Fekete és sötétszürke, vörös kiemelés, logó nélkül</string>
   <string name="color_scheme_teal_oled_desc">Fekete és zöldeskék, zöldeskék kiemelés, logó nélkül</string>
   <string name="color_scheme_dark_blue_oled_desc">Fekete és sötétszürke, vízkék kiemelés, logó nélkül</string>

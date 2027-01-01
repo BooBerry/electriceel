@@ -1077,6 +1077,10 @@
   <string name="prevent_auto_dubs">Parandalo dublimin automatik</string>
   <string name="prevent_auto_dubs_desc">Kur dublimi automatik i YouTube është i vetmi në gjuhën e tingullit, luhet tingulli origjinal. Dublimet e krijuesit luhen gjithsesi.</string>
     <string name="audio_voice_boost">Përforcim i zërit</string>
+    <string name="audio_prefer_drc">Prefero DRC</string>
+    <string name="audio_prefer_drc_desc">Afron volumin e tingujve të lartë dhe të ulët. Vetëm për videot që e kanë.</string>
+    <string name="audio_prefer_voice_boost">Prefero përforcimin e zërit</string>
+    <string name="audio_prefer_voice_boost_desc">E bën të folurën më të lartë se muzika dhe tingujt e tjerë. Vetëm për videot që e kanë. Kujdes: nëse është aktiv edhe DRC, në vend të tij përdoret përforcimi i zërit.</string>
     <string name="video_ai_upscaled">Zmadhuar me IA</string>
   <string name="old_home_look">Pamja e vjetër e seksionit Kryefaqe</string>
   <string name="old_channel_look">Pamja e vjetër e faqes Kanali</string>
@@ -1284,6 +1288,7 @@
   <string name="color_scheme_dark_blue_oled">E zezë / Gri e errët (OLED)</string>
   <string name="color_scheme_black">E zezë / E kuqe</string>
   <string name="color_scheme_black_monochrome">E zezë</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Blu marine dhe blu e errët, theks blu</string>
   <string name="color_scheme_red_desc">Gri e errët dhe e kuqe, theks i kuq</string>
   <string name="color_scheme_dark_grey_desc">E zezë dhe gri e errët, theks i kuq</string>
@@ -1292,6 +1297,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gri e errët dhe gri, theks gri</string>
   <string name="color_scheme_black_desc">E zezë dhe e kuqe, theks i kuq</string>
   <string name="color_scheme_black_monochrome_desc">Krejt e zezë, theks gri i çelët</string>
+  <string name="color_scheme_graphite_desc">Krejt gri e errët, theks i kuq</string>
   <string name="color_scheme_dark_grey_oled_desc">E zezë dhe gri e errët, theks i kuq, pa logo</string>
   <string name="color_scheme_teal_oled_desc">E zezë dhe uji i gjelbër, theks uji i gjelbër, pa logo</string>
   <string name="color_scheme_dark_blue_oled_desc">E zezë dhe gri e errët, theks akuamarin, pa logo</string>

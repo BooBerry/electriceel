@@ -1101,6 +1101,10 @@
     <string name="prevent_auto_dubs">Halang alih suara automatik</string>
     <string name="prevent_auto_dubs_desc">Apabila hanya alih suara automatik YouTube tersedia dalam bahasa audio, audio asal dimainkan. Alih suara daripada pencipta tetap dimainkan.</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="audio_prefer_drc">Utamakan DRC</string>
+    <string name="audio_prefer_drc_desc">Merapatkan kelantangan bunyi kuat dan perlahan. Hanya untuk video yang memilikinya.</string>
+    <string name="audio_prefer_voice_boost">Utamakan penguat suara</string>
+    <string name="audio_prefer_voice_boost_desc">Menjadikan pertuturan lebih kuat daripada muzik dan bunyi lain. Hanya untuk video yang memilikinya. Amaran: jika DRC juga dihidupkan, penguat suara digunakan sebagai ganti DRC.</string>
     <string name="video_ai_upscaled">Ditingkatkan AI</string>
     <string name="old_home_look">Paparan lama bahagian Laman Utama</string>
     <string name="old_channel_look">Paparan lama halaman Saluran</string>
@@ -1153,6 +1157,7 @@
     <string name="color_scheme_dark_blue_oled">Hitam / Kelabu gelap (OLED)</string>
     <string name="color_scheme_black">Hitam / Merah</string>
     <string name="color_scheme_black_monochrome">Hitam</string>
+    <string name="color_scheme_graphite">Grafit</string>
     <string name="color_scheme_electric_blue_desc">Biru navy dan biru gelap, aksen biru</string>
     <string name="color_scheme_red_desc">Kelabu gelap dan merah, aksen merah</string>
     <string name="color_scheme_dark_grey_desc">Hitam dan kelabu gelap, aksen merah</string>
@@ -1161,6 +1166,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Kelabu gelap dan kelabu, aksen kelabu</string>
     <string name="color_scheme_black_desc">Hitam dan merah, aksen merah</string>
     <string name="color_scheme_black_monochrome_desc">Serba hitam, aksen kelabu cerah</string>
+    <string name="color_scheme_graphite_desc">Serba kelabu gelap, aksen merah</string>
     <string name="color_scheme_dark_grey_oled_desc">Hitam dan kelabu gelap, aksen merah, tanpa logo</string>
     <string name="color_scheme_teal_oled_desc">Hitam dan hijau kebiruan, aksen hijau kebiruan, tanpa logo</string>
     <string name="color_scheme_dark_blue_oled_desc">Hitam dan kelabu gelap, aksen akua, tanpa logo</string>

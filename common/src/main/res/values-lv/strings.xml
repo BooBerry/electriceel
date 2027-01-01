@@ -1115,6 +1115,10 @@
     <string name="added_to_home_rows">Pievienots sadaļai Sākums</string>
     <string name="removed_from_home_rows">Noņemts no sadaļas Sākums</string>
     <string name="audio_voice_boost">Balss pastiprināšana</string>
+    <string name="audio_prefer_drc">Dot priekšroku DRC</string>
+    <string name="audio_prefer_drc_desc">Tuvina skaļu un klusu skaņu skaļumu. Tikai video, kuriem tas ir.</string>
+    <string name="audio_prefer_voice_boost">Dot priekšroku balss pastiprināšanai</string>
+    <string name="audio_prefer_voice_boost_desc">Padara runu skaļāku par mūziku un citām skaņām. Tikai video, kuriem tā ir. Brīdinājums: ja ir ieslēgts arī DRC, tā vietā tiek izmantota balss pastiprināšana.</string>
     <string name="video_ai_upscaled">Palielināts ar MI</string>
     <string name="disable_history">Atspējot vēsturi</string>
     <string name="enable_history">Iespējot vēsturi</string>
@@ -1230,6 +1234,7 @@
     <string name="color_scheme_dark_blue_oled">Melna / Tumši pelēka (OLED)</string>
     <string name="color_scheme_black">Melna / Sarkana</string>
     <string name="color_scheme_black_monochrome">Melna</string>
+    <string name="color_scheme_graphite">Grafīts</string>
     <string name="color_scheme_electric_blue_desc">Jūras zila un tumši zila, zils akcents</string>
     <string name="color_scheme_red_desc">Tumši pelēka un sarkana, sarkans akcents</string>
     <string name="color_scheme_dark_grey_desc">Melna un tumši pelēka, sarkans akcents</string>
@@ -1238,6 +1243,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Tumši pelēka un pelēka, pelēks akcents</string>
     <string name="color_scheme_black_desc">Melna un sarkana, sarkans akcents</string>
     <string name="color_scheme_black_monochrome_desc">Pilnībā melna, gaiši pelēks akcents</string>
+    <string name="color_scheme_graphite_desc">Pilnībā tumši pelēka, sarkans akcents</string>
     <string name="color_scheme_dark_grey_oled_desc">Melna un tumši pelēka, sarkans akcents, bez logotipa</string>
     <string name="color_scheme_teal_oled_desc">Melna un zilganzaļa, zilganzaļš akcents, bez logotipa</string>
     <string name="color_scheme_dark_blue_oled_desc">Melna un tumši pelēka, akvamarīna akcents, bez logotipa</string>

@@ -1094,6 +1094,10 @@
     <string name="prevent_auto_dubs">自動吹き替えを防ぐ</string>
     <string name="prevent_auto_dubs_desc">音声の言語にYouTubeの自動吹き替えしかない場合は、代わりに元の音声を再生します。クリエイター自身の吹き替えは引き続き再生されます。</string>
     <string name="audio_voice_boost">ボイスブースト</string>
+    <string name="audio_prefer_drc">DRC を優先する</string>
+    <string name="audio_prefer_drc_desc">大きな音と小さな音の音量差を縮めます。対応する動画のみ。</string>
+    <string name="audio_prefer_voice_boost">ボイスブーストを優先する</string>
+    <string name="audio_prefer_voice_boost_desc">話し声を音楽やその他の音より大きくします。対応する動画のみ。注意: DRC もオンの場合は、DRC の代わりにボイスブーストが使われます。</string>
     <string name="video_ai_upscaled">AI アップスケール</string>
     <string name="old_home_look">ホームセクションを古い外観に戻す</string>
     <string name="old_channel_look">チャンネルページを古い外観に戻す</string>
@@ -1146,6 +1150,7 @@
     <string name="color_scheme_dark_blue_oled">ブラック / ダークグレー (OLED)</string>
     <string name="color_scheme_black">ブラック / レッド</string>
     <string name="color_scheme_black_monochrome">ブラック</string>
+    <string name="color_scheme_graphite">グラファイト</string>
     <string name="color_scheme_electric_blue_desc">ネイビーとダークブルー、アクセントはブルー</string>
     <string name="color_scheme_red_desc">ダークグレーとレッド、アクセントはレッド</string>
     <string name="color_scheme_dark_grey_desc">ブラックとダークグレー、アクセントはレッド</string>
@@ -1154,6 +1159,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">ダークグレーとグレー、アクセントはグレー</string>
     <string name="color_scheme_black_desc">ブラックとレッド、アクセントはレッド</string>
     <string name="color_scheme_black_monochrome_desc">すべてブラック、アクセントはライトグレー</string>
+    <string name="color_scheme_graphite_desc">すべてダークグレー、アクセントはレッド</string>
     <string name="color_scheme_dark_grey_oled_desc">ブラックとダークグレー、アクセントはレッド、ロゴなし</string>
     <string name="color_scheme_teal_oled_desc">ブラックと青緑、アクセントは青緑、ロゴなし</string>
     <string name="color_scheme_dark_blue_oled_desc">ブラックとダークグレー、アクセントはアクア、ロゴなし</string>

@@ -1103,6 +1103,10 @@
     <string name="prevent_auto_dubs">Otomatik dublajı engelle</string>
     <string name="prevent_auto_dubs_desc">Ses dilinde yalnızca YouTube\'un otomatik dublajı varsa bunun yerine orijinal ses çalınır. İçerik üreticisinin kendi dublajları yine çalınır.</string>
     <string name="audio_voice_boost">Konuşma güçlendirme</string>
+    <string name="audio_prefer_drc">DRC\'yi tercih et</string>
+    <string name="audio_prefer_drc_desc">Yüksek ve alçak seslerin düzeyini birbirine yaklaştırır. Yalnızca bu sesi olan videolar için.</string>
+    <string name="audio_prefer_voice_boost">Konuşma güçlendirmeyi tercih et</string>
+    <string name="audio_prefer_voice_boost_desc">Konuşmayı müzikten ve diğer seslerden daha yüksek yapar. Yalnızca bu sesi olan videolar için. Uyarı: DRC de açıksa, onun yerine konuşma güçlendirme kullanılır.</string>
     <string name="video_ai_upscaled">YZ ile yükseltilmiş</string>
     <string name="old_home_look">Ana Sayfa bölümünün eski görünümü</string>
     <string name="old_channel_look">Kanal sayfasının eski görünümü</string>
@@ -1155,6 +1159,7 @@
     <string name="color_scheme_dark_blue_oled">Siyah / Koyu gri (OLED)</string>
     <string name="color_scheme_black">Siyah / Kırmızı</string>
     <string name="color_scheme_black_monochrome">Siyah</string>
+    <string name="color_scheme_graphite">Grafit</string>
     <string name="color_scheme_electric_blue_desc">Lacivert ve koyu mavi, mavi vurgu</string>
     <string name="color_scheme_red_desc">Koyu gri ve kırmızı, kırmızı vurgu</string>
     <string name="color_scheme_dark_grey_desc">Siyah ve koyu gri, kırmızı vurgu</string>
@@ -1163,6 +1168,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Koyu gri ve gri, gri vurgu</string>
     <string name="color_scheme_black_desc">Siyah ve kırmızı, kırmızı vurgu</string>
     <string name="color_scheme_black_monochrome_desc">Tamamen siyah, açık gri vurgu</string>
+    <string name="color_scheme_graphite_desc">Tamamen koyu gri, kırmızı vurgu</string>
     <string name="color_scheme_dark_grey_oled_desc">Siyah ve koyu gri, kırmızı vurgu, logosuz</string>
     <string name="color_scheme_teal_oled_desc">Siyah ve turkuaz, turkuaz vurgu, logosuz</string>
     <string name="color_scheme_dark_blue_oled_desc">Siyah ve koyu gri, camgöbeği vurgu, logosuz</string>

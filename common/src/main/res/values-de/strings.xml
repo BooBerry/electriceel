@@ -1097,6 +1097,10 @@
     <string name="prevent_auto_dubs">Automatische Synchronisation verhindern</string>
     <string name="prevent_auto_dubs_desc">Gibt es in der Audio-Sprache nur die automatische Synchronisation von YouTube, wird stattdessen der Originalton abgespielt. Synchronfassungen des Creators werden weiterhin abgespielt.</string>
     <string name="audio_voice_boost">Stimmverstärkung</string>
+    <string name="audio_prefer_drc">DRC bevorzugen</string>
+    <string name="audio_prefer_drc_desc">Gleicht die Lautstärke lauter und leiser Töne an. Nur bei Videos, die es haben.</string>
+    <string name="audio_prefer_voice_boost">Stimmverstärkung bevorzugen</string>
+    <string name="audio_prefer_voice_boost_desc">Macht Sprache lauter als Musik und andere Töne. Nur bei Videos, die sie haben. Achtung: Ist auch DRC eingeschaltet, wird die Stimmverstärkung statt DRC verwendet.</string>
     <string name="video_ai_upscaled">KI-hochskaliert</string>
     <string name="old_home_look">Altes Aussehen der Startseite</string>
     <string name="old_channel_look">Altes Aussehen der Kanalseite</string>
@@ -1432,6 +1436,7 @@
     <string name="color_scheme_dark_blue_oled">Schwarz / Dunkelgrau (OLED)</string>
     <string name="color_scheme_black">Schwarz / Rot</string>
     <string name="color_scheme_black_monochrome">Schwarz</string>
+    <string name="color_scheme_graphite">Graphit</string>
     <string name="color_scheme_electric_blue_desc">Marineblau und Dunkelblau, blauer Akzent</string>
     <string name="color_scheme_red_desc">Dunkelgrau und Rot, roter Akzent</string>
     <string name="color_scheme_dark_grey_desc">Schwarz und Dunkelgrau, roter Akzent</string>
@@ -1440,6 +1445,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Dunkelgrau und Grau, grauer Akzent</string>
     <string name="color_scheme_black_desc">Schwarz und Rot, roter Akzent</string>
     <string name="color_scheme_black_monochrome_desc">Ganz schwarz, hellgrauer Akzent</string>
+    <string name="color_scheme_graphite_desc">Ganz dunkelgrau, roter Akzent</string>
     <string name="color_scheme_dark_grey_oled_desc">Schwarz und Dunkelgrau, roter Akzent, ohne Logo</string>
     <string name="color_scheme_teal_oled_desc">Schwarz und Blaugrün, blaugrüner Akzent, ohne Logo</string>
     <string name="color_scheme_dark_blue_oled_desc">Schwarz und Dunkelgrau, aquablauer Akzent, ohne Logo</string>

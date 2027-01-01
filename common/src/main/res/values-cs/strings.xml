@@ -1121,6 +1121,10 @@
     <string name="prevent_auto_dubs">Zabránit automatickému dabingu</string>
     <string name="prevent_auto_dubs_desc">Pokud je v jazyce zvuku jen automatický dabing od YouTube, přehraje se místo něj původní zvuk. Dabing od autora se přehrává dál.</string>
     <string name="audio_voice_boost">Zesílení hlasu</string>
+    <string name="audio_prefer_drc">Preferovat DRC</string>
+    <string name="audio_prefer_drc_desc">Sbližuje hlasitost hlasitých a tichých zvuků. Jen u videí, která ho mají.</string>
+    <string name="audio_prefer_voice_boost">Preferovat zesílení hlasu</string>
+    <string name="audio_prefer_voice_boost_desc">Řeč je hlasitější než hudba a ostatní zvuky. Jen u videí, která ho mají. Upozornění: pokud je zapnuté i DRC, použije se místo něj zesílení hlasu.</string>
     <string name="video_ai_upscaled">Zvětšeno pomocí AI</string>
     <string name="old_home_look">Původní vzhled sekce Domů</string>
     <string name="old_channel_look">Původní vzhled stránky Kanálu</string>
@@ -1173,6 +1177,7 @@
     <string name="color_scheme_dark_blue_oled">Černá / Tmavě šedá (OLED)</string>
     <string name="color_scheme_black">Černá / Červená</string>
     <string name="color_scheme_black_monochrome">Černá</string>
+    <string name="color_scheme_graphite">Grafit</string>
     <string name="color_scheme_electric_blue_desc">Námořnická modrá a tmavě modrá, modré zvýraznění</string>
     <string name="color_scheme_red_desc">Tmavě šedá a červená, červené zvýraznění</string>
     <string name="color_scheme_dark_grey_desc">Černá a tmavě šedá, červené zvýraznění</string>
@@ -1181,6 +1186,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Tmavě šedá a šedá, šedé zvýraznění</string>
     <string name="color_scheme_black_desc">Černá a červená, červené zvýraznění</string>
     <string name="color_scheme_black_monochrome_desc">Celé černé, světle šedé zvýraznění</string>
+    <string name="color_scheme_graphite_desc">Celé tmavě šedé, červené zvýraznění</string>
     <string name="color_scheme_dark_grey_oled_desc">Černá a tmavě šedá, červené zvýraznění, bez loga</string>
     <string name="color_scheme_teal_oled_desc">Černá a šedozelená, šedozelené zvýraznění, bez loga</string>
     <string name="color_scheme_dark_blue_oled_desc">Černá a tmavě šedá, akvamarínové zvýraznění, bez loga</string>

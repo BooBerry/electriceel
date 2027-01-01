@@ -1106,6 +1106,10 @@
     <string name="added_to_home_rows">Ավելացվեց Գլխավոր էջին</string>
     <string name="removed_from_home_rows">Հեռացվեց Գլխավոր էջից</string>
     <string name="audio_voice_boost">Ձայնի ուժեղացում</string>
+    <string name="audio_prefer_drc">Նախընտրել DRC-ն</string>
+    <string name="audio_prefer_drc_desc">Մոտեցնում է բարձր և ցածր ձայների ուժգնությունը։ Միայն այն տեսանյութերի համար, որոնք ունեն այն։</string>
+    <string name="audio_prefer_voice_boost">Նախընտրել ձայնի ուժեղացումը</string>
+    <string name="audio_prefer_voice_boost_desc">Խոսքը դարձնում է ավելի բարձր, քան երաժշտությունը և մյուս ձայները։ Միայն այն տեսանյութերի համար, որոնք ունեն այն։ Զգուշացում. եթե DRC-ն նույնպես միացված է, դրա փոխարեն օգտագործվում է ձայնի ուժեղացումը։</string>
     <string name="video_ai_upscaled">Մեծացված AI-ով</string>
     <string name="disable_history">Անջատել պատմությունը</string>
     <string name="enable_history">Միացնել պատմությունը</string>
@@ -1221,6 +1225,7 @@
     <string name="color_scheme_dark_blue_oled">Սև / Մուգ մոխրագույն (OLED)</string>
     <string name="color_scheme_black">Սև / Կարմիր</string>
     <string name="color_scheme_black_monochrome">Սև</string>
+    <string name="color_scheme_graphite">Գրաֆիտ</string>
     <string name="color_scheme_electric_blue_desc">Ծովային կապույտ և մուգ կապույտ, կապույտ ընդգծում</string>
     <string name="color_scheme_red_desc">Մուգ մոխրագույն և կարմիր, կարմիր ընդգծում</string>
     <string name="color_scheme_dark_grey_desc">Սև և մուգ մոխրագույն, կարմիր ընդգծում</string>
@@ -1229,6 +1234,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Մուգ մոխրագույն և մոխրագույն, մոխրագույն ընդգծում</string>
     <string name="color_scheme_black_desc">Սև և կարմիր, կարմիր ընդգծում</string>
     <string name="color_scheme_black_monochrome_desc">Ամբողջովին սև, բաց մոխրագույն ընդգծում</string>
+    <string name="color_scheme_graphite_desc">Ամբողջովին մուգ մոխրագույն, կարմիր ընդգծում</string>
     <string name="color_scheme_dark_grey_oled_desc">Սև և մուգ մոխրագույն, կարմիր ընդգծում, առանց լոգոյի</string>
     <string name="color_scheme_teal_oled_desc">Սև և փիրուզագույն, փիրուզագույն ընդգծում, առանց լոգոյի</string>
     <string name="color_scheme_dark_blue_oled_desc">Սև և մուգ մոխրագույն, ակվամարին ընդգծում, առանց լոգոյի</string>

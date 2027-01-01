@@ -1153,6 +1153,7 @@
   <string name="color_scheme_dark_blue_oled">Negre / Gris fosc (OLED)</string>
   <string name="color_scheme_black">Negre / Vermell</string>
   <string name="color_scheme_black_monochrome">Negre</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Blau marí i blau fosc, èmfasi blau</string>
   <string name="color_scheme_red_desc">Gris fosc i vermell, èmfasi vermell</string>
   <string name="color_scheme_dark_grey_desc">Negre i gris fosc, èmfasi vermell</string>
@@ -1161,6 +1162,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gris fosc i gris, èmfasi gris</string>
   <string name="color_scheme_black_desc">Negre i vermell, èmfasi vermell</string>
   <string name="color_scheme_black_monochrome_desc">Tot negre, èmfasi gris clar</string>
+  <string name="color_scheme_graphite_desc">Tot gris fosc, èmfasi vermell</string>
   <string name="color_scheme_dark_grey_oled_desc">Negre i gris fosc, èmfasi vermell, sense logotip</string>
   <string name="color_scheme_teal_oled_desc">Negre i verd blavós, èmfasi verd blavós, sense logotip</string>
   <string name="color_scheme_dark_blue_oled_desc">Negre i gris fosc, èmfasi aiguamarina, sense logotip</string>
@@ -1569,6 +1571,10 @@
     <string name="added_to_home_rows">Afegit a Inici</string>
     <string name="removed_from_home_rows">Eliminat d\'Inici</string>
     <string name="audio_voice_boost">Realç de la veu</string>
+    <string name="audio_prefer_drc">Prefereix DRC</string>
+    <string name="audio_prefer_drc_desc">Acosta el volum dels sons forts i dels fluixos. Només per als vídeos que en tenen.</string>
+    <string name="audio_prefer_voice_boost">Prefereix el realç de la veu</string>
+    <string name="audio_prefer_voice_boost_desc">Fa que la parla soni més forta que la música i els altres sons. Només per als vídeos que en tenen. Atenció: si DRC també està activat, al seu lloc s\'utilitza el realç de la veu.</string>
     <string name="video_ai_upscaled">Ampliat amb IA</string>
     <string name="modern_who_is_watching">Qui està mirant?</string>
     <string name="modern_add_account">Afegeix un compte</string>

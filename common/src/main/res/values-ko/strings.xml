@@ -1068,6 +1068,10 @@
   <string name="prevent_auto_dubs">자동 더빙 방지</string>
   <string name="prevent_auto_dubs_desc">오디오 언어로 된 더빙이 YouTube 자동 더빙뿐이면 대신 원본 오디오를 재생합니다. 크리에이터가 직접 추가한 더빙은 그대로 재생됩니다.</string>
     <string name="audio_voice_boost">음성 강화</string>
+    <string name="audio_prefer_drc">DRC 선호</string>
+    <string name="audio_prefer_drc_desc">큰 소리와 작은 소리의 음량 차이를 줄입니다. 지원하는 동영상에만 적용됩니다.</string>
+    <string name="audio_prefer_voice_boost">음성 강화 선호</string>
+    <string name="audio_prefer_voice_boost_desc">말소리를 음악이나 다른 소리보다 크게 합니다. 지원하는 동영상에만 적용됩니다. 주의: DRC도 켜져 있으면 DRC 대신 음성 강화가 사용됩니다.</string>
     <string name="video_ai_upscaled">AI 업스케일</string>
   <string name="old_home_look">홈 섹션의 이전 모습</string>
   <string name="old_channel_look">체널 페이지의 이전 모습</string>
@@ -1280,6 +1284,7 @@
   <string name="color_scheme_dark_blue_oled">검정색 / 어두운 회색 (OLED)</string>
   <string name="color_scheme_black">검정색 / 빨간색</string>
   <string name="color_scheme_black_monochrome">검정색</string>
+  <string name="color_scheme_graphite">그래파이트</string>
   <string name="color_scheme_electric_blue_desc">네이비, 진한 파란색, 파란색 강조</string>
   <string name="color_scheme_red_desc">어두운 회색, 빨간색, 빨간색 강조</string>
   <string name="color_scheme_dark_grey_desc">검정색, 어두운 회색, 빨간색 강조</string>
@@ -1288,6 +1293,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">어두운 회색, 회색, 회색 강조</string>
   <string name="color_scheme_black_desc">검정색, 빨간색, 빨간색 강조</string>
   <string name="color_scheme_black_monochrome_desc">전체 검정색, 밝은 회색 강조</string>
+  <string name="color_scheme_graphite_desc">전체 어두운 회색, 빨간색 강조</string>
   <string name="color_scheme_dark_grey_oled_desc">검정색, 어두운 회색, 빨간색 강조, 로고 없음</string>
   <string name="color_scheme_teal_oled_desc">검정색, 청록색, 청록색 강조, 로고 없음</string>
   <string name="color_scheme_dark_blue_oled_desc">검정색, 어두운 회색, 아쿠아색 강조, 로고 없음</string>

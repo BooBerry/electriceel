@@ -154,7 +154,8 @@ public abstract class MediaTrack {
     }
 
     /**
-     * Audio variants: original, DRC, voice boost. Video variants: real, upscaled.
+     * The next track's variant suits the origin as well as the previous one's, or better. Audio variants: original, DRC, voice boost
+     * (of an origin with both, voice boost goes first). Video variants: real, upscaled.
      */
     public static boolean preferByVariant(MediaTrack origin, MediaTrack prevTrack, MediaTrack nextTrack) {
         if (origin instanceof VideoTrack) {
@@ -166,12 +167,12 @@ public abstract class MediaTrack {
             return true;
         }
 
-        boolean preferByDrc = preferByFlag(TrackSelectorUtil.isDrc(origin.format),
-                TrackSelectorUtil.isDrc(prevTrack.format), TrackSelectorUtil.isDrc(nextTrack.format));
-        boolean preferByVb = preferByFlag(TrackSelectorUtil.isVb(origin.format),
-                TrackSelectorUtil.isVb(prevTrack.format), TrackSelectorUtil.isVb(nextTrack.format));
+        return getAudioVariantMismatch(origin.format, nextTrack.format) <= getAudioVariantMismatch(origin.format, prevTrack.format);
+    }
 
-        return preferByDrc && preferByVb;
+    private static int getAudioVariantMismatch(Format origin, Format format) {
+        return (TrackSelectorUtil.isVb(origin) != TrackSelectorUtil.isVb(format) ? 2 : 0)
+                + (TrackSelectorUtil.isDrc(origin) != TrackSelectorUtil.isDrc(format) ? 1 : 0);
     }
 
     private static boolean preferByFlag(boolean isOrigin, boolean isPrev, boolean isNext) {

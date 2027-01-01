@@ -1087,6 +1087,10 @@
   <string name="prevent_auto_dubs">Evită dublajul automat</string>
   <string name="prevent_auto_dubs_desc">Când dublajul automat YouTube este singurul în limba audio, se redă în schimb sunetul original. Dublajele creatorului se redau în continuare.</string>
     <string name="audio_voice_boost">Amplificare voce</string>
+    <string name="audio_prefer_drc">Preferați DRC</string>
+    <string name="audio_prefer_drc_desc">Apropie volumul sunetelor puternice de al celor slabe. Doar pentru videoclipurile care îl au.</string>
+    <string name="audio_prefer_voice_boost">Preferați amplificarea vocii</string>
+    <string name="audio_prefer_voice_boost_desc">Face vorbirea mai tare decât muzica și celelalte sunete. Doar pentru videoclipurile care o au. Atenție: dacă este activat și DRC, în locul lui se folosește amplificarea vocii.</string>
     <string name="video_ai_upscaled">Mărit cu IA</string>
   <string name="old_home_look">Aspectul vechi al secțiunii Acasă</string>
   <string name="old_channel_look">Aspectul vechi a paginii Canal</string>
@@ -1258,6 +1262,7 @@
   <string name="color_scheme_dark_blue_oled">Negru / Gri închis (OLED)</string>
   <string name="color_scheme_black">Negru / Roșu</string>
   <string name="color_scheme_black_monochrome">Negru</string>
+  <string name="color_scheme_graphite">Grafit</string>
   <string name="color_scheme_electric_blue_desc">Bleumarin și albastru închis, accent albastru</string>
   <string name="color_scheme_red_desc">Gri închis și roșu, accent roșu</string>
   <string name="color_scheme_dark_grey_desc">Negru și gri închis, accent roșu</string>
@@ -1266,6 +1271,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gri închis și gri, accent gri</string>
   <string name="color_scheme_black_desc">Negru și roșu, accent roșu</string>
   <string name="color_scheme_black_monochrome_desc">Complet negru, accent gri deschis</string>
+  <string name="color_scheme_graphite_desc">Complet gri închis, accent roșu</string>
   <string name="color_scheme_dark_grey_oled_desc">Negru și gri închis, accent roșu, fără siglă</string>
   <string name="color_scheme_teal_oled_desc">Negru și turcoaz, accent turcoaz, fără siglă</string>
   <string name="color_scheme_dark_blue_oled_desc">Negru și gri închis, accent acvamarin, fără siglă</string>

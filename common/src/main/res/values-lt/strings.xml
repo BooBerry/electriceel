@@ -1124,6 +1124,10 @@
     <string name="added_to_home_rows">Pridėta į Pagrindinį</string>
     <string name="removed_from_home_rows">Pašalinta iš Pagrindinio</string>
     <string name="audio_voice_boost">Balso stiprinimas</string>
+    <string name="audio_prefer_drc">Teikti pirmenybę DRC</string>
+    <string name="audio_prefer_drc_desc">Suvienodina garsių ir tylių garsų garsumą. Tik vaizdo įrašams, kurie jį turi.</string>
+    <string name="audio_prefer_voice_boost">Teikti pirmenybę balso stiprinimui</string>
+    <string name="audio_prefer_voice_boost_desc">Kalba tampa garsesnė už muziką ir kitus garsus. Tik vaizdo įrašams, kurie jį turi. Įspėjimas: jei įjungtas ir DRC, vietoj jo naudojamas balso stiprinimas.</string>
     <string name="video_ai_upscaled">Padidinta DI</string>
     <string name="disable_history">Išjungti istoriją</string>
     <string name="enable_history">Įjungti istoriją</string>
@@ -1239,6 +1243,7 @@
     <string name="color_scheme_dark_blue_oled">Juoda / Tamsiai pilka (OLED)</string>
     <string name="color_scheme_black">Juoda / Raudona</string>
     <string name="color_scheme_black_monochrome">Juoda</string>
+    <string name="color_scheme_graphite">Grafitas</string>
     <string name="color_scheme_electric_blue_desc">Jūrinė mėlyna ir tamsiai mėlyna, mėlynas akcentas</string>
     <string name="color_scheme_red_desc">Tamsiai pilka ir raudona, raudonas akcentas</string>
     <string name="color_scheme_dark_grey_desc">Juoda ir tamsiai pilka, raudonas akcentas</string>
@@ -1247,6 +1252,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Tamsiai pilka ir pilka, pilkas akcentas</string>
     <string name="color_scheme_black_desc">Juoda ir raudona, raudonas akcentas</string>
     <string name="color_scheme_black_monochrome_desc">Visiškai juoda, šviesiai pilkas akcentas</string>
+    <string name="color_scheme_graphite_desc">Visiškai tamsiai pilka, raudonas akcentas</string>
     <string name="color_scheme_dark_grey_oled_desc">Juoda ir tamsiai pilka, raudonas akcentas, be logotipo</string>
     <string name="color_scheme_teal_oled_desc">Juoda ir žalsvai mėlyna, žalsvai mėlynas akcentas, be logotipo</string>
     <string name="color_scheme_dark_blue_oled_desc">Juoda ir tamsiai pilka, akvamarininis akcentas, be logotipo</string>

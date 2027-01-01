@@ -1056,6 +1056,10 @@
   <string name="prevent_auto_dubs">Éviter le doublage automatique</string>
   <string name="prevent_auto_dubs_desc">Si le doublage automatique de YouTube est le seul dans la langue de la piste audio, l\'audio original est lu à la place. Les doublages du créateur sont toujours lus.</string>
     <string name="audio_voice_boost">Amplification de la voix</string>
+    <string name="audio_prefer_drc">Privilégier DRC</string>
+    <string name="audio_prefer_drc_desc">Rapproche le volume des sons forts et des sons faibles. Uniquement pour les vidéos qui en disposent.</string>
+    <string name="audio_prefer_voice_boost">Privilégier l\'amplification de la voix</string>
+    <string name="audio_prefer_voice_boost_desc">Rend la voix plus forte que la musique et les autres sons. Uniquement pour les vidéos qui en disposent. Attention : si DRC est aussi activé, l\'amplification de la voix est utilisée à sa place.</string>
     <string name="video_ai_upscaled">Mis à l\'échelle par IA</string>
   <string name="old_home_look">Utiliser l\'ancienne apparence pour la section Accueil</string>
   <string name="hide_shorts_everywhere">Masquer les shorts partout</string>
@@ -1327,6 +1331,7 @@
   <string name="color_scheme_dark_blue_oled">Noir / Gris foncé (OLED)</string>
   <string name="color_scheme_black">Noir / Rouge</string>
   <string name="color_scheme_black_monochrome">Noir</string>
+  <string name="color_scheme_graphite">Graphite</string>
   <string name="color_scheme_electric_blue_desc">Bleu marine et bleu foncé, accent bleu</string>
   <string name="color_scheme_red_desc">Gris foncé et rouge, accent rouge</string>
   <string name="color_scheme_dark_grey_desc">Noir et gris foncé, accent rouge</string>
@@ -1335,6 +1340,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Gris foncé et gris, accent gris</string>
   <string name="color_scheme_black_desc">Noir et rouge, accent rouge</string>
   <string name="color_scheme_black_monochrome_desc">Tout noir, accent gris clair</string>
+  <string name="color_scheme_graphite_desc">Tout gris foncé, accent rouge</string>
   <string name="color_scheme_dark_grey_oled_desc">Noir et gris foncé, accent rouge, sans logo</string>
   <string name="color_scheme_teal_oled_desc">Noir et bleu sarcelle, accent bleu sarcelle, sans logo</string>
   <string name="color_scheme_dark_blue_oled_desc">Noir et gris foncé, accent aqua, sans logo</string>

@@ -1066,6 +1066,10 @@
   <string name="prevent_auto_dubs">Väldi automaatset dubleerimist</string>
   <string name="prevent_auto_dubs_desc">Kui heli keeles on ainult YouTube\'i automaatne dubleering, esitatakse selle asemel originaalheli. Autori enda dubleeringud esitatakse endiselt.</string>
     <string name="audio_voice_boost">Hääle võimendus</string>
+    <string name="audio_prefer_drc">Eelista DRC-d</string>
+    <string name="audio_prefer_drc_desc">Ühtlustab valjude ja vaiksete helide tugevust. Ainult videotel, millel see on.</string>
+    <string name="audio_prefer_voice_boost">Eelista hääle võimendust</string>
+    <string name="audio_prefer_voice_boost_desc">Muudab kõne muusikast ja muudest helidest valjemaks. Ainult videotel, millel see on. Hoiatus: kui ka DRC on sisse lülitatud, kasutatakse selle asemel hääle võimendust.</string>
     <string name="video_ai_upscaled">TI-ga suurendatud</string>
   <string name="old_home_look">Kodu jaotise vana välimus</string>
   <string name="hide_shorts_everywhere">Peida lühivideod kõikjalt</string>
@@ -1173,6 +1177,7 @@
   <string name="color_scheme_dark_blue_oled">Must / Tumehall (OLED)</string>
   <string name="color_scheme_black">Must / Punane</string>
   <string name="color_scheme_black_monochrome">Must</string>
+  <string name="color_scheme_graphite">Grafiit</string>
   <string name="color_scheme_electric_blue_desc">Mereväesinine ja tumesinine, sinine rõhuvärv</string>
   <string name="color_scheme_red_desc">Tumehall ja punane, punane rõhuvärv</string>
   <string name="color_scheme_dark_grey_desc">Must ja tumehall, punane rõhuvärv</string>
@@ -1181,6 +1186,7 @@
   <string name="color_scheme_dark_grey_monochrome_desc">Tumehall ja hall, hall rõhuvärv</string>
   <string name="color_scheme_black_desc">Must ja punane, punane rõhuvärv</string>
   <string name="color_scheme_black_monochrome_desc">Üleni must, helehall rõhuvärv</string>
+  <string name="color_scheme_graphite_desc">Üleni tumehall, punane rõhuvärv</string>
   <string name="color_scheme_dark_grey_oled_desc">Must ja tumehall, punane rõhuvärv, ilma logota</string>
   <string name="color_scheme_teal_oled_desc">Must ja türkiissinine, türkiissinine rõhuvärv, ilma logota</string>
   <string name="color_scheme_dark_blue_oled_desc">Must ja tumehall, akvamariinsinine rõhuvärv, ilma logota</string>

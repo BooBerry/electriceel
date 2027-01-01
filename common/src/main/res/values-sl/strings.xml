@@ -1125,6 +1125,10 @@
     <string name="added_to_home_rows">Dodano v Domov</string>
     <string name="removed_from_home_rows">Odstranjeno iz Domov</string>
     <string name="audio_voice_boost">Ojačitev glasu</string>
+    <string name="audio_prefer_drc">Raje uporabi DRC</string>
+    <string name="audio_prefer_drc_desc">Približa glasnost glasnih in tihih zvokov. Samo za videoposnetke, ki ga imajo.</string>
+    <string name="audio_prefer_voice_boost">Raje uporabi ojačitev glasu</string>
+    <string name="audio_prefer_voice_boost_desc">Govor je glasnejši od glasbe in drugih zvokov. Samo za videoposnetke, ki jo imajo. Opozorilo: če je vklopljen tudi DRC, se namesto njega uporabi ojačitev glasu.</string>
     <string name="video_ai_upscaled">Povečano z UI</string>
     <string name="disable_history">Onemogoči zgodovino</string>
     <string name="enable_history">Omogoči zgodovino</string>
@@ -1240,6 +1244,7 @@
     <string name="color_scheme_dark_blue_oled">Črna / Temno siva (OLED)</string>
     <string name="color_scheme_black">Črna / Rdeča</string>
     <string name="color_scheme_black_monochrome">Črna</string>
+    <string name="color_scheme_graphite">Grafit</string>
     <string name="color_scheme_electric_blue_desc">Mornarsko modra in temno modra, moder poudarek</string>
     <string name="color_scheme_red_desc">Temno siva in rdeča, rdeč poudarek</string>
     <string name="color_scheme_dark_grey_desc">Črna in temno siva, rdeč poudarek</string>
@@ -1248,6 +1253,7 @@
     <string name="color_scheme_dark_grey_monochrome_desc">Temno siva in siva, siv poudarek</string>
     <string name="color_scheme_black_desc">Črna in rdeča, rdeč poudarek</string>
     <string name="color_scheme_black_monochrome_desc">Povsem črna, svetlo siv poudarek</string>
+    <string name="color_scheme_graphite_desc">Povsem temno siva, rdeč poudarek</string>
     <string name="color_scheme_dark_grey_oled_desc">Črna in temno siva, rdeč poudarek, brez logotipa</string>
     <string name="color_scheme_teal_oled_desc">Črna in zeleno modra, zeleno moder poudarek, brez logotipa</string>
     <string name="color_scheme_dark_blue_oled_desc">Črna in temno siva, akvamarin poudarek, brez logotipa</string>
