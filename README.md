@@ -5,6 +5,9 @@
 <a href="https://t.me/electric_eel_en"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/telegram.png" /><img height="24px" src="/assets/icons/telegram.png" /></picture></a>
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
+## About this fork
+This is my own personal fork, made for my own use. I won't be providing builds or APKs of it: anyone who wants to try these changes will need to compile an APK themselves, from the `forbidden-fruit` branch. The downloads under [Installation](#installation) are the original Electric Eel, without the features below.
+
 ## Additional features in this "forbidden fruit" fork
 - Automatic video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for a video that keeps buffering, and back up a size at a time after two minutes without buffering on a line fast enough (Settings > Player > Video > Video presets, with Automatic: codec preference and Automatic: max resolution, greyed out unless Automatic is chosen). HDR videos can have a codec preference of their own, e.g. AV1 for all but HDR in VP9, on a box and display that play HDR in both (Automatic: codec preference for HDR). Automatic goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
 - Automatic audio format: the best audio each video has, by the codec preferred (Opus or AAC) and then the bitrate, with Surround sound as an option (Settings > Player > Audio; Default stays the default). Prefer Voice boost and Prefer DRC apply to it too
