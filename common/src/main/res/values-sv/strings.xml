@@ -675,7 +675,7 @@
   <string name="collaborations_mark">Markera</string>
   <string name="collaborations_mark_desc">Samarbeten stannar i flödena med etiketten \"Collab\"</string>
   <string name="collaborations_hide">Dölj</string>
-  <string name="collaborations_desc">En video vars kanal visas som \"X and Y\", där X och Y båda är kanalnamn. Varje namn slås upp en gång med en kanalsökning utan inloggning. Endast engelska.</string>
+  <string name="collaborations_desc">En video vars kanal visas som \"X och Y\", där X och Y båda är kanalnamn. Varje namn slås upp en gång med en kanalsökning utan inloggning.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Medverkande</string>
   <string name="watch_later">Titta senare</string>

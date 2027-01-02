@@ -674,7 +674,7 @@
     <string name="collaborations_mark">Markieren</string>
     <string name="collaborations_mark_desc">Kollaborationen bleiben mit der Markierung \"Collab\" in den Feeds</string>
     <string name="collaborations_hide">Ausblenden</string>
-    <string name="collaborations_desc">Ein Video, dessen Kanal als \"X and Y\" angezeigt wird, wobei X und Y beide Kanalnamen sind. Jeder Name wird einmal mit einer abgemeldeten Kanalsuche nachgeschlagen. Nur Englisch.</string>
+    <string name="collaborations_desc">Ein Video, dessen Kanal als \"X und Y\" angezeigt wird, wobei X und Y beide Kanalnamen sind. Jeder Name wird einmal mit einer abgemeldeten Kanalsuche nachgeschlagen.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Mitwirkende</string>
     <string name="watch_later">Später ansehen</string>

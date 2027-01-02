@@ -674,7 +674,7 @@
     <string name="collaborations_mark">Marcar</string>
     <string name="collaborations_mark_desc">As colaborações ficam nos feeds com a etiqueta \"Collab\"</string>
     <string name="collaborations_hide">Ocultar</string>
-    <string name="collaborations_desc">Um vídeo cujo canal aparece como \"X and Y\", em que X e Y são nomes de canais. Cada nome é verificado uma vez com uma pesquisa de canais sem sessão iniciada. Só em inglês.</string>
+    <string name="collaborations_desc">Um vídeo cujo canal aparece como \"X e Y\", em que X e Y são nomes de canais. Cada nome é verificado uma vez com uma pesquisa de canais sem sessão iniciada.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Colaboradores</string>
     <string name="watch_later">Ver mais tarde</string>

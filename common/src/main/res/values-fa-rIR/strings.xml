@@ -634,7 +634,7 @@
   <string name="collaborations_mark">علامت‌گذاری</string>
   <string name="collaborations_mark_desc">همکاری‌ها با برچسب \"Collab\" در فیدها می‌مانند</string>
   <string name="collaborations_hide">پنهان کردن</string>
-  <string name="collaborations_desc">ویدیویی که کانالش به‌صورت \"X and Y\" نشان داده می‌شود و X و Y هر دو نام کانال‌اند. هر نام یک بار با جستجوی کانال بدون ورود بررسی می‌شود. فقط انگلیسی.</string>
+  <string name="collaborations_desc">ویدیویی که کانالش به‌صورت \"X و Y\" نشان داده می‌شود و X و Y هر دو نام کانال‌اند. هر نام یک بار با جستجوی کانال بدون ورود بررسی می‌شود.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">همکاران</string>
   <string name="watch_later">تماشا در آینده</string>

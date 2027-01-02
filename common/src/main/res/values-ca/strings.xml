@@ -644,7 +644,7 @@
   <string name="collaborations_mark">Marca</string>
   <string name="collaborations_mark_desc">Les col·laboracions es queden als feeds amb l\'etiqueta \"Collab\"</string>
   <string name="collaborations_hide">Amaga</string>
-  <string name="collaborations_desc">Un vídeo el canal del qual apareix com a \"X and Y\", on X i Y són noms de canal. Cada nom es comprova una vegada amb una cerca de canals sense sessió. Només en anglès.</string>
+  <string name="collaborations_desc">Un vídeo el canal del qual apareix com a \"X i Y\", on X i Y són noms de canal. Cada nom es comprova una vegada amb una cerca de canals sense sessió.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Col·laboradors</string>
   <string name="watch_later">Mira-ho més tard</string>

@@ -688,7 +688,7 @@
     <string name="collaborations_mark">Merk</string>
     <string name="collaborations_mark_desc">Samarbeid blir værende i feedene med etiketten \"Collab\"</string>
     <string name="collaborations_hide">Skjul</string>
-    <string name="collaborations_desc">En video der kanalen vises som \"X and Y\", der X og Y begge er kanalnavn. Hvert navn slås opp én gang med et kanalsøk uten pålogging. Bare engelsk.</string>
+    <string name="collaborations_desc">En video der kanalen vises som \"X og Y\", der X og Y begge er kanalnavn. Hvert navn slås opp én gang med et kanalsøk uten pålogging.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Samarbeidspartnere</string>
     <string name="watch_later">Se senere</string>

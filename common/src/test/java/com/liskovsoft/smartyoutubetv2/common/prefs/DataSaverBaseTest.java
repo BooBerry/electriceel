@@ -182,6 +182,28 @@ public class DataSaverBaseTest {
     }
 
     /**
+     * The data itself is the listener of the account. One in a field of its own worked in the tests and the debug builds alone: R8 removed
+     * the field from the releases, and the values stayed those of the account before.
+     */
+    @Test
+    public void listensToTheAccountItself() {
+        save(FIRST_KEY, FIRST_NUMBER, false);
+        save(SECOND_KEY, SECOND_NUMBER, false);
+        select(0);
+        NumberData data = createData();
+
+        select(1);
+
+        assertEquals(SECOND_NUMBER, data.getNumber());
+
+        // It listens with nothing else
+        getPrefs().removeListener(data);
+        select(0);
+
+        assertEquals(SECOND_NUMBER, data.getNumber());
+    }
+
+    /**
      * Made on another thread while an account is picked. The values of the account before are long: the other one is picked while
      * they're read.
      */

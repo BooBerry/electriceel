@@ -645,7 +645,7 @@
   <string name="collaborations_mark">Megjelölés</string>
   <string name="collaborations_mark_desc">Az együttműködések \"Collab\" címkével a hírfolyamokban maradnak</string>
   <string name="collaborations_hide">Elrejtés</string>
-  <string name="collaborations_desc">Videó, amelynek csatornája \"X and Y\" alakú, ahol X és Y csatornanév. Minden nevet egyszer ellenőriz egy bejelentkezés nélküli csatornakeresés. Csak angolul.</string>
+  <string name="collaborations_desc">Videó, amelynek csatornája \"X és Y\" alakú, ahol X és Y csatornanév. Minden nevet egyszer ellenőriz egy bejelentkezés nélküli csatornakeresés.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Közreműködők</string>
   <string name="watch_later">Megnézendő</string>

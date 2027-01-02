@@ -675,7 +675,7 @@
     <string name="collaborations_mark">İşarələ</string>
     <string name="collaborations_mark_desc">Əməkdaşlıqlar lentlərdə \"Collab\" etiketi ilə qalır</string>
     <string name="collaborations_hide">Gizlət</string>
-    <string name="collaborations_desc">Kanalı \"X and Y\" kimi göstərilən və X ilə Y-nin hər ikisinin kanal adı olduğu video. Hər ad hesaba daxil olmadan kanal axtarışı ilə bir dəfə yoxlanılır. Yalnız ingiliscə.</string>
+    <string name="collaborations_desc">Kanalı \"X və Y\" kimi göstərilən və X ilə Y-nin hər ikisinin kanal adı olduğu video. Hər ad hesaba daxil olmadan kanal axtarışı ilə bir dəfə yoxlanılır.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Əməkdaşlar</string>
     <string name="watch_later">Sonra izlə</string>

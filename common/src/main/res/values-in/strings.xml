@@ -664,7 +664,7 @@
   <string name="collaborations_mark">Tandai</string>
   <string name="collaborations_mark_desc">Kolaborasi tetap ada di feed dengan label \"Collab\"</string>
   <string name="collaborations_hide">Sembunyikan</string>
-  <string name="collaborations_desc">Video yang channel-nya ditampilkan sebagai \"X and Y\", dengan X dan Y sama-sama nama channel. Setiap nama dicek sekali dengan pencarian channel tanpa login. Khusus bahasa Inggris.</string>
+  <string name="collaborations_desc">Video yang channel-nya ditampilkan sebagai \"X dan Y\", dengan X dan Y sama-sama nama channel. Setiap nama dicek sekali dengan pencarian channel tanpa login.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Kolaborator</string>
   <string name="watch_later">Tonton nanti</string>

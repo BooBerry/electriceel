@@ -675,7 +675,7 @@
     <string name="collaborations_mark">Contrassegna</string>
     <string name="collaborations_mark_desc">Le collaborazioni restano nei feed con l\'etichetta \"Collab\"</string>
     <string name="collaborations_hide">Nascondi</string>
-    <string name="collaborations_desc">Un video il cui canale appare come \"X and Y\", dove X e Y sono entrambi nomi di canali. Ogni nome viene cercato una volta con una ricerca di canali senza accesso. Solo in inglese.</string>
+    <string name="collaborations_desc">Un video il cui canale appare come \"X e Y\", dove X e Y sono entrambi nomi di canali. Ogni nome viene cercato una volta con una ricerca di canali senza accesso.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Collaboratori</string>
     <string name="watch_later">Guarda più tardi</string>

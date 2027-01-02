@@ -639,7 +639,7 @@
   <string name="collaborations_mark">Markér</string>
   <string name="collaborations_mark_desc">Samarbejder bliver i feedsene med etiketten \"Collab\"</string>
   <string name="collaborations_hide">Skjul</string>
-  <string name="collaborations_desc">En video, hvis kanal vises som \"X and Y\", hvor X og Y begge er kanalnavne. Hvert navn slås op én gang med en kanalsøgning uden login. Kun engelsk.</string>
+  <string name="collaborations_desc">En video, hvis kanal vises som \"X og Y\", hvor X og Y begge er kanalnavne. Hvert navn slås op én gang med en kanalsøgning uden login.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Samarbejdspartnere</string>
   <string name="watch_later">Se senere</string>
