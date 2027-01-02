@@ -1000,6 +1000,11 @@ public class VideoLoaderController extends BasePlayerController {
             getPlayer().setVideo(item);
             showUnlocalizedTitle(item);
             getPlayer().resetPlayerState();
+
+            if (mVideoStateController != null) {
+                mVideoStateController.startVolume(item);
+            }
+
             loadFormatInfo(item);
         }
     }
@@ -1481,6 +1486,11 @@ public class VideoLoaderController extends BasePlayerController {
         PlaybackRules.instance(getContext()).setVideo(getVideo().videoId,
                 formatInfo.getChannelId() != null ? formatInfo.getChannelId() : getVideo().channelId,
                 formatInfo.getAuthor() != null ? formatInfo.getAuthor() : getVideo().getAuthor());
+
+        if (mErrorFixerController != null) {
+            mErrorFixerController.onChannelKnown();
+        }
+
         HdrBadges.onFormats(getContext(), getVideo().videoId, formatInfo);
         // Started, or not upcoming: no countdown. Still to start: counted down again below, in the same turn (nothing drawn between).
         mUpcomingCountdown.stop();

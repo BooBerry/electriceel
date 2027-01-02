@@ -874,6 +874,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return mVideoFormat;
     }
 
+    /**
+     * FIX (fork): what the video playing is asked for, by its channel or the settings (see PlaybackRules), kept while the video is off
+     */
+    public FormatItem getRequestedVideoFormat() {
+        return getPlayingVideoFormat();
+    }
+
     public boolean isVideoOff() {
         return mIsVideoOff;
     }

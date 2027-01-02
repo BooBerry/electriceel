@@ -111,6 +111,13 @@ public class SleepTimerController extends BasePlayerController {
     }
 
     /**
+     * Another video: the phone's volume was the one before's. The same one set again fades as any, not on from the phone's.
+     */
+    void forgetVolume() {
+        mVolumeFade = 1;
+    }
+
+    /**
      * The volume set, without the fade
      */
     float getUnfadedVolume() {

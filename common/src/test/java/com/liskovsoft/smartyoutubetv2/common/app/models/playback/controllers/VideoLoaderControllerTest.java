@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
@@ -257,6 +258,30 @@ public class VideoLoaderControllerTest {
         } finally {
             ClientAttempts.clear(videoId);
         }
+    }
+
+    /**
+     * EE52, EE55: the volume is set before the formats are asked for, and the line's cap is looked at again with the channel they tell
+     */
+    @Test
+    public void theVolumeBeforeTheFormats_theCapOnceTheChannelIsKnown() throws Exception {
+        ToldController controller = new ToldController(video("vZIXSQlzJKA"));
+        controller.onInit();
+        controller.onEngineInitialized();
+        assertEquals(Arrays.asList("volume of vZIXSQlzJKA", "fetch"), controller.mTold);
+
+        Method process = VideoLoaderController.class.getDeclaredMethod("processFormatInfo", MediaItemFormatInfo.class);
+        process.setAccessible(true);
+
+        try {
+            process.invoke(controller, formatInfo(Collections.<String, Object>singletonMap("getChannelId", "UCone")));
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            assertEquals("Enough", e.getCause().getMessage());
+        } finally {
+            PlaybackRules.instance(RuntimeEnvironment.getApplication()).onNewVideo(false);
+        }
+
+        assertEquals("channel UCone", controller.mTold.get(2));
     }
 
     /**
@@ -1817,6 +1842,39 @@ public class VideoLoaderControllerTest {
     /**
      * With a player: its reloads are counted, not done
      */
+    private static class ToldController extends PlayingController {
+        private final List<String> mTold = new ArrayList<>();
+        private final VideoStateController mStates = new VideoStateController() {
+            @Override
+            void startVolume(Video item) {
+                mTold.add("volume of " + item.videoId);
+            }
+        };
+        private final ErrorFixerController mErrorFixer = new ErrorFixerController() {
+            @Override
+            void onChannelKnown() {
+                mTold.add("channel " + PlaybackRules.instance(RuntimeEnvironment.getApplication()).getChannelId());
+                throw new IllegalStateException("Enough");
+            }
+        };
+
+        private ToldController(Video video) {
+            super(video);
+            setAltContext(RuntimeEnvironment.getApplication());
+        }
+
+        @Override
+        Observable<MediaItemFormatInfo> fetchFormatInfo(String videoId) {
+            mTold.add("fetch");
+            return Observable.never();
+        }
+
+        @Override
+        protected <T extends PlayerEventListener> T getController(Class<T> clazz) {
+            return clazz == VideoStateController.class ? clazz.cast(mStates) : clazz == ErrorFixerController.class ? clazz.cast(mErrorFixer) : null;
+        }
+    }
+
     private static class PlayingController extends TestController {
         private final PlaybackView mPlayer = stub(PlaybackView.class, new HashMap<>());
         int mReloads;

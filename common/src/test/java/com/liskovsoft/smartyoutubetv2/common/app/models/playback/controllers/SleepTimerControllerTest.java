@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -429,6 +430,100 @@ public class SleepTimerControllerTest {
     }
 
     /**
+     * EE52: set by the phone while the video loads, in a player made again or another video: not the settings' volume over it
+     */
+    @Test
+    public void thePhonesVolumeWhileItLoads() {
+        ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", true);
+        mVideo.videoId = "video";
+
+        try {
+            for (boolean isNewPlayer : new boolean[] {true, false}) {
+                // The phone's before it, and while it loads, a step up or down among them
+                for (int[] volumes : new int[][] {{100, 0}, {30, 0}, {0, 20}, {30, 31}, {30, 29}, {30, 100}}) {
+                    mStates.restoreVolume();
+                    fromPhone(volumes[0], false);
+
+                    if (isNewPlayer) {
+                        mStates.onEngineReleased();
+                        mVolume = 1;
+                        mStates.onEngineInitialized();
+                        mStates.startVolume(mVideo);
+                        assertEquals("as before it", volumes[0] / 100f, mVolume, 0);
+                    } else {
+                        Video next = new Video();
+                        next.videoId = "next" + volumes[1];
+                        mStates.onNewVideo(next);
+                        mStates.startVolume(next);
+                        assertEquals("the settings'", 1, mVolume, 0);
+                    }
+
+                    fromPhone(volumes[1], false);
+                    mStates.onVideoLoaded(mVideo);
+                    assertEquals(volumes[1] / 100f, mVolume, 0);
+                }
+            }
+
+            // Not set by the phone: the video's own, once its formats tell it
+            PlayerTweaksData tweaks = PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+            boolean isAutoVolume = tweaks.isPlayerAutoVolumeEnabled();
+            tweaks.setPlayerAutoVolumeEnabled(true);
+
+            try {
+                Video next = new Video();
+                next.videoId = "quiet";
+                mStates.onNewVideo(next);
+                mStates.startVolume(next);
+                mVideo.volume = 0.6f;
+                mStates.onVideoLoaded(mVideo);
+                assertEquals(0.6f, mVolume, 0);
+            } finally {
+                tweaks.setPlayerAutoVolumeEnabled(isAutoVolume);
+            }
+        } finally {
+            ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
+        }
+    }
+
+    /**
+     * EE53: the phone's volume while it fades is the video's: another one's, the same by chance, isn't faded on from there
+     */
+    @Test
+    public void anotherVideoAtThePhonesVolumeWhileItFades() {
+        ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", true);
+        mVideo.videoId = "video";
+
+        try {
+            mStates.onVideoLoaded(mVideo);
+            mTimer.setOption(15);
+            pass(15 * MINUTE - 15);
+            fromPhone(5, false);
+            assertEquals(0.05f, mVolume, 0);
+
+            PlayerTweaksData tweaks = PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+            boolean isAutoVolume = tweaks.isPlayerAutoVolumeEnabled();
+            tweaks.setPlayerAutoVolumeEnabled(true);
+
+            try {
+                Video next = new Video();
+                next.videoId = "next";
+                next.volume = 0.05f;
+                mStates.onNewVideo(next);
+                mStates.startVolume(next);
+                float faded = mVolume;
+                assertEquals(0.05f * 0.25f, faded, 0.002f);
+                mVideo.volume = 0.05f;
+                mStates.onVideoLoaded(mVideo);
+                assertEquals(faded, mVolume, 0);
+            } finally {
+                tweaks.setPlayerAutoVolumeEnabled(isAutoVolume);
+            }
+        } finally {
+            ReflectionHelpers.setStaticField(Utils.class, "sGlobalVolumeFixed", null);
+        }
+    }
+
+    /**
      * @param isNewPlayer the engine restarted: its volume is full until the video is loaded
      */
     private void reload(boolean isNewPlayer) {
@@ -436,6 +531,7 @@ public class SleepTimerControllerTest {
             mStates.onEngineReleased();
             mVolume = 1;
             mStates.onEngineInitialized();
+            mStates.startVolume(mVideo);
         }
 
         mVideo.fromReload = true;

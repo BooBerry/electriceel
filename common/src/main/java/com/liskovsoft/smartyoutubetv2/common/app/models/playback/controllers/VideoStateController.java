@@ -914,7 +914,7 @@ public class VideoStateController extends BasePlayerController {
 
         // FIX (fork): a reload set the settings' volume again over the phone's (a mute too)
         keepVolume();
-        restoreVolume(isEmbedPlayer() ? Float.POSITIVE_INFINITY : mKeptVolume);
+        restoreVolume(getVideo(), isEmbedPlayer() ? Float.POSITIVE_INFINITY : mKeptVolume);
         restorePitch();
     }
 
@@ -1464,7 +1464,19 @@ public class VideoStateController extends BasePlayerController {
      */
     public void restoreVolume() {
         mKeptVolume = Float.POSITIVE_INFINITY;
-        restoreVolume(Float.POSITIVE_INFINITY);
+        restoreVolume(getVideo(), Float.POSITIVE_INFINITY);
+    }
+
+    /**
+     * FIX (fork): as the video begins to load, its formats still to come: what the phone sets meanwhile is kept by #restoreState then, as
+     * in a reload. It was lost in another video, or in a player made again.
+     *
+     * @param item not the player's yet (see PlaybackPresenter#onNewVideo)
+     */
+    void startVolume(Video item) {
+        if (mRestoredVolume < 0 && !isEmbedPlayer()) {
+            restoreVolume(item, mKeptVolume);
+        }
     }
 
     /**
@@ -1476,7 +1488,7 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        restoreVolume(getLoweredVolume());
+        restoreVolume(getVideo(), getLoweredVolume());
     }
 
     private float getLoweredVolume() {
@@ -1499,13 +1511,18 @@ public class VideoStateController extends BasePlayerController {
     private void forgetVolume() {
         mKeptVolume = Float.POSITIVE_INFINITY;
         mRestoredVolume = -1;
+        SleepTimerController sleepTimer = getController(SleepTimerController.class);
+
+        if (sleepTimer != null) {
+            sleepTimer.forgetVolume();
+        }
     }
 
     /**
      * @param lowered no louder than this
      */
-    private void restoreVolume(float lowered) {
-        if (getVideo() == null || getPlayer() == null) {
+    private void restoreVolume(@Nullable Video video, float lowered) {
+        if (video == null || getPlayer() == null) {
             return;
         }
 
@@ -1513,16 +1530,16 @@ public class VideoStateController extends BasePlayerController {
         float newVolume = getPlayerData().getPlayingVolume();
 
         if (getPlayerTweaksData().isPlayerAutoVolumeEnabled()) {
-            //newVolume *= getVideo().volume;
-            //newVolume = getVideo().volume;
+            //newVolume *= video.volume;
+            //newVolume = video.volume;
             if (newVolume < 1f) {
-                newVolume *= getVideo().volume;
+                newVolume *= video.volume;
             } else {
-                newVolume = getVideo().volume;
+                newVolume = video.volume;
             }
         }
 
-        if (getVideo().isShorts) {
+        if (video.isShorts) {
             newVolume /= 2;
         }
 

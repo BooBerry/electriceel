@@ -1012,6 +1012,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private long mLineCapKeepMs = LINE_CAP_MS;
     /**
+     * The video the cap was looked at for before its channel was known, and what it was asked for by then (see #onChannelKnown)
+     */
+    @Nullable
+    private String mLineCapVideoId;
+    @Nullable
+    private FormatItem mLineCapAsked;
+    /**
      * The cap kept by a run before was read (see restoreLineCap): once a run
      */
     private boolean mIsLineCapRestored;
@@ -9846,9 +9853,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         boolean isStalled = video.videoId.equals(mLineStallVideoId) && mLineStalled != null;
         boolean isCapOn = mLineCap != null && SystemClock.elapsedRealtime() - mLineCapMs <= mLineCapKeepMs;
-        FormatItem asked = getPlayerData().getSavedVideoFormat();
+        // FIX (fork): the channel's own too, as the lowerings. No cap under the Auto preset (see #applyLineCap).
+        FormatItem asked = getPlayerData().getRequestedVideoFormat();
 
-        // FIX (fork): no cap under the Auto preset (see #applyLineCap)
         if (!isStalled && !isCapOn || asked == null || AutoQuality.isAuto(asked) || !isBelowFormat(format, asked) || isStalled && !isBelowFormat(format, mLineStalled)) {
             return false;
         }
@@ -10055,6 +10062,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * for its video, and the next one started at 4K again (11 in 45 min); KWF356ZZ and 26H8MFRP #1 the same.
      */
     private void applyLineCap(@Nullable Video item) {
+        mLineCapVideoId = item != null ? item.videoId : null;
+        mLineCapAsked = getPlayerData().getRequestedVideoFormat();
         restoreLineCap();
         FormatItem cap = mLineCap;
 
@@ -10116,6 +10125,41 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Said in the start's record: a lower format with no reason otherwise (0X2AC3EJ)
         VideoStarts.onLineCap(item.videoId, String.format(Locale.US, "%dp%d %s, lowered %d min ago", getQualityHeight(cap), fps,
                 codec != null ? codec : getCodecName(cap), (SystemClock.elapsedRealtime() - mLineCapMs) / 60_000));
+    }
+
+    /**
+     * FIX (fork): the video's channel is known once its formats come, before they're opened (see PlaybackRules): the cap was looked at by
+     * the settings' format till then, and went over a lower one of the channel's, or its Auto preset. Once a video. Not over another
+     * limit, nor a pick.
+     */
+    void onChannelKnown() {
+        Video video = getVideo();
+        FormatItem asked = getPlayerData().getRequestedVideoFormat();
+
+        if (video == null || video.videoId == null || !video.videoId.equals(mLineCapVideoId)) {
+            return;
+        }
+
+        mLineCapVideoId = null;
+
+        if (Helpers.equals(asked, mLineCapAsked)) {
+            return;
+        }
+
+        FormatItem limit = getPlayerData().getTempVideoFormat();
+
+        if (limit != null && limit == mLineLimit && limit == mVideoFallback && video.videoId.equals(mRaiseVideoId)) {
+            getPlayerData().setTempVideoFormat(null);
+            mVideoFallback = null;
+            mLineLimit = null;
+            mRaiseTo = null;
+            VideoStarts.onLineCap(video.videoId, "none, the channel has its own format");
+        }
+
+        if (getPlayerData().getTempVideoFormat() == null && mVideoFallback == null && !isFormatPickedForVideo()) {
+            applyLineCap(video);
+            mLineCapVideoId = null;
+        }
     }
 
     /**

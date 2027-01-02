@@ -67,6 +67,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
@@ -6726,6 +6727,136 @@ public class ErrorFixerControllerTest {
             getPlayerData().setTempVideoFormat(null);
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
+    }
+
+    /**
+     * As pickOnASlowLine_noCapUnderAuto, by the channel's own format rather than the settings'
+     */
+    @Test
+    public void pickOnASlowLine_byTheChannelsFormat() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem uhd = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true);
+
+        try {
+            for (boolean isAuto : new boolean[] {true, false}) {
+                getPlayerData().setFormat(isAuto ? uhd : FormatItem.VIDEO_AUTO_QUALITY);
+                setChannelFormat(isAuto ? FormatItem.VIDEO_AUTO_QUALITY : uhd);
+                FormatAttempts.end(RuntimeEnvironment.getApplication());
+                playingAt(18_000_000, 2_000);
+                Video first = video("0N4ujc0HJus");
+                TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+                controller.onNewVideo(first);
+                PlaybackRules.instance(RuntimeEnvironment.getApplication()).setVideo(first.videoId, "UCone", null);
+                controller.onPlay();
+                stallAgain(controller);
+                assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+                assertEquals(!isAuto, controller.onVideoFormatPicked(BITRATES.get(2)));
+
+                // Another channel's
+                getPlayerData().setFormat(uhd);
+                assertEquals(isAuto ? -1 : 1080, getStartHeight(controller, "jNQXAC9IVRw", "UCtwo"));
+            }
+        } finally {
+            setChannelFormat(null);
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The cap of the videos before, 1080p here, and a channel known only with the video's formats: its own format is what's capped
+     */
+    @Test
+    public void lineCap_byTheChannelsFormat() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem uhd = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true);
+        FormatItem hd = ExoFormatItem.fromVideoSpec("1280,720,60,vp9", true);
+        getPlayerData().setFormat(uhd);
+
+        try {
+            playingAt(18_000_000, 2_000);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            stallAgain(controller);
+            assertTrue(controller.onVideoFormatPicked(BITRATES.get(2)));
+
+            setChannelFormat(hd);
+            assertEquals(-1, getStartHeight(controller, "video1", "UCone"));
+            assertEquals(hd, getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+            // Its reload too
+            controller.onNewVideo(controller.mVideo);
+            controller.onChannelKnown();
+            assertNull(getPlayerData().getTempVideoFormat());
+            // Nor raised to the settings' format
+            assertNull(ReflectionHelpers.getField(controller, "mRaiseTo"));
+
+            setChannelFormat(FormatItem.VIDEO_AUTO_QUALITY);
+            assertEquals(-1, getStartHeight(controller, "video2", "UCone"));
+
+            setChannelFormat(uhd);
+            assertEquals(1080, getStartHeight(controller, "video3", "UCone"));
+            assertEquals("no format of its own", 1080, getStartHeight(controller, "video4", "UCtwo"));
+
+            getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+            assertEquals(1080, getStartHeight(controller, "video5", "UCone"));
+            assertEquals(-1, getStartHeight(controller, "video6", "UCtwo"));
+
+            // Not over a pick, nor another limit set meanwhile
+            getPlayerData().setFormat(uhd);
+            setChannelFormat(hd);
+            for (boolean isPick : new boolean[] {true, false}) {
+                PlaybackRules.instance(RuntimeEnvironment.getApplication()).onNewVideo(false);
+                getPlayerData().setTempVideoFormat(null);
+                controller.mVideo = video("video7" + isPick);
+                controller.onNewVideo(controller.mVideo);
+                assertEquals(1080, getPlayerData().getTempVideoFormat().getHeight());
+
+                if (isPick) {
+                    controller.onVideoFormatPicked(BITRATES.get(2));
+                } else {
+                    ReflectionHelpers.setField(controller, "mVideoFallback", BITRATES.get(2));
+                }
+
+                getPlayerData().setTempVideoFormat(BITRATES.get(2));
+                PlaybackRules.instance(RuntimeEnvironment.getApplication()).setVideo(controller.mVideo.videoId, "UCone", null);
+                controller.onChannelKnown();
+                assertEquals(BITRATES.get(2), getPlayerData().getTempVideoFormat());
+            }
+        } finally {
+            setChannelFormat(null);
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * Another video opened, its formats come: their channel isn't known before
+     *
+     * @return of its limit, -1 for none
+     */
+    private int getStartHeight(TestController controller, String videoId, String channelId) {
+        PlaybackRules.instance(RuntimeEnvironment.getApplication()).onNewVideo(false);
+        getPlayerData().setTempVideoFormat(null);
+        controller.mVideo = video(videoId);
+        controller.onNewVideo(controller.mVideo);
+        PlaybackRules.instance(RuntimeEnvironment.getApplication()).setVideo(videoId, channelId, null);
+        controller.onChannelKnown();
+        FormatItem limit = getPlayerData().getTempVideoFormat();
+
+        return limit != null ? limit.getHeight() : -1;
+    }
+
+    /**
+     * Of UCone, null for none: no video is open then
+     */
+    private static void setChannelFormat(FormatItem format) {
+        PlaybackRules rules = PlaybackRules.instance(RuntimeEnvironment.getApplication());
+        rules.onNewVideo(false);
+        rules.changeChannelRule("UCone", null, rule -> rule.withVideoFormat(format));
     }
 
     /**
