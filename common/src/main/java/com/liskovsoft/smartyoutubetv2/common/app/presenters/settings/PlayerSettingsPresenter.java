@@ -246,6 +246,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         appendLiveBufferCategory(settingsPresenter);
         appendStartBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);
+        appendTunnelingCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
     }
@@ -552,8 +553,8 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
 
-        lockWhileOtherIsOn(ambilightFix, mPlayerTweaksData.isTunneledPlaybackEnabled(), R.string.tunneled_video_playback,
-                R.string.player_tweaks, options);
+        lockWhileOtherIsOn(ambilightFix, mPlayerTweaksData.isTunneledPlaybackEnabled(), R.string.tunneled_video_playback, options,
+                R.string.settings_player, R.string.settings_video, R.string.settings_tunneling);
 
         rows.appendToggleCategory(getContext().getString(R.string.settings_fix_options), options);
     }
@@ -1347,20 +1348,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAvcOverVp9Preferred(option.isSelected()),
                 mPlayerTweaksData.isAvcOverVp9Preferred()));
 
-        // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
-        // till it freezes once more (see TunnelingFallback#reset, which keeps when)
-        boolean isTunnelingSuspended = mPlayerTweaksData.isTunneledPlaybackEnabled() && TunnelingFallback.isSuspended(getContext());
-        // Greyed out while the Ambilight fix is on (see lockWhileOtherIsOn)
-        OptionItem tunneling = UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
-                getContext().getString(isTunnelingSuspended ? R.string.tunneled_video_playback_suspended_desc
-                        : R.string.tunneled_video_playback_desc),
-                option -> {
-                    mPlayerTweaksData.setTunneledPlaybackEnabled(option.isSelected());
-                    TunnelingFallback.reset(getContext());
-                },
-                mPlayerTweaksData.isTunneledPlaybackEnabled());
-        options.add(tunneling);
-
         options.add(UiOptionItem.from(getContext().getString(R.string.skip_codec_profile_check),
                 getContext().getString(R.string.skip_codec_profile_check_desc),
                 option -> mPlayerTweaksData.setProfileLevelCheckSkipped(option.isSelected()),
@@ -1402,18 +1389,33 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
-        lockWhileOtherIsOn(tunneling, mPlayerTweaksData.isTextureViewEnabled(), R.string.ambilight_ratio_fix,
-                R.string.settings_fix_options, options);
-
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
-        appendTunneledKindsCategory(settingsPresenter, tunneling);
     }
 
     /**
-     * FIX (fork): which videos are tunneled, greyed out while none is
+     * FIX (fork): Tunneled video playback, in Video (was in Developer options), and the videos it's for, greyed out while it's off
      */
-    private void appendTunneledKindsCategory(SettingsRows settingsPresenter, OptionItem tunneling) {
+    private void appendTunnelingCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
+
+        // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
+        // till it freezes once more (see TunnelingFallback#reset, which keeps when)
+        boolean isTunnelingSuspended = mPlayerTweaksData.isTunneledPlaybackEnabled() && TunnelingFallback.isSuspended(getContext());
+        // Greyed out while the Ambilight fix is on (see lockWhileOtherIsOn)
+        OptionItem tunneling = UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
+                getContext().getString(isTunnelingSuspended ? R.string.tunneled_video_playback_suspended_desc
+                        : R.string.tunneled_video_playback_desc),
+                option -> {
+                    mPlayerTweaksData.setTunneledPlaybackEnabled(option.isSelected());
+                    TunnelingFallback.reset(getContext());
+                },
+                mPlayerTweaksData.isTunneledPlaybackEnabled());
+        options.add(tunneling);
+
+        OptionItem label = UiOptionItem.from(getContext().getString(R.string.tunneled_kinds));
+        label.setLabel(true);
+        options.add(label);
+
         int[] titles = {R.string.tunneled_kind_uhd_60_hdr, R.string.tunneled_kind_uhd_hdr, R.string.tunneled_kind_uhd_60,
                 R.string.tunneled_kind_other};
 
@@ -1425,7 +1427,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             options.add(item);
         }
 
-        settingsPresenter.appendToggleCategory(getContext().getString(R.string.tunneled_kinds), options);
+        lockWhileOtherIsOn(tunneling, mPlayerTweaksData.isTextureViewEnabled(), R.string.ambilight_ratio_fix, options,
+                R.string.settings_player, R.string.settings_general, R.string.settings_fix_options);
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_tunneling), options);
     }
 
     /**
@@ -1434,10 +1439,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * video isn't tunneled (see ExoPlayerController#isTunnelingAllowed).
      *
      * @param otherTitleId the other's title
-     * @param otherCardId the title of the card of Player > General that has the other (see PlayerGeneralSettingsPresenter)
+     * @param otherPathIds the titles of where the other is
      */
-    private void lockWhileOtherIsOn(OptionItem item, boolean isOtherOn, int otherTitleId, int otherCardId, List<OptionItem> options) {
+    private void lockWhileOtherIsOn(OptionItem item, boolean isOtherOn, int otherTitleId, List<OptionItem> options, int... otherPathIds) {
         AppDialogUtil.lockWhileOtherIsOn(getContext(), item, isOtherOn, getContext().getString(otherTitleId),
-                AppDialogUtil.settingsPath(getContext(), R.string.settings_player, R.string.settings_general, otherCardId), options);
+                AppDialogUtil.settingsPath(getContext(), otherPathIds), options);
     }
 }

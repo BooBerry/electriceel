@@ -23,6 +23,7 @@ import android.media.MediaCodec;
 import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaCrypto;
 import android.media.MediaFormat;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.SystemClock;
 import androidx.annotation.CallSuper;
@@ -673,6 +674,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       long initializationDurationMs) {
     eventDispatcher.decoderInitialized(name, initializedTimestampMs, initializationDurationMs);
     codecNeedsSetOutputSurfaceWorkaround = codecNeedsSetOutputSurfaceWorkaround(name);
+    maybeEnableTunnelPeek();
   }
 
   @Override
@@ -1208,7 +1210,26 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       // If codec is null then the listener will be instantiated in configureCodec.
       if (codec != null) {
         tunnelingOnFrameRenderedListener = new OnFrameRenderedListenerV23(codec);
+        maybeEnableTunnelPeek();
       }
+    }
+  }
+
+  /**
+   * FIX (fork): the first frame is shown before the audio plays, e.g. after a seek while paused. It's
+   * Android's default, but some devices need to be told (Media3 does, androidx/media#1169).
+   */
+  private void maybeEnableTunnelPeek() {
+    MediaCodec codec = getCodec();
+    if (Util.SDK_INT < 33 || !tunneling || codec == null) {
+      return;
+    }
+    Bundle parameters = new Bundle();
+    parameters.putInt("tunnel-peek", 1); // MediaCodec.PARAMETER_KEY_TUNNEL_PEEK
+    try {
+      codec.setParameters(parameters);
+    } catch (IllegalStateException e) {
+      Log.w(TAG, "Can't set the tunnel peek", e);
     }
   }
 
@@ -1777,13 +1798,25 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
   @TargetApi(23)
   private final class OnFrameRenderedListenerV23 implements MediaCodec.OnFrameRenderedListener {
 
+    private final Handler handler = new Handler();
+
     private OnFrameRenderedListenerV23(MediaCodec codec) {
-      codec.setOnFrameRenderedListener(this, new Handler());
+      codec.setOnFrameRenderedListener(this, handler);
     }
 
     @Override
     public void onFrameRendered(@NonNull MediaCodec codec, long presentationTimeUs, long nanoTime) {
-      if (this != tunnelingOnFrameRenderedListener) {
+      // FIX (fork): MediaCodec calls this under a lock before Android 11, and a call back into it, as
+      // onProcessedTunneledBuffer makes, can deadlock. First in the queue: the frames' order is kept.
+      if (Util.SDK_INT < 30) {
+        handler.postAtFrontOfQueue(() -> handleFrameRendered(presentationTimeUs));
+      } else {
+        handleFrameRendered(presentationTimeUs);
+      }
+    }
+
+    private void handleFrameRendered(long presentationTimeUs) {
+      if (this != tunnelingOnFrameRenderedListener || getCodec() == null) {
         // Stale event.
         return;
       }

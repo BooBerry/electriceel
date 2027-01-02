@@ -279,6 +279,8 @@ public final class DefaultAudioSink implements AudioSink {
    * SmartTube fix: of the last buffer written in tunneling mode, for what's left of it at the end of
    * the stream (see {@link #writeBuffer}).
    */
+  // FIX (fork): see setTunnelingAudioDelayUs
+  private volatile long tunnelingAudioDelayUs;
   private long lastTunnelingAvSyncPresentationTimeUs = C.TIME_UNSET;
 
   private long submittedPcmBytes;
@@ -870,8 +872,9 @@ public final class DefaultAudioSink implements AudioSink {
         lastTunnelingAvSyncPresentationTimeUs = avSyncPresentationTimeUs;
       }
       Assertions.checkState(avSyncPresentationTimeUs != C.TIME_UNSET);
+      // FIX (fork): the video is shown by these times, not by the player's position, which has the delay
       bytesWritten = writeNonBlockingWithAvSyncV21(audioTrack, buffer, bytesRemaining,
-          avSyncPresentationTimeUs);
+          Math.max(0, avSyncPresentationTimeUs + tunnelingAudioDelayUs));
     } else {
       bytesWritten = writeNonBlockingV21(audioTrack, buffer, bytesRemaining);
     }
@@ -1030,6 +1033,14 @@ public final class DefaultAudioSink implements AudioSink {
       audioSessionId = tunnelingAudioSessionId;
       flush();
     }
+  }
+
+  /**
+   * FIX (fork): the audio is heard this much after the video it belongs to, in tunneling mode, where
+   * the decoder shows the video by the audio's times: negative for before it.
+   */
+  public void setTunnelingAudioDelayUs(long delayUs) {
+    tunnelingAudioDelayUs = delayUs;
   }
 
   @Override

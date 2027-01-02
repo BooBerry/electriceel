@@ -48,6 +48,11 @@ public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
 
     public void setAudioDelayMs(int delayMs) {
         mDelayUs = delayMs * 1_000L; // FIX (fork): an int turned a delay over 35 minutes into the opposite one
+
+        // FIX (fork): tunneled, the position below doesn't time the video
+        if (mAudioSink instanceof DefaultAudioSink) {
+            ((DefaultAudioSink) mAudioSink).setTunnelingAudioDelayUs(mDelayUs);
+        }
     }
 
     public int getAudioDelayMs() {

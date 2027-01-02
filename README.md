@@ -44,7 +44,7 @@ Some of the additional features are experimental, and some of them will never be
 - Settings can be moved in the sidebar, like the other sections (Settings > User interface > Sidebar > Allow moving Settings, off by default)
 - Modern and Hybrid skins: the sidebar's icons can stay in place when it opens, instead of moving up (Settings > User interface > Sidebar > Keep the icons in place, off by default)
 - Search inside the page you're on can be turned off: the search button, box and mic then search YouTube in History, Subscriptions, Watch later and My videos too (Settings > Search > General, on by default)
-- Tunneled video playback for some kinds of videos only, e.g. 4K 60 fps HDR on a box that drops frames in just those: "Use tunneling for" has switches for 4K 60 fps HDR, 4K HDR, 4K 60 fps SDR and the other videos (Settings > Player > General > Developer options, all by default once tunneling is on)
+- Tunneled video playback for some kinds of videos only, e.g. 4K 60 fps HDR on a box that drops frames in just those: "Use tunneling for" has switches for 4K 60 fps HDR, 4K HDR, 4K 60 fps SDR and the other videos (Settings > Player > Video > Tunneled playback, moved there from Developer options; all by default once tunneling is on)
 - Try the next decoder when one fails: a video whose decoder can't start plays on the next one, usually the software decoder (Settings > Player > General > Developer options, off by default)
 - Automatic takes the real format over YouTube's AI-upscaled one of the same resolution
 - The HLS Premium formats aren't merged in when the video already has YouTube's own (DASH and SABR)

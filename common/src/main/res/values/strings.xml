@@ -948,15 +948,16 @@
     <string name="amlogic_fix_desc">Frame drop fix on Amlogic-based devices.</string>
     <string name="amlogic_fix">Amlogic 1080p\@60fps fix</string>
     <string name="tunneled_video_playback_desc">NOTE: pause may not work properly! Tunneled video playback promises benefits such as better audio/video synchronization (AV sync) and smoother playback. Required Android 5+</string>
-    <!-- The kinds of videos Tunneled video playback is for, a list of switches -->
+    <!-- A list: Tunneled video playback, and the kinds of videos it's for under "Use tunneling for" -->
+    <string name="settings_tunneling">Tunneled playback</string>
     <string name="tunneled_kinds">Use tunneling for</string>
     <string name="tunneled_kind_uhd_60_hdr">4K 60 fps HDR</string>
     <string name="tunneled_kind_uhd_hdr">4K HDR, 30 fps or lower</string>
     <string name="tunneled_kind_uhd_60">4K 60 fps SDR</string>
     <string name="tunneled_kind_other">Other videos</string>
     <string name="tunneled_video_playback">Tunneled video playback (Android 5+)</string>
-    <string name="msg_tunneling_off">Tunneled video playback stopped the video, so it\'s off till the app restarts. To keep it off, turn it off in Developer options.</string>
-    <string name="msg_tunneling_suspended">Tunneled video playback stopped the video again, so it\'s off on this device from now on. To try it again, turn it off and on in Developer options.</string>
+    <string name="msg_tunneling_off">Tunneled video playback stopped the video, so it\'s off till the app restarts. To keep it off, turn it off in Settings &gt; Player &gt; Video.</string>
+    <string name="msg_tunneling_suspended">Tunneled video playback stopped the video again, so it\'s off on this device from now on. To try it again, turn it off and on in Settings &gt; Player &gt; Video.</string>
     <string name="tunneled_video_playback_suspended_desc">Suspended: it stopped the video on this device more than once, so videos play without it. Turn it off and on to try it again.</string>
     <!-- A note at the end of a list, under a setting greyed out while another is on: the other setting, where it is (e.g. "Player > General > Developer options"), the greyed-out setting -->
     <string name="setting_needs_other_off">Turn off \"%1$s\" in %2$s to unlock \"%3$s\"</string>
