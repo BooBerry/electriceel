@@ -97,6 +97,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BufferingDetector;
 import com.liskovsoft.smartyoutubetv2.common.misc.BufferingDetector.OnLongBuffering;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlaybackRules;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
@@ -1018,6 +1019,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private String mLineCapVideoId;
     @Nullable
     private FormatItem mLineCapAsked;
+    /**
+     * The limit the cap set for the video then, null for none
+     */
+    @Nullable
+    private FormatItem mLineCapLimit;
     /**
      * The cap kept by a run before was read (see restoreLineCap): once a run
      */
@@ -5100,6 +5106,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             reapplyDecoderErrorFallback();
         } else {
             mDecoderErrorVideoId = item != null ? item.videoId : null;
+            // FIX (fork): its pick is gone with it (see VideoStateController#onNewVideo): opened again, it was taken for picked still, and
+            // neither capped nor lowered for a slow line
+            mFormatPickedVideoId = null;
             restoreStallClientSwitch(item);
             releaseStopTitle();
             mPausedSinceMs = -1;
@@ -10064,6 +10073,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void applyLineCap(@Nullable Video item) {
         mLineCapVideoId = item != null ? item.videoId : null;
         mLineCapAsked = getPlayerData().getRequestedVideoFormat();
+        mLineCapLimit = null;
         restoreLineCap();
         FormatItem cap = mLineCap;
 
@@ -10121,6 +10131,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mRaisedAtMs = -1;
         mIsRaiseBlocked = false;
         mLineLimit = limit;
+        mLineCapLimit = limit;
         mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS;
         // Said in the start's record: a lower format with no reason otherwise (0X2AC3EJ)
         VideoStarts.onLineCap(item.videoId, String.format(Locale.US, "%dp%d %s, lowered %d min ago", getQualityHeight(cap), fps,
@@ -10129,14 +10140,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * FIX (fork): the video's channel is known once its formats come, before they're opened (see PlaybackRules): the cap was looked at by
-     * the settings' format till then, and went over a lower one of the channel's, or its Auto preset. Once a video. Not over another
-     * limit, nor a pick.
+     * the settings' format till then, and went over a lower one of the channel's, or its Auto preset. Once a video, by the first formats
+     * that tell the channel. Not over another limit (e.g. a lowering since), nor a pick.
      */
     void onChannelKnown() {
         Video video = getVideo();
         FormatItem asked = getPlayerData().getRequestedVideoFormat();
 
-        if (video == null || video.videoId == null || !video.videoId.equals(mLineCapVideoId)) {
+        if (video == null || video.videoId == null || !video.videoId.equals(mLineCapVideoId)
+                || PlaybackRules.instance(getContext()).getChannelId() == null) {
             return;
         }
 
@@ -10148,7 +10160,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         FormatItem limit = getPlayerData().getTempVideoFormat();
 
-        if (limit != null && limit == mLineLimit && limit == mVideoFallback && video.videoId.equals(mRaiseVideoId)) {
+        if (limit != null && limit == mLineCapLimit && limit == mVideoFallback) {
             getPlayerData().setTempVideoFormat(null);
             mVideoFallback = null;
             mLineLimit = null;

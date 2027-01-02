@@ -6834,6 +6834,119 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * EE56: the first formats are empty and don't tell the channel, the retry's do. And played without it, lowered since: that stays.
+     */
+    @Test
+    public void lineCap_theChannelToldByARetry() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem hd = ExoFormatItem.fromVideoSpec("1280,720,60,vp9", true);
+        getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true));
+
+        try {
+            TestController controller = cappedAt1080p();
+
+            for (FormatItem format : new FormatItem[] {hd, FormatItem.VIDEO_AUTO_QUALITY}) {
+                setChannelFormat(format);
+                assertEquals(1080, getStartHeight(controller, "video" + format.getHeight(), null));
+                assertEquals(-1, retry(controller));
+                assertEquals(format, getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+                assertNull(ReflectionHelpers.getField(controller, "mRaiseTo"));
+            }
+
+            setChannelFormat(hd);
+            assertEquals(1080, getStartHeight(controller, "lowered", null));
+            FormatItem lowered = ExoFormatItem.fromVideoSpec("854,480,60,vp9", false);
+            getPlayerData().setTempVideoFormat(lowered);
+            ReflectionHelpers.setField(controller, "mVideoFallback", lowered);
+            ReflectionHelpers.setField(controller, "mLineLimit", lowered);
+            assertEquals(480, retry(controller));
+
+            assertEquals(1080, getStartHeight(controller, "picked", null));
+            controller.onVideoFormatPicked(BITRATES.get(2));
+            getPlayerData().setTempVideoFormat(BITRATES.get(2));
+            retry(controller);
+            assertEquals(BITRATES.get(2), getPlayerData().getTempVideoFormat());
+        } finally {
+            setChannelFormat(null);
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * EE57: a pick is gone once another video opens. Back in the first one, it's capped and lowered as any. Not while it's reloaded.
+     */
+    @Test
+    public void aPickIsOverOnceAnotherVideoOpens() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem uhd = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true);
+
+        try {
+            getPlayerData().setFormat(uhd);
+            TestController controller = cappedAt1080p();
+            getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+            setChannelFormat(uhd);
+            getStartHeight(controller, "A", "UCone");
+            controller.onVideoFormatPicked(BITRATES.get(0));
+            getPlayerData().setTempVideoFormat(BITRATES.get(0));
+
+            // Reloaded: still picked
+            controller.onNewVideo(controller.mVideo);
+            loadsLatelyAt(18_000_000, 2_000);
+            stallAgain(controller);
+            assertEquals(BITRATES.get(0), getPlayerData().getTempVideoFormat());
+
+            getStartHeight(controller, "B", "UCone");
+            loadsLatelyAt(18_000_000, 2_000);
+            stallAgain(controller);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+            assertEquals("capped", 720, getStartHeight(controller, "A", "UCone"));
+
+            // And lowered, with no cap
+            ReflectionHelpers.setField(controller, "mLineCap", null);
+            LineCaps.forget(RuntimeEnvironment.getApplication());
+            getStartHeight(controller, "B", "UCone");
+            assertEquals(-1, getStartHeight(controller, "A", "UCone"));
+            loadsLatelyAt(18_000_000, 2_000);
+            stallAgain(controller);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+        } finally {
+            setChannelFormat(null);
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * After a pick of 1080p on a line too slow for 4K, asked for by the settings
+     */
+    private TestController cappedAt1080p() throws Exception {
+        playingAt(18_000_000, 2_000);
+        Video first = video("0N4ujc0HJus");
+        TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+        controller.onNewVideo(first);
+        controller.onPlay();
+        stallAgain(controller);
+        assertTrue(controller.onVideoFormatPicked(BITRATES.get(2)));
+
+        return controller;
+    }
+
+    /**
+     * The same video again, of UCone by its formats
+     */
+    private int retry(TestController controller) {
+        controller.onNewVideo(controller.mVideo);
+        PlaybackRules.instance(RuntimeEnvironment.getApplication()).setVideo(controller.mVideo.videoId, "UCone", null);
+        controller.onChannelKnown();
+        FormatItem limit = getPlayerData().getTempVideoFormat();
+
+        return limit != null ? limit.getHeight() : -1;
+    }
+
+    /**
      * Another video opened, its formats come: their channel isn't known before
      *
      * @return of its limit, -1 for none
