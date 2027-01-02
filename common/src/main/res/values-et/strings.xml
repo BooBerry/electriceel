@@ -664,7 +664,7 @@
   <string name="collaborations_mark">Märgista</string>
   <string name="collaborations_mark_desc">Koostööd jäävad voogudesse märgisega \"Collab\"</string>
   <string name="collaborations_hide">Peida</string>
-  <string name="collaborations_desc">Video, mille kanal on kuvatud kujul \"X and Y\", kus X ja Y on mõlemad kanalite nimed. Iga nime kontrollitakse üks kord sisselogimata kanaliotsinguga. Ainult inglise keeles.</string>
+  <string name="collaborations_desc">Video, mille kanal on kuvatud kujul \"X ja Y\", kus X ja Y on mõlemad kanalite nimed. Iga nime kontrollitakse üks kord sisselogimata kanaliotsinguga.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Kaastöötajad</string>
   <string name="watch_later">Vaata hiljem</string>

@@ -16,8 +16,11 @@ import java.util.Set;
 /**
  * The values are read and set on several threads (e.g. the filters of the cards), and read again on the main thread when the account or
  * a sync changes them. What's saved and can't be read isn't taken for nothing saved: it's tried again till it can be (see readAgain).
+ * <br/>
+ * Its own listener of the account, not one in a field (see AppPrefs.addListener): only the constructor read the field, so R8 removed it
+ * from the releases, the listener was collected, and the values stayed those of the account the app was started in.
  */
-public abstract class DataSaverBase extends DataChangeBase {
+public abstract class DataSaverBase extends DataChangeBase implements ProfileChangeListener {
     private static final String TAG = DataSaverBase.class.getSimpleName();
     /**
      * A save waits this long for the values that couldn't be read (see persistStateInt)
@@ -33,24 +36,6 @@ public abstract class DataSaverBase extends DataChangeBase {
     private boolean mIsUnread;
     private final Runnable mOnReadAgain = this::onDataChange;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
-    private final ProfileChangeListener mOnProfileChanged = new ProfileChangeListener() {
-        @Override
-        public void onProfileChanged() {
-            DataSaverBase.this.onProfileChanged();
-        }
-
-        @Override
-        public void persistPendingData() {
-            mPersistStateInt.flush();
-        }
-
-        @Override
-        public void onProfileDataSynced(Set<String> keys) {
-            if (keys.contains(mDataKey)) {
-                DataSaverBase.this.onProfileChanged();
-            }
-        }
-    };
 
     private interface Converter {
         Object convert(String input);
@@ -85,7 +70,7 @@ public abstract class DataSaverBase extends DataChangeBase {
         // Before the values are read: an account picked in between, on another thread, would be missed, and the values of the account
         // before kept for the rest of the run
         if (isProfileData) {
-            mAppPrefs.addListener(mOnProfileChanged);
+            mAppPrefs.addListener(this);
         }
 
         restoreState();
@@ -256,10 +241,23 @@ public abstract class DataSaverBase extends DataChangeBase {
     /**
      * The account (or the per account switch) has changed, the values are the new account's
      */
-    private void onProfileChanged() {
+    @Override
+    public final void onProfileChanged() {
         // Already the new account: a pending save would put the old values there
         mPersistStateInt.cancel();
         restoreState();
         onDataChange();
+    }
+
+    @Override
+    public final void persistPendingData() {
+        mPersistStateInt.flush();
+    }
+
+    @Override
+    public final void onProfileDataSynced(Set<String> keys) {
+        if (keys.contains(mDataKey)) {
+            onProfileChanged();
+        }
     }
 }

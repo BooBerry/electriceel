@@ -657,7 +657,7 @@
   <string name="collaborations_mark">Отбелязване</string>
   <string name="collaborations_mark_desc">Колаборациите остават в емисиите с етикет \"Collab\"</string>
   <string name="collaborations_hide">Скриване</string>
-  <string name="collaborations_desc">Видеоклип, чийто канал е показан като \"X and Y\", където X и Y са имена на канали. Всяко име се проверява веднъж чрез търсене на канали без вписване. Само на английски.</string>
+  <string name="collaborations_desc">Видеоклип, чийто канал е показан като \"X и Y\", където X и Y са имена на канали. Всяко име се проверява веднъж чрез търсене на канали без вписване.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Сътрудници</string>
   <string name="watch_later">Гледай по-късно</string>

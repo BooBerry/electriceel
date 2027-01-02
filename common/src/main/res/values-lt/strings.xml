@@ -647,7 +647,7 @@
     <string name="collaborations_mark">Žymėti</string>
     <string name="collaborations_mark_desc">Bendradarbiavimai lieka srautuose su žyma \"Collab\"</string>
     <string name="collaborations_hide">Slėpti</string>
-    <string name="collaborations_desc">Vaizdo įrašas, kurio kanalas rodomas kaip \"X and Y\", kur X ir Y abu yra kanalų pavadinimai. Kiekvienas pavadinimas patikrinamas vieną kartą kanalų paieška neprisijungus. Tik anglų kalba.</string>
+    <string name="collaborations_desc">Vaizdo įrašas, kurio kanalas rodomas kaip \"X ir Y\", kur X ir Y abu yra kanalų pavadinimai. Kiekvienas pavadinimas patikrinamas vieną kartą kanalų paieška neprisijungus.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Bendradarbiai</string>
     <string name="watch_later">Žiūrėti vėliau</string>

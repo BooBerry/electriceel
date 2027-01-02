@@ -25,11 +25,13 @@ public class ModernPlaybackActivity extends PlaybackActivity {
         }
 
         if (fragment instanceof ModernPlaybackFragment && ((ModernPlaybackFragment) fragment).dispatchShortsKey(event)) {
+            wakeOnKey(event);
             KeyTrace.onTaken(this, event);
             return true;
         }
 
         if (fragment instanceof ModernPlaybackFragment && ((ModernPlaybackFragment) fragment).dispatchNavigationKey(event)) {
+            wakeOnKey(event);
             KeyTrace.onTaken(this, event);
             return true;
         }

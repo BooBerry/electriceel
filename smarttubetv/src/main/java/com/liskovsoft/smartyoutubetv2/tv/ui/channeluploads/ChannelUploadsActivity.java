@@ -21,6 +21,7 @@ public class ChannelUploadsActivity extends LeanbackActivity {
         // Up from the first row goes to the buttons of the title (see ChannelUploadsFragment.onUpKey)
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP
                 && mFragment != null && mFragment.onUpKey()) {
+            wakeOnKey(event);
             return true;
         }
 

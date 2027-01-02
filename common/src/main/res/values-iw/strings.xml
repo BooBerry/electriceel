@@ -682,7 +682,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="collaborations_mark">סימון</string>
     <string name="collaborations_mark_desc">שיתופי פעולה נשארים בפידים עם התווית \"Collab\"</string>
     <string name="collaborations_hide">הסתרה</string>
-    <string name="collaborations_desc">סרטון שהערוץ שלו מוצג כ-\"X and Y\", כאשר X ו-Y הם שמות ערוצים. כל שם נבדק פעם אחת בחיפוש ערוצים ללא כניסה לחשבון. אנגלית בלבד.</string>
+    <string name="collaborations_desc">סרטון שהערוץ שלו מוצג כ-\"X ו-Y\", כאשר X ו-Y הם שמות ערוצים. כל שם נבדק פעם אחת בחיפוש ערוצים ללא כניסה לחשבון.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">משתפי פעולה</string>
     <string name="watch_later">לצפייה בהמשך</string>

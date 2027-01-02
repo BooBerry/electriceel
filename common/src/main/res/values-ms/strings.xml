@@ -680,7 +680,7 @@
     <string name="collaborations_mark">Tandakan</string>
     <string name="collaborations_mark_desc">Kolaborasi kekal dalam suapan dengan label \"Collab\"</string>
     <string name="collaborations_hide">Sembunyikan</string>
-    <string name="collaborations_desc">Video yang salurannya ditunjukkan sebagai \"X and Y\", dengan X dan Y nama saluran. Setiap nama disemak sekali dengan carian saluran tanpa log masuk. Bahasa Inggeris sahaja.</string>
+    <string name="collaborations_desc">Video yang salurannya ditunjukkan sebagai \"X dan Y\", dengan X dan Y nama saluran. Setiap nama disemak sekali dengan carian saluran tanpa log masuk.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Kolaborator</string>
     <string name="watch_later">Tonton kemudian</string>

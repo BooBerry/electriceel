@@ -678,7 +678,7 @@
     <string name="collaborations_mark">Atzīmēt</string>
     <string name="collaborations_mark_desc">Sadarbības paliek plūsmās ar atzīmi \"Collab\"</string>
     <string name="collaborations_hide">Paslēpt</string>
-    <string name="collaborations_desc">Video, kura kanāls parādīts kā \"X and Y\", kur X un Y ir kanālu nosaukumi. Katru nosaukumu vienreiz pārbauda ar kanālu meklēšanu bez pierakstīšanās. Tikai angļu valodā.</string>
+    <string name="collaborations_desc">Video, kura kanāls parādīts kā \"X un Y\", kur X un Y ir kanālu nosaukumi. Katru nosaukumu vienreiz pārbauda ar kanālu meklēšanu bez pierakstīšanās.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Sadarbības partneri</string>
     <string name="watch_later">Skatīties vēlāk</string>

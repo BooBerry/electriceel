@@ -677,7 +677,7 @@
     <string name="collaborations_mark">గుర్తించు</string>
     <string name="collaborations_mark_desc">సహకారాలు \"Collab\" లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి</string>
     <string name="collaborations_hide">దాచు</string>
-    <string name="collaborations_desc">ఛానెల్ \"X and Y\"గా చూపబడే వీడియో, ఇక్కడ X మరియు Y రెండూ ఛానెల్ పేర్లు. ప్రతి పేరు సైన్ ఇన్ చేయని ఛానెల్ శోధనతో ఒకసారి తనిఖీ చేయబడుతుంది. ఇంగ్లీష్ మాత్రమే.</string>
+    <string name="collaborations_desc">ఛానెల్ \"X, Y\"గా చూపబడే వీడియో, ఇక్కడ X మరియు Y రెండూ ఛానెల్ పేర్లు. ప్రతి పేరు సైన్ ఇన్ చేయని ఛానెల్ శోధనతో ఒకసారి తనిఖీ చేయబడుతుంది.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">సహకారులు</string>
     <string name="watch_later">తర్వాత చూడండి</string>

@@ -673,7 +673,7 @@
     <string name="collaborations_mark">マーク</string>
     <string name="collaborations_mark_desc">コラボは「Collab」ラベル付きでフィードに残ります</string>
     <string name="collaborations_hide">非表示</string>
-    <string name="collaborations_desc">チャンネルが「X and Y」と表示され、X と Y がどちらもチャンネル名である動画。各名前はログインなしのチャンネル検索で一度だけ確認されます。英語のみ。</string>
+    <string name="collaborations_desc">チャンネルが「X、Y」と表示され、X と Y がどちらもチャンネル名である動画。各名前はログインなしのチャンネル検索で一度だけ確認されます。</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">コラボレーター</string>
     <string name="watch_later">後で見る</string>

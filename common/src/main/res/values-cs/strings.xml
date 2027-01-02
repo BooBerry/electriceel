@@ -682,7 +682,7 @@
     <string name="collaborations_mark">Označit</string>
     <string name="collaborations_mark_desc">Spolupráce zůstanou v kanálech se štítkem \"Collab\"</string>
     <string name="collaborations_hide">Skrýt</string>
-    <string name="collaborations_desc">Video, jehož kanál je zobrazen jako \"X and Y\", kde X i Y jsou názvy kanálů. Každý název se jednou ověří vyhledáním kanálu bez přihlášení. Jen v angličtině.</string>
+    <string name="collaborations_desc">Video, jehož kanál je zobrazen jako \"X a Y\", kde X i Y jsou názvy kanálů. Každý název se jednou ověří vyhledáním kanálu bez přihlášení.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Spolupracovníci</string>
     <string name="watch_later">Přehrát později</string>

@@ -689,7 +689,7 @@
     <string name="collaborations_mark">Пазначаць</string>
     <string name="collaborations_mark_desc">Калабарацыі застаюцца ў стужках з меткай «Калаб»</string>
     <string name="collaborations_hide">Хаваць</string>
-    <string name="collaborations_desc">Відэа, канал якога паказаны як «X and Y», дзе X і Y — назвы каналаў. Кожная назва правяраецца адзін раз пошукам каналаў без уваходу ва ўліковы запіс. Толькі на англійскай мове.</string>
+    <string name="collaborations_desc">Відэа, канал якога паказаны як «X і Y», дзе X і Y — назвы каналаў. Кожная назва правяраецца адзін раз пошукам каналаў без уваходу ва ўліковы запіс.</string>
     <string name="collaboration_mark">Калаб</string>
     <string name="collaborators">Суаўтары</string>
     <string name="watch_later">Глядзець пазней</string>

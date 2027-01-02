@@ -206,7 +206,13 @@ public class ModernDialogActivity extends AppDialogActivity {
         }
 
         // Pages are navigated with all the keys, back first leaves the details
-        return event != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK && mPage.onBackKey(event);
+        if (event == null || event.getKeyCode() != KeyEvent.KEYCODE_BACK || !mPage.onBackKey(event)) {
+            return false;
+        }
+
+        wakeOnKey(event);
+
+        return true;
     }
 
     @Override

@@ -675,7 +675,7 @@
     <string name="collaborations_mark">Նշել</string>
     <string name="collaborations_mark_desc">Համագործակցությունները մնում են լրահոսերում \"Collab\" պիտակով</string>
     <string name="collaborations_hide">Թաքցնել</string>
-    <string name="collaborations_desc">Տեսանյութ, որի ալիքը ցուցադրվում է \"X and Y\" ձևով, որտեղ X-ը և Y-ը ալիքների անուններ են։ Յուրաքանչյուր անուն ստուգվում է մեկ անգամ՝ առանց մուտքի որոնմամբ։ Միայն անգլերեն։</string>
+    <string name="collaborations_desc">Տեսանյութ, որի ալիքը ցուցադրվում է \"X և Y\" ձևով, որտեղ X-ը և Y-ը ալիքների անուններ են։ Յուրաքանչյուր անուն ստուգվում է մեկ անգամ՝ առանց մուտքի որոնմամբ։</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Համագործակիցներ</string>
     <string name="watch_later">Դիտել ավելի ուշ</string>

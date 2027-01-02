@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
 import android.content.Context;
 
+import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -56,6 +57,8 @@ public class VideoGroupChannelGroupsTest {
 
     @After
     public void tearDown() {
+        LocaleManager.unhold();
+
         for (ItemGroup group : mGroups) {
             mService.removeChannelGroup(group);
         }
@@ -137,6 +140,19 @@ public class VideoGroupChannelGroupsTest {
         VideoGroup home = createRow(HOME, null, createVideo(null, "Cooking and IFSC"), createVideo(null, "Cooking and Baking"));
 
         assertEquals(Collections.singletonList("Cooking and Baking"), getAuthors(home));
+    }
+
+    /**
+     * YouTube writes the "and" in the app's language
+     */
+    @Test
+    public void collaborationIsHiddenInAnotherLanguage() {
+        LocaleManager.instance().setLanguage("de-DE");
+        mData.setHidden(MediaGroup.TYPE_HOME, true);
+
+        VideoGroup home = createRow(HOME, null, createVideo(null, "IFSC Deluxe und IFSC"), createVideo(null, "Cooking und Baking"));
+
+        assertEquals(Collections.singletonList("Cooking und Baking"), getAuthors(home));
     }
 
     /**
