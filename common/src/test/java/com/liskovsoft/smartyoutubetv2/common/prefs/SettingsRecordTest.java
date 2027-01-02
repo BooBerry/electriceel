@@ -71,6 +71,7 @@ public class SettingsRecordTest {
                     () -> tweaks().getLiveBufferMs()),
             new Setting(PlayerTweaksData.START_BUFFER_DATA, 10_000, 5_000, v -> tweaks().setStartBufferMs(v),
                     () -> tweaks().getStartBufferMs()),
+            new Setting(PlayerTweaksData.NOT_TUNNELED_DATA, false, true, v -> tweaks().setTunneled(2, v), () -> tweaks().isTunneled(2)),
             new Setting(PlayerTweaksData.RESUME_BACK_DATA, PlayerTweaksData.RESUME_BACK_BY_TIME, 5_000, v -> tweaks().setResumeBackMs(v),
                     () -> tweaks().getResumeBackMs()),
             new Setting(PlayerTweaksData.PLAYER_ENGINE_DATA, PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET,
@@ -377,7 +378,7 @@ public class SettingsRecordTest {
         for (String key : new String[] {PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA,
                 PlayerTweaksData.DECODER_FALLBACK_DATA, PlayerTweaksData.SHORTS_POSITION_DATA, PlayerTweaksData.HOLD_STATS_DATA,
                 PlayerTweaksData.SEEKBAR_FOCUS_DATA, PlayerTweaksData.LIVE_BUFFER_DATA, PlayerTweaksData.START_BUFFER_DATA,
-                PlayerTweaksData.RESUME_BACK_DATA,
+                PlayerTweaksData.RESUME_BACK_DATA, PlayerTweaksData.NOT_TUNNELED_DATA,
                 PlayerTweaksData.LIVE_BUTTON_DATA, MainUIData.MAIN_UI_DATA}) {
             TestAccounts.clearSaved(getPrefs(), key);
         }

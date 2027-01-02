@@ -69,7 +69,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, PlayerTweaksData.PLAYER_BUTTONS2_DATA, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA,
             PlayerTweaksData.LIVE_BUTTON_DATA, PlayerTweaksData.AUDIO_BUTTON_DATA, PlayerTweaksData.KEEP_AUDIO_ALIVE_DATA, PlayerTweaksData.DECODER_FALLBACK_DATA, PlayerTweaksData.SHORTS_POSITION_DATA, PlayerTweaksData.PLAYER_BADGES_DATA,
             PlayerTweaksData.SEEKBAR_FOCUS_DATA, PlayerTweaksData.HOLD_STATS_DATA,
-            PlayerTweaksData.LIVE_BUFFER_DATA, PlayerTweaksData.START_BUFFER_DATA, PlayerTweaksData.RESUME_BACK_DATA,
+            PlayerTweaksData.LIVE_BUFFER_DATA, PlayerTweaksData.START_BUFFER_DATA, PlayerTweaksData.RESUME_BACK_DATA, PlayerTweaksData.NOT_TUNNELED_DATA,
             PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, PlayerTweaksData.PLAYER_ENGINE_DATA, PlayerTweaksData.PLAYER_PLACES_DATA,
             PlayerClockData.class.getSimpleName(), MostReplayedData.class.getSimpleName(), AutoChaptersData.class.getSimpleName(),
             AutoDubsData.class.getSimpleName(),

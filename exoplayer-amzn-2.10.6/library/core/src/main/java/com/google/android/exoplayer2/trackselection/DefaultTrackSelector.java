@@ -1566,9 +1566,34 @@ public class DefaultTrackSelector extends MappingTrackSelector {
         rendererFormatSupports,
         rendererConfigurations,
         rendererTrackSelections,
-        params.tunnelingAudioSessionId);
+        // FIX (fork): for some videos only (see isTunnelingWanted)
+        params.tunnelingAudioSessionId == C.AUDIO_SESSION_ID_UNSET
+                || isTunnelingWanted(getSelectedVideo(mappedTrackInfo, rendererTrackSelections))
+            ? params.tunnelingAudioSessionId
+            : C.AUDIO_SESSION_ID_UNSET);
 
     return Pair.create(rendererConfigurations, rendererTrackSelections);
+  }
+
+  /**
+   * FIX (fork): whether the video is tunneled when it can be
+   *
+   * @param format the one selected, null for none
+   */
+  protected boolean isTunnelingWanted(@Nullable Format format) {
+    return true;
+  }
+
+  @Nullable
+  private static Format getSelectedVideo(
+      MappedTrackInfo mappedTrackInfo, @NullableType TrackSelection[] trackSelections) {
+    for (int i = 0; i < mappedTrackInfo.getRendererCount(); i++) {
+      if (mappedTrackInfo.getRendererType(i) == C.TRACK_TYPE_VIDEO && trackSelections[i] != null) {
+        return trackSelections[i].getSelectedFormat();
+      }
+    }
+
+    return null;
   }
 
   // Track selection prior to overrides and disabled flags being applied.

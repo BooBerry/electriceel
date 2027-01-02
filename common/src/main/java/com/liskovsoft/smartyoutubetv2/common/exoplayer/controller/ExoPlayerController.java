@@ -88,6 +88,8 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TunneledKinds;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.DisplayLimit;
@@ -2541,6 +2543,11 @@ public class ExoPlayerController implements Player.EventListener {
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelectorManager.setTrackSelector(trackSelector);
         mTrackSelector = trackSelector;
+
+        if (mContext != null && trackSelector instanceof RestoreTrackSelector) {
+            PlayerTweaksData tweaksData = PlayerTweaksData.instance(mContext);
+            ((RestoreTrackSelector) trackSelector).setTunnelingFilter(format -> tweaksData.isTunneled(TunneledKinds.getKind(format)));
+        }
 
         // Not after it froze the picture or stalled the player in this run (see TunnelingFallback)
         if (isTunnelingAllowed()) {

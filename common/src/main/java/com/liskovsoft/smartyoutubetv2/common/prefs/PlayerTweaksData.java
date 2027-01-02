@@ -130,6 +130,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String DECODER_FALLBACK_DATA = "decoder_fallback_data";
     /**
+     * The kinds of videos Tunneled video playback isn't for (see #isTunneled), Electric Eel's, not synced: for this box's decoders
+     */
+    static final String NOT_TUNNELED_DATA = "not_tunneled_data";
+    /**
      * The position of Shorts remembered (see #isRememberPositionOfShortsEnabled), Electric Eel's: kept apart from
      * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, synced as the other settings of
      * the player (see SyncedSettings).
@@ -266,6 +270,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private final SettingsRecord mControlsFocus; // on the seekbar (before the choices), and the choice
     private final SettingsRecord mLiveBuffer; // and whether it's saved since the default isn't 15 s
     private final SettingsRecord mStartBuffer;
+    private final SettingsRecord mNotTunneled;
     private final SettingsRecord mResumeBack;
     private final SettingsRecord mPlayerPlaces; // the chat on the right, the comments on the right
     private final SettingsRecord mPlayerEngine; // saved only once picked
@@ -354,12 +359,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
             }
         };
         mStartBuffer = new SettingsRecord(mPrefs, START_BUFFER_DATA, 0);
+        mNotTunneled = new SettingsRecord(mPrefs, NOT_TUNNELED_DATA, 0);
         mResumeBack = new SettingsRecord(mPrefs, RESUME_BACK_DATA, 0);
         mPlayerPlaces = new SettingsRecord(mPrefs, PLAYER_PLACES_DATA, false, false);
         mPlayerEngine = new SettingsRecord(mPrefs, PLAYER_ENGINE_DATA, PLAYER_DATA_SOURCE_OKHTTP);
         mAudioButton = new SettingsRecord(mPrefs, AUDIO_BUTTON_DATA, false);
         mRecords = new SettingsRecord[] {mKeepAudioAlive, mDecoderFallback, mShortsPosition, mPlayerBadges, mHoldStats, mControlsFocus,
-                mLiveBuffer, mStartBuffer, mResumeBack, mPlayerPlaces, mAudioButton};
+                mLiveBuffer, mStartBuffer, mResumeBack, mPlayerPlaces, mAudioButton, mNotTunneled};
         mPrefs.addListener(this);
         restoreData();
     }
@@ -529,6 +535,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public boolean isTunneledPlaybackEnabled() {
         return mIsTunneledPlaybackEnabled;
+    }
+
+    /**
+     * Tunneled video playback, while it's on, is for this kind of videos: for all of them by default
+     *
+     * @param kind see TunneledKinds
+     */
+    public boolean isTunneled(int kind) {
+        return (mNotTunneled.getInt(0) & kind) == 0;
+    }
+
+    public void setTunneled(int kind, boolean enable) {
+        int kinds = mNotTunneled.getInt(0);
+        mNotTunneled.set(0, enable ? kinds & ~kind : kinds | kind);
+        persistData();
     }
 
     public void setTunneledPlaybackEnabled(boolean enable) {

@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TunneledKinds;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -118,6 +119,33 @@ public class AmbilightTunnelingSettingsTest {
         assertTrue("The Ambilight fix left on", getTweaks().isTextureViewEnabled());
     }
 
+    /**
+     * The kinds of videos it's for (see TunneledKinds): all at first, greyed out while it's off
+     */
+    @Test
+    public void kindsOfVideos() {
+        OptionCategory kinds = SettingsPanel.collect(rows -> PlayerSettingsPresenter.instance(getContext()).appendDeveloperRows(rows)).get(1);
+
+        assertEquals(getContext().getString(R.string.tunneled_kinds), String.valueOf(kinds.title));
+        assertEquals(OptionCategory.TYPE_CHECKBOX_LIST, kinds.type);
+        assertEquals(TunneledKinds.KINDS.length, kinds.options.size());
+
+        for (int i = 0; i < kinds.options.size(); i++) {
+            OptionItem item = kinds.options.get(i);
+            assertTrue(item.isSelected());
+            assertEquals(getContext().getString(R.string.tunneled_video_playback), String.valueOf(item.getRequired()[0].getTitle()));
+
+            item.onSelect(false);
+
+            for (int kind : TunneledKinds.KINDS) {
+                assertEquals(kind != TunneledKinds.KINDS[i], getTweaks().isTunneled(kind));
+            }
+
+            item.onSelect(true);
+            assertTrue(getTweaks().isTunneled(TunneledKinds.KINDS[i]));
+        }
+    }
+
     private static void assertNote(List<OptionItem> options, String expected) {
         OptionItem note = last(options);
 
@@ -142,12 +170,10 @@ public class AmbilightTunnelingSettingsTest {
     }
 
     /**
-     * The panel's only list
+     * The panel's first list, the only one of Fix options
      */
     private static List<OptionItem> options(SettingsPanel panel) {
         List<OptionCategory> categories = SettingsPanel.collect(panel);
-
-        assertEquals(1, categories.size());
 
         return categories.get(0).options;
     }

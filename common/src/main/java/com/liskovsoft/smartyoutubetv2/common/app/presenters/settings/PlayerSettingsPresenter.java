@@ -20,6 +20,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TunneledKinds;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
@@ -1405,6 +1406,26 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 R.string.settings_fix_options, options);
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
+        appendTunneledKindsCategory(settingsPresenter, tunneling);
+    }
+
+    /**
+     * FIX (fork): which videos are tunneled, greyed out while none is
+     */
+    private void appendTunneledKindsCategory(SettingsRows settingsPresenter, OptionItem tunneling) {
+        List<OptionItem> options = new ArrayList<>();
+        int[] titles = {R.string.tunneled_kind_uhd_60_hdr, R.string.tunneled_kind_uhd_hdr, R.string.tunneled_kind_uhd_60,
+                R.string.tunneled_kind_other};
+
+        for (int i = 0; i < titles.length; i++) {
+            int kind = TunneledKinds.KINDS[i];
+            OptionItem item = UiOptionItem.from(getContext().getString(titles[i]),
+                    option -> mPlayerTweaksData.setTunneled(kind, option.isSelected()), mPlayerTweaksData.isTunneled(kind));
+            item.setRequired(tunneling);
+            options.add(item);
+        }
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.tunneled_kinds), options);
     }
 
     /**

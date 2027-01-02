@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector;
 import android.util.Pair;
 import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.ExoPlaybackException;
+import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.RendererCapabilities;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
@@ -17,6 +18,7 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
     private static final int FORMAT_NOT_SUPPORTED = 19;
     private static final int FORMAT_FORCE_SUPPORT = 52;
     private TrackSelectorCallback mCallback;
+    private volatile TunnelingFilter mTunnelingFilter;
 
     public interface TrackSelectorCallback {
         Pair<Definition, MediaTrack> onSelectVideoTrack(TrackGroupArray groups, Parameters params);
@@ -27,6 +29,10 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
         void updateSubtitleTrackSelection(TrackGroupArray groups, Parameters params, Definition definition);
     }
 
+    public interface TunnelingFilter {
+        boolean isTunneled(@Nullable Format format);
+    }
+
     public RestoreTrackSelector(Factory trackSelectionFactory) {
         super(trackSelectionFactory);
         // Could help with Shield resolution bug?
@@ -35,6 +41,21 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
 
     public void setOnTrackSelectCallback(TrackSelectorCallback callback) {
         mCallback = callback;
+    }
+
+    /**
+     * FIX (fork): the videos tunneled while tunneling is on. Asked as the tracks are selected, before their decoders are made, on the
+     * playback thread.
+     */
+    public void setTunnelingFilter(TunnelingFilter filter) {
+        mTunnelingFilter = filter;
+    }
+
+    @Override
+    protected boolean isTunnelingWanted(@Nullable Format format) {
+        TunnelingFilter filter = mTunnelingFilter;
+
+        return filter == null || filter.isTunneled(format);
     }
 
     // Exo 2.9
