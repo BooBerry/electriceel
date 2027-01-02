@@ -446,6 +446,7 @@
     <string name="msg_too_slow_for_format">కనెక్షన్ (%s) ఎంచుకున్న నాణ్యతకు చాలా నెమ్మదిగా ఉంది. ప్లే చేయడానికి తక్కువది ఎంచుకోండి.</string>
     <string name="msg_too_slow_for_minimum">కనిష్ఠ రిజల్యూషన్ తగ్గించండి: కనెక్షన్ (%1$s) %2$s కు చాలా నెమ్మదిగా ఉంది.</string>
     <string name="msg_playing_below_minimum">%3$s లో ప్లే అవుతోంది: కనెక్షన్ (%1$s) %2$s కు చాలా నెమ్మదిగా ఉంది.</string>
+    <string name="msg_size_beyond_decoder">%2$s లో ప్లే అవుతోంది: ఈ పరికరం %1$s ను డీకోడ్ చేయలేదు.</string>
     <string name="msg_no_webview_sign_in">పూర్తిగా చూడటానికి సైన్ ఇన్ చేయండి: Android System WebView లేదు.</string>
     <string name="msg_no_webview">Android System WebView ఇన్‌స్టాల్ చేయండి: లేకుంటే వీడియోలు ఆగిపోతాయి.</string>
     <string name="msg_device_sound_failing">పరికరాన్ని రీస్టార్ట్ చేయండి: సౌండ్‌లో సమస్య ఉంది, త్వరలో ఆగిపోవచ్చు.</string>
@@ -676,7 +677,7 @@
     <string name="collaborations_mark">గుర్తించు</string>
     <string name="collaborations_mark_desc">సహకారాలు \"Collab\" లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి</string>
     <string name="collaborations_hide">దాచు</string>
-    <string name="collaborations_desc">ఛానెల్ \"X and Y\"గా చూపబడే వీడియో, ఇక్కడ X మరియు Y రెండూ ఛానెల్ పేర్లు. ప్రతి పేరు సైన్ ఇన్ చేయని ఛానెల్ శోధనతో ఒకసారి తనిఖీ చేయబడుతుంది. ఇంగ్లీష్ మాత్రమే.</string>
+    <string name="collaborations_desc">ఛానెల్ \"X, Y\"గా చూపబడే వీడియో, ఇక్కడ X మరియు Y రెండూ ఛానెల్ పేర్లు. ప్రతి పేరు సైన్ ఇన్ చేయని ఛానెల్ శోధనతో ఒకసారి తనిఖీ చేయబడుతుంది.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">సహకారులు</string>
     <string name="watch_later">తర్వాత చూడండి</string>

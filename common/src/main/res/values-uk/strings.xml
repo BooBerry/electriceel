@@ -406,6 +406,7 @@
     <string name="msg_too_slow_for_format">З\'єднання (%s) надто повільне для вибраної якості. Виберіть нижчу, щоб відтворити відео.</string>
     <string name="msg_too_slow_for_minimum">Повільно для %2$s (%1$s): зменште мін. роздільну здатність.</string>
     <string name="msg_playing_below_minimum">Якість %3$s: з\'єднання (%1$s) надто повільне для %2$s.</string>
+    <string name="msg_size_beyond_decoder">Якість %2$s: цей пристрій не може декодувати %1$s.</string>
     <string name="msg_no_webview_sign_in">Увійдіть, щоб дивитися повністю: немає Android System WebView.</string>
     <string name="msg_no_webview">Потрібен Android System WebView: установіть або ввімкніть його.</string>
     <string name="msg_device_sound_failing">Перезапустіть пристрій: звук працює зі збоями й може зникнути.</string>
@@ -677,7 +678,7 @@
     <string name="collaborations_mark">Позначати</string>
     <string name="collaborations_mark_desc">Колаборації залишаються у стрічках з міткою «Колаб»</string>
     <string name="collaborations_hide">Приховувати</string>
-    <string name="collaborations_desc">Відео, канал якого показано як «X and Y», де X і Y — обидва назви каналів. Кожна назва перевіряється один раз пошуком каналів без входу. Лише англійською.</string>
+    <string name="collaborations_desc">Відео, канал якого показано як «X і Y», де X і Y — обидва назви каналів. Кожна назва перевіряється один раз пошуком каналів без входу.</string>
     <string name="collaboration_mark">Колаб</string>
     <string name="collaborators">Співавтори</string>
     <string name="watch_later">Переглянути пізніше</string>

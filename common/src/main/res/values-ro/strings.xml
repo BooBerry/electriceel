@@ -398,6 +398,7 @@
   <string name="msg_too_slow_for_format">Conexiunea (%s) este prea lentă pentru calitatea aleasă. Alegeți una mai mică pentru a-l reda.</string>
   <string name="msg_too_slow_for_minimum">Micșorați rezoluția minimă: conexiune prea lentă pentru %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Redare la %3$s: conexiunea (%1$s) este prea lentă pentru %2$s.</string>
+  <string name="msg_size_beyond_decoder">Redare la %2$s: acest dispozitiv nu poate decoda %1$s.</string>
   <string name="msg_no_webview_sign_in">Conectați-vă pentru a viziona integral: lipsește Android System WebView.</string>
   <string name="msg_no_webview">Instalați sau activați Android System WebView: fără el, clipurile se opresc.</string>
   <string name="msg_device_sound_failing">Reporniți dispozitivul: sunetul are probleme și s-ar putea opri.</string>
@@ -670,7 +671,7 @@
   <string name="collaborations_mark">Marchează</string>
   <string name="collaborations_mark_desc">Colaborările rămân în fluxuri cu eticheta \"Collab\"</string>
   <string name="collaborations_hide">Ascunde</string>
-  <string name="collaborations_desc">Un videoclip al cărui canal apare ca \"X and Y\", unde X și Y sunt ambele nume de canale. Fiecare nume este verificat o dată printr-o căutare de canale fără autentificare. Doar în engleză.</string>
+  <string name="collaborations_desc">Un videoclip al cărui canal apare ca \"X și Y\", unde X și Y sunt ambele nume de canale. Fiecare nume este verificat o dată printr-o căutare de canale fără autentificare.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Colaboratori</string>
   <string name="watch_later">Vizionează mai târziu</string>

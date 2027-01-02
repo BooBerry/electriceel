@@ -26,6 +26,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.LiveStartBuffer;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.videoinfo.V2.FetchStages;
@@ -36,12 +37,14 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -449,6 +452,10 @@ public final class VideoStarts {
      * Made by the system for the surface's frame rate before the app asked for it (see AutoFrameRateController#onSystemSwitchMade)
      */
     public static final String MODE_SWITCH_BY_SYSTEM = "made by the system";
+    /**
+     * The display went to another mode than the one asked for (see AutoFrameRateController#onOtherModeMade)
+     */
+    public static final String MODE_SWITCH_OTHER = "another mode made";
     private static final int MAX_MODE_REPORTS = 3;
     private static final String APP_PACKAGE = "com.liskovsoft.smartyoutubetv2.";
     /**
@@ -1022,6 +1029,11 @@ public final class VideoStarts {
         @Nullable
         Boolean signedIn;
         /**
+         * See VideoStart#mediaNetworks
+         */
+        @Nullable
+        String mediaNetworks;
+        /**
          * Of the player, when it was prepared
          */
         @Nullable
@@ -1138,6 +1150,11 @@ public final class VideoStarts {
             public void onLiveAdHold(DefaultSabrChunkSource.LiveAdHold hold) {
                 LiveHeadWaits.onAdHold(hold.trackType, hold.waitMs);
                 LiveAdHolds.onHold(hold);
+            }
+
+            @Override
+            public void onLiveInitWait(int trackType, long waitMs) {
+                LiveHeadWaits.onInitWait();
             }
         });
         // Whether each track was told its end, with a stall while the loading is held
@@ -1526,6 +1543,17 @@ public final class VideoStarts {
 
         if (timer != null) {
             timer.signedIn = signedIn;
+        }
+    }
+
+    /**
+     * The media networks its formats name (see VideoStart#mediaNetworks), after #onFormats
+     */
+    public static void onMediaNetworks(String videoId, Collection<String> networks) {
+        Timer timer = getTimer(videoId);
+
+        if (timer != null && !networks.isEmpty()) {
+            timer.mediaNetworks = TextUtils.join(",", new TreeSet<>(networks));
         }
     }
 
@@ -2688,6 +2716,14 @@ public final class VideoStarts {
     }
 
     /**
+     * E.g. "gone back to the keyframe, audio loaded 106.2-138.0 s": what the audio held as the resume was decided. C933VEE6: the seek
+     * back to a keyframe asked for 30 s of audio again, and nothing told where the audio loaded began.
+     */
+    public static String describeKeyframeAudio(String decision, long fromMs, long toMs) {
+        return decision + String.format(Locale.US, ", audio loaded %.1f-%.1f s", fromMs / 1_000f, toMs / 1_000f);
+    }
+
+    /**
      * E.g. "decoder there already", "after the audio, gone back to the keyframe"
      *
      * @param isAfterAudio decided again once the audio came in (see KEYFRAME_AUDIO_LOADING)
@@ -3060,6 +3096,13 @@ public final class VideoStarts {
      * says nothing of them (it ends at the first frame)
      */
     public static void onFrames(PlaybackHealth.StartFrames frames) {
+        onFrames(frames, null);
+    }
+
+    /**
+     * @param rebuild its sound made again for a clock that stood still, null when it wasn't
+     */
+    public static void onFrames(PlaybackHealth.StartFrames frames, @Nullable StartClock.Rebuild rebuild) {
         Long ts = frames.videoId != null ? sPlayed.remove(frames.videoId) : null;
 
         if (ts == null) {
@@ -3090,6 +3133,11 @@ public final class VideoStarts {
                 if (audio.holdSkips >= 0) {
                     result.put("audioHoldSkips", audio.holdSkips);
                 }
+            }
+
+            if (rebuild != null) {
+                result.put("soundRebuiltAfterMs", rebuild.afterMs);
+                result.put("clockMovedAfterRebuildMs", rebuild.movedAfterMs);
             }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
@@ -3467,10 +3515,37 @@ public final class VideoStarts {
                 timer.videoBitrateKbps, warmUps, state, timer.reason, previousExit);
         start.origin = timer.origin;
         start.signedIn = timer.signedIn;
+        start.mediaNetworks = timer.mediaNetworks;
+
+        if (!isLookedAt) {
+            addSettings(start);
+        }
+
         // The first one recorded since an install or an update: its code wasn't compiled yet
         start.afterUpdate = !isLookedAt ? getAfterUpdateSafely() : null;
 
         return start;
+    }
+
+    /**
+     * What it was made with: the picture off, the AFR, and the network it went over
+     */
+    private static void addSettings(VideoStart start) {
+        Context context = sContext;
+
+        if (context == null) {
+            return;
+        }
+
+        try {
+            PlayerData playerData = PlayerData.instance(context);
+            start.isPictureOff = playerData.isVideoOff();
+            start.afr = AfrStatus.describeForStart(playerData);
+            start.transport = DeviceCapabilities.getNetworkTransport(context);
+        } catch (RuntimeException e) {
+            // E.g. the system's service died: recorded without them
+            Log.e(TAG, "Can't tell what the start was made with: %s", e.getMessage());
+        }
     }
 
     @Nullable

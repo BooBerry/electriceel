@@ -38,11 +38,9 @@ public final class MainThreadHolds {
     /**
      * Shorter, a message isn't told: the frame drops of a hold start about there
      */
-    @VisibleForTesting
     static final long MIN_HOLD_MS = 250;
     private static final String DISPATCHING = ">>>>> Dispatching to ";
     private static final String FINISHED = "<<<<< Finished to ";
-    @VisibleForTesting
     static Clock sClock = SystemClock::elapsedRealtime;
     private static final Printer sPrinter = MainThreadHolds::onLine;
     private static final Runnable sStop = MainThreadHolds::stop;
@@ -171,7 +169,6 @@ public final class MainThreadHolds {
     private static String sLongestFrame;
     private static long sLongestFrameAtMs = -1;
 
-    @VisibleForTesting
     interface Clock {
         long now();
     }

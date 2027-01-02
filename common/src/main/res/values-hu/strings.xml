@@ -380,6 +380,7 @@
   <string name="msg_too_slow_for_format">A kapcsolat (%s) túl lassú a választott minőséghez. A lejátszáshoz válasszon alacsonyabbat.</string>
   <string name="msg_too_slow_for_minimum">Lassú ehhez: %2$s (%1$s). Csökkentse a minimális felbontást.</string>
   <string name="msg_playing_below_minimum">Lejátszás: %3$s. A kapcsolat (%1$s) túl lassú ehhez: %2$s.</string>
+  <string name="msg_size_beyond_decoder">Lejátszás: %2$s. Ez az eszköz nem tudja dekódolni ezt: %1$s.</string>
   <string name="msg_no_webview_sign_in">Jelentkezzen be a teljes videókhoz: nincs Android System WebView.</string>
   <string name="msg_no_webview">Telepítse az Android System WebView alkalmazást: nélküle a videók leállnak.</string>
   <string name="msg_device_sound_failing">Indítsa újra az eszközt: a hangja hibás, és hamarosan elnémulhat.</string>
@@ -645,7 +646,7 @@
   <string name="collaborations_mark">Megjelölés</string>
   <string name="collaborations_mark_desc">Az együttműködések \"Collab\" címkével a hírfolyamokban maradnak</string>
   <string name="collaborations_hide">Elrejtés</string>
-  <string name="collaborations_desc">Videó, amelynek csatornája \"X and Y\" alakú, ahol X és Y csatornanév. Minden nevet egyszer ellenőriz egy bejelentkezés nélküli csatornakeresés. Csak angolul.</string>
+  <string name="collaborations_desc">Videó, amelynek csatornája \"X és Y\" alakú, ahol X és Y csatornanév. Minden nevet egyszer ellenőriz egy bejelentkezés nélküli csatornakeresés.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Közreműködők</string>
   <string name="watch_later">Megnézendő</string>

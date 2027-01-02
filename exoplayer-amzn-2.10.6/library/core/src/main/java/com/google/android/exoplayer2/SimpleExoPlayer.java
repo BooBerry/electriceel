@@ -42,7 +42,9 @@ import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
 import com.google.android.exoplayer2.metadata.Metadata;
 import com.google.android.exoplayer2.metadata.MetadataOutput;
 import com.google.android.exoplayer2.source.MediaSource;
+import com.google.android.exoplayer2.source.SampleStream;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
 import com.google.android.exoplayer2.text.Cue;
 import com.google.android.exoplayer2.text.TextOutput;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
@@ -605,6 +607,25 @@ public class SimpleExoPlayer extends BasePlayer
   @Nullable
   public Format getAudioFormat() {
     return audioFormat;
+  }
+
+  /**
+   * Returns the times of the first and the last sample that the playing track of a type holds (see {@link
+   * ChunkSampleStream#getQueuedRangeUs()}), null for none, or when its stream doesn't tell (e.g. HLS).
+   *
+   * @param trackType One of the {@link C} {@code TRACK_TYPE_*} constants.
+   */
+  @Nullable
+  public long[] getQueuedRangeUs(int trackType) {
+    for (Renderer renderer : renderers) {
+      if (renderer.getTrackType() == trackType && renderer.getState() != Renderer.STATE_DISABLED) {
+        SampleStream stream = renderer.getStream();
+        return stream instanceof ChunkSampleStream
+            ? ((ChunkSampleStream<?>) stream).getQueuedRangeUs()
+            : null;
+      }
+    }
+    return null;
   }
 
   /** Returns {@link DecoderCounters} for video, or null if no video is being played. */

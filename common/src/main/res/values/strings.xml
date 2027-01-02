@@ -453,9 +453,12 @@
     <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p". Two lines at most: Android cuts the rest of
     a toast while the app is in the background. -->
     <string name="msg_too_slow_for_minimum">Connection too slow for %2$s (%1$s): lower the minimum resolution.</string>
-    <!-- The connection's speed, e.g. "1.2 Mbps", the minimum resolution set, e.g. "720p", and the quality it plays at, e.g. "480p". Two
-    lines at most: Android cuts the rest of a toast while the app is in the background. -->
+    <!-- The connection's speed, e.g. "1.2 Mbps", the minimum resolution set, e.g. "720p", or the quality asked for with what it needs, e.g.
+    "2160p (14.7 Mbps)", and the quality it plays at, e.g. "480p". Two lines at most: Android cuts the rest of a toast while the app is in
+    the background. -->
     <string name="msg_playing_below_minimum">Playing at %3$s: the connection (%1$s) is too slow for %2$s.</string>
+    <!-- The quality the decoder failed on, e.g. "4320p", and the one it plays at, e.g. "2160p". Two lines at most, as above. -->
+    <string name="msg_size_beyond_decoder">Playing at %2$s: this device can\'t decode %1$s.</string>
     <!-- "Android System WebView" is the name of a system app. It and the two after it: two lines at most, as above. -->
     <string name="msg_no_webview_sign_in">Sign in to watch in full: this device has no Android System WebView.</string>
     <string name="msg_no_webview">Install or enable Android System WebView: videos stop without it.</string>
@@ -769,7 +772,7 @@
     <string name="collaborations_mark">Mark</string>
     <string name="collaborations_mark_desc">Collaborations stay in the feeds with a \"Collab\" label</string>
     <string name="collaborations_hide">Hide</string>
-    <string name="collaborations_desc">A video whose channel is shown as \"X and Y\", where X and Y are both channel names. Each name is looked up once with a signed-out channel search. English only.</string>
+    <string name="collaborations_desc">A video whose channel is shown as \"X and Y\", where X and Y are both channel names. Each name is looked up once with a signed-out channel search.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Collaborators</string>
     <string name="watch_later">Watch later</string>

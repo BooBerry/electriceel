@@ -7,7 +7,9 @@ import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -53,6 +55,66 @@ public final class AfrStatus {
     @Nullable
     public static String getModeSwitch() {
         return sModeSwitch;
+    }
+
+    /**
+     * Of a start: whether the app's AFR is on, its options, and what it did, e.g. "off", "on, double rate, skip 24 Hz; App: display mode
+     * switch; No switch: one mode (1920x1080@60)". 4CPGTKPM: a day's starts had no display switch, with 25 fps on 60 Hz, and nothing
+     * told whether the AFR was on.
+     */
+    static String describeForStart(PlayerData playerData) {
+        if (!playerData.isAfrEnabled()) {
+            return "off";
+        }
+
+        StringBuilder result = new StringBuilder("on");
+
+        if (playerData.isDoubleRefreshRateEnabled()) {
+            result.append(", double rate");
+        }
+
+        if (playerData.isAfrFpsCorrectionEnabled()) {
+            result.append(", fix fps");
+        }
+
+        if (playerData.isAfrResSwitchEnabled()) {
+            result.append(", switch resolution");
+        }
+
+        if (playerData.isSkip24RateEnabled()) {
+            result.append(", skip 24 Hz");
+        }
+
+        if (playerData.isSkipShortsEnabled()) {
+            result.append(", skip shorts");
+        }
+
+        appendRates(result, ", skip fps ", playerData.getAfrSkipFrameRates());
+        appendRates(result, ", skip Hz ", playerData.getAfrSkipRefreshRates());
+
+        if (playerData.getAfrPauseMs() != 0) {
+            result.append(", pause ").append(playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO ? "auto"
+                    : playerData.getAfrPauseMs() + " ms");
+        }
+
+        if (sBackend != null) {
+            result.append("; ").append(sBackend);
+        }
+
+        if (sModeSwitch != null) {
+            result.append("; ").append(sModeSwitch);
+        }
+
+        return result.toString();
+    }
+
+    /**
+     * @param ratesMilli in thousandths (see PlayerData#getAfrSkipFrameRates)
+     */
+    private static void appendRates(StringBuilder result, String name, List<Integer> ratesMilli) {
+        for (int i = 0; i < ratesMilli.size(); i++) {
+            result.append(i == 0 ? name : "/").append(UhdHelper.formatRate(ratesMilli.get(i) / 1_000f));
+        }
     }
 
     /**

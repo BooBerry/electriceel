@@ -426,7 +426,6 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     /**
      * Of the dialog shown: its rows
      */
-    @VisibleForTesting
     public List<OptionCategory> getCategories() {
         return mBackupCategories;
     }

@@ -28,10 +28,13 @@ import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.dash.manifest.Representation;
 import com.google.android.exoplayer2.source.dash.offline.DashDownloader;
 import com.google.android.exoplayer2.testutil.HostActivity;
+import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory;
 import com.google.android.exoplayer2.upstream.DummyDataSource;
+import com.google.android.exoplayer2.upstream.FileDataSourceFactory;
 import com.google.android.exoplayer2.upstream.cache.CacheDataSource;
 import com.google.android.exoplayer2.upstream.cache.CacheDataSourceFactory;
+import com.google.android.exoplayer2.upstream.cache.CacheKeyFactory;
 import com.google.android.exoplayer2.upstream.cache.NoOpCacheEvictor;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
 import com.google.android.exoplayer2.util.Util;
@@ -51,6 +54,22 @@ public final class DashDownloadTest {
   private static final String TAG = "DashDownloadTest";
 
   private static final Uri MANIFEST_URI = Uri.parse(DashTestData.H264_MANIFEST);
+
+  // MOD: the default key has the request's range in it (see CacheUtil#generateKey), so only the same request finds the data again. The
+  // player merges requests that the downloader makes one by one (e.g. the initialization's and the index's): a download is played
+  // back with a key that is the uri alone.
+  private static final CacheKeyFactory CACHE_KEY_FACTORY =
+      new CacheKeyFactory() {
+        @Override
+        public String buildCacheKey(DataSpec dataSpec) {
+          return dataSpec.key != null ? dataSpec.key : dataSpec.uri.toString();
+        }
+
+        @Override
+        public int maxDownloadParallelSegments() {
+          return 1; // the segments of a file have one key
+        }
+      };
 
   @Rule public ActivityTestRule<HostActivity> testRule = new ActivityTestRule<>(HostActivity.class);
 
@@ -74,7 +93,13 @@ public final class DashDownloadTest {
     httpDataSourceFactory = new DefaultHttpDataSourceFactory("ExoPlayer", null);
     offlineDataSourceFactory =
         new CacheDataSourceFactory(
-            cache, DummyDataSource.FACTORY, CacheDataSource.FLAG_BLOCK_ON_CACHE);
+            cache,
+            DummyDataSource.FACTORY,
+            new FileDataSourceFactory(),
+            /* cacheWriteDataSinkFactory= */ null,
+            CacheDataSource.FLAG_BLOCK_ON_CACHE,
+            /* eventListener= */ null,
+            CACHE_KEY_FACTORY);
   }
 
   @After
@@ -121,7 +146,13 @@ public final class DashDownloadTest {
       }
     }
     DownloaderConstructorHelper constructorHelper =
-        new DownloaderConstructorHelper(cache, httpDataSourceFactory);
+        new DownloaderConstructorHelper(
+            cache,
+            httpDataSourceFactory,
+            /* cacheReadDataSourceFactory= */ null,
+            /* cacheWriteDataSinkFactory= */ null,
+            /* priorityTaskManager= */ null,
+            CACHE_KEY_FACTORY);
     return new DashDownloader(MANIFEST_URI, keys, constructorHelper);
   }
 

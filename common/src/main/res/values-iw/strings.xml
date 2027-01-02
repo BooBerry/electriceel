@@ -408,6 +408,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_too_slow_for_format">החיבור (%s) איטי מדי לאיכות שנבחרה. בחרו איכות נמוכה יותר כדי להפעיל אותו.</string>
     <string name="msg_too_slow_for_minimum">הורידו את הרזולוציה המינימלית: החיבור (%1$s) איטי מדי ל-%2$s.</string>
     <string name="msg_playing_below_minimum">מופעל ב-%3$s: החיבור (%1$s) איטי מדי ל-%2$s.</string>
+    <string name="msg_size_beyond_decoder">מופעל ב-%2$s: המכשיר הזה לא יכול לפענח %1$s.</string>
     <string name="msg_no_webview_sign_in">היכנסו לחשבון לצפייה מלאה: אין במכשיר Android System WebView.</string>
     <string name="msg_no_webview">התקינו או הפעילו את Android System WebView: בלעדיו סרטונים נעצרים.</string>
     <string name="msg_device_sound_failing">הפעילו את המכשיר מחדש: הצליל משתבש ועלול להיפסק בקרוב.</string>
@@ -681,7 +682,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="collaborations_mark">סימון</string>
     <string name="collaborations_mark_desc">שיתופי פעולה נשארים בפידים עם התווית \"Collab\"</string>
     <string name="collaborations_hide">הסתרה</string>
-    <string name="collaborations_desc">סרטון שהערוץ שלו מוצג כ-\"X and Y\", כאשר X ו-Y הם שמות ערוצים. כל שם נבדק פעם אחת בחיפוש ערוצים ללא כניסה לחשבון. אנגלית בלבד.</string>
+    <string name="collaborations_desc">סרטון שהערוץ שלו מוצג כ-\"X ו-Y\", כאשר X ו-Y הם שמות ערוצים. כל שם נבדק פעם אחת בחיפוש ערוצים ללא כניסה לחשבון.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">משתפי פעולה</string>
     <string name="watch_later">לצפייה בהמשך</string>

@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.Nullable;
+
 import com.google.android.exoplayer2.Format;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -11,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoAudio;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
@@ -327,22 +330,27 @@ public class HQDialogController extends BasePlayerController {
     /**
      * The user's pick of a format: in the formats dialog, or by a key (see #stepVideoFormat)
      *
-     * @return a preset is active: the format of the next video is the preset's
+     * @return a preset is active, and the format of the next video is the preset's: not when the pick caps the next videos
      */
     private boolean selectFormat(FormatItem formatItem) {
         // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
         FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, formatItem, getPlayer().getPositionMs());
         getPlayer().setFormat(formatItem);
+        boolean isVideoOff = getPlayerData().isVideoOff();
         persistFormat(formatItem);
 
-        if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
-            onVideoFormatPicked();
-        } else if (formatItem.getType() == FormatItem.TYPE_AUDIO) {
+        // 8TRPP6JA: 13 of the 16 times the picture came back, a format picked here had turned it on, and nothing said so
+        if (getPlayerData().isVideoOff() != isVideoOff) {
+            Plays.onVideoOff(!isVideoOff, Plays.VIDEO_OFF_BY_FORMAT, getPlayer().getPositionMs());
+        }
+
+        if (formatItem.getType() == FormatItem.TYPE_AUDIO) {
             onAudioFormatPicked();
         }
 
-        boolean isPreset = getPlayerData().getFormat(formatItem.getType()).isPreset();
+        boolean isCap = formatItem.getType() == FormatItem.TYPE_VIDEO && onVideoFormatPicked(formatItem);
+        boolean isPreset = !isCap && getPlayerData().getFormat(formatItem.getType()).isPreset();
 
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();
@@ -360,13 +368,14 @@ public class HQDialogController extends BasePlayerController {
      * The user picked the video's format, or a preset: the error fixer's video fallback for this video goes (see
      * ErrorFixerController#onVideoFormatPicked), so the video's next reload keeps the pick. EQ82C19S: the user's VP9 720p25 became AVC
      * 720p50 at the next reload.
+     *
+     * @param format the one picked, null for a preset: what the next videos are asked for too
+     * @return whether the next videos start no higher than it
      */
-    private void onVideoFormatPicked() {
+    private boolean onVideoFormatPicked(@Nullable FormatItem format) {
         ErrorFixerController errorFixer = getController(ErrorFixerController.class);
 
-        if (errorFixer != null) {
-            errorFixer.onVideoFormatPicked();
-        }
+        return errorFixer != null && errorFixer.onVideoFormatPicked(format);
     }
 
     private void onAudioFormatPicked() {
@@ -567,7 +576,7 @@ public class HQDialogController extends BasePlayerController {
         }
 
         getPlayer().setFormat(format);
-        onVideoFormatPicked();
+        onVideoFormatPicked(null);
 
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();

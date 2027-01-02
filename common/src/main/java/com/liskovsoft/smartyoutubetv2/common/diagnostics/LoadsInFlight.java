@@ -40,6 +40,11 @@ public final class LoadsInFlight {
      */
     private static final int MAX_KEPT = 16;
     /**
+     * The requests ended lately that are kept and told (see #describeLately), the newest, and how long ago they ended at most
+     */
+    private static final int MAX_ENDED = 16;
+    private static final long ENDED_TOLD_MS = 60_000;
+    /**
      * A request's read speed is told after it has read this long (see #getReadKbps)
      */
     @VisibleForTesting
@@ -49,6 +54,10 @@ public final class LoadsInFlight {
      * The manifests read lately, the oldest first (see #takeManifestReadMs)
      */
     private static final ArrayDeque<Load> sEndedManifests = new ArrayDeque<>();
+    /**
+     * The requests that ended lately, the oldest first (see #describeLately)
+     */
+    private static final ArrayDeque<Load> sEnded = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -71,6 +80,15 @@ public final class LoadsInFlight {
          * How long its reads waited for bytes: the rest since its headers came is what's done with them, a manifest's parsing
          */
         volatile long readMs;
+        /**
+         * When it ended, -1 while it's loaded, why it got no answer or its body broke off, null for neither, and the new connections it
+         * made (see Connections#describeConnects), null for none: written under the class's lock once it ended
+         */
+        long endMs = -1;
+        @Nullable
+        String error;
+        @Nullable
+        String connects;
 
         Load(long startMs, @Nullable String load, @Nullable String host) {
             this.startMs = startMs;
@@ -145,6 +163,62 @@ public final class LoadsInFlight {
         }
 
         return result.length() > 0 ? result : null;
+    }
+
+    /**
+     * For a live stream's stall: its requests, the ones of the last ENDED_TOLD_MS that ended and the ones being loaded now, oldest
+     * first, as {load, host, agoMs (since it was made), ms (how long it took, or has so far), answeredMs (till its answer's headers; null
+     * for none), bytes, error (null for none), connects (the new connections it made, e.g. "IPv4 TLS failed after 685 ms"; null for
+     * none), going (it's loaded now)}. N71QMDHZ #1: neither track got anything for 19.5 s after the server's last "not there yet", and
+     * nothing told what was asked of whom meanwhile. Null for none.
+     */
+    @Nullable
+    public static synchronized JSONArray describeLately() {
+        long now = sClock.now();
+        JSONArray result = new JSONArray();
+
+        try {
+            for (Load load : sEnded) {
+                if (now - load.endMs <= ENDED_TOLD_MS) {
+                    result.put(describeRequest(load, now));
+                }
+            }
+
+            for (int i = 0; i < sLoads.size() && i < MAX_TOLD; i++) {
+                result.put(describeRequest(sLoads.get(i), now));
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result.length() > 0 ? result : null;
+    }
+
+    private static JSONObject describeRequest(Load load, long now) throws JSONException {
+        boolean isGoing = load.endMs < 0;
+        long openedMs = load.openedMs;
+        String connects = isGoing ? Connections.describeConnects(load.load, load.startMs) : load.connects;
+        JSONObject item = new JSONObject();
+        item.put("load", load.load != null ? load.load : JSONObject.NULL);
+        item.put("host", load.host != null ? load.host : JSONObject.NULL);
+        item.put("agoMs", Math.max(0, now - load.startMs));
+        item.put("ms", Math.max(0, (isGoing ? now : load.endMs) - load.startMs));
+        item.put("answeredMs", openedMs >= 0 ? Math.max(0, openedMs - load.startMs) : JSONObject.NULL);
+        item.put("bytes", load.bytes);
+
+        if (load.error != null) {
+            item.put("error", load.error);
+        }
+
+        if (connects != null) {
+            item.put("connects", connects);
+        }
+
+        if (isGoing) {
+            item.put("going", true);
+        }
+
+        return item;
     }
 
     /**
@@ -309,6 +383,7 @@ public final class LoadsInFlight {
     static synchronized void reset() {
         sLoads.clear();
         sEndedManifests.clear();
+        sEnded.clear();
     }
 
     private static synchronized void add(Load load) {
@@ -319,8 +394,20 @@ public final class LoadsInFlight {
         }
     }
 
-    private static synchronized void remove(Load load) {
+    /**
+     * @param error what ended it, null for none
+     * @param connects see Connections#describeConnects
+     */
+    private static synchronized void remove(Load load, @Nullable String error, @Nullable String connects) {
         sLoads.remove(load);
+        load.endMs = sClock.now();
+        load.error = error;
+        load.connects = connects;
+        sEnded.addLast(load);
+
+        if (sEnded.size() > MAX_ENDED) {
+            sEnded.removeFirst();
+        }
     }
 
     private static final class Tracker implements DataSource {
@@ -330,6 +417,11 @@ public final class LoadsInFlight {
          */
         @Nullable
         private Load mLoad;
+        /**
+         * What its reads failed on, null for none
+         */
+        @Nullable
+        private IOException mReadError;
 
         Tracker(DataSource dataSource) {
             mDataSource = dataSource;
@@ -342,7 +434,7 @@ public final class LoadsInFlight {
 
         @Override
         public long open(DataSpec dataSpec) throws IOException {
-            end();
+            end(null);
             Loader.Loadable loadable = Loader.getCurrentLoadable();
             Load load = loadable != null && isNetwork(dataSpec)
                     ? new Load(sClock.now(), Connections.describeLoad(loadable), dataSpec.uri.getHost()) : null;
@@ -362,7 +454,7 @@ public final class LoadsInFlight {
                 return length;
             } catch (IOException | RuntimeException e) {
                 // A try of its load that ended (see LoadErrors)
-                end();
+                end(e);
                 throw e;
             }
         }
@@ -371,7 +463,14 @@ public final class LoadsInFlight {
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
             Load load = mLoad;
             long startMs = load != null ? sClock.now() : -1;
-            int read = mDataSource.read(buffer, offset, readLength);
+            int read;
+
+            try {
+                read = mDataSource.read(buffer, offset, readLength);
+            } catch (IOException e) {
+                mReadError = e;
+                throw e;
+            }
 
             if (load != null) {
                 long nowMs = sClock.now();
@@ -402,16 +501,21 @@ public final class LoadsInFlight {
             try {
                 mDataSource.close();
             } finally {
-                end();
+                end(mReadError);
             }
         }
 
-        private void end() {
+        /**
+         * @param error what ended it, null for none
+         */
+        private void end(@Nullable Exception error) {
             Load load = mLoad;
             mLoad = null;
+            mReadError = null;
 
             if (load != null) {
-                remove(load);
+                // Out of the lock: the connections have their own
+                remove(load, error != null ? LoadErrors.describeError(error) : null, Connections.describeConnects(load.load, load.startMs));
 
                 if (Connections.LOAD_MANIFEST.equals(load.load) && load.openedMs >= 0) {
                     keepManifest(load);

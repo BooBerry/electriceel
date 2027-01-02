@@ -882,6 +882,11 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         mListeners.forEach(ProfileChangeListener::onProfileChanged);
     }
 
+    /**
+     * Kept weakly: the listener is the owner itself (e.g. DataSaverBase), or a field that's read outside the constructor too (e.g. by
+     * removeListener, see MotherActivity). R8 removes a field only the constructor reads, and the listener is collected: in the releases
+     * alone, not in a debug build nor in the tests.
+     */
     public void addListener(ProfileChangeListener listener) {
         if (!mListeners.contains(listener)) {
             if (listener instanceof GeneralData) {

@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.os.SystemClock;
+import android.text.TextUtils;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
@@ -30,6 +32,14 @@ public final class LiveHeadWaits {
     private static final ArrayDeque<long[]> sWaits = new ArrayDeque<>(); // {told, waitMs, trackType, 1 for an ad break's hold}
     private static long sSeekMs = Long.MIN_VALUE;
     private static long sHeadPositionMs = -1;
+    /**
+     * The heads told lately, a new one for each move: {position, when it was first told, when last}
+     */
+    private static final ArrayDeque<long[]> sHeads = new ArrayDeque<>();
+    /**
+     * When each init request was answered with no init segment (see #onInitWait)
+     */
+    private static final ArrayDeque<Long> sInitWaits = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -61,6 +71,105 @@ public final class LiveHeadWaits {
      */
     public static synchronized void onHead(long positionMs) {
         sHeadPositionMs = positionMs;
+
+        if (positionMs < 0) {
+            return;
+        }
+
+        long nowMs = sClock.now();
+        long[] last = sHeads.peekLast();
+
+        if (last != null && last[0] == positionMs) {
+            last[2] = nowMs;
+            return;
+        }
+
+        sHeads.addLast(new long[]{positionMs, nowMs, nowMs});
+
+        if (sHeads.size() > MAX_KEPT) {
+            sHeads.removeFirst();
+        }
+    }
+
+    /**
+     * A request for the init segment was answered with none, and the next one waits: not the head's wait, nor an ad break's
+     */
+    public static synchronized void onInitWait() {
+        sInitWaits.addLast(sClock.now());
+
+        if (sInitWaits.size() > MAX_KEPT) {
+            sInitWaits.removeFirst();
+        }
+    }
+
+    /**
+     * For a live stall, the head its server told at sinceMs or after (in the clock's time): liveHeadFirstMs, the first, and how long ago
+     * (liveHeadFirstAgoMs), or the last, liveHeadLastMs and liveHeadLastAgoMs. K7D9RQA1's stands of up to 221 s: nothing told whether
+     * the stream had gone on while the player still waited. None for no head told since.
+     */
+    public static synchronized void addHeadDetails(PlayerFailure failure, long sinceMs, boolean isFirst) {
+        long[] head = null;
+
+        for (long[] told : sHeads) {
+            if (told[2] >= sinceMs) {
+                head = told;
+
+                if (isFirst) {
+                    break;
+                }
+            }
+        }
+
+        if (head == null) {
+            return;
+        }
+
+        String name = isFirst ? "liveHeadFirst" : "liveHeadLast";
+        failure.detail(name + "Ms", head[0])
+                .detail(name + "AgoMs", Math.max(0, sClock.now() - (isFirst ? Math.max(head[1], sinceMs) : head[2])));
+    }
+
+    /**
+     * What a live stream waited for since (in the clock's time), by its requests answered with no media: e.g. "head 4, init 2, ad break
+     * 12". Null for none.
+     */
+    @Nullable
+    public static synchronized String describeSince(long sinceMs) {
+        int heads = 0;
+        int adHolds = 0;
+        int inits = 0;
+
+        for (long[] wait : sWaits) {
+            if (wait[0] >= sinceMs) {
+                if (isAdHold(wait)) {
+                    adHolds++;
+                } else {
+                    heads++;
+                }
+            }
+        }
+
+        for (long toldMs : sInitWaits) {
+            if (toldMs >= sinceMs) {
+                inits++;
+            }
+        }
+
+        List<String> parts = new ArrayList<>(3);
+
+        if (heads > 0) {
+            parts.add("head " + heads);
+        }
+
+        if (inits > 0) {
+            parts.add("init " + inits);
+        }
+
+        if (adHolds > 0) {
+            parts.add("ad break " + adHolds);
+        }
+
+        return !parts.isEmpty() ? TextUtils.join(", ", parts) : null;
     }
 
     /**
@@ -199,6 +308,8 @@ public final class LiveHeadWaits {
         sWaits.clear();
         sSeekMs = Long.MIN_VALUE;
         sHeadPositionMs = -1;
+        sHeads.clear();
+        sInitWaits.clear();
         sClock = clock != null ? clock : SystemClock::elapsedRealtime;
     }
 }

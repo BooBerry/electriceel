@@ -26,6 +26,7 @@ import android.util.Pair;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.testutil.CacheAsserts.RequestSet;
 import com.google.android.exoplayer2.testutil.FakeDataSet;
 import com.google.android.exoplayer2.testutil.FakeDataSource;
 import com.google.android.exoplayer2.testutil.TestUtil;
@@ -129,11 +130,12 @@ public final class CacheUtilTest {
             CacheUtil.DEFAULT_CACHE_KEY_FACTORY.buildCacheKey(
                 new DataSpec(testUri, 0, LENGTH_UNSET, key)))
         .isEqualTo(key);
-    // If not generates a new one using DataSpec.uri.
-    assertThat(
-            CacheUtil.DEFAULT_CACHE_KEY_FACTORY.buildCacheKey(
-                new DataSpec(testUri, 0, LENGTH_UNSET, null)))
-        .isEqualTo(testUri.toString());
+    // MOD: If not generates a new one using the whole DataSpec, its position too.
+    DataSpec dataSpec = new DataSpec(testUri, 0, LENGTH_UNSET, null);
+    assertThat(CacheUtil.DEFAULT_CACHE_KEY_FACTORY.buildCacheKey(dataSpec))
+        .isEqualTo(CacheUtil.generateKey(dataSpec));
+    assertThat(CacheUtil.generateKey(new DataSpec(testUri, 10, LENGTH_UNSET, null)))
+        .isNotEqualTo(CacheUtil.generateKey(dataSpec));
   }
 
   @Test
@@ -223,7 +225,9 @@ public final class CacheUtilTest {
     FakeDataSource dataSource = new FakeDataSource(fakeDataSet);
 
     Uri testUri = Uri.parse("test_data");
-    DataSpec dataSpec = new DataSpec(testUri, 10, 20, null);
+    // MOD: both requests with a key, the default one is of the position too (see CacheUtil#generateKey)
+    DataSpec dataSpec = new DataSpec(testUri, 10, 20, "key");
+    DataSpec wholeDataSpec = new DataSpec(testUri, 0, C.LENGTH_UNSET, "key");
     CachingCounters counters = new CachingCounters();
     CacheUtil.cache(
         dataSpec, cache, /* cacheKeyFactory= */ null, dataSource, counters, /* isCanceled= */ null);
@@ -232,7 +236,7 @@ public final class CacheUtilTest {
     counters.reset();
 
     CacheUtil.cache(
-        new DataSpec(testUri),
+        wholeDataSpec,
         cache,
         /* cacheKeyFactory= */ null,
         dataSource,
@@ -240,7 +244,7 @@ public final class CacheUtilTest {
         /* isCanceled= */ null);
 
     counters.assertValues(20, 80, 100);
-    assertCachedData(cache, fakeDataSet);
+    assertCachedData(cache, new RequestSet(fakeDataSet).subset(wholeDataSpec));
   }
 
   @Test
@@ -267,7 +271,9 @@ public final class CacheUtilTest {
     FakeDataSource dataSource = new FakeDataSource(fakeDataSet);
 
     Uri testUri = Uri.parse("test_data");
-    DataSpec dataSpec = new DataSpec(testUri, 10, 20, null);
+    // MOD: both requests with a key, the default one is of the position too (see CacheUtil#generateKey)
+    DataSpec dataSpec = new DataSpec(testUri, 10, 20, "key");
+    DataSpec wholeDataSpec = new DataSpec(testUri, 0, C.LENGTH_UNSET, "key");
     CachingCounters counters = new CachingCounters();
     CacheUtil.cache(
         dataSpec, cache, /* cacheKeyFactory= */ null, dataSource, counters, /* isCanceled= */ null);
@@ -276,7 +282,7 @@ public final class CacheUtilTest {
     counters.reset();
 
     CacheUtil.cache(
-        new DataSpec(testUri),
+        wholeDataSpec,
         cache,
         /* cacheKeyFactory= */ null,
         dataSource,
@@ -284,7 +290,7 @@ public final class CacheUtilTest {
         /* isCanceled= */ null);
 
     counters.assertValues(20, 80, 100);
-    assertCachedData(cache, fakeDataSet);
+    assertCachedData(cache, new RequestSet(fakeDataSet).subset(wholeDataSpec));
   }
 
   @Test

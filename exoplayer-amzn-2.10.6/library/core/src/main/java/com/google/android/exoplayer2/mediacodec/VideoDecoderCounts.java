@@ -17,6 +17,14 @@ public final class VideoDecoderCounts {
 
   private static int made;
 
+  /** The last flush: how long it took, -1 for none, and when it ended (elapsed realtime). Guarded by open. */
+  private static long flushMs = -1;
+
+  private static long flushedAtMs;
+
+  /** The longest flush since the process started, -1 for none. Guarded by open. */
+  private static long longestFlushMs = -1;
+
   private VideoDecoderCounts() {}
 
   /** One was made. */
@@ -31,6 +39,36 @@ public final class VideoDecoderCounts {
   /* package */ static void onReleased(String name) {
     synchronized (open) {
       open.remove(name);
+    }
+  }
+
+  /** One was flushed. */
+  /* package */ static void onFlushed(long tookMs, long nowMs) {
+    synchronized (open) {
+      flushMs = tookMs;
+      flushedAtMs = nowMs;
+      longestFlushMs = Math.max(longestFlushMs, tookMs);
+    }
+  }
+
+  /** How long the last flush of one took, -1 for none yet. */
+  public static long getFlushMs() {
+    synchronized (open) {
+      return flushMs;
+    }
+  }
+
+  /** How long ago it ended, -1 for none yet. */
+  public static long getFlushedAgoMs(long nowMs) {
+    synchronized (open) {
+      return flushMs >= 0 ? nowMs - flushedAtMs : -1;
+    }
+  }
+
+  /** The longest since the process started, -1 for none yet. */
+  public static long getLongestFlushMs() {
+    synchronized (open) {
+      return longestFlushMs;
     }
   }
 

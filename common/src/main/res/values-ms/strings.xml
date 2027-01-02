@@ -400,6 +400,7 @@
     <string name="msg_too_slow_for_format">Sambungan (%s) terlalu perlahan untuk kualiti yang dipilih. Pilih yang lebih rendah untuk memainkannya.</string>
     <string name="msg_too_slow_for_minimum">Rendahkan resolusi minimum: terlalu perlahan untuk %2$s (%1$s).</string>
     <string name="msg_playing_below_minimum">Kualiti %3$s: sambungan (%1$s) terlalu perlahan untuk %2$s.</string>
+    <string name="msg_size_beyond_decoder">Kualiti %2$s: peranti ini tidak dapat menyahkod %1$s.</string>
     <string name="msg_no_webview_sign_in">Log masuk untuk tonton penuh: tiada Android System WebView.</string>
     <string name="msg_no_webview">Pasang atau dayakan Android System WebView: tanpanya, video terhenti.</string>
     <string name="msg_device_sound_failing">Mulakan semula peranti: bunyinya bermasalah dan mungkin terhenti.</string>
@@ -679,7 +680,7 @@
     <string name="collaborations_mark">Tandakan</string>
     <string name="collaborations_mark_desc">Kolaborasi kekal dalam suapan dengan label \"Collab\"</string>
     <string name="collaborations_hide">Sembunyikan</string>
-    <string name="collaborations_desc">Video yang salurannya ditunjukkan sebagai \"X and Y\", dengan X dan Y nama saluran. Setiap nama disemak sekali dengan carian saluran tanpa log masuk. Bahasa Inggeris sahaja.</string>
+    <string name="collaborations_desc">Video yang salurannya ditunjukkan sebagai \"X dan Y\", dengan X dan Y nama saluran. Setiap nama disemak sekali dengan carian saluran tanpa log masuk.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Kolaborator</string>
     <string name="watch_later">Tonton kemudian</string>

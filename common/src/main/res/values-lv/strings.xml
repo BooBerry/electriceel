@@ -403,6 +403,7 @@
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>
     <string name="msg_too_slow_for_minimum">Par lēnu %2$s kvalitātei (%1$s): samaziniet minimālo izšķirtspēju.</string>
     <string name="msg_playing_below_minimum">Kvalitāte: %3$s. Savienojums (%1$s) ir pārāk lēns %2$s kvalitātei.</string>
+    <string name="msg_size_beyond_decoder">Kvalitāte: %2$s. Šī ierīce nevar dekodēt %1$s kvalitāti.</string>
     <string name="msg_no_webview_sign_in">Pierakstieties, lai skatītos pilnībā: nav Android System WebView.</string>
     <string name="msg_no_webview">Instalējiet vai iespējojiet Android System WebView: bez tā video apstājas.</string>
     <string name="msg_device_sound_failing">Restartējiet ierīci: tās skaņa ir traucēta un drīz var pazust.</string>
@@ -677,7 +678,7 @@
     <string name="collaborations_mark">Atzīmēt</string>
     <string name="collaborations_mark_desc">Sadarbības paliek plūsmās ar atzīmi \"Collab\"</string>
     <string name="collaborations_hide">Paslēpt</string>
-    <string name="collaborations_desc">Video, kura kanāls parādīts kā \"X and Y\", kur X un Y ir kanālu nosaukumi. Katru nosaukumu vienreiz pārbauda ar kanālu meklēšanu bez pierakstīšanās. Tikai angļu valodā.</string>
+    <string name="collaborations_desc">Video, kura kanāls parādīts kā \"X un Y\", kur X un Y ir kanālu nosaukumi. Katru nosaukumu vienreiz pārbauda ar kanālu meklēšanu bez pierakstīšanās.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Sadarbības partneri</string>
     <string name="watch_later">Skatīties vēlāk</string>

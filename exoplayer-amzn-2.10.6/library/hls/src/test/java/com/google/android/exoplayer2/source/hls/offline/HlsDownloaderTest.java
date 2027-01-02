@@ -136,7 +136,9 @@ public class HlsDownloaderTest {
                 MEDIA_PLAYLIST_1_URI,
                 MEDIA_PLAYLIST_1_DIR + "fileSequence0.ts",
                 MEDIA_PLAYLIST_1_DIR + "fileSequence1.ts",
-                MEDIA_PLAYLIST_1_DIR + "fileSequence2.ts"));
+                MEDIA_PLAYLIST_1_DIR + "fileSequence2.ts")
+            // MOD: playlists and keys are cached with the gzip flag in their key
+            .useCompressibleDataSpecFor(MASTER_PLAYLIST_URI, MEDIA_PLAYLIST_1_URI));
   }
 
   @Test
@@ -147,7 +149,13 @@ public class HlsDownloaderTest {
             getKeys(MASTER_MEDIA_PLAYLIST_1_INDEX, MASTER_MEDIA_PLAYLIST_2_INDEX));
     downloader.download(progressListener);
 
-    assertCachedData(cache, fakeDataSet);
+    assertCachedData(
+        cache,
+        new RequestSet(fakeDataSet)
+            .useCompressibleDataSpecFor(
+                MASTER_PLAYLIST_URI,
+                MEDIA_PLAYLIST_1_URI,
+                MEDIA_PLAYLIST_2_URI));
   }
 
   @Test
@@ -166,7 +174,15 @@ public class HlsDownloaderTest {
     HlsDownloader downloader = getHlsDownloader(MASTER_PLAYLIST_URI, getKeys());
     downloader.download(progressListener);
 
-    assertCachedData(cache, fakeDataSet);
+    assertCachedData(
+        cache,
+        new RequestSet(fakeDataSet)
+            .useCompressibleDataSpecFor(
+                MASTER_PLAYLIST_URI,
+                MEDIA_PLAYLIST_0_URI,
+                MEDIA_PLAYLIST_1_URI,
+                MEDIA_PLAYLIST_2_URI,
+                MEDIA_PLAYLIST_3_URI));
   }
 
   @Test
@@ -193,7 +209,8 @@ public class HlsDownloaderTest {
                 MEDIA_PLAYLIST_1_URI,
                 MEDIA_PLAYLIST_1_DIR + "fileSequence0.ts",
                 MEDIA_PLAYLIST_1_DIR + "fileSequence1.ts",
-                MEDIA_PLAYLIST_1_DIR + "fileSequence2.ts"));
+                MEDIA_PLAYLIST_1_DIR + "fileSequence2.ts")
+            .useCompressibleDataSpecFor(MEDIA_PLAYLIST_1_URI));
   }
 
   @Test
@@ -209,7 +226,13 @@ public class HlsDownloaderTest {
 
     HlsDownloader downloader = getHlsDownloader(ENC_MEDIA_PLAYLIST_URI, getKeys());
     downloader.download(progressListener);
-    assertCachedData(cache, fakeDataSet);
+    assertCachedData(
+        cache,
+        new RequestSet(fakeDataSet)
+            .useCompressibleDataSpecFor(
+                ENC_MEDIA_PLAYLIST_URI,
+                "enc.key",
+                "enc2.key"));
   }
 
   private HlsDownloader getHlsDownloader(String mediaPlaylistUri, List<StreamKey> keys) {

@@ -394,6 +394,7 @@
   <string name="msg_too_slow_for_format">La connexion (%s) est trop lente pour la qualité choisie. Choisissez-en une plus basse pour la lire.</string>
   <string name="msg_too_slow_for_minimum">Connexion trop lente pour %2$s (%1$s) : baissez la résolution minimale.</string>
   <string name="msg_playing_below_minimum">Lecture en %3$s : la connexion (%1$s) est trop lente pour %2$s.</string>
+  <string name="msg_size_beyond_decoder">Lecture en %2$s : cet appareil ne peut pas décoder %1$s.</string>
   <string name="msg_no_webview_sign_in">Connectez-vous pour tout regarder : il manque Android System WebView.</string>
   <string name="msg_no_webview">Installez ou activez Android System WebView : sinon les vidéos s\'arrêtent.</string>
   <string name="msg_device_sound_failing">Redémarrez l\'appareil : le son a un problème et peut s\'arrêter.</string>
@@ -653,7 +654,7 @@
   <string name="collaborations_mark">Marquer</string>
   <string name="collaborations_mark_desc">Les collaborations restent dans les flux avec l\'étiquette \"Collab\"</string>
   <string name="collaborations_hide">Masquer</string>
-  <string name="collaborations_desc">Une vidéo dont la chaîne s\'affiche \"X and Y\", X et Y étant des noms de chaîne. Chaque nom est vérifié une fois par une recherche de chaîne sans connexion. Anglais uniquement.</string>
+  <string name="collaborations_desc">Une vidéo dont la chaîne s\'affiche \"X et Y\", X et Y étant des noms de chaîne. Chaque nom est vérifié une fois par une recherche de chaîne sans connexion.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Collaborateurs</string>
   <string name="watch_later">À regarder plus tard</string>

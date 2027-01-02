@@ -406,6 +406,7 @@
     <string name="msg_too_slow_for_format">Připojení (%s) je pro zvolenou kvalitu příliš pomalé. Zvolte nižší, abyste ho přehráli.</string>
     <string name="msg_too_slow_for_minimum">Snižte minimální rozlišení: připojení (%1$s) je příliš pomalé pro %2$s.</string>
     <string name="msg_playing_below_minimum">Přehrává se v %3$s: připojení (%1$s) je příliš pomalé pro %2$s.</string>
+    <string name="msg_size_beyond_decoder">Přehrává se v %2$s: toto zařízení nedokáže dekódovat %1$s.</string>
     <string name="msg_no_webview_sign_in">Přihlaste se a uvidíte celá videa: chybí Android System WebView.</string>
     <string name="msg_no_webview">Nainstalujte nebo povolte Android System WebView: videa se zastavují.</string>
     <string name="msg_device_sound_failing">Restartujte zařízení: jeho zvuk selhává a brzy může vypadnout.</string>
@@ -681,7 +682,7 @@
     <string name="collaborations_mark">Označit</string>
     <string name="collaborations_mark_desc">Spolupráce zůstanou v kanálech se štítkem \"Collab\"</string>
     <string name="collaborations_hide">Skrýt</string>
-    <string name="collaborations_desc">Video, jehož kanál je zobrazen jako \"X and Y\", kde X i Y jsou názvy kanálů. Každý název se jednou ověří vyhledáním kanálu bez přihlášení. Jen v angličtině.</string>
+    <string name="collaborations_desc">Video, jehož kanál je zobrazen jako \"X a Y\", kde X i Y jsou názvy kanálů. Každý název se jednou ověří vyhledáním kanálu bez přihlášení.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Spolupracovníci</string>
     <string name="watch_later">Přehrát později</string>

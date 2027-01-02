@@ -345,10 +345,9 @@ public class WebvttDecoderTest {
     assertThat(s1.getSpans(/* start= */ 0, s1.length(), BackgroundColorSpan.class)).hasLength(1);
     assertThat(s2.getSpans(/* start= */ 0, s2.length(), ForegroundColorSpan.class)).hasLength(2);
     assertThat(s3.getSpans(/* start= */ 10, s3.length(), UnderlineSpan.class)).hasLength(1);
-    assertThat(s4.getSpans(/* start= */ 0, /* end= */ 16, BackgroundColorSpan.class)).hasLength(2);
-    assertThat(s4.getSpans(/* start= */ 17, s4.length(), StyleSpan.class)).hasLength(1);
-    assertThat(s4.getSpans(/* start= */ 17, s4.length(), StyleSpan.class)[0].getStyle())
-        .isEqualTo(Typeface.BOLD);
+    // MOD: a <v> with no classes isn't read, so only the style of the whole cue is there (see WebvttCueParser#parseCueText)
+    assertThat(s4.getSpans(/* start= */ 0, /* end= */ 16, BackgroundColorSpan.class)).hasLength(1);
+    assertThat(s4.getSpans(/* start= */ 17, s4.length(), StyleSpan.class)).hasLength(0);
   }
 
   @Test

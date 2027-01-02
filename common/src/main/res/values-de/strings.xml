@@ -402,6 +402,7 @@
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>
     <string name="msg_too_slow_for_minimum">Mindestauflösung senken: Verbindung zu langsam für %2$s (%1$s).</string>
     <string name="msg_playing_below_minimum">Wiedergabe in %3$s: Die Verbindung (%1$s) ist zu langsam für %2$s.</string>
+    <string name="msg_size_beyond_decoder">Wiedergabe in %2$s: Dieses Gerät kann %1$s nicht decodieren.</string>
     <string name="msg_no_webview_sign_in">Zum vollständigen Ansehen anmelden: Android System WebView fehlt.</string>
     <string name="msg_no_webview">Android System WebView installieren oder aktivieren: Ohne stoppen Videos.</string>
     <string name="msg_device_sound_failing">Gerät neu starten: Sein Ton ist gestört und könnte bald ausfallen.</string>
@@ -674,7 +675,7 @@
     <string name="collaborations_mark">Markieren</string>
     <string name="collaborations_mark_desc">Kollaborationen bleiben mit der Markierung \"Collab\" in den Feeds</string>
     <string name="collaborations_hide">Ausblenden</string>
-    <string name="collaborations_desc">Ein Video, dessen Kanal als \"X and Y\" angezeigt wird, wobei X und Y beide Kanalnamen sind. Jeder Name wird einmal mit einer abgemeldeten Kanalsuche nachgeschlagen. Nur Englisch.</string>
+    <string name="collaborations_desc">Ein Video, dessen Kanal als \"X und Y\" angezeigt wird, wobei X und Y beide Kanalnamen sind. Jeder Name wird einmal mit einer abgemeldeten Kanalsuche nachgeschlagen.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Mitwirkende</string>
     <string name="watch_later">Später ansehen</string>

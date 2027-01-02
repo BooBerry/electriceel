@@ -25,6 +25,7 @@ import com.google.android.exoplayer2.upstream.BaseDataSource;
 import com.google.android.exoplayer2.upstream.DataSourceException;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource;
+import com.google.android.exoplayer2.upstream.HttpErrorBody;
 import com.google.android.exoplayer2.util.Assertions;
 import com.google.android.exoplayer2.util.Clock;
 import com.google.android.exoplayer2.util.ConditionVariable;
@@ -356,6 +357,7 @@ public class CronetDataSource extends BaseDataSource implements HttpDataSource {
               responseInfo.getAllHeaders(),
               currentDataSpec);
       exception.answeredUri = Uri.parse(responseInfo.getUrl()); // MOD
+      exception.bodyStart = HttpErrorBody.isRead(responseCode, responseInfo.getAllHeaders()) ? readBodyStart() : null; // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }
@@ -553,6 +555,36 @@ public class CronetDataSource extends BaseDataSource implements HttpDataSource {
           new ByteArrayUploadDataProvider(dataSpec.httpBody), executor);
     }
     return requestBuilder;
+  }
+
+  /**
+   * MOD: what an error answer says (see {@link HttpErrorBody}). Null for nothing, or when it doesn't come at once. The request is
+   * cancelled when its source is closed, its buffer its own till then.
+   */
+  @Nullable
+  private String readBodyStart() {
+    ByteBuffer body = ByteBuffer.allocateDirect(HttpErrorBody.MAX_BYTES);
+
+    try {
+      operation.close();
+      currentUrlRequest.read(body);
+
+      // Ended with no bytes, or failed: nothing to tell
+      if (!operation.block(HttpErrorBody.WAIT_MS) || finished || exception != null) {
+        return null;
+      }
+
+      body.flip();
+      byte[] start = new byte[body.remaining()];
+      body.get(start);
+
+      return start.length > 0 ? HttpErrorBody.toText(start, start.length) : null;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      return null;
+    } catch (RuntimeException e) {
+      return null;
+    }
   }
 
   private boolean blockUntilConnectTimeout() throws InterruptedException {

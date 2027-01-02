@@ -607,8 +607,7 @@ public class AiSListManager implements OnDataChange {
     /**
      * The handles of the channel name from the uploader of its video, when the card is named after the uploader
      * (e.g. "Dan and Phil", one channel). Another name is a collaboration's: of the uploader and the other side of
-     * "X and Y", whose handle is known once a card with its name was looked up. In another language ("X y Y")
-     * it isn't told apart.
+     * "X and Y", whose handle is known once a card with its name was looked up.
      * @return null when the uploader doesn't tell (see {@link #startBatchLookup})
      */
     private Map<String, String> getBatchHandles(String author, VideoChannel channel) {

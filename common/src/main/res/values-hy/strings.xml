@@ -401,6 +401,7 @@
     <string name="msg_too_slow_for_format">Կապը (%s) չափազանց դանդաղ է ընտրված որակի համար։ Ընտրեք ավելի ցածրը՝ այն նվագարկելու համար։</string>
     <string name="msg_too_slow_for_minimum">Դանդաղ կապ (%1$s)․ իջեցրեք նվազ. կետայնությունը (%2$s)։</string>
     <string name="msg_playing_below_minimum">Որակը՝ %3$s։ Կապը (%1$s) շատ դանդաղ է %2$s-ի համար։</string>
+    <string name="msg_size_beyond_decoder">Որակը՝ %2$s։ Այս սարքը չի կարող ապակոդավորել %1$s։</string>
     <string name="msg_no_webview_sign_in">Մուտք գործեք լրիվ դիտելու համար․ չկա Android System WebView։</string>
     <string name="msg_no_webview">Տեղադրեք Android System WebView․ տեսանյութը կանգնում է։</string>
     <string name="msg_device_sound_failing">Վերագործարկեք սարքը․ ձայնը շուտով կարող է կորել։</string>
@@ -674,7 +675,7 @@
     <string name="collaborations_mark">Նշել</string>
     <string name="collaborations_mark_desc">Համագործակցությունները մնում են լրահոսերում \"Collab\" պիտակով</string>
     <string name="collaborations_hide">Թաքցնել</string>
-    <string name="collaborations_desc">Տեսանյութ, որի ալիքը ցուցադրվում է \"X and Y\" ձևով, որտեղ X-ը և Y-ը ալիքների անուններ են։ Յուրաքանչյուր անուն ստուգվում է մեկ անգամ՝ առանց մուտքի որոնմամբ։ Միայն անգլերեն։</string>
+    <string name="collaborations_desc">Տեսանյութ, որի ալիքը ցուցադրվում է \"X և Y\" ձևով, որտեղ X-ը և Y-ը ալիքների անուններ են։ Յուրաքանչյուր անուն ստուգվում է մեկ անգամ՝ առանց մուտքի որոնմամբ։</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Համագործակիցներ</string>
     <string name="watch_later">Դիտել ավելի ուշ</string>

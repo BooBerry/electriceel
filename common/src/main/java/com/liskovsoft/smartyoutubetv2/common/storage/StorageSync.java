@@ -71,7 +71,7 @@ import java.util.concurrent.TimeoutException;
  * the account joins again: the child's restrictions never reach the other devices, and the other devices' settings never
  * lift them.
  */
-public final class StorageSync {
+public final class StorageSync implements ProfileChangeListener {
     private static final String TAG = StorageSync.class.getSimpleName();
     private static final String RESTORED_MARKER = "restored";
     private static final long MAX_BACKOFF_MS = 5 * 60_000;
@@ -192,15 +192,6 @@ public final class StorageSync {
     private final List<FileObserver> mObservers = new ArrayList<>();
     @Nullable
     private ScheduledFuture<?> mPeriodicCheck;
-    // Strong: AppPrefs keeps its listeners weakly
-    private final ProfileChangeListener mProfileListener = new ProfileChangeListener() {
-        @Override
-        public void onProfileChanged() {
-            // Another account: other scopes, maybe; Child mode of the new one
-            mNeedsReport = true;
-            wake();
-        }
-    };
 
     private StorageSync(Context context) {
         mContext = context.getApplicationContext();
@@ -208,7 +199,17 @@ public final class StorageSync {
         mConfig = new StorageConfig(mContext);
         mDir = new File(FileHelpers.getFilesDir(mContext), StorageConfig.DIR);
         mWorker.execute(() -> mState = new SyncState(mDir));
-        mPrefs.addListener(mProfileListener);
+        // Itself: AppPrefs keeps its listeners weakly (see AppPrefs.addListener)
+        mPrefs.addListener(this);
+    }
+
+    /**
+     * Another account: other scopes, maybe; Child mode of the new one
+     */
+    @Override
+    public void onProfileChanged() {
+        mNeedsReport = true;
+        wake();
     }
 
     public static StorageSync instance(Context context) {
@@ -1600,7 +1601,7 @@ public final class StorageSync {
         if (sInstance != null) {
             sInstance.stop();
             sInstance.mWorker.shutdownNow();
-            sInstance.mPrefs.removeListener(sInstance.mProfileListener);
+            sInstance.mPrefs.removeListener(sInstance);
             sInstance = null;
         }
     }

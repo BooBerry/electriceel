@@ -198,8 +198,17 @@ public final class DeviceCapabilities {
             // A refused AudioTrack: the ones the app holds, or the device's (FARAJV5R, 9M6NBWN7: refused till the device restarted)
             result.put("audioTracks", buildAudioTracks());
             // The players' video decoders since the process started: made, and the ones still open by name (see VideoDecoderCounts)
-            result.put("videoDecoders", new JSONObject().put("made", VideoDecoderCounts.getMade())
-                    .put("open", new JSONArray(VideoDecoderCounts.getOpen())));
+            JSONObject videoDecoders = new JSONObject().put("made", VideoDecoderCounts.getMade())
+                    .put("open", new JSONArray(VideoDecoderCounts.getOpen()));
+
+            // A flush that took long is a decoder that hangs (see MediaCodecRenderer#flushOrReleaseCodec): left out before the first one
+            if (VideoDecoderCounts.getFlushMs() >= 0) {
+                videoDecoders.put("flushMs", VideoDecoderCounts.getFlushMs())
+                        .put("flushedMsAgo", VideoDecoderCounts.getFlushedAgoMs(SystemClock.elapsedRealtime()))
+                        .put("longestFlushMs", VideoDecoderCounts.getLongestFlushMs());
+            }
+
+            result.put("videoDecoders", videoDecoders);
         } catch (JSONException | RuntimeException e) {
             putError(result, e);
         }
@@ -359,6 +368,21 @@ public final class DeviceCapabilities {
         result.put("mediaOutput", nullable(getMediaOutput(audioManager)));
 
         return result;
+    }
+
+    /**
+     * See #getMediaOutput(AudioManager): null when it can't be told
+     */
+    @Nullable
+    public static String getMediaOutput(Context context) {
+        try {
+            AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+
+            return audioManager != null ? getMediaOutput(audioManager) : null;
+        } catch (RuntimeException e) {
+            // The audio service died
+            return null;
+        }
     }
 
     /**

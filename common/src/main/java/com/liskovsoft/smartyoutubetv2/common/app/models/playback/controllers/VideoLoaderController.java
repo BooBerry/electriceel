@@ -81,6 +81,7 @@ import java.util.Set;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.observables.ConnectableObservable;
 
 public class VideoLoaderController extends BasePlayerController {
     private static final String TAG = VideoLoaderController.class.getSimpleName();
@@ -143,6 +144,10 @@ public class VideoLoaderController extends BasePlayerController {
     private static final String FETCH_LOAD = "load";
     private static final String FETCH_STREAMS_REFRESH = "streams refresh";
     private static final String FETCH_RELOAD_PREFETCH = "reload prefetch";
+    /**
+     * Of a card's preview: nobody gets its formats once another video is opened (see FormatInfoWrapper#TRIGGER_PREVIEW)
+     */
+    private static final String FETCH_PREVIEW = "preview";
     /**
      * A SABR video's formats that came without the poToken (still being made as the video started) are looked at this often, this many
      * times, for the server's asking for it (see refreshMissingToken): it sends about a minute of media without one, then stops. That
@@ -210,6 +215,24 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private final UpcomingCountdown mUpcomingCountdown = new UpcomingCountdown(this);
     private Disposable mFormatInfoAction;
+    /**
+     * The fetch a card's preview gets its formats from (see sharePreviewFetch), and its video: ended with the preview, except when
+     * it's the preview's own video that is opened (see keepPreviewFetch)
+     */
+    @Nullable
+    private Disposable mPreviewFetch;
+    @Nullable
+    private String mPreviewFetchVideoId;
+    /**
+     * The preview's fetch that goes on for the player its video is opened in, ended when that one closes
+     */
+    @Nullable
+    private Disposable mKeptPreviewFetch;
+    /**
+     * The video opened while a preview plays, told before the preview is closed (see keepPreviewFetch)
+     */
+    @Nullable
+    private String mOpenedVideoId;
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
      */
@@ -566,6 +589,7 @@ public class VideoLoaderController extends BasePlayerController {
 
     @Override
     public void onEngineReleased() {
+        takeOverPreviewFetch();
         disposeActions();
         RxHelper.disposeActions(mTitleAction);
         mUpcomingCountdown.stop();
@@ -1355,6 +1379,10 @@ public class VideoLoaderController extends BasePlayerController {
 
         Observable<MediaItemFormatInfo> formats = prefetched != null ? prefetched : fetchFormatInfo(video.videoId);
 
+        if (prefetched == null && isEmbedPlayer()) {
+            formats = sharePreviewFetch(video, formats);
+        }
+
         // Delivered after the load returns, like a fetch: a prefetch that's done (e.g. its formats were cached) would otherwise reach
         // the player inside onEngineInitialized, before the other controllers have had theirs. At the front of the main thread's
         // queue: the message going on (the screen's start and resume, the controllers' onEngineInitialized) returns, and they're
@@ -1364,6 +1392,44 @@ public class VideoLoaderController extends BasePlayerController {
         return formats.observeOn(MainFrontHandlerScheduler.instance())
                 .doOnNext(formatInfo -> showQueuedProgressBar())
                 .doOnError(error -> showQueuedProgressBar());
+    }
+
+    /**
+     * A preview's fetch runs apart from the load that waits for it, so that it can go on without the preview (see keepPreviewFetch)
+     */
+    private Observable<MediaItemFormatInfo> sharePreviewFetch(Video video, Observable<MediaItemFormatInfo> formats) {
+        ConnectableObservable<MediaItemFormatInfo> fetch = formats.replay(1);
+
+        mPreviewFetch = fetch.connect();
+        mPreviewFetchVideoId = video.videoId;
+
+        return fetch;
+    }
+
+    /**
+     * The video is opened, and the preview that may play closed for it: a preview of the same video leaves its fetch running, and the
+     * opened video's waits for it (see FormatInfoWrapper#yieldLock), rather than ask the same clients the same thing again. Four
+     * starts of ETV8H0XQ, E2QP8JY9 and E4BHS0RP threw away a fetch 64-324 ms in.
+     */
+    public void keepPreviewFetch(@Nullable String openedVideoId) {
+        mOpenedVideoId = openedVideoId;
+    }
+
+    /**
+     * The player closes. The fetch of a preview whose video is opened isn't ended with the preview's other actions, and the one left
+     * by an earlier preview ends: the player it was left for is the one that closes.
+     */
+    private void takeOverPreviewFetch() {
+        RxHelper.disposeActions(mKeptPreviewFetch);
+        mKeptPreviewFetch = null;
+
+        if (mOpenedVideoId != null && mOpenedVideoId.equals(mPreviewFetchVideoId)) {
+            mKeptPreviewFetch = mPreviewFetch;
+            mPreviewFetch = null;
+            mPreviewFetchVideoId = null;
+        }
+
+        mOpenedVideoId = null;
     }
 
     /**
@@ -1386,7 +1452,7 @@ public class VideoLoaderController extends BasePlayerController {
      */
     @VisibleForTesting
     Observable<MediaItemFormatInfo> fetchFormatInfo(String videoId) {
-        return MediaServiceManager.getFormatInfoObserveNow(videoId, null, FETCH_LOAD);
+        return MediaServiceManager.getFormatInfoObserveNow(videoId, null, isEmbedPlayer() ? FETCH_PREVIEW : FETCH_LOAD);
     }
 
     /**
@@ -1424,6 +1490,7 @@ public class VideoLoaderController extends BasePlayerController {
         mFormatVideoId = getVideo().videoId;
         mFormatClient = getClientName(formatInfo);
         mFormatNetworks = getMediaNetworks(formatInfo);
+        VideoStarts.onMediaNetworks(mFormatVideoId, mFormatNetworks);
         forgetFailedClientPick(getVideo(), previousClient, mFormatClient);
         noteUnplayableClients(getVideo().videoId);
         setFormatProtocol(null, formatInfo);
@@ -3111,7 +3178,9 @@ public class VideoLoaderController extends BasePlayerController {
 
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
-        RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction);
+        RxHelper.disposeActions(mFormatInfoAction, mPreviewFetch, mMusicAutoplayAction, mRefreshStreamsAction);
+        mPreviewFetch = null;
+        mPreviewFetchVideoId = null;
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mPrefetchQueued, mRefreshStreams,
                 mRefreshMissingToken, mStopEndedLive);
         mReloadDueMs = -1;

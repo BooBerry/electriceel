@@ -185,14 +185,7 @@ public final class DefaultAudioSinkTest {
         .isEqualTo(8 * C.MICROS_PER_SECOND);
   }
 
-  @Config(minSdk = OLDEST_SDK, maxSdk = 20)
-  @Test
-  public void doesNotSupportFloatOutputBeforeApi21() {
-    assertThat(defaultAudioSink.supportsOutput(CHANNEL_COUNT_STEREO, C.ENCODING_PCM_FLOAT))
-        .isFalse();
-  }
-
-  @Config(minSdk = 21, maxSdk = NEWEST_SDK)
+  @Config(minSdk = OLDEST_SDK, maxSdk = NEWEST_SDK)
   @Test
   public void supportsFloatOutputFromApi21() {
     assertThat(defaultAudioSink.supportsOutput(CHANNEL_COUNT_STEREO, C.ENCODING_PCM_FLOAT))

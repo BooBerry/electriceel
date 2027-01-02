@@ -267,6 +267,7 @@ public final class CronetDataSourceTest {
   public void testRequestOpenValidatesStatusCode() {
     mockResponseStartSuccess();
     testUrlResponseInfo = createUrlResponseInfo(500); // statusCode
+    mockReadSuccess(0, 16); // MOD: the start of an error answer's body is read
 
     try {
       dataSourceUnderTest.open(testDataSpec);

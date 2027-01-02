@@ -53,7 +53,8 @@ public final class DataSpec {
         FLAG_AFTER_SEEK,
         FLAG_MEDIA_AT_LINE_SPEED,
         FLAG_LOW_BUFFER,
-        FLAG_WHOLE_SEGMENT
+        FLAG_WHOLE_SEGMENT,
+        FLAG_LIVE_MEDIA
       })
   public @interface Flags {}
   /**
@@ -107,6 +108,12 @@ public final class DataSpec {
    * there on (see the app's CrawlCutDataSource).
    */
   public static final int FLAG_WHOLE_SEGMENT = 1 << 8; // 256
+  /**
+   * MOD: a SABR live stream's media request: its buffer is always small, and its server may hold it at its head, so one that isn't
+   * answered isn't late. A source may make another beside one whose own connection is late, as nothing of it was sent yet, and for no
+   * other reason (see the app's SabrInitRetryDataSource).
+   */
+  public static final int FLAG_LIVE_MEDIA = 1 << 9; // 512
 
   /**
    * The set of HTTP methods that are supported by ExoPlayer {@link HttpDataSource}s. One of {@link

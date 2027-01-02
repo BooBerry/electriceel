@@ -615,6 +615,11 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     @Override
     public boolean performClick() {
         Utils.removeCallbacks(mPrefetch);
+
+        if (mPreviewPlayer != null) {
+            mPreviewPlayer.finishOnClick();
+        }
+
         stopPreview(true);
         return super.performClick();
     }

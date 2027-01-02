@@ -1161,6 +1161,33 @@ public final class Connections {
     }
 
     /**
+     * The new connections the load's requests made since (in the clock's time), e.g. "DNS 2 ms, IPv4 TLS failed after 685 ms", one after
+     * the other for several. Null for none: one of the pool, or the engine's own.
+     *
+     * @param load as #describeLoad tells it, e.g. "video chunk"
+     */
+    @Nullable
+    static synchronized String describeConnects(@Nullable String load, long sinceMs) {
+        if (load == null) {
+            return null;
+        }
+
+        List<String> connects = new ArrayList<>(2);
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs >= sinceMs && load.equals(connection.load)) {
+                String connect = connection.describe(connection.endMs < 0, -1);
+
+                if (connect != null && connect.startsWith(load + ", ")) {
+                    connects.add(connect.substring(load.length() + 2));
+                }
+            }
+        }
+
+        return !connects.isEmpty() ? TextUtils.join("; ", connects) : null;
+    }
+
+    /**
      * Of the player's new connections since it was prepared, the oldest one still connecting (its TLS handshake too, not its lookup) after
      * minMs, as the user is told of it: e.g. "timed out (rr1---sn-a.googlevideo.com)". Null for none, or its host not known.
      */

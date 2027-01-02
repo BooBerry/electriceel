@@ -396,6 +396,7 @@
   <string name="msg_too_slow_for_format">Lidhja (%s) është shumë e ngadaltë për cilësinë e zgjedhur. Zgjidh një më të ulët për ta luajtur.</string>
   <string name="msg_too_slow_for_minimum">Ule rezolucionin minimal: lidhje shumë e ngadaltë për %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Luhet në %3$s: lidhja (%1$s) është shumë e ngadaltë për %2$s.</string>
+  <string name="msg_size_beyond_decoder">Luhet në %2$s: kjo pajisje nuk mund të dekodojë %1$s.</string>
   <string name="msg_no_webview_sign_in">Hyr që t\'i shohësh të plota: mungon Android System WebView.</string>
   <string name="msg_no_webview">Instalo ose aktivizo Android System WebView: pa të, videot ndalen.</string>
   <string name="msg_device_sound_failing">Rinise pajisjen: zëri po dështon dhe mund të ndalet së shpejti.</string>
@@ -667,7 +668,7 @@
   <string name="collaborations_mark">Shëno</string>
   <string name="collaborations_mark_desc">Bashkëpunimet mbeten në rrjedhat me etiketën \"Collab\"</string>
   <string name="collaborations_hide">Fshih</string>
-  <string name="collaborations_desc">Një video, kanali i së cilës shfaqet si \"X and Y\", ku X dhe Y janë të dy emra kanalesh. Çdo emër kontrollohet një herë me një kërkim kanalesh pa hyrë. Vetëm në anglisht.</string>
+  <string name="collaborations_desc">Një video, kanali i së cilës shfaqet si \"X dhe Y\", ku X dhe Y janë të dy emra kanalesh. Çdo emër kontrollohet një herë me një kërkim kanalesh pa hyrë.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Bashkëpunëtorët</string>
   <string name="watch_later">Shiko më vonë</string>

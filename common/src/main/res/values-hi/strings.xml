@@ -384,6 +384,7 @@
   <string name="msg_too_slow_for_format">कनेक्शन (%s) चुनी गई गुणवत्ता के लिए बहुत धीमा है। इसे चलाने के लिए कम गुणवत्ता चुनें।</string>
   <string name="msg_too_slow_for_minimum">न्यूनतम रेज़ोल्यूशन कम करें: कनेक्शन (%1$s) %2$s के लिए बहुत धीमा है।</string>
   <string name="msg_playing_below_minimum">%3$s पर चल रहा है: कनेक्शन (%1$s) %2$s के लिए बहुत धीमा है।</string>
+  <string name="msg_size_beyond_decoder">%2$s पर चल रहा है: यह डिवाइस %1$s को डिकोड नहीं कर सकता।</string>
   <string name="msg_no_webview_sign_in">पूरा देखने के लिए साइन इन करें: डिवाइस में Android System WebView नहीं है।</string>
   <string name="msg_no_webview">Android System WebView इंस्टॉल या चालू करें: इसके बिना वीडियो रुक जाते हैं।</string>
   <string name="msg_device_sound_failing">डिवाइस को रीस्टार्ट करें: आवाज़ में गड़बड़ी है और यह जल्द बंद हो सकती है।</string>
@@ -638,7 +639,7 @@
   <string name="collaborations_mark">चिह्नित करें</string>
   <string name="collaborations_mark_desc">सहयोग \"Collab\" लेबल के साथ फ़ीड में बने रहते हैं</string>
   <string name="collaborations_hide">छिपाएँ</string>
-  <string name="collaborations_desc">ऐसा वीडियो जिसका चैनल \"X and Y\" के रूप में दिखता है, जहाँ X और Y दोनों चैनल के नाम हैं। हर नाम को साइन इन किए बिना चैनल खोज से एक बार जाँचा जाता है। केवल अंग्रेज़ी।</string>
+  <string name="collaborations_desc">ऐसा वीडियो जिसका चैनल \"X और Y\" के रूप में दिखता है, जहाँ X और Y दोनों चैनल के नाम हैं। हर नाम को साइन इन किए बिना चैनल खोज से एक बार जाँचा जाता है।</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">सहयोगी</string>
   <string name="watch_later">बाद में देखें</string>

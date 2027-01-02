@@ -402,6 +402,7 @@
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilen kalite için çok yavaş. Oynatmak için daha düşük bir kalite seçin.</string>
     <string name="msg_too_slow_for_minimum">En düşük çözünürlüğü azaltın: bağlantı (%1$s) %2$s için çok yavaş.</string>
     <string name="msg_playing_below_minimum">%3$s oynatılıyor: bağlantı (%1$s) %2$s için çok yavaş.</string>
+    <string name="msg_size_beyond_decoder">%2$s oynatılıyor: bu cihaz %1$s görüntünün kodunu çözemiyor.</string>
     <string name="msg_no_webview_sign_in">Tamamını izlemek için oturum açın: Android System WebView yok.</string>
     <string name="msg_no_webview">Android System WebView yükleyin veya etkinleştirin: onsuz videolar durur.</string>
     <string name="msg_device_sound_failing">Cihazı yeniden başlatın: sesi arızalanıyor ve yakında kesilebilir.</string>
@@ -675,7 +676,7 @@
     <string name="collaborations_mark">İşaretle</string>
     <string name="collaborations_mark_desc">İş birlikleri akışlarda \"Collab\" etiketiyle kalır</string>
     <string name="collaborations_hide">Gizle</string>
-    <string name="collaborations_desc">Kanalı \"X and Y\" olarak görünen, X ve Y\'nin ikisinin de kanal adı olduğu video. Her ad, oturum açmadan yapılan bir kanal aramasıyla bir kez denetlenir. Yalnızca İngilizce.</string>
+    <string name="collaborations_desc">Kanalı \"X ve Y\" olarak görünen, X ve Y\'nin ikisinin de kanal adı olduğu video. Her ad, oturum açmadan yapılan bir kanal aramasıyla bir kez denetlenir.</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Ortak çalışanlar</string>
     <string name="watch_later">Daha sonra izle</string>

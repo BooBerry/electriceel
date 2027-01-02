@@ -6696,6 +6696,68 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * A smaller format picked on a line too slow is the next videos' cap, except under the Auto preset: each video starts at its best
+     */
+    @Test
+    public void pickOnASlowLine_noCapUnderAuto() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+
+        try {
+            for (boolean isAuto : new boolean[] {true, false}) {
+                getPlayerData().setFormat(isAuto ? FormatItem.VIDEO_AUTO_QUALITY : ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true));
+                FormatAttempts.end(RuntimeEnvironment.getApplication());
+                playingAt(18_000_000, 2_000); // far too slow: by the line's speed, Auto too
+                Video first = video("0N4ujc0HJus");
+                TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+                controller.onNewVideo(first);
+                controller.onPlay();
+                stallAgain(controller);
+                assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+                assertTrue(ShadowToast.getTextOfLatestToast(), ShadowToast.getTextOfLatestToast().startsWith("Playing at 720p: the connection"));
+
+                assertEquals(!isAuto, controller.onVideoFormatPicked(BITRATES.get(2)));
+                getPlayerData().setTempVideoFormat(null);
+                controller.mVideo = video("jNQXAC9IVRw");
+                controller.onNewVideo(controller.mVideo);
+                assertEquals(isAuto ? -1 : 1080, getPlayerData().getTempVideoFormat() != null ? getPlayerData().getTempVideoFormat().getHeight() : -1);
+            }
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * Lowered while it stalls: the Auto preset's one size too
+     */
+    @Test
+    public void autoLowersOneSizeWhileItStalls() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+
+        try {
+            playingAt(18_000_000, 6_000);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            FormatAttempts.onPlaying(true);
+            FormatAttempts.onBuffering();
+            controller.onBuffering();
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+            ReflectionHelpers.callInstanceMethod(ErrorFixerController.class, controller, "checkSlowStall");
+
+            assertEquals(1440, getPlayerData().getTempVideoFormat().getHeight());
+            assertEquals("Buffering: lowered to 1440p", ShadowToast.getTextOfLatestToast());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * The Auto preset goes back up as the line keeps up, to the very format it was lowered from. Lowered again soon after: no more.
      */
     @Test

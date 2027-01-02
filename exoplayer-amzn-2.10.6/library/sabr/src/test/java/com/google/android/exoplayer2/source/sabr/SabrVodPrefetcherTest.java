@@ -3,6 +3,7 @@ package com.google.android.exoplayer2.source.sabr;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -273,7 +274,6 @@ public class SabrVodPrefetcherTest {
             assertTrue(prefetcher.isNeeded(30_000_000, 0, MB));
             prefetcher.prefetch(prefetcher.getGeneration(), ITAG, i, spec(), MB);
             factory.awaitClosed();
-            Thread.sleep(50); // it's failed once it's closed
             prefetcher.dataSourceFor(ITAG, i, new RecordingDataSource(null));
         }
 
@@ -1044,12 +1044,8 @@ public class SabrVodPrefetcherTest {
         });
         thread.start();
 
-        for (int i = 0; i < 300 && warmed.sources.isEmpty(); i++) {
-            Thread.sleep(10);
-        }
-
         long offset = 23L * 5 * SEGMENT_BYTES; // the segment of 95.9 s to 100.1 s
-        assertEquals("range=" + offset + "-" + offset, warmed.sources.get(0).dataSpec.uri.toString().split("&")[1]);
+        assertEquals("range=" + offset + "-" + offset, awaitOpened(warmed, 0).uri.toString().split("&")[1]);
         answer.countDown();
         thread.join();
     }
@@ -1350,11 +1346,20 @@ public class SabrVodPrefetcherTest {
     }
 
     private static long playerTimeMs(RecordingFactory factory, int i) throws Exception {
-        RecordingDataSource source = factory.sources.get(i);
-        for (int k = 0; k < 200 && source.dataSpec == null; k++) { // opened on the prefetch's thread
+        return VideoPlaybackAbrRequest.parseFrom(awaitOpened(factory, i).httpBody).getClientAbrState().getPlayerTimeMs();
+    }
+
+    /**
+     * Made, then opened, on another thread
+     */
+    private static DataSpec awaitOpened(RecordingFactory factory, int i) throws Exception {
+        for (int k = 0; k < 1_500 && (factory.sources.size() <= i || factory.sources.get(i).dataSpec == null); k++) {
             Thread.sleep(10);
         }
-        return VideoPlaybackAbrRequest.parseFrom(source.dataSpec.httpBody).getClientAbrState().getPlayerTimeMs();
+        assertTrue("not made", factory.sources.size() > i);
+        DataSpec dataSpec = factory.sources.get(i).dataSpec;
+        assertNotNull("not opened", dataSpec);
+        return dataSpec;
     }
 
     /**
@@ -1549,6 +1554,12 @@ public class SabrVodPrefetcherTest {
                     Thread.sleep(10);
                 }
                 assertTrue(source.isClosed);
+                Thread thread = source.closedOn;
+
+                if (thread != Thread.currentThread()) {
+                    thread.join(5_000); // a response asked for ahead is done, or failed, a moment after it's closed
+                    assertFalse(thread.isAlive());
+                }
             }
         }
     }
@@ -1557,6 +1568,7 @@ public class SabrVodPrefetcherTest {
         @Nullable private final byte[] response;
         volatile int opened;
         volatile boolean isClosed;
+        @Nullable volatile Thread closedOn;
         @Nullable volatile DataSpec dataSpec;
         private int position;
 
@@ -1599,6 +1611,7 @@ public class SabrVodPrefetcherTest {
 
         @Override
         public void close() {
+            closedOn = Thread.currentThread();
             isClosed = true;
         }
     }

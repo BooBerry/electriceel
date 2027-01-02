@@ -45,7 +45,6 @@ final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnecti
      * Answered with 204 and no body by Google's media servers (see CronetHostWarmUp)
      */
     private static final String PATH = "/generate_204";
-    @VisibleForTesting
     static final String READY = "ready";
 
     interface Clients {

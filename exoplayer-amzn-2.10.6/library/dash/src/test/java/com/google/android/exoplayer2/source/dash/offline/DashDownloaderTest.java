@@ -43,6 +43,8 @@ import com.google.android.exoplayer2.testutil.TestUtil;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.DummyDataSource;
 import com.google.android.exoplayer2.upstream.cache.Cache;
+import com.google.android.exoplayer2.upstream.cache.CacheKeyFactory;
+import com.google.android.exoplayer2.upstream.cache.CacheUtil;
 import com.google.android.exoplayer2.upstream.cache.NoOpCacheEvictor;
 import com.google.android.exoplayer2.upstream.cache.SimpleCache;
 import com.google.android.exoplayer2.util.Util;
@@ -109,7 +111,7 @@ public class DashDownloaderTest {
 
     DashDownloader dashDownloader = getDashDownloader(fakeDataSet, new StreamKey(0, 0, 0));
     dashDownloader.download(progressListener);
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -128,7 +130,7 @@ public class DashDownloaderTest {
 
     DashDownloader dashDownloader = getDashDownloader(fakeDataSet, new StreamKey(0, 0, 0));
     dashDownloader.download(progressListener);
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -147,7 +149,7 @@ public class DashDownloaderTest {
     DashDownloader dashDownloader =
         getDashDownloader(fakeDataSet, new StreamKey(0, 0, 0), new StreamKey(0, 1, 0));
     dashDownloader.download(progressListener);
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -168,7 +170,7 @@ public class DashDownloaderTest {
 
     DashDownloader dashDownloader = getDashDownloader(fakeDataSet);
     dashDownloader.download(progressListener);
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -188,7 +190,7 @@ public class DashDownloaderTest {
     when(factory.createDataSource()).thenReturn(fakeDataSource);
 
     DashDownloader dashDownloader =
-        getDashDownloader(factory, new StreamKey(0, 0, 0), new StreamKey(0, 1, 0));
+        getSequentialDashDownloader(factory, new StreamKey(0, 0, 0), new StreamKey(0, 1, 0));
     dashDownloader.download(progressListener);
 
     DataSpec[] openedDataSpecs = fakeDataSource.getAndClearOpenedDataSpecs();
@@ -220,7 +222,7 @@ public class DashDownloaderTest {
     when(factory.createDataSource()).thenReturn(fakeDataSource);
 
     DashDownloader dashDownloader =
-        getDashDownloader(factory, new StreamKey(0, 0, 0), new StreamKey(1, 0, 0));
+        getSequentialDashDownloader(factory, new StreamKey(0, 0, 0), new StreamKey(1, 0, 0));
     dashDownloader.download(progressListener);
 
     DataSpec[] openedDataSpecs = fakeDataSource.getAndClearOpenedDataSpecs();
@@ -257,32 +259,35 @@ public class DashDownloaderTest {
       // Expected.
     }
     dashDownloader.download(progressListener);
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
   public void testCounters() throws Exception {
+    // MOD: the last segment fails. One after the failing one may have started by the time the download stops.
     FakeDataSet fakeDataSet =
         new FakeDataSet()
             .setData(TEST_MPD_URI, TEST_MPD)
             .setRandomData("audio_init_data", 10)
             .setRandomData("audio_segment_1", 4)
-            .newData("audio_segment_2")
+            .setRandomData("audio_segment_2", 5)
+            .newData("audio_segment_3")
             .appendReadData(TestUtil.buildTestData(2))
             .appendReadError(new IOException())
-            .appendReadData(TestUtil.buildTestData(3))
-            .endData()
-            .setRandomData("audio_segment_3", 6);
+            .appendReadData(TestUtil.buildTestData(4))
+            .endData();
 
-    DashDownloader dashDownloader = getDashDownloader(fakeDataSet, new StreamKey(0, 0, 0));
+    DashDownloader dashDownloader =
+        getSequentialDashDownloader(
+            new Factory().setFakeDataSet(fakeDataSet), new StreamKey(0, 0, 0));
 
     try {
       dashDownloader.download(progressListener);
       fail();
     } catch (IOException e) {
-      // Failure expected after downloading init data, segment 1 and 2 bytes in segment 2.
+      // Failure expected after downloading init data, segments 1 and 2, and 2 bytes in segment 3.
     }
-    progressListener.assertBytesDownloaded(10 + 4 + 2);
+    progressListener.assertBytesDownloaded(10 + 4 + 5 + 2);
 
     dashDownloader.download(progressListener);
     progressListener.assertBytesDownloaded(10 + 4 + 5 + 6);
@@ -326,6 +331,13 @@ public class DashDownloaderTest {
     assertCacheEmpty(cache);
   }
 
+  /** MOD: the manifest is cached with the gzip flag in its key. */
+  private static RequestSet getRequestSet(FakeDataSet fakeDataSet) {
+    return new RequestSet(fakeDataSet)
+        .useBoundedDataSpecFor("audio_init_data")
+        .useCompressibleDataSpecFor(TEST_MPD_URI.toString());
+  }
+
   private DashDownloader getDashDownloader(FakeDataSet fakeDataSet, StreamKey... keys) {
     return getDashDownloader(new Factory().setFakeDataSet(fakeDataSet), keys);
   }
@@ -333,6 +345,32 @@ public class DashDownloaderTest {
   private DashDownloader getDashDownloader(Factory factory, StreamKey... keys) {
     return new DashDownloader(
         TEST_MPD_URI, keysList(keys), new DownloaderConstructorHelper(cache, factory));
+  }
+
+  /** MOD: one segment at a time. By default they're downloaded in parallel, in no set order. */
+  private DashDownloader getSequentialDashDownloader(Factory factory, StreamKey... keys) {
+    CacheKeyFactory cacheKeyFactory =
+        new CacheKeyFactory() {
+          @Override
+          public String buildCacheKey(DataSpec dataSpec) {
+            return CacheUtil.DEFAULT_CACHE_KEY_FACTORY.buildCacheKey(dataSpec);
+          }
+
+          @Override
+          public int maxDownloadParallelSegments() {
+            return 1;
+          }
+        };
+    return new DashDownloader(
+        TEST_MPD_URI,
+        keysList(keys),
+        new DownloaderConstructorHelper(
+            cache,
+            factory,
+            /* cacheReadDataSourceFactory= */ null,
+            /* cacheWriteDataSinkFactory= */ null,
+            /* priorityTaskManager= */ null,
+            cacheKeyFactory));
   }
 
   private static ArrayList<StreamKey> keysList(StreamKey... keys) {

@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 
+import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -84,6 +85,7 @@ public class CollaborationManagerTest {
 
     @After
     public void tearDown() {
+        LocaleManager.unhold();
         mData.setMode(CollaborationsData.MODE_SHOW);
         getExclusions().setExcluded(FilterExclusionData.FILTER_COLLABORATIONS, "UCsidemen", "Sidemen", false);
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -151,7 +153,7 @@ public class CollaborationManagerTest {
     }
 
     @Test
-    public void onlyTheEnglishAndIsACandidate() {
+    public void onlyTheLanguagesAndIsACandidate() {
         assertTrue(CollaborationManager.isCandidate(COLLABORATION));
         assertFalse(CollaborationManager.isCandidate("Sidemen y Jesser"));
         assertFalse(CollaborationManager.isCandidate("Sidemen & Jesser"));
@@ -161,6 +163,42 @@ public class CollaborationManagerTest {
 
         // Never looked up
         assertEquals(Boolean.FALSE, CollaborationManager.judge("Sidemen", name -> null).isCollaboration);
+
+        LocaleManager.instance().setLanguage("es-ES");
+
+        assertTrue(CollaborationManager.isCandidate("Sidemen y Jesser"));
+        assertFalse(CollaborationManager.isCandidate(COLLABORATION));
+    }
+
+    /**
+     * The uploader's name and the searches have neither the mark nor the no-break space of the card's
+     */
+    @Test
+    public void collaborationIsToldInAnotherLanguage() {
+        LocaleManager.instance().setLanguage("ar");
+        String arabic = "\u202bSidemen وJesser";
+        setUploader(arabic, "Jesser");
+
+        assertTrue(resolve(arabic));
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(arabic));
+
+        LocaleManager.instance().setLanguage("cs");
+        String czech = "Sidemen a\u00a0Jesser";
+
+        assertTrue(resolve(czech));
+        assertEquals(Arrays.asList(czech, "Sidemen", "Jesser"), mSearches);
+        assertEquals(Boolean.TRUE, mManager.getCachedResult(czech));
+    }
+
+    /**
+     * YouTube ties the last words of the card: the channel's own name has a plain space
+     */
+    @Test
+    public void channelNamesAreAlsoThereWithPlainSpaces() {
+        LocaleManager.instance().setLanguage("pt-BR");
+
+        assertEquals(Arrays.asList("Sidemen", "Nick\u00a0DiGiovanni", "Nick DiGiovanni"),
+                CollaborationManager.getChannelNames("Sidemen e Nick\u00a0DiGiovanni"));
     }
 
     @Test

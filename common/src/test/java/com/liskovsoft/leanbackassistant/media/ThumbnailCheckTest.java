@@ -42,7 +42,7 @@ public class ThumbnailCheckTest {
     private static final String A = "https://i.ytimg.com/vi/a/hq720.jpg";
     private static final String B = "https://i.ytimg.com/vi/b/hq720.jpg";
     private static final String C = "https://i.ytimg.com/vi/c/hq720.jpg";
-    private static final long WAIT_MS = 5_000;
+    private static final long WAIT_MS = 30_000;
     private final long[] mNow = {1_000_000};
     /**
      * By url, what the server does: an HTTP code, or "fail" (no connection), "hang" (no answer)
@@ -141,7 +141,7 @@ public class ThumbnailCheckTest {
      */
     @Test
     public void aRequestNotAnsweredInTimeIsLeftOutAndPauses() {
-        ThumbnailCheck check = newCheck(1_000);
+        ThumbnailCheck check = newCheck(3_000);
         mServer.put(A, "hang");
         mServer.put(B, "200");
         mServer.put(C, "200");

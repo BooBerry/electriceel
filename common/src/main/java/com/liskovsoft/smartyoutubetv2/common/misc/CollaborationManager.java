@@ -46,11 +46,10 @@ import io.reactivex.subjects.Subject;
  * YouTube refuses the signed-out searches of a network that sends many: none is sent for a while then (see {@link #REFUSED_PAUSE_MS}).<br/>
  * A "not a channel" is searched again once it's a few days old, in the background (see {@link #RECHECK_MS}): a channel
  * days old isn't found by its name yet (e.g. "Will Tenny", made 4 days before its first collaboration), weeks later it is.<br/>
- * Only the English "and" is known: in another app language no collaboration is found.
+ * The "and" is the one of the language YouTube is asked in, e.g. "X und Y" in German (see {@link CollaborationWording}).
  */
 public class CollaborationManager {
     private static final String TAG = CollaborationManager.class.getSimpleName();
-    private static final String SEPARATOR = " and ";
     private static final String NAMES_FILE = "collaborations/channel_names.tsv";
     private static final String CHANNEL = "1";
     private static final String NOT_CHANNEL = "0";
@@ -235,30 +234,28 @@ public class CollaborationManager {
      * The channel name on the card might be a collaboration's. Others are never looked up.
      */
     public static boolean isCandidate(String author) {
-        return author != null && author.contains(SEPARATOR);
+        return !CollaborationWording.current().split(author).isEmpty();
     }
 
     /**
      * The sides of each "and" of the channel name on the card, the names its channels might have
-     * (e.g. "A", "B and C", "A and B" and "C" for "A and B and C")
+     * (e.g. "A", "B and C", "A and B" and "C" for "A and B and C"). One with a no-break space is also there with a plain one: YouTube
+     * puts it in names that don't have it (see CollaborationWording), and the channels are compared by their exact names.
      */
     public static List<String> getChannelNames(String author) {
         List<String> names = new ArrayList<>();
 
-        if (!isCandidate(author)) {
-            return names;
-        }
+        for (String[] sides : CollaborationWording.current().split(author)) {
+            for (String name : sides) {
+                if (name.isEmpty()) {
+                    continue;
+                }
 
-        for (int index = author.indexOf(SEPARATOR); index != -1; index = author.indexOf(SEPARATOR, index + 1)) {
-            String first = author.substring(0, index).trim();
-            String second = author.substring(index + SEPARATOR.length()).trim();
+                names.add(name);
 
-            if (!first.isEmpty()) {
-                names.add(first);
-            }
-
-            if (!second.isEmpty()) {
-                names.add(second);
+                if (name.indexOf('\u00a0') != -1) {
+                    names.add(name.replace('\u00a0', ' '));
+                }
             }
         }
 
@@ -432,7 +429,7 @@ public class CollaborationManager {
      */
     private static List<String> getSearchNames(String author) {
         List<String> names = new ArrayList<>();
-        names.add(author.trim());
+        names.add(CollaborationWording.removeDirection(author).trim());
         names.addAll(getChannelNames(author));
         return names;
     }
@@ -449,24 +446,21 @@ public class CollaborationManager {
      * @return null when no side is that channel
      */
     static String getOtherChannelName(String author, String channelName) {
-        if (!isCandidate(author) || channelName == null) {
+        if (channelName == null) {
             return null;
         }
 
-        for (int index = author.indexOf(SEPARATOR); index != -1; index = author.indexOf(SEPARATOR, index + 1)) {
-            String first = author.substring(0, index).trim();
-            String second = author.substring(index + SEPARATOR.length()).trim();
-
-            if (first.isEmpty() || second.isEmpty()) {
+        for (String[] sides : CollaborationWording.current().split(author)) {
+            if (sides[0].isEmpty() || sides[1].isEmpty()) {
                 continue;
             }
 
-            if (isSameName(first, channelName)) {
-                return second;
+            if (isSameName(sides[0], channelName)) {
+                return sides[1];
             }
 
-            if (isSameName(second, channelName)) {
-                return first;
+            if (isSameName(sides[1], channelName)) {
+                return sides[0];
             }
         }
 
@@ -683,11 +677,13 @@ public class CollaborationManager {
      * @return the answer or, while undecided, the name to look up next
      */
     static Verdict judge(String author, NameCheck check) {
-        if (!isCandidate(author)) {
+        List<String[]> ands = CollaborationWording.current().split(author);
+
+        if (ands.isEmpty()) {
             return Verdict.NO;
         }
 
-        String whole = author.trim();
+        String whole = CollaborationWording.removeDirection(author).trim();
         Boolean isChannel = check.isChannelName(whole);
 
         if (isChannel == null) {
@@ -699,9 +695,9 @@ public class CollaborationManager {
         }
 
         // Each "and", in case a collaborator's own name has one
-        for (int index = author.indexOf(SEPARATOR); index != -1; index = author.indexOf(SEPARATOR, index + 1)) {
-            String first = author.substring(0, index).trim();
-            String second = author.substring(index + SEPARATOR.length()).trim();
+        for (String[] sides : ands) {
+            String first = sides[0];
+            String second = sides[1];
 
             if (first.isEmpty() || second.isEmpty()) {
                 continue;
@@ -747,10 +743,10 @@ public class CollaborationManager {
     }
 
     /**
-     * Without case, and the spaces around. YouTube might put a no-break space inside.
+     * Without case, and the spaces around. YouTube might put a no-break space inside, and a mark before it (see CollaborationWording).
      */
     static String getKey(String name) {
-        return name != null ? name.replace(' ', ' ').trim().toLowerCase(Locale.ROOT) : null;
+        return name != null ? CollaborationWording.removeDirection(name).replace(' ', ' ').trim().toLowerCase(Locale.ROOT) : null;
     }
 
     /**

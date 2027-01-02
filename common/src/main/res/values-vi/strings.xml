@@ -377,6 +377,7 @@
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>
   <string name="msg_too_slow_for_minimum">Hãy hạ độ phân giải tối thiểu: kết nối (%1$s) quá chậm cho %2$s.</string>
   <string name="msg_playing_below_minimum">Phát ở %3$s: kết nối (%1$s) quá chậm cho %2$s.</string>
+  <string name="msg_size_beyond_decoder">Phát ở %2$s: thiết bị này không thể giải mã %1$s.</string>
   <string name="msg_no_webview_sign_in">Đăng nhập để xem trọn vẹn: thiết bị không có Android System WebView.</string>
   <string name="msg_no_webview">Cài đặt hoặc bật Android System WebView: không có nó, video sẽ dừng.</string>
   <string name="msg_device_sound_failing">Khởi động lại thiết bị: âm thanh đang gặp lỗi và có thể sớm ngừng.</string>
@@ -650,7 +651,7 @@
   <string name="collaborations_mark">Đánh dấu</string>
   <string name="collaborations_mark_desc">Video hợp tác vẫn ở trong nguồn cấp dữ liệu với nhãn \"Collab\"</string>
   <string name="collaborations_hide">Ẩn</string>
-  <string name="collaborations_desc">Video có kênh được hiển thị là \"X and Y\", trong đó X và Y đều là tên kênh. Mỗi tên được tra một lần bằng tìm kiếm kênh khi chưa đăng nhập. Chỉ tiếng Anh.</string>
+  <string name="collaborations_desc">Video có kênh được hiển thị là \"X và Y\", trong đó X và Y đều là tên kênh. Mỗi tên được tra một lần bằng tìm kiếm kênh khi chưa đăng nhập.</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Người cộng tác</string>
   <string name="watch_later">Xem sau</string>
