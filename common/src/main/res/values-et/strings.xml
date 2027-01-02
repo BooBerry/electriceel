@@ -379,6 +379,7 @@
   <string name="msg_too_slow_for_format">Ühendus (%s) on valitud kvaliteedi jaoks liiga aeglane. Selle esitamiseks vali madalam.</string>
   <string name="msg_too_slow_for_minimum">Langeta väikseimat resolutsiooni: %2$s jaoks liiga aeglane (%1$s).</string>
   <string name="msg_playing_below_minimum">Esitus: %3$s. Ühendus (%1$s) on %2$s jaoks liiga aeglane.</string>
+  <string name="msg_size_beyond_decoder">Esitus: %2$s. See seade ei suuda dekodeerida kvaliteeti %1$s.</string>
   <string name="msg_no_webview_sign_in">Täies pikkuses vaatamiseks logi sisse: Android System WebView puudub.</string>
   <string name="msg_no_webview">Installi või luba Android System WebView: ilma selleta videod peatuvad.</string>
   <string name="msg_device_sound_failing">Taaskäivita seade: selle heli tõrgub ja võib peagi kaduda.</string>

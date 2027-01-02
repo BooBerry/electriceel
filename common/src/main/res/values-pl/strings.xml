@@ -400,6 +400,7 @@
   <string name="msg_too_slow_for_format">Połączenie (%s) jest za wolne dla wybranej jakości. Wybierz niższą, aby go odtworzyć.</string>
   <string name="msg_too_slow_for_minimum">Połączenie za wolne dla %2$s (%1$s): obniż minimalną rozdzielczość.</string>
   <string name="msg_playing_below_minimum">Odtwarzanie w %3$s: połączenie (%1$s) jest za wolne dla %2$s.</string>
+  <string name="msg_size_beyond_decoder">Odtwarzanie w %2$s: to urządzenie nie potrafi dekodować %1$s.</string>
   <string name="msg_no_webview_sign_in">Zaloguj się, aby oglądać w całości: brak Android System WebView.</string>
   <string name="msg_no_webview">Zainstaluj lub włącz Android System WebView: bez niego filmy stają.</string>
   <string name="msg_device_sound_failing">Uruchom urządzenie ponownie: dźwięk szwankuje i może zniknąć.</string>

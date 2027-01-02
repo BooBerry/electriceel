@@ -74,7 +74,8 @@ import java.util.concurrent.TimeUnit;
  * A media request in the middle of a video made with little buffered (see DataSpec#FLAG_LOW_BUFFER) is sent again for two reasons only:
  * its own connect is late, and nothing of it was sent yet, or the player has run out and waits for it. 7BXY6FG3 #9: handshakes dropped one
  * after the other with 10 s buffered at 2x, 4 s each, and the picture stood still for 11.6 s; 3VXG8AVE #2: a start's second audio request,
- * 4.0 + 4.1 s; HY7WB9M2 #3, #5, #9: stalls of 5.5-14.9 s on one hung request each.<br/>
+ * 4.0 + 4.1 s; HY7WB9M2 #3, #5, #9: stalls of 5.5-14.9 s on one hung request each. A live stream's (see DataSpec#FLAG_LIVE_MEDIA) for the
+ * first of them only: its server may hold one it got, at the stream's head (N71QMDHZ #1).<br/>
  * The subtitle track's one request is sent again too, on another connection each time, up to MAX_SUBTITLE_TRIES: the start waits for the
  * subtitles that are on. ZACZPH99 mMMcExKh6-o and three starts of RR8299Q4: 7.8-8.5 s, all of it one subtitle request that timed out,
  * and its next one answered at once.<br/>
@@ -281,8 +282,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         // it's waited for
         boolean isSubtitle = isSubtitleRequest(dataSpec);
         boolean isConnectOnly = !isInit && !isSubtitle && !isAfterSeekRequest(dataSpec);
+        // Its server may hold it: no answer says nothing of it, a connect of its own that's late does
+        boolean isLive = isConnectOnly && isLiveMediaRequest(dataSpec);
 
-        if (isConnectOnly && !isLowBufferRequest(dataSpec)) {
+        if (isConnectOnly && !isLive && !isLowBufferRequest(dataSpec)) {
             mOpened = mPrimary;
             long sentMs = SystemClock.elapsedRealtime();
 
@@ -321,8 +324,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOtherTrackAllowed = firstTryMs <= mFirstTryMs;
         Boolean isVideo = isInit && isOtherTrackAllowed ? isVideoLoad(Loader.getCurrentLoadable()) : null;
         String early = null;
-        // Only a media server's held body says something of its host
-        boolean isHeld = isSubtitle;
+        // Only a media server's held body says something of its host, and not a live stream's
+        boolean isHeld = isSubtitle || isLive;
         // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
         long waitStartNs = System.nanoTime();
 
@@ -350,7 +353,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 early = getEarlyResend(first, isVideo, isConnectOnly);
 
                 // The player ran out (or it waits for this very segment at a start): waited for as a start's is
-                if (early == null && isConnectOnly && !first.isOpened() && FormatAttempts.isBuffering()
+                if (early == null && isConnectOnly && !isLive && !first.isOpened() && FormatAttempts.isBuffering()
                         && TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) >= retryMs) {
                     isConnectOnly = false;
                     early = "the player waits for it";
@@ -420,7 +423,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         try {
             // On a path whose answers take longer than NEXT_TRY_MS, each try is waited for as long as the first
-            answered = awaitAnswer(tries, dataSpec, secondSpec, finished, resend, isConnectOnly, Math.max(NEXT_TRY_MS, retryMs));
+            answered = awaitAnswer(tries, dataSpec, secondSpec, finished, resend, isConnectOnly,
+                    isLive ? Long.MAX_VALUE : Math.max(NEXT_TRY_MS, retryMs));
         } catch (InterruptedException e) {
             // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): no answer says anything, and their opens,
             // still waiting, are ended (see Attempt#cancel)
@@ -503,7 +507,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      *
      * @param tries the first try and the second, which the ones made are added to
      * @param isConnectOnly a media request in the middle of a video: one unanswered is made again only once the player waits for it
-     * @param nextTryMs how long the newest try goes unanswered before another is made
+     * @param nextTryMs how long the newest try goes unanswered before another is made, Long.MAX_VALUE for a live stream's media request:
+     *                  its server may hold it, so only a late connect makes another, and its servers aren't told silent
      */
     private Attempt awaitAnswer(List<Attempt> tries, DataSpec firstSpec, DataSpec secondSpec, BlockingQueue<Attempt> finished,
                                 InitResends.Resend resend, boolean isConnectOnly, long nextTryMs) throws InterruptedException {
@@ -515,7 +520,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isSubtitle = isSubtitleRequest(firstSpec);
         int maxTries = isSubtitle ? MAX_SUBTITLE_TRIES : MAX_TRIES;
         // The subtitles' server silent isn't the session's media servers silent
-        boolean isSilentTold = isSubtitle;
+        boolean isSilentTold = isSubtitle || nextTryMs == Long.MAX_VALUE;
 
         while (true) {
             Attempt ended = tries.size() < maxTries || !isSilentTold ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS)
@@ -933,6 +938,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     private static boolean isLowBufferRequest(DataSpec dataSpec) {
         return dataSpec.isFlagSet(DataSpec.FLAG_LOW_BUFFER) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+    }
+
+    /**
+     * A SABR live stream's media request: a POST flagged as such (see DefaultSabrChunkSource#getLiveMediaFlag)
+     */
+    private static boolean isLiveMediaRequest(DataSpec dataSpec) {
+        return dataSpec.isFlagSet(DataSpec.FLAG_LIVE_MEDIA) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
     }
 
     /**

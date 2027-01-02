@@ -388,6 +388,7 @@
     <string name="msg_too_slow_for_format">การเชื่อมต่อ (%s) ช้าเกินไปสำหรับคุณภาพที่เลือก เลือกคุณภาพที่ต่ำกว่าเพื่อเล่น</string>
     <string name="msg_too_slow_for_minimum">ลดความละเอียดต่ำสุด: การเชื่อมต่อ (%1$s) ช้าเกินไปสำหรับ %2$s</string>
     <string name="msg_playing_below_minimum">เล่นที่ %3$s: การเชื่อมต่อ (%1$s) ช้าเกินไปสำหรับ %2$s</string>
+    <string name="msg_size_beyond_decoder">เล่นที่ %2$s: อุปกรณ์นี้ถอดรหัส %1$s ไม่ได้</string>
     <string name="msg_no_webview_sign_in">ลงชื่อเข้าใช้เพื่อดูจนจบ: อุปกรณ์นี้ไม่มี Android System WebView</string>
     <string name="msg_no_webview">ติดตั้งหรือเปิดใช้ Android System WebView: หากไม่มี วิดีโอจะหยุด</string>
     <string name="msg_device_sound_failing">รีสตาร์ทอุปกรณ์: เสียงมีปัญหาและอาจหยุดทำงานเร็วๆ นี้</string>

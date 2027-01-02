@@ -394,6 +394,7 @@
     <string name="msg_too_slow_for_format">Veza (%s) je prespora za odabranu kvalitetu. Odaberi nižu da ga reproduciraš.</string>
     <string name="msg_too_slow_for_minimum">Smanji najmanju razlučivost: veza (%1$s) je prespora za %2$s.</string>
     <string name="msg_playing_below_minimum">Reproducira se u %3$s: veza (%1$s) je prespora za %2$s.</string>
+    <string name="msg_size_beyond_decoder">Reproducira se u %2$s: ovaj uređaj ne može dekodirati %1$s.</string>
     <string name="msg_no_webview_sign_in">Prijavi se za gledanje u cijelosti: nema Android System WebView.</string>
     <string name="msg_no_webview">Instaliraj ili omogući Android System WebView: bez njega videozapisi staju.</string>
     <string name="msg_device_sound_failing">Ponovno pokreni uređaj: zvuk zakazuje i mogao bi uskoro prestati.</string>

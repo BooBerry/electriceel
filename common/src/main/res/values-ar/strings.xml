@@ -395,6 +395,7 @@
   <string name="msg_too_slow_for_format">الاتصال (%s) بطيء جدًا للجودة المختارة. اختر جودة أقل لتشغيله.</string>
   <string name="msg_too_slow_for_minimum">اخفض الحد الأدنى للدقة: الاتصال (%1$s) بطيء جدًا لدقة %2$s.</string>
   <string name="msg_playing_below_minimum">يُشغَّل بدقة %3$s: الاتصال (%1$s) بطيء جدًا لدقة %2$s.</string>
+  <string name="msg_size_beyond_decoder">يُشغَّل بدقة %2$s: لا يستطيع هذا الجهاز فك ترميز دقة %1$s.</string>
   <string name="msg_no_webview_sign_in">سجّل الدخول للمشاهدة كاملة: لا يوجد Android System WebView على الجهاز.</string>
   <string name="msg_no_webview">ثبّت Android System WebView أو فعّله: تتوقف الفيديوهات بدونه.</string>
   <string name="msg_device_sound_failing">أعد تشغيل الجهاز: صوته يتعطل وقد يتوقف قريبًا.</string>

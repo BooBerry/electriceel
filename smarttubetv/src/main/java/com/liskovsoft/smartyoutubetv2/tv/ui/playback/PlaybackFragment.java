@@ -48,6 +48,7 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
+import com.google.android.exoplayer2.mediacodec.VideoDecoderCounts;
 import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
@@ -597,6 +598,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         releasePlayer(Plays.REMADE_ENGINE_RESTART);
         // A start's restart tells its release apart from the player built after it
         VideoStarts.onEngineReleaseEnded();
+
+        // The decoder of the engine let go didn't end in the release's time, and holds the surface still: no other decoder takes it, and
+        // each one made for it was refused (MediaCodec#configure, IllegalArgumentException) till it let go. E2QP8JY9 #6-#8, #10-#12: 8.4 s
+        // and 8.7 s, ten refusals.
+        if (!VideoDecoderCounts.getOpen().isEmpty()) {
+            Log.d(TAG, "A video decoder isn't released yet (%s): a new surface", VideoDecoderCounts.getOpen());
+            renewSurface();
+        }
+
         // Improve memory usage??? Player may hangs on a second after close
         //Runtime.getRuntime().gc();
         initializePlayer();

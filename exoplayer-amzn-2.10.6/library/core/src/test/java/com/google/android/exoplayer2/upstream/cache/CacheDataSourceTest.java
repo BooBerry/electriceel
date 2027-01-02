@@ -424,7 +424,8 @@ public final class CacheDataSourceTest {
 
     // Cache the latter half of the data.
     int halfDataLength = 512;
-    DataSpec dataSpec = buildDataSpec(halfDataLength, C.LENGTH_UNSET);
+    // MOD: both requests with a key, the default one is of the position too (see CacheUtil#generateKey)
+    DataSpec dataSpec = buildDataSpec(halfDataLength, C.LENGTH_UNSET, DATASPEC_KEY);
     CacheUtil.cache(
         dataSpec,
         cache,
@@ -438,11 +439,11 @@ public final class CacheDataSourceTest {
         new CacheDataSource(cache, upstream, new FileDataSource(), null, 0, null);
 
     // Open source and read some data from upstream as the data hasn't cached yet.
-    cacheDataSource.open(unboundedDataSpec);
+    cacheDataSource.open(unboundedDataSpecWithKey);
     TestUtil.readExactly(cacheDataSource, 100);
 
     // Delete cached data.
-    CacheUtil.remove(unboundedDataSpec, cache, /* cacheKeyFactory= */ null);
+    CacheUtil.remove(unboundedDataSpecWithKey, cache, /* cacheKeyFactory= */ null);
     assertCacheEmpty(cache);
 
     // Read the rest of the data.

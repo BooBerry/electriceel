@@ -402,6 +402,7 @@
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilən keyfiyyət üçün çox yavaşdır. Oynatmaq üçün daha aşağısını seçin.</string>
     <string name="msg_too_slow_for_minimum">Minimum görüntü imkanını azaldın: %2$s üçün yavaşdır (%1$s).</string>
     <string name="msg_playing_below_minimum">%3$s ilə oynadılır: bağlantı (%1$s) %2$s üçün çox yavaşdır.</string>
+    <string name="msg_size_beyond_decoder">%2$s ilə oynadılır: bu cihaz %1$s görüntünü dekodlaya bilmir.</string>
     <string name="msg_no_webview_sign_in">Tam baxmaq üçün daxil olun: cihazda Android System WebView yoxdur.</string>
     <string name="msg_no_webview">Android System WebView quraşdırın və ya aktiv edin: onsuz videolar dayanır.</string>
     <string name="msg_device_sound_failing">Cihazı yenidən başladın: səsi pozulur və tezliklə kəsilə bilər.</string>

@@ -26,6 +26,7 @@ import com.google.android.exoplayer2.upstream.BaseDataSource;
 import com.google.android.exoplayer2.upstream.DataSourceException;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource;
+import com.google.android.exoplayer2.upstream.HttpErrorBody;
 import com.google.android.exoplayer2.util.Assertions;
 import com.google.android.exoplayer2.util.Predicate;
 import com.google.android.exoplayer2.util.Util;
@@ -36,6 +37,7 @@ import java.io.InterruptedIOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import okhttp3.CacheControl;
 import okhttp3.Call;
 import okhttp3.HttpUrl;
@@ -44,6 +46,7 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import okio.BufferedSource;
 
 /** An {@link HttpDataSource} that delegates to Square's {@link Call.Factory}. */
 public class OkHttpDataSource extends BaseDataSource implements HttpDataSource {
@@ -186,10 +189,12 @@ public class OkHttpDataSource extends BaseDataSource implements HttpDataSource {
     // Check for a valid response code.
     if (!response.isSuccessful()) {
       Map<String, List<String>> headers = response.headers().toMultimap();
+      String bodyStart = HttpErrorBody.isRead(responseCode, headers) ? readBodyStart(responseBody) : null; // MOD
       closeConnectionQuietly();
       InvalidResponseCodeException exception =
           new InvalidResponseCodeException(responseCode, response.message(), headers, dataSpec);
       exception.answeredUri = Uri.parse(response.request().url().toString()); // MOD
+      exception.bodyStart = bodyStart; // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }
@@ -409,6 +414,32 @@ public class OkHttpDataSource extends BaseDataSource implements HttpDataSource {
       response = null;
     }
     responseByteStream = null;
+  }
+
+  /**
+   * MOD: what an error answer says (see {@link HttpErrorBody}). Null for nothing, or when it doesn't come at once.
+   */
+  @Nullable
+  private static String readBodyStart(ResponseBody body) {
+    BufferedSource source = body.source();
+
+    try {
+      source.timeout().deadline(HttpErrorBody.WAIT_MS, TimeUnit.MILLISECONDS);
+      source.request(HttpErrorBody.MAX_BYTES);
+    } catch (IOException | RuntimeException e) {
+      // What came before it is told
+    } finally {
+      // The connection's: it may be used again
+      source.timeout().clearDeadline();
+    }
+
+    try {
+      byte[] start = new byte[(int) Math.min(source.buffer().size(), HttpErrorBody.MAX_BYTES)];
+      int length = start.length > 0 ? source.buffer().read(start, 0, start.length) : 0;
+      return length > 0 ? HttpErrorBody.toText(start, length) : null;
+    } catch (RuntimeException e) {
+      return null;
+    }
   }
 
 }

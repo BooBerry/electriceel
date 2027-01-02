@@ -45,10 +45,12 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 
 /** Unit tests for {@link ConcatenatingMediaSource}. */
 @RunWith(AndroidJUnit4.class)
 @Config(shadows = {RobolectricUtil.CustomLooper.class, RobolectricUtil.CustomMessageQueue.class})
+@LooperMode(LooperMode.Mode.LEGACY)
 public final class ConcatenatingMediaSourceTest {
 
   private ConcatenatingMediaSource mediaSource;
@@ -828,7 +830,7 @@ public final class ConcatenatingMediaSourceTest {
     Object childPeriodUid0 = childTimeline.getUidOfPeriod(/* periodIndex= */ 0);
     Object childPeriodUid1 = childTimeline.getUidOfPeriod(/* periodIndex= */ 1);
     assertThat(childSource.getCreatedMediaPeriods())
-        .containsAllOf(
+        .containsAtLeast(
             new MediaPeriodId(childPeriodUid0, /* windowSequenceNumber= */ 0),
             new MediaPeriodId(childPeriodUid0, /* windowSequenceNumber= */ 2),
             new MediaPeriodId(childPeriodUid0, /* windowSequenceNumber= */ 4),
@@ -864,7 +866,7 @@ public final class ConcatenatingMediaSourceTest {
     testRunner.assertPrepareAndReleaseAllPeriods();
     Object childPeriodUid = childTimeline.getUidOfPeriod(/* periodIndex= */ 0);
     assertThat(childSource.getCreatedMediaPeriods())
-        .containsAllOf(
+        .containsAtLeast(
             new MediaPeriodId(childPeriodUid, /* windowSequenceNumber= */ 0),
             new MediaPeriodId(childPeriodUid, /* windowSequenceNumber= */ 1),
             new MediaPeriodId(childPeriodUid, /* windowSequenceNumber= */ 2),

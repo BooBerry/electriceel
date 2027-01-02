@@ -379,6 +379,7 @@
   <string name="msg_too_slow_for_format">Връзката (%s) е твърде бавна за избраното качество. Изберете по-ниско, за да го пуснете.</string>
   <string name="msg_too_slow_for_minimum">Бавна мрежа за %2$s (%1$s): намалете минималната резолюция.</string>
   <string name="msg_playing_below_minimum">Качество %3$s: връзката (%1$s) е твърде бавна за %2$s.</string>
+  <string name="msg_size_beyond_decoder">Качество %2$s: това устройство не може да декодира %1$s.</string>
   <string name="msg_no_webview_sign_in">Влезте, за да гледате докрай: няма Android System WebView.</string>
   <string name="msg_no_webview">Инсталирайте Android System WebView: без него видеото спира.</string>
   <string name="msg_device_sound_failing">Рестартирайте устройството: звукът дава грешки и може да спре.</string>

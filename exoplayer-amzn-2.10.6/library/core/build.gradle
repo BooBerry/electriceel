@@ -57,6 +57,12 @@ android {
     }
 
     testOptions.unitTests.includeAndroidResources = true
+    testOptions.unitTests.all {
+        // MOD: Robolectric reaches into it for Android 16 and later
+        jvmArgs '--add-exports=java.base/jdk.internal.access=ALL-UNNAMED'
+        // MOD: one process runs them on every Android version, and hung at Gradle's 512 MB
+        maxHeapSize = '2g'
+    }
 }
 
 dependencies {

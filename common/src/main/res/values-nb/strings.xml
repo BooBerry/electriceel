@@ -479,6 +479,7 @@
     <string name="msg_too_slow_for_format">Tilkoblingen (%s) er for treg for den valgte kvaliteten. Velg en lavere for å spille den av.</string>
     <string name="msg_too_slow_for_minimum">Tilkoblingen (%1$s) er for treg for %2$s: senk den laveste oppløsningen.</string>
     <string name="msg_playing_below_minimum">Spilles av i %3$s: tilkoblingen (%1$s) er for treg for %2$s.</string>
+    <string name="msg_size_beyond_decoder">Spilles av i %2$s: denne enheten kan ikke dekode %1$s.</string>
     <string name="msg_no_webview_sign_in">Logg på for å se hele videoer: Android System WebView mangler.</string>
     <string name="msg_no_webview">Installer eller slå på Android System WebView: uten det stopper videoer.</string>
     <string name="msg_device_sound_failing">Start enheten på nytt: lyden svikter og kan snart forsvinne.</string>

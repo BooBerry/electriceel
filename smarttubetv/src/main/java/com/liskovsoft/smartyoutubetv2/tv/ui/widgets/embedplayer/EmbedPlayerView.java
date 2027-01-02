@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer;
 import android.animation.TimeInterpolator;
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
+import android.view.ViewParent;
 
 import androidx.annotation.Nullable;
 
@@ -17,6 +19,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -37,6 +40,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -299,6 +303,25 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
 
     @Override
     public void finishReally() {
+        finish();
+    }
+
+    /**
+     * Its card is clicked, and closes it before what the click opens is known: the fetch of its video's formats goes on for the player the
+     * video is opened in (see VideoLoaderController#keepPreviewFetch)
+     */
+    public void finishOnClick() {
+        Video video = getVideo();
+
+        // As destroyPlayerObjects: the main player isn't told
+        if (isEngineInitialized() && video != null && (mPlaybackPresenter.getView() == null || mPlaybackPresenter.getView() == this)) {
+            VideoLoaderController loader = mPlaybackPresenter.getController(VideoLoaderController.class);
+
+            if (loader != null) {
+                loader.keepPreviewFetch(video.videoId);
+            }
+        }
+
         finish();
     }
 
@@ -689,10 +712,47 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
         mPlaybackPresenter.setView(this);
         mExoPlayerController = new ExoPlayerController(getContext(), mPlaybackPresenter);
         mExoPlayerController.setEmbed(true);
+        mExoPlayerController.setPreviewView(new ExoPlayerController.PreviewView() {
+            @Override
+            public boolean isWatched() {
+                return hasWindowFocus() && isCardFocused();
+            }
+
+            @Override
+            public String describe() {
+                return describeView();
+            }
+        });
         mExoPlayerController.setOnVideoLoaded(this::onVideoLoaded);
         mPlaybackPresenter.onViewInitialized(); // init all controllers
 
         setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM); // Fix unfilled borders
+    }
+
+    /**
+     * The card the preview is in is the focused view
+     */
+    private boolean isCardFocused() {
+        for (ViewParent parent = getParent(); parent instanceof View; parent = parent.getParent()) {
+            if (((View) parent).isFocused()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * What a surface needs: the view attached and laid out with a size, its window seen (see ExoPlayerController.PreviewView#describe)
+     */
+    private String describeView() {
+        View surfaceView = getVideoSurfaceView();
+
+        return String.format(Locale.US, "%dx%d, %s, %s, window %s, alpha %.1f, surface view %s", getWidth(), getHeight(),
+                isLaidOut() ? "laid out" : "not laid out", isAttachedToWindow() ? "attached" : "detached",
+                getWindowVisibility() == VISIBLE ? "visible" : "hidden", getAlpha(),
+                surfaceView == null ? "none" : surfaceView.getWidth() + "x" + surfaceView.getHeight()
+                        + (surfaceView.isShown() ? " shown" : " not shown") + (surfaceView.isLaidOut() ? "" : " not laid out"));
     }
 
     private void createPlayerObjects() {

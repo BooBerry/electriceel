@@ -42,7 +42,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -67,18 +69,20 @@ public final class WebvttCueParser {
   private static final Pattern CLASS_TAG_PATTERN = Pattern.compile("<[A-Za-z][^>\\s.]*\\.[^>]+>");
   // MOD: an entity, by its name or number
   private static final Pattern ENTITY_PATTERN = Pattern.compile("&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);");
+  // MOD: a tag of an uploaded file's styles (e.g. SubRip's), which YouTube escapes as it does the text: "&lt;i&gt;Hello&lt;/i&gt;"
+  private static final Pattern ESCAPED_TAG_PATTERN = Pattern.compile(
+      "&lt;(/?)([bius]|font|c|v|lang)(?:[\\s.](?:(?!&[lg]t;)[^<>])*+)?&gt;", Pattern.CASE_INSENSITIVE);
+  // MOD: the text before and after a tag that stands on its own like a word, e.g. 'the "<b>" tag, and <i>.'
+  private static final Pattern WORD_START_PATTERN = Pattern.compile("(?:^|\\s|&nbsp;)[\"'“‘(\\[/]*\\z");
+  private static final Pattern WORD_END_PATTERN = Pattern.compile("\\A[\"'”’)\\],.;:!?/]*(?:\\s|&nbsp;|\\z)");
+  // MOD: where a SubStation Alpha file, converted, puts a line on the screen, e.g. {\an8}
+  private static final Pattern PLACE_CODE_PATTERN = Pattern.compile("\\{\\\\an?\\d{1,2}\\}");
 
   private static final char CHAR_LESS_THAN = '<';
   private static final char CHAR_GREATER_THAN = '>';
   private static final char CHAR_SLASH = '/';
   private static final char CHAR_AMPERSAND = '&';
-  private static final char CHAR_SEMI_COLON = ';';
   private static final char CHAR_SPACE = ' ';
-
-  private static final String ENTITY_LESS_THAN = "lt";
-  private static final String ENTITY_GREATER_THAN = "gt";
-  private static final String ENTITY_AMPERSAND = "amp";
-  private static final String ENTITY_NON_BREAK_SPACE = "nbsp";
 
   private static final String TAG_BOLD = "b";
   private static final String TAG_ITALIC = "i";
@@ -172,12 +176,14 @@ public final class WebvttCueParser {
    */
   /* package */ static void parseCueText(String id, String markup, WebvttCue.Builder builder,
       List<WebvttCssStyle> styles) {
+    markup = PLACE_CODE_PATTERN.matcher(markup).replaceAll("");
     // MOD: a cue with styles (e.g. a color per speaker, italics) keeps its tags and lines, which Html.fromHtml drops and joins: only
     // its entities are decoded, as they're read below. One without, or of automatic captions (their words' times), is read as it
     // always was: their lines are told apart by how they're joined (see SubtitleManager#forceCenterAlignment).
     boolean hasStyles = !TIMESTAMP_TAG_PATTERN.matcher(markup).find() && (STYLE_TAG_PATTERN.matcher(markup).find()
         || !styles.isEmpty() && CLASS_TAG_PATTERN.matcher(markup).find());
     if (!hasStyles) {
+      markup = escapeText(markup);
       // MOD: Html.fromHtml drops the timestamp tags as unknown elements. Escaped, they come out of it as text, to be read below.
       markup = TIMESTAMP_TAG_PATTERN.matcher(markup).replaceAll("&lt;$1&gt;");
       // MOD: Fix embedded styles by decoding html entities
@@ -238,33 +244,15 @@ public final class WebvttCueParser {
           }
           break;
         case CHAR_AMPERSAND:
-          if (hasStyles) {
-            // MOD: any entity (e.g. &#39;), as Html.fromHtml decodes them for the others. A lone & is itself.
-            Matcher entityMatcher = ENTITY_PATTERN.matcher(markup).region(pos, markup.length());
-            if (entityMatcher.lookingAt()) {
-              spannedText.append(Html.fromHtml(entityMatcher.group()).toString());
-              pos = entityMatcher.end();
-            } else {
-              spannedText.append(curr);
-              pos++;
-            }
-            break;
-          }
-          int semiColonEndIndex = markup.indexOf(CHAR_SEMI_COLON, pos + 1);
-          int spaceEndIndex = markup.indexOf(CHAR_SPACE, pos + 1);
-          int entityEndIndex = semiColonEndIndex == -1 ? spaceEndIndex
-              : (spaceEndIndex == -1 ? semiColonEndIndex
-                  : Math.min(semiColonEndIndex, spaceEndIndex));
-          if (entityEndIndex != -1) {
-            applyEntity(markup.substring(pos + 1, entityEndIndex), spannedText);
-            if (entityEndIndex == spaceEndIndex) {
-              spannedText.append(" ");
-            }
-            pos = entityEndIndex + 1;
-          } else {
+          // MOD: any entity (e.g. &#39;), not only the four of WebVTT. What's no entity is text.
+          Matcher entityMatcher = ENTITY_PATTERN.matcher(markup).region(pos, markup.length());
+          if (!entityMatcher.lookingAt()) {
             spannedText.append(curr);
             pos++;
+            break;
           }
+          spannedText.append(Html.fromHtml(entityMatcher.group()).toString());
+          pos = entityMatcher.end();
           break;
         default:
           spannedText.append(curr);
@@ -398,24 +386,63 @@ public final class WebvttCueParser {
     return index == -1 ? markup.length() : index + 1;
   }
 
-  private static void applyEntity(String entity, SpannableStringBuilder spannedText) {
-    switch (entity) {
-      case ENTITY_LESS_THAN:
-        spannedText.append('<');
-        break;
-      case ENTITY_GREATER_THAN:
-        spannedText.append('>');
-        break;
-      case ENTITY_NON_BREAK_SPACE:
-        spannedText.append(' ');
-        break;
-      case ENTITY_AMPERSAND:
-        spannedText.append('&');
-        break;
-      default:
-        Log.w(TAG, "ignoring unsupported entity: '&" + entity + ";'");
-        break;
+  /**
+   * MOD: Escapes the text of a cue once more, so that Html.fromHtml leaves it escaped, and only the tags of its styles come out of
+   * it as tags. Decoded twice, "Q&amp;amp;A; then" was shown as "Q then", "I &amp;lt;3 you" as "I", and "the &amp;lt;br&amp;gt; tag"
+   * as "the tag".
+   *
+   * <p>A tag is a style when it touches the text it's for, up to its closing tag ({@code <i>Hello</i>}, {@code <i>Hello<i>} in some
+   * files). One the text is about stands on its own, like a word ({@code the <b> tag}), or is part of one ({@code List<U>}). So were
+   * they all in the captions of 577 videos (2027-01-01).
+   */
+  private static String escapeText(String markup) {
+    markup = markup.replace("&amp;", "&amp;amp;");
+    int pos = markup.indexOf("&lt;");
+    if (pos == -1) {
+      return markup;
     }
+
+    Set<Integer> styleTags = findStyleTags(markup);
+    StringBuilder result = new StringBuilder();
+    int copied = 0;
+    for (; pos != -1; pos = markup.indexOf("&lt;", pos + 1)) {
+      if (!styleTags.contains(pos)) {
+        result.append(markup, copied, pos).append("&amp;");
+        copied = pos + 1;
+      }
+    }
+    return result.append(markup, copied, markup.length()).toString();
+  }
+
+  /** MOD: Returns where the escaped tags of styles start, see {@link #escapeText}. */
+  private static Set<Integer> findStyleTags(String markup) {
+    Set<Integer> result = new HashSet<>();
+    List<EscapedTag> otherTags = new ArrayList<>();
+    Matcher matcher = ESCAPED_TAG_PATTERN.matcher(markup);
+    while (matcher.find()) {
+      EscapedTag tag = new EscapedTag(markup, matcher);
+      int openTagIndex = otherTags.size() - 1;
+      while (openTagIndex >= 0 && !otherTags.get(openTagIndex).isClosedBy(tag)) {
+        openTagIndex--;
+      }
+      if (openTagIndex >= 0) {
+        result.add(otherTags.remove(openTagIndex).position);
+        result.add(tag.position);
+      } else if (tag.isClosing && tag.touchesText()) {
+        result.add(tag.position); // opened in a cue before
+      } else {
+        otherTags.add(tag);
+      }
+    }
+    for (EscapedTag tag : otherTags) {
+      // Closed in a cue after, or never: "<i>Ma'am, I controlled myself" is a style, "<i>defines italics" isn't
+      if (tag.startsText() && (!result.isEmpty() || !Character.isLowerCase(tag.textAfter.charAt(0)))
+          // Or around an empty line
+          || !result.isEmpty() && tag.isLineEmpty) {
+        result.add(tag.position);
+      }
+    }
+    return result;
   }
 
   private static boolean isSupportedTag(String tagName) {
@@ -556,6 +583,45 @@ public final class WebvttCueParser {
       return this.score - another.score;
     }
 
+  }
+
+  /** MOD: An escaped tag, and whether it touches the text around it, the other tags aside. */
+  private static final class EscapedTag {
+
+    public final int position;
+    public final boolean isClosing;
+    public final boolean isLineEmpty;
+    public final String textAfter;
+    private final String name;
+    private final boolean endsWord;
+    private final boolean touchesTextBefore;
+    private final boolean touchesTextAfter;
+
+    public EscapedTag(String markup, Matcher tag) {
+      position = tag.start();
+      isClosing = !tag.group(1).isEmpty();
+      name = Util.toLowerInvariant(tag.group(2));
+      String textBefore = ESCAPED_TAG_PATTERN.matcher(markup.substring(0, tag.start())).replaceAll("");
+      textAfter = ESCAPED_TAG_PATTERN.matcher(markup.substring(tag.end())).replaceAll("");
+      endsWord = !textBefore.isEmpty() && Character.isLetterOrDigit(textBefore.charAt(textBefore.length() - 1));
+      touchesTextBefore = !WORD_START_PATTERN.matcher(textBefore).find();
+      touchesTextAfter = !WORD_END_PATTERN.matcher(textAfter).find();
+      isLineEmpty = textBefore.substring(textBefore.lastIndexOf('\n') + 1).trim().isEmpty()
+          && Util.splitAtFirst(textAfter, "\n")[0].trim().isEmpty();
+    }
+
+    public boolean touchesText() {
+      return touchesTextBefore || touchesTextAfter;
+    }
+
+    public boolean startsText() {
+      return !isClosing && !endsWord && touchesTextAfter;
+    }
+
+    public boolean isClosedBy(EscapedTag tag) {
+      return !isClosing && name.equals(tag.name)
+          && (tag.isClosing ? touchesText() || tag.touchesText() : startsText() && tag.touchesTextBefore);
+    }
   }
 
   private static final class StartTag {

@@ -217,6 +217,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private Mode mSwitchedMode;
     /**
+     * The mode asked for the video loaded that the display answered with another one (see onOtherModeMade), and that one: null for none
+     */
+    @Nullable
+    private Mode mNotMadeMode;
+    @Nullable
+    private Mode mOtherMode;
+    /**
      * The video is loaded (see onVideoLoaded): its format is the one played, not the previous video's (see onPlayerShown)
      */
     private boolean mIsVideoLoaded;
@@ -365,7 +372,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     @VisibleForTesting
     boolean isVideoModeMissing() {
-        return isAppAfrActive() && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
+        return isAppAfrActive() && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())
+                && (mNotMadeMode == null || !isNotMade(getTargetMode(getPlayer().getVideoFormat())));
+    }
+
+    /**
+     * The display answered the mode with the one it's in still (see onOtherModeMade): asked for again once the video was let go (see
+     * checkFrameRateAgain), it was held for it once more
+     */
+    private boolean isNotMade(@Nullable Mode mode) {
+        return UhdHelper.isSameMode(mode, mNotMadeMode) && UhdHelper.isSameMode(getCurrentMode(), mOtherMode);
     }
 
     /**
@@ -406,6 +422,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // What was done for the previous video isn't for this one: told again once the AFR is applied (see applyAfrDelayed)
         AfrStatus.onModeSwitch(null);
         mSwitchedMode = null;
+        mNotMadeMode = null;
         mFrameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS;
         mIsFrameRateCheckPending = false;
         mIsTrackCheckPending = false;
@@ -594,7 +611,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         FormatItem format = getPlayer().getVideoFormat();
         Mode targetMode = getTargetMode(format);
 
-        if (targetMode == null || targetMode.equals(getCurrentMode()) || isPlayedEvenly(format)) {
+        if (targetMode == null || targetMode.equals(getCurrentMode()) || isPlayedEvenly(format) || isNotMade(targetMode)) {
             return;
         }
 
@@ -733,6 +750,41 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         releasePlayback("error");
+    }
+
+    /**
+     * The display made the switch its own way (e.g. 25 Hz when asked for 50): over as it reported it, not waited for to the hold's timeout.
+     * "Automatic" gives the TV its moment all the same. Counted as one it didn't report: a mode it never makes is held for shortly.
+     */
+    @Override
+    public void onOtherModeMade(Mode requestedMode, Mode madeMode) {
+        if (getContext() == null) {
+            return;
+        }
+
+        Log.e(TAG, "The display made " + UhdHelper.toResolution(madeMode) + " for " + UhdHelper.toResolution(requestedMode));
+        AfrStatus.onModeSwitch("Display made " + UhdHelper.toShortResolution(madeMode) + ", not "
+                + UhdHelper.toShortResolution(requestedMode));
+        mRequestedMode = null;
+        mNotMadeMode = requestedMode;
+        mOtherMode = madeMode;
+        mIsUnconfirmedPending = false;
+
+        // As onModeError
+        if (mModeSyncManager.isKeepingMode()) {
+            keepOrClearMode(getCurrentMode());
+        }
+
+        if (isPlayerShown()) {
+            addUnconfirmedSwitch();
+        }
+
+        if (mIsHeld && getPlayerData() != null && getPlayerData().getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO) {
+            postReleaseAfterMargin(VideoStarts.MODE_SWITCH_OTHER);
+            return;
+        }
+
+        releasePlayback(VideoStarts.MODE_SWITCH_OTHER);
     }
 
     @Override

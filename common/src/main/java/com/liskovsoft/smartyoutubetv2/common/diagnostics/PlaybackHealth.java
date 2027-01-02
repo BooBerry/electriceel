@@ -141,7 +141,6 @@ public final class PlaybackHealth {
      * Ticks farther apart stopped meanwhile (e.g. the player was released, then the video opened again): the time between isn't
      * playing time
      */
-    @VisibleForTesting
     static final long MAX_TICK_GAP_MS = 3 * TICK_MS;
     /**
      * A sample later than this wasn't held up by the main thread: the process didn't run (the device slept, e.g. a TV in standby with the

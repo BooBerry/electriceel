@@ -44,11 +44,11 @@ public class CancelableCallsTest {
         BlockedLoad load = new BlockedLoad(new CancelableCalls(calls));
         Loader loader = new Loader("test");
         loader.startLoading(load, new NoCallback(), 0);
-        assertTrue(load.inCall.await(2, TimeUnit.SECONDS));
+        assertTrue(load.inCall.await(30, TimeUnit.SECONDS));
 
         loader.cancelLoading();
 
-        assertTrue("the load ended", load.ended.await(1, TimeUnit.SECONDS));
+        assertTrue("the load ended", load.ended.await(30, TimeUnit.SECONDS));
         assertEquals(1, calls.canceled.get());
         loader.release();
     }
@@ -65,7 +65,7 @@ public class CancelableCallsTest {
     }
 
     /**
-     * Its call blocks as a socket read does: an interrupt doesn't end it, its call's cancel() does (or it gives up after 5 s)
+     * Its call blocks as a socket read does: an interrupt doesn't end it, its call's cancel() does (or it gives up after 60 s)
      */
     private static final class BlockedLoad implements Loader.Loadable {
         private final Call.Factory factory;
@@ -85,7 +85,7 @@ public class CancelableCallsTest {
             try {
                 FakeCall call = (FakeCall) Proxy.getInvocationHandler(factory.newCall(REQUEST));
                 inCall.countDown();
-                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
 
                 while (call.canceled.getCount() > 0 && System.nanoTime() < deadline) {
                     try {

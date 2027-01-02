@@ -300,27 +300,30 @@ public class HlsMasterPlaylistParserTest {
   public void testAudioIdPropagation() throws IOException {
     HlsMasterPlaylist playlist = parseMasterPlaylist(PLAYLIST_URI, PLAYLIST_WITH_AUDIO_MEDIA_TAG);
 
+    // MOD: the ID is the group's alone (see HlsPlaylistParser)
     Format firstAudioFormat = playlist.audios.get(0).format;
-    assertThat(firstAudioFormat.id).isEqualTo("aud1:English");
+    assertThat(firstAudioFormat.id).isEqualTo("aud1");
 
     Format secondAudioFormat = playlist.audios.get(1).format;
-    assertThat(secondAudioFormat.id).isEqualTo("aud2:English");
+    assertThat(secondAudioFormat.id).isEqualTo("aud2");
   }
 
   @Test
   public void testCCIdPropagation() throws IOException {
     HlsMasterPlaylist playlist = parseMasterPlaylist(PLAYLIST_URI, PLAYLIST_WITH_CC);
 
+    // MOD: the ID is the group's alone (see HlsPlaylistParser)
     Format firstTextFormat = playlist.muxedCaptionFormats.get(0);
-    assertThat(firstTextFormat.id).isEqualTo("cc1:Eng");
+    assertThat(firstTextFormat.id).isEqualTo("cc1");
   }
 
   @Test
   public void testSubtitleIdPropagation() throws IOException {
     HlsMasterPlaylist playlist = parseMasterPlaylist(PLAYLIST_URI, PLAYLIST_WITH_SUBTITLES);
 
+    // MOD: the ID is the group's alone (see HlsPlaylistParser)
     Format firstTextFormat = playlist.subtitles.get(0).format;
-    assertThat(firstTextFormat.id).isEqualTo("sub1:Eng");
+    assertThat(firstTextFormat.id).isEqualTo("sub1");
   }
 
   @Test

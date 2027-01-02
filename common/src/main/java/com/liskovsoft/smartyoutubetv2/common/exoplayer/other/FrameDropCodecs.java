@@ -150,6 +150,74 @@ public final class FrameDropCodecs {
     }
 
     /**
+     * The video played its start on the kind with hardly a frame dropped: one video that dropped counts no more, this one itself when it
+     * did, else the one that dropped longest ago, of those #count counts for the kind (its decoder keeps up with every kind under it too).
+     * Two starts' bursts aren't a decoder that doesn't keep up when others between them played clean. 2VBBTSYQ #13: "av1 2160p60" had
+     * two, from starts that went on without a drop, and six videos at 4K60 AV1 between them dropped 0-32 of their first 600 frames: a
+     * third start was lowered to 1440p 1.9 s in.
+     *
+     * @return how many are left, as #count
+     */
+    public static synchronized int onPlayedClean(@Nullable Context context, String kind, String videoId) {
+        if (context == null) {
+            return 0;
+        }
+
+        SharedPreferences prefs = getPrefs(context);
+        long now = sClock.now();
+
+        // The common case: nothing kept, nothing read but the kinds
+        if (collect(prefs, kind, now).isEmpty()) {
+            return 0;
+        }
+
+        Matcher matcher = CODEC_SIZE_RATE.matcher(kind);
+        boolean isParsed = matcher.matches();
+        String forgivenId = null;
+        long forgivenMs = Long.MAX_VALUE;
+        Map<String, Map<String, Long>> kinds = new HashMap<>();
+
+        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+            if (!(entry.getValue() instanceof String) || !entry.getKey().equals(kind) && !(isParsed && isDroppedBy(entry.getKey(),
+                    matcher.group(1), Integer.parseInt(matcher.group(2)), Integer.parseInt(matcher.group(3))))) {
+                continue;
+            }
+
+            Map<String, Long> videos = read((String) entry.getValue(), now);
+            kinds.put(entry.getKey(), videos);
+
+            for (Map.Entry<String, Long> video : videos.entrySet()) {
+                // This one before any other
+                long ms = video.getKey().equals(videoId) ? Long.MIN_VALUE : video.getValue();
+
+                if (ms < forgivenMs) {
+                    forgivenId = video.getKey();
+                    forgivenMs = ms;
+                }
+            }
+        }
+
+        SharedPreferences.Editor editor = prefs.edit();
+
+        for (Map.Entry<String, Map<String, Long>> entry : kinds.entrySet()) {
+            if (entry.getValue().remove(forgivenId) == null) {
+                continue;
+            }
+
+            if (entry.getValue().isEmpty()) {
+                editor.remove(entry.getKey());
+                sDroppedMs.remove(entry.getKey());
+            } else {
+                editor.putString(entry.getKey(), write(entry.getValue()));
+            }
+        }
+
+        editor.apply();
+
+        return collect(prefs, kind, now).size();
+    }
+
+    /**
      * Some video dropped frames on the kind, within KEEP_MS
      */
     public static synchronized boolean hasDropped(@Nullable Context context, @Nullable String kind) {

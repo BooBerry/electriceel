@@ -377,6 +377,7 @@
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>
   <string name="msg_too_slow_for_minimum">Hãy hạ độ phân giải tối thiểu: kết nối (%1$s) quá chậm cho %2$s.</string>
   <string name="msg_playing_below_minimum">Phát ở %3$s: kết nối (%1$s) quá chậm cho %2$s.</string>
+  <string name="msg_size_beyond_decoder">Phát ở %2$s: thiết bị này không thể giải mã %1$s.</string>
   <string name="msg_no_webview_sign_in">Đăng nhập để xem trọn vẹn: thiết bị không có Android System WebView.</string>
   <string name="msg_no_webview">Cài đặt hoặc bật Android System WebView: không có nó, video sẽ dừng.</string>
   <string name="msg_device_sound_failing">Khởi động lại thiết bị: âm thanh đang gặp lỗi và có thể sớm ngừng.</string>

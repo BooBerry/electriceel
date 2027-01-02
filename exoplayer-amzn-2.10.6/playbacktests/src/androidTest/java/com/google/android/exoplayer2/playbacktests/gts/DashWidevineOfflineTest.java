@@ -40,6 +40,7 @@ import com.google.android.exoplayer2.util.Util;
 import java.io.IOException;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -129,12 +130,17 @@ public final class DashWidevineOfflineTest {
         e = cause;
       }
       // It should be a MediaDrmStateException instance
-      if (!(e instanceof MediaDrmStateException)) {
+      // MOD: as later ExoPlayer versions do, or an IllegalArgumentException on Android 10 and later.
+      if (!(e instanceof MediaDrmStateException)
+          && !(Util.SDK_INT >= 29 && e instanceof IllegalArgumentException)) {
         throw e;
       }
     }
   }
 
+  // MOD: switched off, as later ExoPlayer versions do. On Android 14 Widevine refuses to
+  // renew the test server's license once it has expired.
+  @Ignore("Needs to be reconfigured/rewritten with an offline-compatible licence [internal b/176960595].")
   @Test
   public void testWidevineOfflineExpiredLicenseV22() throws Exception {
     if (Util.SDK_INT < 22) {
@@ -165,6 +171,9 @@ public final class DashWidevineOfflineTest {
     testRunner.run();
   }
 
+  // MOD: switched off, as later ExoPlayer versions do. On Android 14 Widevine refuses to
+  // decrypt with the test server's license 37 s after its download.
+  @Ignore("Needs to be reconfigured/rewritten with an offline-compatible licence [internal b/176960595].")
   @Test
   public void testWidevineOfflineLicenseExpiresOnPauseV22() throws Exception {
     if (Util.SDK_INT < 22) {

@@ -341,6 +341,7 @@
   <string name="msg_too_slow_for_format">Forbindelsen (%s) er for langsom til den valgte kvalitet. Vælg en lavere for at afspille den.</string>
   <string name="msg_too_slow_for_minimum">Sænk den mindste opløsning: for langsomt til %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Afspilles i %3$s: forbindelsen (%1$s) er for langsom til %2$s.</string>
+  <string name="msg_size_beyond_decoder">Afspilles i %2$s: denne enhed kan ikke afkode %1$s.</string>
   <string name="msg_no_webview_sign_in">Log ind for at se hele videoer: Android System WebView mangler.</string>
   <string name="msg_no_webview">Installer eller aktivér Android System WebView: uden det stopper videoer.</string>
   <string name="msg_device_sound_failing">Genstart enheden: dens lyd svigter og kan snart forsvinde.</string>

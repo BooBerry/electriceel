@@ -55,11 +55,13 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.MockitoAnnotations;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowLog;
 
 /** Tests {@link DownloadManager}. */
 @RunWith(AndroidJUnit4.class)
 @Config(shadows = {RobolectricUtil.CustomLooper.class, RobolectricUtil.CustomMessageQueue.class})
+@LooperMode(LooperMode.Mode.LEGACY)
 public class DownloadManagerDashTest {
 
   private static final int ASSERT_TRUE_TIMEOUT = 1000;
@@ -155,7 +157,7 @@ public class DownloadManagerDashTest {
   public void testHandleDownloadRequest() throws Throwable {
     handleDownloadRequest(fakeStreamKey1, fakeStreamKey2);
     blockUntilTasksCompleteAndThrowAnyDownloadError();
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -163,7 +165,7 @@ public class DownloadManagerDashTest {
     handleDownloadRequest(fakeStreamKey1);
     handleDownloadRequest(fakeStreamKey2);
     blockUntilTasksCompleteAndThrowAnyDownloadError();
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -177,7 +179,7 @@ public class DownloadManagerDashTest {
     handleDownloadRequest(fakeStreamKey1);
 
     blockUntilTasksCompleteAndThrowAnyDownloadError();
-    assertCachedData(cache, new RequestSet(fakeDataSet).useBoundedDataSpecFor("audio_init_data"));
+    assertCachedData(cache, getRequestSet(fakeDataSet));
   }
 
   @Test
@@ -223,6 +225,13 @@ public class DownloadManagerDashTest {
     blockUntilTasksCompleteAndThrowAnyDownloadError();
 
     assertCacheEmpty(cache);
+  }
+
+  /** MOD: the manifest is cached with the gzip flag in its key. */
+  private static RequestSet getRequestSet(FakeDataSet fakeDataSet) {
+    return new RequestSet(fakeDataSet)
+        .useBoundedDataSpecFor("audio_init_data")
+        .useCompressibleDataSpecFor(TEST_MPD_URI.toString());
   }
 
   private void blockUntilTasksCompleteAndThrowAnyDownloadError() throws Throwable {

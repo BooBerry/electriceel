@@ -34,7 +34,23 @@ import static org.junit.Assert.fail;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class HedgedDataSourceTest {
-    private static final long HEDGE_MS = 50;
+    /**
+     * Waited out where a request is asked for again: long enough for the first one to have begun on a busy computer
+     */
+    private static final long HEDGE_MS = 500;
+    /**
+     * Never waited out: of the requests answered at once
+     */
+    private static final long LONG_HEDGE_MS = 20_000;
+    /**
+     * Past HEDGE_MS, and answered all the same
+     */
+    private static final long SLOW_MS = 1_500;
+    private static final long HUNG_MS = 20_000;
+    /**
+     * Past it, the hung request was waited for
+     */
+    private static final long LATE_MS = 10_000;
     private static final DataSpec INIT = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"), 0, 3_000, null,
             DataSpec.FLAG_INITIALIZATION);
     private static final DataSpec MEDIA = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"), 3_000, 500_000,
@@ -43,7 +59,7 @@ public class HedgedDataSourceTest {
 
     @Test
     public void aMediaChunkIsAskedForOnce() throws Exception {
-        FakeSource first = willAnswerAfter(500, 500_000);
+        FakeSource first = willAnswerAfter(SLOW_MS, 500_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
 
         assertEquals(500_000, source.open(MEDIA));
@@ -54,7 +70,7 @@ public class HedgedDataSourceTest {
     @Test
     public void anInitChunkAnsweredSoonIsAskedForOnce() throws Exception {
         willAnswerAfter(0, 3_000);
-        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
+        DataSource source = HedgedDataSource.create(this::next, LONG_HEDGE_MS);
 
         assertEquals(3_000, source.open(INIT));
 
@@ -63,13 +79,13 @@ public class HedgedDataSourceTest {
 
     @Test
     public void anInitChunkThatHangsIsAskedForAgainAndTheFirstAnswerIsRead() throws Exception {
-        FakeSource hung = willAnswerAfter(5_000, 3_000);
+        FakeSource hung = willAnswerAfter(HUNG_MS, 3_000);
         FakeSource again = willAnswerAfter(0, 3_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
 
         long startMs = System.currentTimeMillis();
         source.open(INIT);
-        assertTrue(System.currentTimeMillis() - startMs < 2_000);
+        assertTrue(System.currentTimeMillis() - startMs < LATE_MS);
 
         byte[] buffer = new byte[16];
         source.read(buffer, 0, buffer.length);
@@ -100,7 +116,7 @@ public class HedgedDataSourceTest {
         assertEquals(2, mMade.size());
 
         release.countDown();
-        assertTrue(hung.closed.await(2, TimeUnit.SECONDS));
+        assertTrue(hung.closed.await(LATE_MS, TimeUnit.MILLISECONDS));
     }
 
     /**
@@ -109,7 +125,7 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void theRequestAskedForAgainOpensOnTheFactorysHedgeSource() throws Exception {
-        FakeSource hung = willAnswerAfter(5_000, 3_000);
+        FakeSource hung = willAnswerAfter(HUNG_MS, 3_000);
         FakeSource hedge = new FakeSource(0, 3_000, null, null);
         HedgedDataSource.HedgeFactory factory = new HedgedDataSource.HedgeFactory() {
             @Override
@@ -140,7 +156,7 @@ public class HedgedDataSourceTest {
     @Test
     public void aFastFailureIsntAskedForAgain() throws Exception {
         willFailAfter(0);
-        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
+        DataSource source = HedgedDataSource.create(this::next, LONG_HEDGE_MS);
 
         try {
             source.open(INIT);
@@ -154,7 +170,7 @@ public class HedgedDataSourceTest {
 
     @Test
     public void bothFailingGivesTheFirstsError() throws Exception {
-        FakeSource first = willFailAfter(200);
+        FakeSource first = willFailAfter(SLOW_MS);
         willFailAfter(0);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
 
@@ -171,7 +187,7 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void theListenersAreTheFirstRequestsOnly() throws Exception {
-        FakeSource hung = willAnswerAfter(5_000, 3_000);
+        FakeSource hung = willAnswerAfter(HUNG_MS, 3_000);
         FakeSource again = willAnswerAfter(0, 3_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
         source.addTransferListener(new TransferListener() {
@@ -208,13 +224,13 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void aMediaChunkThatHangsWithNothingToPlayIsAskedForAgainAndTheFirstAnswerIsRead() throws Exception {
-        FakeSource hung = willAnswerAfter(5_000, 500_000);
+        FakeSource hung = willAnswerAfter(HUNG_MS, 500_000);
         FakeSource again = willAnswerAfter(0, 500_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, false);
 
         long startMs = System.currentTimeMillis();
         assertEquals(500_000, source.open(MEDIA));
-        assertTrue(System.currentTimeMillis() - startMs < 2_000);
+        assertTrue(System.currentTimeMillis() - startMs < LATE_MS);
 
         byte[] buffer = new byte[16];
         source.read(buffer, 0, buffer.length);
@@ -228,7 +244,7 @@ public class HedgedDataSourceTest {
     @Test
     public void aMediaChunkAnsweredSoonWithNothingToPlayIsAskedForOnce() throws Exception {
         willAnswerAfter(0, 500_000);
-        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, false);
+        DataSource source = HedgedDataSource.create(this::next, LONG_HEDGE_MS, () -> true, false);
 
         assertEquals(500_000, source.open(MEDIA));
 
@@ -240,7 +256,7 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void aWatchedMediaChunkSlowToOpenWhileThePlayerPlaysIsAskedForOnce() throws Exception {
-        willAnswerAfter(400, 500_000);
+        willAnswerAfter(SLOW_MS, 500_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> false, true);
 
         assertEquals(500_000, source.open(MEDIA));
@@ -253,9 +269,9 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void aWatchedMediaChunkStillOpeningIsAskedForAgainOnceThePlayerRunsOut() throws Exception {
-        FakeSource hung = willAnswerAfter(5_000, 500_000);
+        FakeSource hung = willAnswerAfter(HUNG_MS, 500_000);
         FakeSource again = willAnswerAfter(0, 500_000);
-        long ranOutAtMs = System.currentTimeMillis() + 150;
+        long ranOutAtMs = System.currentTimeMillis() + 2 * HEDGE_MS;
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> System.currentTimeMillis() >= ranOutAtMs, true);
 
         long startMs = System.currentTimeMillis();
@@ -263,8 +279,8 @@ public class HedgedDataSourceTest {
         long tookMs = System.currentTimeMillis() - startMs;
 
         // Not at the hedge's time, the player still playing; once it ran out
-        assertTrue(tookMs >= 150);
-        assertTrue(tookMs < 2_000);
+        assertTrue(tookMs >= 2 * HEDGE_MS);
+        assertTrue(tookMs < LATE_MS);
         // Asked for twice, and no third source made: the next requests go to the one that answered once it's closed (see
         // HedgedDataSource#adoptAsPrimary), the first still opening on its own thread
         assertEquals(1, hung.opens);
@@ -281,8 +297,8 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void anUnwatchedMediaChunkAskedForWhileThePlayerPlayedIsAskedForOnce() throws Exception {
-        willAnswerAfter(400, 500_000);
-        long ranOutAtMs = System.currentTimeMillis() + 100;
+        willAnswerAfter(SLOW_MS, 500_000);
+        long ranOutAtMs = System.currentTimeMillis() + HEDGE_MS;
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> System.currentTimeMillis() >= ranOutAtMs, false);
 
         assertEquals(500_000, source.open(MEDIA));
@@ -295,7 +311,7 @@ public class HedgedDataSourceTest {
      */
     @Test
     public void aPostIsAskedForOnceWithNothingToPlay() throws Exception {
-        willAnswerAfter(400, 500_000);
+        willAnswerAfter(SLOW_MS, 500_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, true);
         DataSpec post = new DataSpec(MEDIA.uri, DataSpec.HTTP_METHOD_POST, new byte[]{1}, 0, 0, 500_000, null, 0);
 

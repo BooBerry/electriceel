@@ -108,7 +108,7 @@ public class ComplexImageCardView extends ImageCardView {
 
     @Override
     public boolean performClick() {
-        mComplexImageView.stopPlayback(true);
+        mComplexImageView.stopPlaybackOnClick();
 
         return super.performClick();
     }

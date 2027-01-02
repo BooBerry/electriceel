@@ -107,7 +107,8 @@ public final class LoadErrors {
         @Nullable
         String host;
         /**
-         * Of a request refused with HTTP 401 or 403: what its answer said beside its code (see #describeRefusal), null for none
+         * Of a request refused with HTTP 401 or 403, or failed with 5xx: what its answer said beside its code (see #describeRefusal),
+         * null for none
          */
         @Nullable
         String refusal;
@@ -528,7 +529,6 @@ public final class LoadErrors {
      * E.g. "timed out", "response code 403", "crawled at 240 kbps (host)" (see CrawlCutDataSource), else the name of its last cause,
      * e.g. "SabrReloadPlayerError"
      */
-    @VisibleForTesting
     static String describeError(Throwable error) {
         // E.g. "crawled at 240 kbps (rr3---sn-test.googlevideo.com)"
         CrawlCutException crawlCut = getCrawlCut(error);
@@ -565,10 +565,11 @@ public final class LoadErrors {
     }
 
     /**
-     * Of a request refused with HTTP 401 or 403, what its answer said beside its code: its status text and the headers the server
-     * added (its x- ones), with their values cut at MAX_REFUSAL_VALUE, e.g. "Forbidden; content-type text/plain; x-content-type-options
-     * nosniff". G0FRXNDH #1-#16: TV, VISIONOS and TV_SAMSUNG were refused at once (18-39 ms) for two videos, and nothing kept told why
-     * TV_DOWNGRADED alone played them. Not the body: the engines don't keep it. Null for another error.
+     * Of a request refused with HTTP 401 or 403, or one its server failed (HTTP 5xx), what its answer said beside its code: its status
+     * text, the headers the server added (its x- ones, retry-after), with their values cut at MAX_REFUSAL_VALUE, and its body's start
+     * (see HttpErrorBody), e.g. "Forbidden; content-type text/plain; x-content-type-options nosniff". G0FRXNDH #1-#16: TV, VISIONOS and
+     * TV_SAMSUNG were refused at once (18-39 ms) for two videos, and nothing kept told why TV_DOWNGRADED alone played them. HGQ3663D
+     * #3-#14: a live stream's segments were answered with 503 after 1.5-15 s, and nothing told why. Null for another error.
      */
     @VisibleForTesting
     @Nullable
@@ -577,7 +578,7 @@ public final class LoadErrors {
             if (cause instanceof InvalidResponseCodeException) {
                 InvalidResponseCodeException refused = (InvalidResponseCodeException) cause;
 
-                if (refused.responseCode != 401 && refused.responseCode != 403) {
+                if (refused.responseCode != 401 && refused.responseCode != 403 && refused.responseCode < 500) {
                     return null;
                 }
 
@@ -591,7 +592,8 @@ public final class LoadErrors {
                     for (Map.Entry<String, List<String>> header : refused.headerFields.entrySet()) {
                         String name = header.getKey() != null ? header.getKey().toLowerCase(Locale.ROOT) : null;
 
-                        if (name == null || !(name.startsWith("x-") || name.equals("content-type") || name.equals("content-length"))) {
+                        if (name == null || !(name.startsWith("x-") || name.equals("content-type") || name.equals("content-length")
+                                || name.equals("retry-after"))) {
                             continue;
                         }
 
@@ -599,6 +601,10 @@ public final class LoadErrors {
                         String value = values != null && !values.isEmpty() ? String.valueOf(values.get(0)) : "";
                         parts.add(name + " " + (value.length() > MAX_REFUSAL_VALUE ? value.substring(0, MAX_REFUSAL_VALUE) + "…" : value));
                     }
+                }
+
+                if (refused.bodyStart != null) {
+                    parts.add("body \"" + refused.bodyStart + "\"");
                 }
 
                 if (parts.isEmpty()) {

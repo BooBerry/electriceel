@@ -402,6 +402,7 @@
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>
     <string name="msg_too_slow_for_minimum">Mindestauflösung senken: Verbindung zu langsam für %2$s (%1$s).</string>
     <string name="msg_playing_below_minimum">Wiedergabe in %3$s: Die Verbindung (%1$s) ist zu langsam für %2$s.</string>
+    <string name="msg_size_beyond_decoder">Wiedergabe in %2$s: Dieses Gerät kann %1$s nicht decodieren.</string>
     <string name="msg_no_webview_sign_in">Zum vollständigen Ansehen anmelden: Android System WebView fehlt.</string>
     <string name="msg_no_webview">Android System WebView installieren oder aktivieren: Ohne stoppen Videos.</string>
     <string name="msg_device_sound_failing">Gerät neu starten: Sein Ton ist gestört und könnte bald ausfallen.</string>

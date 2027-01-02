@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
@@ -319,7 +320,7 @@ public class AppDialogUtil {
             isHdrShown |= preset.isHdrPreset();
 
             result.add(0, UiOptionItem.from(preset.name,
-                    option -> setFormat(preset.format, playerData, onFormatSelected),
+                    option -> setFormat(context, preset.format, playerData, onFormatSelected),
                     isPresetSelection && preset.format.equals(selectedFormat)));
         }
 
@@ -332,7 +333,7 @@ public class AppDialogUtil {
 
         result.add(0, UiOptionItem.from(
                 context.getString(R.string.option_disabled),
-                optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
+                optionItem -> setFormat(context, playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
                 !isPresetSelection));
 
         // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
@@ -357,11 +358,19 @@ public class AppDialogUtil {
         return createVideoBufferCategory(context, () -> {});
     }
 
-    private static void setFormat(FormatItem formatItem, PlayerData playerData, Runnable onFormatSelected) {
+    private static void setFormat(Context context, FormatItem formatItem, PlayerData playerData, Runnable onFormatSelected) {
         if (playerData.isLegacyCodecsForced()) {
             playerData.setLegacyCodecsForced(false);
         }
+        boolean isVideoOff = playerData.isVideoOff();
         playerData.setFormat(formatItem);
+
+        // In the player a command of its play, as a format picked is (see HQDialogController)
+        if (playerData.isVideoOff() != isVideoOff) {
+            PlaybackView player = PlaybackPresenter.instance(context).getPlayer();
+            Plays.onVideoOff(!isVideoOff, Plays.VIDEO_OFF_BY_PRESET, player != null ? player.getPositionMs() : -1);
+        }
+
         onFormatSelected.run();
     }
 

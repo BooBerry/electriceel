@@ -327,10 +327,12 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
     if (responseCode < 200 || responseCode > 299) {
       Map<String, List<String>> headers = connection.getHeaderFields();
       Uri answeredUri = Uri.parse(connection.getURL().toString()); // MOD
+      String bodyStart = HttpErrorBody.isRead(responseCode, headers) ? readBodyStart(connection) : null; // MOD
       closeConnectionQuietly();
       InvalidResponseCodeException exception =
           new InvalidResponseCodeException(responseCode, responseMessage, headers, dataSpec);
       exception.answeredUri = answeredUri; // MOD
+      exception.bodyStart = bodyStart; // MOD
       if (responseCode == 416) {
         exception.initCause(new DataSourceException(DataSourceException.POSITION_OUT_OF_RANGE));
       }
@@ -806,6 +808,44 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
     }
   }
 
+
+  /**
+   * MOD: what an error answer says (see {@link HttpErrorBody}), when it's told to be short: it comes with the headers then, and this
+   * engine has no shorter wait for it than the read timeout. Null for nothing.
+   */
+  @Nullable
+  private static String readBodyStart(HttpURLConnection connection) {
+    int length = connection.getContentLength();
+
+    if (length <= 0 || length > HttpErrorBody.MAX_BYTES) {
+      return null;
+    }
+
+    try {
+      InputStream body = connection.getErrorStream();
+
+      if (body == null) {
+        return null;
+      }
+
+      byte[] start = new byte[length];
+      int read = 0;
+
+      while (read < length) {
+        int count = body.read(start, read, length - read);
+
+        if (count < 0) {
+          break;
+        }
+
+        read += count;
+      }
+
+      return read > 0 ? HttpErrorBody.toText(start, read) : null;
+    } catch (IOException | RuntimeException e) {
+      return null;
+    }
+  }
 
   /**
    * Closes the current connection quietly, if there is one.

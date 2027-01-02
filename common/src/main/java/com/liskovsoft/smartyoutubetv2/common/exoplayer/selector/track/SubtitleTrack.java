@@ -71,6 +71,13 @@ public class SubtitleTrack extends MediaTrack {
             return 1;
         }
 
+        // The uploaded subtitles before the auto-generated ones of their language, whatever their region or name: for a pick of "English",
+        // "English (auto-generated)" was shown in place of "English (United States)" when YouTube listed it first
+        if (!isAuto(format.language) && isAuto(track2.format.language)
+                && Helpers.equals(trimAuto(trim(format.language)), trimAuto(trim(track2.format.language)))) {
+            return 1;
+        }
+
         int result = -1;
 
         if (Helpers.startsWith(track2.format.language, trim(format.language))) { // partial match

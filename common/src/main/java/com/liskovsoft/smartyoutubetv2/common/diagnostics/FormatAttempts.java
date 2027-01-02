@@ -340,6 +340,10 @@ public final class FormatAttempts {
      */
     private static final String SESSION_RENEWAL_ASKED = "asked";
     /**
+     * A crawl cut's sessionRenewal when its rest was asked for with the new session (see CrawlCutDataSource#SESSION_RENEWAL_MOVED)
+     */
+    private static final String SESSION_RENEWAL_MOVED = "moved";
+    /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
     @Nullable
@@ -1595,7 +1599,57 @@ public final class FormatAttempts {
             kbps = getRecentThroughputKbps(last, now);
         }
 
-        return kbps > 0 && kbps * SLOW_START_RATIO < neededKbps && getProvenLineKbps() < neededKbps && !isCrawlBeatenByLine();
+        return kbps > 0 && kbps * SLOW_START_RATIO < neededKbps && (getProvenLineKbps() < neededKbps || isLineSlowed())
+                && !isCrawlBeatenByLine();
+    }
+
+    /**
+     * What the throughput is to keep up with to play the format tried, at the playback's speed (see #getNeededKbps(Attempt)): -1 when
+     * not known
+     */
+    public static int getNeededKbps() {
+        return getNeededKbps(getLast());
+    }
+
+    /**
+     * How fast the video loads now: what its request in flight reads at, the segments of the last 30 s with none that has read long enough
+     * to tell (see LoadsInFlight#getReadKbps). -1 when not known.
+     */
+    public static long getLoadKbps() {
+        long kbps = LoadsInFlight.getReadKbps(LOAD_VIDEO_CHUNK);
+        Attempt last = getLast();
+
+        return kbps >= 0 || last == null ? kbps : getRecentThroughputKbps(last, sClock.now());
+    }
+
+    /**
+     * The crawl cuts of the last CRAWL_CUTS_TOLD_MS were of responses from two servers or more, and the stream's session was renewed
+     * for them: what the line had proven before them is over, and it's the line that is slow now. Its servers and its session aren't to
+     * blame, and another reload crawls the same way: a lower size plays. NN79NGR2 #29, #30: five cuts in 20 s at 210-819 kbps on a
+     * line proven at 3.4 Mbps, two servers, two sessions, then two reloads and 37 s without a picture; C933VEE6 #8, 8TRPP6JA #1,
+     * 7R315NP4 #8, HG9ASG7C #56, #64 the same. Of 8 such reloads one helped (BVKRY80X #1): lowered, it's raised again two minutes later.
+     * Not with cuts on one server, nor before the new session (KQTV8EAX #2, whose reload played at once).
+     */
+    public static boolean isLineSlowed() {
+        long now = sClock.now();
+        int server = -1;
+        boolean isOnServers = false;
+        boolean isSessionRenewed = false;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs > CRAWL_CUTS_TOLD_MS) {
+                continue;
+            }
+
+            if (cut.server > 0) {
+                isOnServers |= server > 0 && cut.server != server;
+                server = cut.server;
+            }
+
+            isSessionRenewed |= SESSION_RENEWAL_MOVED.equals(cut.sessionRenewal) || cut.sessionCameMs >= 0;
+        }
+
+        return isOnServers && isSessionRenewed;
     }
 
     /**
@@ -1631,12 +1685,13 @@ public final class FormatAttempts {
      * the format tried plays (their provenKbps): a crawl far too slow for it then is its servers' or a moment's, not the line's, and a
      * lower size waits on the same servers (see ErrorFixerController#runLongBufferingAction: the server is left instead). C07Y4AGE #1:
      * the video crawled at 380 kbps and the audio at 69 kbps on two servers, both cut on a line proven at 4364 kbps for a 4341 kbps
-     * format; lowered to 720p, every start kept the cap for 41 min. False with no cut.
+     * format; lowered to 720p, every start kept the cap for 41 min. False with no cut, and once the line itself slowed (see
+     * #isLineSlowed).
      */
     public static boolean isCrawlBeatenByLine() {
         int neededKbps = getNeededKbps(getLast());
 
-        if (neededKbps <= 0) {
+        if (neededKbps <= 0 || isLineSlowed()) {
             return false;
         }
 
@@ -1719,13 +1774,15 @@ public final class FormatAttempts {
      * A load reading at readKbps reads slower than the format tried plays, and CRAWL_LINE_RATIO times slower than the line has proven
      * (see #getProvenLineKbps) or more: its server crawls, the line doesn't (see ErrorFixerController#isStuckLoadCrawling). WJTBS6E6 #2:
      * a 4K30 start's first video chunk read at 5.6 Mbps for 10 s, where the next server then loaded at 35.9 Mbps; #4: 3.75 Mbps, the
-     * next format measured 46 Mbps. Not DC36KVQY #1: 9.2 Mbps against a 6.2 Mbps format keeps up. False when unknown.
+     * next format measured 46 Mbps. Not DC36KVQY #1: 9.2 Mbps against a 6.2 Mbps format keeps up. False when unknown, and once the line
+     * itself slowed (see #isLineSlowed).
      */
     public static boolean isReadCrawlOnProvenLine(long readKbps) {
         int neededKbps = getNeededKbps(getLast());
         long lineKbps = getProvenLineKbps();
 
-        return readKbps >= 0 && neededKbps > 0 && readKbps < neededKbps && lineKbps > 0 && readKbps * CRAWL_LINE_RATIO <= lineKbps;
+        return readKbps >= 0 && neededKbps > 0 && readKbps < neededKbps && lineKbps > 0 && readKbps * CRAWL_LINE_RATIO <= lineKbps
+                && !isLineSlowed();
     }
 
     /**
@@ -1733,14 +1790,15 @@ public final class FormatAttempts {
      * where the line proved at least as fast as the format plays (see #getProvenLineKbps): a crawl far too slow for the format then is
      * its server's, not the line's, as #isCrawlBeatenByLine tells with crawl cuts. WJTBS6E6 #4: a start's crawl at 3.75 Mbps of a
      * 26.9 Mbps 4K60 was taken for the line's and lowered to 720p60, which then loaded at 46.4 Mbps; no cut could tell, the line's
-     * recent speed being of the last 10 minutes and the last play 17 min before. False when unknown.
+     * recent speed being of the last 10 minutes and the last play 17 min before. False when unknown, and once the line itself slowed
+     * (see #isLineSlowed).
      */
     public static boolean isCrawlBeatenByProvenLine() {
         Attempt last = getLast();
         int neededKbps = getNeededKbps(last);
         long lineKbps = getProvenLineKbps();
 
-        if (neededKbps <= 0 || lineKbps < neededKbps) {
+        if (neededKbps <= 0 || lineKbps < neededKbps || isLineSlowed()) {
             return false;
         }
 
@@ -1773,13 +1831,13 @@ public final class FormatAttempts {
      * connection's or a session's (see ErrorFixerController#applyStallStartCrawlReload, #isCrawlAfterFastPlay). Unlike
      * #isFastOverLongPlay, after any time played.
      * KQTV8EAX #1: 1m30s into a 17.0 Mbps 4K, cuts at 5.3 and 1.9 Mbps after responses at 36.4 Mbps; #2: 3m32s into a 26.4 Mbps 4K60,
-     * cuts at 5.5 and 1.85 Mbps after 49-52 Mbps. False when unknown.
+     * cuts at 5.5 and 1.85 Mbps after 49-52 Mbps. False when unknown, and once the line itself slowed (see #isLineSlowed).
      */
     public static boolean isCrawlOnFastLine() {
         Attempt last = getLast();
         int neededKbps = getNeededKbps(last);
 
-        if (last == null || neededKbps <= 0) {
+        if (last == null || neededKbps <= 0 || isLineSlowed()) {
             return false;
         }
 

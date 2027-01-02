@@ -80,6 +80,11 @@ public class UhdHelper {
      */
     public static final int SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS = 2 * 1000;
     /**
+     * {@value} ms from the display's report of another mode than the one asked for to the end of the wait for that one: a display that
+     * goes through a mode on its way reports the next one
+     */
+    public static final int OTHER_MODE_SETTLE_MS = 500;
+    /**
      * Refresh rates closer than this, in Hz, are the same (see {@link #isSameRate})
      */
     public static final float RATE_TOLERANCE = 0.01f;
@@ -122,6 +127,7 @@ public class UhdHelper {
     private static final int SEND_CALLBACK_WITH_SUPPLIED_RESULT = 3;
     private static final int INTERSTITIAL_FADED_BROADCAST_MSG = 4;
     private static final int INTERSTITIAL_TIMEOUT_MSG = 5;
+    private static final int OTHER_MODE_MSG = 6;
 
     /**
      * Handler that handles the broadcast or timeout
@@ -133,15 +139,39 @@ public class UhdHelper {
          * Of mRequestedModeId, null when not known
          */
         private Mode mRequestedMode;
+        /**
+         * The display's mode when it was asked for, null when not known
+         */
+        private Mode mStartMode;
+        /**
+         * Of the last switch called off (see cancelPendingSwitch): the display may still report it, null for none
+         */
+        private Mode mCancelledMode;
         private UhdHelperListener mCallbackListener;
 
         public WorkHandler(Looper looper) {
             super(looper);
         }
 
-        public void setExpectedMode(int modeId, Mode mode) {
+        public void setExpectedMode(int modeId, Mode mode, Mode startMode) {
             mRequestedModeId = modeId;
             mRequestedMode = mode;
+            mStartMode = startMode;
+        }
+
+        private boolean isExpected(Mode mode) {
+            // The requested size and rate under another id is the switch done too (DBRPJG76: none of 12 switches was reported
+            // as the id asked for, each start held 5.5 s)
+            return mode.getModeId() == mRequestedModeId || isSameMode(mode, mRequestedMode);
+        }
+
+        /**
+         * The display went to a mode of its own choice: not the one it was in, and not the one of a switch called off, whose report comes
+         * late. Nor one it went to before the window asked (see getSwitchStartDelayMs).
+         */
+        private boolean isOther(Mode mode) {
+            return mStartMode != null && getSwitchStartDelayMs() == 0 && !isExpected(mode) && !isSameMode(mode, mStartMode)
+                    && !isSameMode(mode, mCancelledMode);
         }
 
         private void setCallbackListener(UhdHelperListener listener) {
@@ -157,17 +187,33 @@ public class UhdHelper {
                         Log.w(TAG, "Mode query returned null after onDisplayChanged callback");
                         return;
                     }
-                    // The requested size and rate under another id is the switch done too (DBRPJG76: none of 12 switches was reported
-                    // as the id asked for, each start held 5.5 s)
-                    boolean isExpected = mode.getModeId() == mRequestedModeId || isSameMode(mode, mRequestedMode);
+                    boolean isExpected = isExpected(mode);
+                    this.removeMessages(OTHER_MODE_MSG);
                     VideoStarts.onDisplayModeReported(toResolution(mode) + " id " + mode.getModeId(), isExpected);
 
                     if (isExpected) {
                         Log.i(TAG, "Callback for expected change Id= " + mRequestedModeId);
+                        mCancelledMode = null;
                         maybeDoACallback(mode);
                         doPostModeSetCleanup();
                     } else {
                         Log.w(TAG, "Callback received but not expected mode. Mode= " + mode + " expected= " + mRequestedModeId);
+
+                        // FIX: a switch the display made its own way is made: 4CPGTKPM's box went to 25 Hz when asked for 50, 2 s in, and
+                        // nine starts were held to the end of their 5 s
+                        if (isOther(mode)) {
+                            this.sendEmptyMessageDelayed(OTHER_MODE_MSG, OTHER_MODE_SETTLE_MS);
+                        }
+                    }
+
+                    break;
+                case OTHER_MODE_MSG:
+                    Mode madeMode = getCurrentMode();
+
+                    if (madeMode != null && (isExpected(madeMode) || isOther(madeMode))) {
+                        Log.i(TAG, "The display stays in " + madeMode + ", asked for Id= " + mRequestedModeId);
+                        maybeDoACallback(madeMode);
+                        doPostModeSetCleanup();
                     }
 
                     break;
@@ -228,6 +274,7 @@ public class UhdHelper {
                 this.removeMessages(MODE_CHANGE_TIMEOUT_MSG);
                 this.removeMessages(INTERSTITIAL_TIMEOUT_MSG);
                 this.removeMessages(INTERSTITIAL_FADED_BROADCAST_MSG);
+                this.removeMessages(OTHER_MODE_MSG);
                 isInterstitialFadeReceived = true;
                 showInterstitial = false;
                 if (isReceiversRegistered) {
@@ -451,7 +498,7 @@ public class UhdHelper {
         //We are now going to do setMode call and will do callback for it.
         mIsSetModeInProgress.set(true);
         //Let the handler know what modeId onDisplayChanged callback event to look for
-        mWorkHandler.setExpectedMode(modeId, requestedMode);
+        mWorkHandler.setExpectedMode(modeId, requestedMode, currentMode);
         //mContext.registerReceiver(overlayStateChangeReceiver, new IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED));
         // FIX: exported: the broadcast is Amazon's system app's, another app's. Not exported, Android 13+ dropped it, and each UHD switch
         // waited out the overlay's 2 s (see INTERSTITIAL_TIMEOUT_MSG).
@@ -567,6 +614,7 @@ public class UhdHelper {
             return;
         }
 
+        mWorkHandler.mCancelledMode = mWorkHandler.mRequestedMode;
         mWorkHandler.doPostModeSetCleanup();
     }
 

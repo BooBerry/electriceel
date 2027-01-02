@@ -7,6 +7,7 @@ import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTimestamp;
 import android.media.AudioTrack;
+import android.os.SystemClock;
 
 import com.google.android.exoplayer2.C;
 
@@ -14,12 +15,15 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /**
  * The clock of a track whose AudioTrack#getTimestamp doesn't advance while it plays, as a SHIELD's. Here, not with the vendored ExoPlayer:
- * that module's tests don't compile. In ExoPlayer's package: the tracker is package-private.
+ * that module's tests don't compile. In ExoPlayer's package: the tracker is package-private. Instrumented, its System.nanoTime() is
+ * Robolectric's clock, which only the test moves: in real time, a busy computer's 20 ms were 40, and a hold ended before its test did.
  */
 @RunWith(RobolectricTestRunner.class)
+@Config(instrumentedPackages = "com.google.android.exoplayer2.audio")
 public final class AudioTrackPositionTrackerTest {
     private static final int SAMPLE_RATE = 48_000;
     private static final int FRAME_SIZE = 4;
@@ -38,6 +42,7 @@ public final class AudioTrackPositionTrackerTest {
 
     @Before
     public void setUp() {
+        SystemClock.sleep(60_000); // the device isn't just started
         AudioTrackPositionTracker.resetTimestampFreeze();
         mAudioTrack = new AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT,
                 BUFFER_SIZE, AudioTrack.MODE_STREAM) {
@@ -59,7 +64,8 @@ public final class AudioTrackPositionTrackerTest {
             @Override
             public boolean getTimestamp(AudioTimestamp timestamp) {
                 timestamp.framePosition = mTimestampFrames;
-                timestamp.nanoTime = mIsTimestampStale && mTimestampCalls++ > 0 ? System.nanoTime() - 6_000_000_000L : System.nanoTime();
+                long nowNs = SystemClock.uptimeMillis() * 1_000_000;
+                timestamp.nanoTime = mIsTimestampStale && mTimestampCalls++ > 0 ? nowNs - 6_000_000_000L : nowNs;
                 return true;
             }
         };
@@ -88,7 +94,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void aTimestampThatDoesntAdvanceDoesntHoldThePosition() throws InterruptedException {
+    public void aTimestampThatDoesntAdvanceDoesntHoldThePosition() {
         long firstUs = playMs(100);
         long laterUs = playMs(1_000);
 
@@ -97,7 +103,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void aTimestampThatAdvancesIsUsed() throws InterruptedException {
+    public void aTimestampThatAdvancesIsUsed() {
         playMs(100);
         mTimestampFrames = 3 * SAMPLE_RATE;
         long positionUs = playMs(100);
@@ -108,7 +114,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void theWaitOnATimestampThatDoesntAdvanceIsCountedWhenLetGo() throws InterruptedException {
+    public void theWaitOnATimestampThatDoesntAdvanceIsCountedWhenLetGo() {
         playMs(300);
         AudioClockInfo info = mTracker.getClockInfo();
 
@@ -129,7 +135,7 @@ public final class AudioTrackPositionTrackerTest {
      * track's isn't waited on.
      */
     @Test
-    public void aTimestampFrozenOffTheClockIsntWaitedOnByTheNextTrack() throws InterruptedException {
+    public void aTimestampFrozenOffTheClockIsntWaitedOnByTheNextTrack() {
         mIsTimestampStale = true;
         playMs(100);
 
@@ -154,7 +160,7 @@ public final class AudioTrackPositionTrackerTest {
      * The device's timestamps advance again: the next one that doesn't is waited on, as before
      */
     @Test
-    public void aTimestampThatAdvancesAfterAFreezeIsWaitedOnAgain() throws InterruptedException {
+    public void aTimestampThatAdvancesAfterAFreezeIsWaitedOnAgain() {
         mIsTimestampStale = true;
         playMs(100);
         mIsTimestampStale = false;
@@ -179,7 +185,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void theTotalsGoOnWithAnotherTrack() throws InterruptedException {
+    public void theTotalsGoOnWithAnotherTrack() {
         playMs(1_000);
         setTrack();
         mPlayheadFrames = 0;
@@ -199,7 +205,7 @@ public final class AudioTrackPositionTrackerTest {
      * Its track released (e.g. a seek, another video): what it went by isn't the next one's
      */
     @Test
-    public void aResetTellsNothingOfTheTrackBefore() throws InterruptedException {
+    public void aResetTellsNothingOfTheTrackBefore() {
         playMs(1_000);
         mTracker.reset();
         AudioClockInfo info = mTracker.getClockInfo();
@@ -212,7 +218,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void withTimestampsDisabledThePlayheadIsAllItGoesBy() throws InterruptedException {
+    public void withTimestampsDisabledThePlayheadIsAllItGoesBy() {
         mTracker.setTimestampsDisabled(true);
         playMs(100);
         mTimestampFrames = 3 * SAMPLE_RATE;
@@ -223,7 +229,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void aNewTrackIsPolledWithItsTimestampsDisabledToo() throws InterruptedException {
+    public void aNewTrackIsPolledWithItsTimestampsDisabledToo() {
         mTracker.setTimestampsDisabled(true);
         playMs(100);
         setTrack();
@@ -236,7 +242,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void timestampsFarOffThePlayheadAreCounted() throws InterruptedException {
+    public void timestampsFarOffThePlayheadAreCounted() {
         playMs(100);
         mPlayheadFrames += 6 * SAMPLE_RATE;
         playMs(100);
@@ -248,7 +254,7 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     @Test
-    public void theClockInfoStartsOverWithTheTrack() throws InterruptedException {
+    public void theClockInfoStartsOverWithTheTrack() {
         playMs(100);
         mPlayheadFrames += 6 * SAMPLE_RATE;
         playMs(100);
@@ -265,14 +271,14 @@ public final class AudioTrackPositionTrackerTest {
     }
 
     /**
-     * In real time, as the tracker's samples are spaced in it
+     * The position is asked for each 20 ms, the tracker's samples spaced as on a device
      */
-    private long playMs(int playedMs) throws InterruptedException {
+    private long playMs(int playedMs) {
         long positionUs = 0;
 
         for (int i = 0; i < playedMs / 20; i++) {
             mPlayheadFrames += SAMPLE_RATE / 50;
-            Thread.sleep(20);
+            SystemClock.sleep(20);
             positionUs = mTracker.getCurrentPositionUs(false);
         }
 

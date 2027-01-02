@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.view.Window;
@@ -36,6 +37,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * debug overlay's too (see AfrStatus).
      */
     public static final float MATCH_TOLERANCE = 0.0002f;
+    /**
+     * The cadence error under which a rate is the multiple of another, or its NTSC one (0.001 apart, see isTwice)
+     */
+    private static final float NTSC_TOLERANCE = 0.002f;
     protected Context mContext;
     private boolean mDisplaySyncInProgress = false;
     private UhdHelper mUhdHelper;
@@ -82,6 +87,26 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     private final HashMap<String, Integer> mFailedSwitches = new HashMap<>();
     /**
+     * Switches to twice the video's frame rate that the display answered with the frame rate itself (e.g. 25 Hz when asked for 50, for 25
+     * fps) before that one is asked for instead (see removeHalved)
+     */
+    @VisibleForTesting
+    static final int HALVED_SWITCHES_TO_SKIP = 2;
+    private static final String HALVED_PREFS = "afr_halved_modes";
+    /**
+     * The display's modes the switches were counted for (see checkModesChanged)
+     */
+    private static final String KEY_MODES = "modes";
+    /**
+     * These, by mode (see toKey): kept over the app's runs, as the display, or the box's own frame rate setting, is the same. 4CPGTKPM:
+     * the box went to 25 or 30 Hz each time it was asked for 50 or 60, in every run.
+     */
+    private final HashMap<String, Integer> mHalvedSwitches = new HashMap<>();
+    /**
+     * Of the video mNewMode was asked for
+     */
+    private float mNewModeFrameRate;
+    /**
      * The refresh rates the user skips, in thousandths of Hz (see setSkippedRefreshRates)
      */
     private final List<Integer> mSkippedRates = new ArrayList<>();
@@ -113,6 +138,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
          * @param reported the display reported it, false if it was found made once the wait for it timed out (see UhdHelper)
          */
         void onModeEnd(boolean reported);
+        /**
+         * The display went to another mode than the one asked for: the end of the switch too
+         */
+        default void onOtherModeMade(Mode requestedMode, Mode madeMode) {
+            onModeError(requestedMode);
+            onModeEnd(true);
+        }
     }
 
     public DisplaySyncHelper(Context context) {
@@ -578,6 +610,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     return;
                 }
 
+                // The original mode's too: it may be twice the video's rate (e.g. 60 Hz for 30 fps)
+                countHalved(modes, requestedMode, currentMode);
+
                 if (mode == null && UhdHelper.isSameMode(requestedMode, mOriginalMode)) {
                     // Not a restore only: a video's mode may be the original's size and rate (e.g. 60 fps after a 24 fps video)
                     notifyModeCancel("original mode not made");
@@ -589,6 +624,18 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     String key = toKey(requestedMode);
                     Integer failures = mFailedSwitches.get(key);
                     mFailedSwitches.put(key, failures != null ? failures + 1 : 1);
+                }
+
+                if (mode != null) {
+                    // It's in that one: still going back from it as the player opens again, it was saved as the original (see
+                    // saveOriginalState)
+                    mLastSwitchedMode = UhdHelper.isSameMode(currentMode, mOriginalMode) ? null : currentMode;
+
+                    if (mListener != null) {
+                        mListener.onOtherModeMade(requestedMode, currentMode);
+                    }
+
+                    return;
                 }
 
                 if (mListener != null) {
@@ -701,6 +748,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
             boolean seamless = uhdHelper.isSeamlessSwitch(closerMode);
             mNewMode = closerMode;
+            mNewModeFrameRate = videoFramerate;
             mRequestedMode = closerMode;
             // FIX: as it's asked for, not once made: the player left during the switch (its report never came), and opened again while the
             // display was still in it or going back, saved it as the original (see saveOriginalState), a restore to it after each video
@@ -867,6 +915,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         }
 
         float rate = skipFps ? getSkip24RefreshRate(currentMode) : videoFramerate;
+        resultModes = removeHalved(resultModes, currentMode, rate);
 
         // FIX: the first rate for the video is the mode the display is in: no switch. With the double refresh rate off, the seamless test
         // above leaves that mode out, so another seamless one took its place, and back for the next video (30 fps: 30 Hz, 60 Hz, 30 Hz).
@@ -936,6 +985,107 @@ public class DisplaySyncHelper implements UhdHelperListener {
         return result;
     }
 
+    /**
+     * Without the modes of twice the frame rate that the display answered with the frame rate itself (see HALVED_SWITCHES_TO_SKIP), when
+     * it has the mode it went to: that one is asked for, and the display reports it. Except the one it's in: it works, with no switch.
+     */
+    private List<Mode> removeHalved(List<Mode> modes, Mode currentMode, float frameRate) {
+        if (mHalvedSwitches.isEmpty()) {
+            return modes;
+        }
+
+        List<Mode> result = new ArrayList<>();
+
+        for (Mode mode : modes) {
+            Integer halved = mode != null && isTwice(mode.getRefreshRate(), frameRate) ? mHalvedSwitches.get(toKey(mode)) : null;
+
+            if (halved != null && halved >= HALVED_SWITCHES_TO_SKIP && !UhdHelper.isSameMode(mode, currentMode)
+                    && findHalfMode(modes, mode) != null) {
+                Log.i(TAG, "Skipped " + mode + ": the display goes to half its refresh rate instead");
+            } else {
+                result.add(mode);
+            }
+        }
+
+        return result;
+    }
+
+    @Nullable
+    private static Mode findHalfMode(List<Mode> modes, Mode mode) {
+        for (Mode other : modes) {
+            if (other != null && isHalfOf(other, mode)) {
+                return other;
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean isHalfOf(Mode mode, Mode other) {
+        return mode.getPhysicalWidth() == other.getPhysicalWidth() && mode.getPhysicalHeight() == other.getPhysicalHeight()
+                && isTwice(other.getRefreshRate(), mode.getRefreshRate());
+    }
+
+    /**
+     * E.g. 50 and 25, 59.94 and 30
+     */
+    private static boolean isTwice(float rate, float other) {
+        return getRepeats(rate, other) == 2 && getCadenceError(rate, other) < NTSC_TOLERANCE;
+    }
+
+    /**
+     * A video's switch (not a restore's) the display didn't make: counted when it was to twice the video's frame rate, and the display is
+     * at half of it
+     */
+    private void countHalved(Mode[] modes, Mode requestedMode, Mode currentMode) {
+        if (requestedMode != mNewMode || !isTwice(requestedMode.getRefreshRate(), mNewModeFrameRate)
+                || !isHalfOf(currentMode, requestedMode)) {
+            return;
+        }
+
+        checkModesChanged(modes);
+        String key = toKey(requestedMode);
+        Integer halved = mHalvedSwitches.get(key);
+        mHalvedSwitches.put(key, halved != null ? halved + 1 : 1);
+
+        if (mContext != null) {
+            getHalvedPrefs().edit().putString(KEY_MODES, mModesSignature).putInt(key, mHalvedSwitches.get(key)).apply();
+        }
+    }
+
+    /**
+     * Of the display whose modes these are: none for another
+     */
+    private void loadHalved() {
+        mHalvedSwitches.clear();
+
+        if (mContext == null) {
+            return;
+        }
+
+        SharedPreferences prefs = getHalvedPrefs();
+        String modes = prefs.getString(KEY_MODES, null);
+
+        if (modes == null) {
+            return;
+        }
+
+        if (!modes.equals(mModesSignature)) {
+            prefs.edit().clear().apply();
+            return;
+        }
+
+        for (java.util.Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+            if (entry.getValue() instanceof Integer) {
+                mHalvedSwitches.put(entry.getKey(), (Integer) entry.getValue());
+            }
+        }
+    }
+
+    private SharedPreferences getHalvedPrefs() {
+        return mContext.getSharedPreferences(HALVED_PREFS, Context.MODE_PRIVATE);
+    }
+
     private boolean isSkipped(Mode mode) {
         Integer failures = mFailedSwitches.get(toKey(mode));
         return failures != null && failures >= FAILED_SWITCHES_TO_SKIP;
@@ -971,6 +1121,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         if (!signature.equals(mModesSignature)) {
             mModesSignature = signature;
             mFailedSwitches.clear();
+            loadHalved();
         }
     }
 
@@ -1260,6 +1411,15 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     public void setDoubleRefreshRateEnabled(boolean enabled) {
+        // Turned on by the user: asked for again, e.g. the box's own frame rate setting that halved it may be off now
+        if (enabled && !mIsDoubleRefreshRateEnabled) {
+            mHalvedSwitches.clear();
+
+            if (mContext != null) {
+                getHalvedPrefs().edit().clear().apply();
+            }
+        }
+
         mIsDoubleRefreshRateEnabled = enabled;
     }
 

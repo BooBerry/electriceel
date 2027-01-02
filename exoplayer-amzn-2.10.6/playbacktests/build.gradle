@@ -27,6 +27,8 @@ android {
         minSdkVersion project.ext.minSdkVersion
         targetSdkVersion project.ext.targetSdkVersion
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        // MOD: library-dash has flavors, this has none
+        missingDimensionStrategy 'default', 'ststable'
     }
 
     testOptions.unitTests.includeAndroidResources = true

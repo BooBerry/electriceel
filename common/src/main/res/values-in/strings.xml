@@ -396,6 +396,7 @@
   <string name="msg_too_slow_for_format">Koneksi (%s) terlalu lambat untuk kualitas yang dipilih. Pilih yang lebih rendah untuk memutarnya.</string>
   <string name="msg_too_slow_for_minimum">Turunkan resolusi minimum: terlalu lambat untuk %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Diputar pada %3$s: koneksi (%1$s) terlalu lambat untuk %2$s.</string>
+  <string name="msg_size_beyond_decoder">Diputar pada %2$s: perangkat ini tidak dapat mendekode %1$s.</string>
   <string name="msg_no_webview_sign_in">Masuk untuk menonton sampai selesai: tidak ada Android System WebView.</string>
   <string name="msg_no_webview">Instal atau aktifkan Android System WebView: tanpanya, video berhenti.</string>
   <string name="msg_device_sound_failing">Mulai ulang perangkat: suaranya bermasalah dan bisa berhenti.</string>

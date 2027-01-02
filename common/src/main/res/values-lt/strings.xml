@@ -394,6 +394,7 @@
     <string name="msg_too_slow_for_format">Ryšys (%s) per lėtas pasirinktai kokybei. Pasirinkite žemesnę, kad jį atkurtumėte.</string>
     <string name="msg_too_slow_for_minimum">Lėtas ryšys (%1$s): mažinkite mažiausią skiriamąją gebą (%2$s).</string>
     <string name="msg_playing_below_minimum">Atkuriama %3$s kokybe: ryšys (%1$s) per lėtas %2$s kokybei.</string>
+    <string name="msg_size_beyond_decoder">Atkuriama %2$s kokybe: šis įrenginys negali dekoduoti %1$s kokybės.</string>
     <string name="msg_no_webview_sign_in">Prisijunkite, kad žiūrėtumėte iki galo: nėra „Android System WebView“.</string>
     <string name="msg_no_webview">Įdiekite arba įjunkite „Android System WebView“: be jo vaizdo įrašai sustoja.</string>
     <string name="msg_device_sound_failing">Paleiskite įrenginį iš naujo: garsas stringa ir gali dingti.</string>

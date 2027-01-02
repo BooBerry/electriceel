@@ -402,6 +402,7 @@
   <string name="msg_too_slow_for_format">A conexão (%s) está lenta demais para a qualidade escolhida. Escolha uma mais baixa para reproduzi-lo.</string>
   <string name="msg_too_slow_for_minimum">Diminua a resolução mínima: conexão lenta demais para %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Reproduzindo em %3$s: a conexão (%1$s) é lenta demais para %2$s.</string>
+  <string name="msg_size_beyond_decoder">Reproduzindo em %2$s: este dispositivo não consegue decodificar %1$s.</string>
   <string name="msg_no_webview_sign_in">Faça login para assistir por completo: falta o Android System WebView.</string>
   <string name="msg_no_webview">Instale ou ative o Android System WebView: sem ele, os vídeos param.</string>
   <string name="msg_device_sound_failing">Reinicie o dispositivo: o som está falhando e pode parar em breve.</string>

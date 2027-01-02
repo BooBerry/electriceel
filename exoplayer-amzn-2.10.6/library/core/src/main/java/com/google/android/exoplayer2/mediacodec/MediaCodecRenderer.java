@@ -394,6 +394,7 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
   // MOD: backport from ExoPlayer 2.11.4 (#6671), see codecNeedsSosFlushWorkaround
   private boolean codecNeedsSosFlushWorkaround;
   private boolean codecHasOutputMediaFormat;
+  private boolean codecHasOutputBuffer; // MOD: see shouldResendInitializationData
   private boolean codecNeedsEosOutputExceptionWorkaround;
   private boolean codecNeedsMonoChannelCountWorkaround;
   private boolean codecNeedsAdaptationWorkaroundBuffer;
@@ -421,6 +422,9 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
   // engine, as it did before this fix.
   private static final int MAX_CODEC_RECOVERY_ATTEMPTS = 3;
   private static final long CODEC_RECOVERY_WINDOW_MS = 5_000;
+
+  // MOD: a video decoder whose flush took this long is made again, not kept (see flushOrReleaseCodec). One takes a few ms.
+  private static final long SLOW_FLUSH_MS = 1_000;
   private int codecRecoveryAttempts;
   private long lastCodecRecoveryMs = C.TIME_UNSET;
   private long lastBufferInStreamPresentationTimeUs;
@@ -711,6 +715,7 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     codecInfo = null;
     codecFormat = null;
     codecHasOutputMediaFormat = false; // MOD: backport from ExoPlayer 2.11.4 (#6671)
+    codecHasOutputBuffer = false;
     resetInputBuffer();
     resetOutputBuffer();
     resetCodecBuffers();
@@ -925,7 +930,32 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       return true;
     }
 
-    codec.flush();
+    // MOD: timed. A decoder whose flush took this long hung, and isn't kept: fed again, it took its input and showed nothing.
+    // E2QP8JY9 #5, #9: an Amlogic AV1 decoder kept from a Short left before its first frame held the playback thread for 1.5-1.8 s,
+    // then took 74 buffers and gave none out. Nor one that refuses the flush: it failed before (2VBBTSYQ #4, "flush() is valid only
+    // at Executing states; currently at Released state", a seek on an AV1 decoder that had died on 8K), and the error ended the play.
+    long flushStartMs = SystemClock.elapsedRealtime();
+    boolean isFlushed = false;
+    try {
+      codec.flush();
+      isFlushed = true;
+    } catch (IllegalStateException e) {
+      Log.w(TAG, "The decoder can't be flushed: " + codecName, e);
+    }
+    long flushMs = SystemClock.elapsedRealtime() - flushStartMs;
+    if (getTrackType() == C.TRACK_TYPE_VIDEO) {
+      VideoDecoderCounts.onFlushed(flushMs, flushStartMs + flushMs);
+    }
+    if (!isFlushed || (flushMs >= SLOW_FLUSH_MS && getTrackType() == C.TRACK_TYPE_VIDEO)) {
+      Log.w(TAG, "The decoder's flush took " + flushMs + " ms, released: " + codecName);
+      try {
+        releaseCodec();
+      } catch (IllegalStateException e) {
+        // Its stop() is refused as its flush was, or failed as it hung. It's released all the same (see releaseCodec).
+        Log.w(TAG, "The decoder can't be stopped", e);
+      }
+      return true;
+    }
     resetInputBuffer();
     resetOutputBuffer();
     codecHotswapDeadlineMs = C.TIME_UNSET;
@@ -947,8 +977,22 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     // decoder. If the codec has been reconfigured we always send reconfiguration data again to
     // guarantee that it's processed.
     codecReconfigurationState =
-        codecReconfigured ? RECONFIGURATION_STATE_WRITE_PENDING : RECONFIGURATION_STATE_NONE;
+        codecReconfigured || shouldResendInitializationData()
+            ? RECONFIGURATION_STATE_WRITE_PENDING
+            : RECONFIGURATION_STATE_NONE;
     return false;
+  }
+
+  /**
+   * MOD: Returns whether the flushed decoder needs its initialization data again. One flushed before its first picture can lose the
+   * data it was configured with, and it's up to the app to send it again (see "Codec-specific Data" in {@link MediaCodec}). Without
+   * it, a seek within a few ms of the decoder's start left a player that buffered forever.
+   */
+  private boolean shouldResendInitializationData() {
+    return !codecHasOutputBuffer
+        && getTrackType() == C.TRACK_TYPE_VIDEO
+        && codecFormat != null
+        && !codecFormat.initializationData.isEmpty();
   }
 
   /** Reads into {@link #flagsOnlyBuffer} and returns whether a format was read. */
@@ -1524,7 +1568,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
 
     if ((sourceDrmSession == null && codecDrmSession != null)
         || (sourceDrmSession != null && codecDrmSession == null)
-        || (sourceDrmSession != null && !codecInfo.secure)
+        // MOD: backport from ExoPlayer 2.11.4. Any protected stream on a decoder that isn't secure got a new one at every change of
+        // quality, which skipped the frames up to the position.
+        || (sourceDrmSession != codecDrmSession
+            && !codecInfo.secure
+            && maybeRequiresSecureDecoder(sourceDrmSession, newFormat))
         || (Util.SDK_INT < 23 && sourceDrmSession != codecDrmSession)) {
       // We might need to switch between the clear and protected output paths, or we're using DRM
       // prior to API level 23 where the codec needs to be re-initialized to switch to the new DRM
@@ -1789,6 +1837,7 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       }
 
       // We've dequeued a buffer.
+      codecHasOutputBuffer = true;
       if (shouldSkipAdaptationWorkaroundOutputBuffer) {
         shouldSkipAdaptationWorkaroundOutputBuffer = false;
         codec.releaseOutputBuffer(outputIndex, false);
@@ -2033,6 +2082,32 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       }
     }
     return false;
+  }
+
+  /**
+   * MOD: backport from ExoPlayer 2.11.4. Returns whether a {@link DrmSession} may require a secure decoder for a given {@link Format}.
+   */
+  private static boolean maybeRequiresSecureDecoder(DrmSession<FrameworkMediaCrypto> drmSession, Format format) {
+    @Nullable FrameworkMediaCrypto sessionMediaCrypto = drmSession.getMediaCrypto();
+    if (sessionMediaCrypto == null) {
+      // The session isn't open yet. Assume that a secure decoder may be required.
+      return true;
+    }
+    if (sessionMediaCrypto.forceAllowInsecureDecoderComponents) {
+      return false;
+    }
+    MediaCrypto mediaCrypto;
+    try {
+      mediaCrypto = new MediaCrypto(sessionMediaCrypto.uuid, sessionMediaCrypto.sessionId);
+    } catch (MediaCryptoException e) {
+      // This shouldn't happen, but if it does then assume that a secure decoder may be required.
+      return true;
+    }
+    try {
+      return mediaCrypto.requiresSecureDecoderComponent(format.sampleMimeType);
+    } finally {
+      mediaCrypto.release();
+    }
   }
 
   private static MediaCodec.CryptoInfo getFrameworkCryptoInfo(

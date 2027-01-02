@@ -406,6 +406,7 @@
     <string name="msg_too_slow_for_format">Соединение (%s) слишком медленное для выбранного качества. Выберите качество ниже, чтобы воспроизвести видео.</string>
     <string name="msg_too_slow_for_minimum">Медленно для %2$s (%1$s): понизьте минимальное разрешение.</string>
     <string name="msg_playing_below_minimum">Качество %3$s: сеть (%1$s) слишком медленная для %2$s.</string>
+    <string name="msg_size_beyond_decoder">Качество %2$s: это устройство не может декодировать %1$s.</string>
     <string name="msg_no_webview_sign_in">Войдите, чтобы смотреть полностью: нет Android System WebView.</string>
     <string name="msg_no_webview">Нужен Android System WebView: установите или включите его.</string>
     <string name="msg_device_sound_failing">Перезагрузите устройство: звук сбоит и может скоро пропасть.</string>

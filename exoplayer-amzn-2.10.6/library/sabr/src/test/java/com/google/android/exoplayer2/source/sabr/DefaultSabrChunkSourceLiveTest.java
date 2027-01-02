@@ -311,8 +311,7 @@ public class DefaultSabrChunkSourceLiveTest {
 
         source.getNextChunk(LIVE_POSITION_US - 10_000_000, LIVE_POSITION_US - 10_000_000, Collections.emptyList(), out);
 
-        long waitedMs = msUntilOpened(out.chunk, upstream);
-        assertTrue("waited " + waitedMs + " ms", waitedMs < 150);
+        assertTrue(isOpenedAtOnce(out.chunk, upstream));
     }
 
     @Test
@@ -327,8 +326,7 @@ public class DefaultSabrChunkSourceLiveTest {
 
         source.getNextChunk(0, 0, Collections.singletonList(first), out);
 
-        long waitedMs = msUntilOpened(out.chunk, upstream);
-        assertTrue("waited " + waitedMs + " ms", waitedMs < 150);
+        assertTrue(isOpenedAtOnce(out.chunk, upstream));
     }
 
     @Test
@@ -389,17 +387,17 @@ public class DefaultSabrChunkSourceLiveTest {
     }
 
     /**
-     * A live stream's first request after a seek is made with no flags: not sent again (see the app's SabrInitRetryDataSource), not
-     * watched for a crawl
+     * A live stream's first request after a seek is flagged as a live stream's only: sent again for its own late connection, not for a
+     * late answer (see the app's SabrInitRetryDataSource), and not watched for a crawl
      */
     @Test
-    public void aLiveSeeksRequestHasNoFlags() {
+    public void aLiveSeeksRequestHasOnlyTheLiveFlag() {
         ChunkHolder out = new ChunkHolder();
 
         source(liveManifest(2, audio()), 0, new FailingDataSource())
                 .getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
 
-        assertEquals(0, out.chunk.dataSpec.flags);
+        assertEquals(DataSpec.FLAG_LIVE_MEDIA, out.chunk.dataSpec.flags);
     }
 
     /**
@@ -438,6 +436,26 @@ public class DefaultSabrChunkSourceLiveTest {
         }
 
         return (upstream.openedNs - startNs) / 1_000_000;
+    }
+
+    /**
+     * Whatever the computer's speed: on an interrupted thread, a wait ends the load before its source is opened (see
+     * theWaitEndsWhenTheLoadIsCanceled)
+     */
+    private static boolean isOpenedAtOnce(@Nullable Object chunk, FailingDataSource upstream) throws Exception {
+        assertTrue(chunk instanceof ContainerMediaChunk);
+        Thread.currentThread().interrupt();
+
+        try {
+            ((ContainerMediaChunk) chunk).load();
+            fail();
+        } catch (IOException expected) {
+            // the upstream's, or the wait's
+        } finally {
+            Thread.interrupted();
+        }
+
+        return upstream.openedNs != 0;
     }
 
     private static Format audio() {

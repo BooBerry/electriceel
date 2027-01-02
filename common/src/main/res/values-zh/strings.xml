@@ -394,6 +394,7 @@
   <string name="msg_too_slow_for_format">连接（%s）对所选画质来说太慢。请选择更低的画质来播放。</string>
   <string name="msg_too_slow_for_minimum">请调低最低分辨率：连接（%1$s）对 %2$s 来说太慢。</string>
   <string name="msg_playing_below_minimum">以 %3$s 播放：连接（%1$s）对 %2$s 来说太慢。</string>
+  <string name="msg_size_beyond_decoder">以 %2$s 播放：此设备无法解码 %1$s。</string>
   <string name="msg_no_webview_sign_in">请登录以完整观看：此设备没有 Android System WebView。</string>
   <string name="msg_no_webview">请安装或启用 Android System WebView：没有它，视频会停止。</string>
   <string name="msg_device_sound_failing">请重启设备：声音出现故障，可能很快会停止。</string>

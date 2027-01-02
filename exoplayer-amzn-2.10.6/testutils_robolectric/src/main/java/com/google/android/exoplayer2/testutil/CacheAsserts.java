@@ -92,6 +92,33 @@ public final class CacheAsserts {
       }
       throw new IllegalStateException();
     }
+
+    /**
+     * MOD: For what's downloaded with {@link DataSpec#FLAG_ALLOW_GZIP} (manifests, playlists and keys): the default cache key is of the
+     * flags too (see CacheUtil#generateKey).
+     */
+    public RequestSet useCompressibleDataSpecFor(String... uriStrings) {
+      for (String uriString : uriStrings) {
+        boolean found = false;
+        for (int i = 0; i < dataSpecs.length; i++) {
+          DataSpec spec = dataSpecs[i];
+          if (spec.uri.toString().equals(uriString)) {
+            dataSpecs[i] =
+                new DataSpec(
+                    spec.uri,
+                    spec.absoluteStreamPosition,
+                    spec.length,
+                    spec.key,
+                    spec.flags | DataSpec.FLAG_ALLOW_GZIP);
+            found = true;
+          }
+        }
+        if (!found) {
+          throw new IllegalStateException();
+        }
+      }
+      return this;
+    }
   }
 
   /**

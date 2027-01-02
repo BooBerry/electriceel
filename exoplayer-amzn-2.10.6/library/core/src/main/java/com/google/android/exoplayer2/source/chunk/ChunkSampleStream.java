@@ -301,6 +301,18 @@ public class ChunkSampleStream<T extends ChunkSource> implements SampleStream, S
   }
 
   /**
+   * Returns the times of the first and the last of the primary track's samples held, played ones not discarded yet included: a seek to
+   * between them asks for nothing again. Null for none. May be called on any thread.
+   */
+  @Nullable
+  public long[] getQueuedRangeUs() {
+    long firstUs = primarySampleQueue.getFirstTimestampUs();
+    return firstUs == Long.MIN_VALUE
+        ? null
+        : new long[] {firstUs, primarySampleQueue.getLargestQueuedTimestampUs()};
+  }
+
+  /**
    * Seeks to the specified position in microseconds.
    *
    * @param positionUs The seek position in microseconds.

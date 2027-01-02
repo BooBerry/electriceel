@@ -309,6 +309,11 @@ public interface HttpDataSource extends DataSource {
      */
     @Nullable public Uri answeredUri;
 
+    /**
+     * MOD: the start of the answer's body, as text (see {@link HttpErrorBody}). Null for none, or not read.
+     */
+    @Nullable public String bodyStart;
+
     /** @deprecated Use {@link #InvalidResponseCodeException(int, String, Map, DataSpec)}. */
     @Deprecated
     public InvalidResponseCodeException(

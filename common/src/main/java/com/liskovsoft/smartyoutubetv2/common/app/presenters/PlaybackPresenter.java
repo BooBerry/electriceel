@@ -171,6 +171,13 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         if (player != null && player.isEmbed()) { // switching from the embed player to the fullscreen one
             // The embed player doesn't disposed properly
             // NOTE: don't release after init check because this depends on timings
+            VideoLoaderController loader = getController(VideoLoaderController.class);
+
+            // Its fetch of the same video's formats goes on (see VideoLoaderController#keepPreviewFetch)
+            if (loader != null) {
+                loader.keepPreviewFetch(video.videoId);
+            }
+
             player.finishReally();
             setView(null);
             //getController(VideoStateController.class).saveState();

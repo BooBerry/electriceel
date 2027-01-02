@@ -25,6 +25,7 @@ import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -34,8 +35,12 @@ public final class WebvttCueParserTest {
 
   @Test
   public void testParseStrictValidClassesAndTrailingTokens() throws Exception {
-    Spanned text = parseCueText("<v.first.loud Esme>"
-        + "This <u.style1.style2 some stuff>is</u> text with <b.foo><i.bar>html</i></b> tags");
+    // MOD: tags with classes are only read in a file with styles (see WebvttCueParser#parseCueText)
+    Spanned text =
+        parseCueText(
+            "<v.first.loud Esme>"
+                + "This <u.style1.style2 some stuff>is</u> text with <b.foo><i.bar>html</i></b> tags",
+            Collections.singletonList(new WebvttCssStyle()));
 
     assertThat(text.toString()).isEqualTo("This is text with html tags");
 
@@ -142,19 +147,22 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseEmptyTagName() throws Exception {
     Spanned text = parseCueText("An unclosed u tag with <>italic inside");
-    assertThat(text.toString()).isEqualTo("An unclosed u tag with italic inside");
+    // MOD: Html.fromHtml drops what follows a tag with no name
+    assertThat(text.toString()).isEqualTo("An unclosed u tag with ");
   }
 
   @Test
   public void testParseEntities() throws Exception {
     Spanned text = parseCueText("&amp; &gt; &lt; &nbsp;");
-    assertThat(text.toString()).isEqualTo("& > <  ");
+    // MOD: Html.fromHtml decodes &nbsp; to the no-break space
+    assertThat(text.toString()).isEqualTo("& > < \u00a0");
   }
 
   @Test
   public void testParseEntitiesUnsupported() throws Exception {
     Spanned text = parseCueText("&noway; &sure;");
-    assertThat(text.toString()).isEqualTo(" ");
+    // MOD: what's no entity is text
+    assertThat(text.toString()).isEqualTo("&noway; &sure;");
   }
 
   @Test
@@ -166,7 +174,8 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseEntitiesNotTerminatedUnsupported() throws Exception {
     Spanned text = parseCueText("&surenot here comes text");
-    assertThat(text.toString()).isEqualTo(" here comes text");
+    // MOD: what's no entity is text
+    assertThat(text.toString()).isEqualTo("&surenot here comes text");
   }
 
   @Test
@@ -178,7 +187,8 @@ public final class WebvttCueParserTest {
   @Test
   public void testParseVoidTag() throws Exception {
     Spanned text = parseCueText("here comes<br/> text<br/>");
-    assertThat(text.toString()).isEqualTo("here comes text");
+    // MOD: Html.fromHtml reads <br/> as a new line
+    assertThat(text.toString()).isEqualTo("here comes\ntext\n");
   }
 
   @Test
@@ -200,7 +210,8 @@ public final class WebvttCueParserTest {
   public void testParseInvalidVoidSlash() {
     Spanned text = parseCueText("blah <b/.st1.st2 trailing stuff> blah");
 
-    assertThat(text.toString()).isEqualTo("blah  blah");
+    // MOD: Html.fromHtml joins the spaces on both sides of the tag
+    assertThat(text.toString()).isEqualTo("blah blah");
     StyleSpan[] spans = getSpans(text, StyleSpan.class);
     assertThat(spans).hasLength(0);
   }
@@ -230,7 +241,8 @@ public final class WebvttCueParserTest {
     assertThat(text.toString()).isEmpty();
 
     text = parseCueText("<<<<<<>><<<<<<<<<<");
-    assertThat(text.toString()).isEqualTo(">");
+    // MOD: Html.fromHtml drops its >
+    assertThat(text.toString()).isEmpty();
 
     text = parseCueText("<>");
     assertThat(text.toString()).isEmpty();
@@ -243,8 +255,12 @@ public final class WebvttCueParserTest {
   }
 
   private static Spanned parseCueText(String string) {
+    return parseCueText(string, Collections.emptyList());
+  }
+
+  private static Spanned parseCueText(String string, List<WebvttCssStyle> styles) {
     WebvttCue.Builder builder = new WebvttCue.Builder();
-    WebvttCueParser.parseCueText(null, string, builder, Collections.emptyList());
+    WebvttCueParser.parseCueText(null, string, builder, styles);
     return (Spanned) builder.build().text;
   }
 

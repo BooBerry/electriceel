@@ -209,6 +209,16 @@ public final class PlayerCommands {
      */
     public static void onEngine(String engine, String source, long positionMs) {
         add("engine:" + engine, source, null, positionMs);
+        Plays.onEngine(engine, Plays.ENGINE_BY_USER, positionMs);
+    }
+
+    /**
+     * The app plays the video with another network engine, for a fix (see NetworkEngineFallback)
+     */
+    public static void onEngineFix(String engine, long positionMs) {
+        add("engine:" + engine, SOURCE_APP, null, positionMs);
+        setLastDetail("fix");
+        Plays.onEngine(engine, Plays.ENGINE_BY_FIX, positionMs);
     }
 
     /**

@@ -392,6 +392,7 @@
   <string name="msg_too_slow_for_format">La connexió (%s) és massa lenta per a la qualitat triada. Tria\'n una de més baixa per reproduir-lo.</string>
   <string name="msg_too_slow_for_minimum">Abaixa la resolució mínima: connexió massa lenta per a %2$s (%1$s).</string>
   <string name="msg_playing_below_minimum">Es reprodueix a %3$s: la connexió (%1$s) és massa lenta per a %2$s.</string>
+  <string name="msg_size_beyond_decoder">Es reprodueix a %2$s: aquest dispositiu no pot descodificar %1$s.</string>
   <string name="msg_no_webview_sign_in">Inicia la sessió per veure\'ls sencers: falta Android System WebView.</string>
   <string name="msg_no_webview">Instal·la o activa Android System WebView: sense ell, els vídeos s\'aturen.</string>
   <string name="msg_device_sound_failing">Reinicia el dispositiu: el so falla i pot aturar-se aviat.</string>

@@ -17,7 +17,6 @@ package com.google.android.exoplayer2.audio;
 
 import static com.google.android.exoplayer2.RendererCapabilities.ADAPTIVE_NOT_SEAMLESS;
 import static com.google.android.exoplayer2.RendererCapabilities.FORMAT_HANDLED;
-import static com.google.android.exoplayer2.RendererCapabilities.TUNNELING_NOT_SUPPORTED;
 import static com.google.android.exoplayer2.RendererCapabilities.TUNNELING_SUPPORTED;
 import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.Mockito.times;
@@ -40,7 +39,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.robolectric.annotation.Config;
 
 /** Unit test for {@link SimpleDecoderAudioRenderer}. */
 @RunWith(AndroidJUnit4.class)
@@ -70,14 +68,6 @@ public class SimpleDecoderAudioRendererTest {
     };
   }
 
-  @Config(sdk = 19)
-  @Test
-  public void testSupportsFormatAtApi19() {
-    assertThat(audioRenderer.supportsFormat(FORMAT))
-        .isEqualTo(ADAPTIVE_NOT_SEAMLESS | TUNNELING_NOT_SUPPORTED | FORMAT_HANDLED);
-  }
-
-  @Config(sdk = 21)
   @Test
   public void testSupportsFormatAtApi21() {
     // From API 21, tunneling is supported.

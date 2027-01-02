@@ -203,6 +203,17 @@ public class ComplexImageView extends RelativeLayout {
         stopPlayback(false);
     }
 
+    /**
+     * The card is clicked: see EmbedPlayerView#finishOnClick
+     */
+    public void stopPlaybackOnClick() {
+        if (mPreviewPlayer != null) {
+            mPreviewPlayer.finishOnClick();
+        }
+
+        stopPlayback(true);
+    }
+
     public void stopPlayback(boolean stopImmediately) {
         if (getVideo() == null) {
             return;

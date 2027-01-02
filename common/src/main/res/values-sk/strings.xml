@@ -406,6 +406,7 @@
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Znížte minimálne rozlíšenie: pripojenie (%1$s) je príliš pomalé pre %2$s.</string>
     <string name="msg_playing_below_minimum">Prehráva sa v %3$s: pripojenie (%1$s) je príliš pomalé pre %2$s.</string>
+    <string name="msg_size_beyond_decoder">Prehráva sa v %2$s: toto zariadenie nedokáže dekódovať %1$s.</string>
     <string name="msg_no_webview_sign_in">Prihláste sa a uvidíte celé videá: chýba Android System WebView.</string>
     <string name="msg_no_webview">Nainštalujte alebo povoľte Android System WebView: videá sa zastavujú.</string>
     <string name="msg_device_sound_failing">Reštartujte zariadenie: jeho zvuk zlyháva a čoskoro môže vypadnúť.</string>

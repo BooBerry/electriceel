@@ -17,6 +17,7 @@ import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.StartPlaybackCheck;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.analytics.AnalyticsListener;
 import com.google.android.exoplayer2.audio.AudioClockInfo;
@@ -67,6 +68,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilentVideos;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.StartClock;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
@@ -152,6 +154,12 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private static final double START_SPEED_DROPS_RATIO = 0.05;
     private static final int START_SPEED_DROPS_MIN = 20;
+    /**
+     * Of a start's first 10 s, hardly a frame dropped: a kind that keeps up (see #maybeForgiveDrops). And the frames shown of those the
+     * video has in them: one that showed few dropped few.
+     */
+    private static final double START_CLEAN_DROPS_RATIO = 0.03;
+    private static final double START_CLEAN_SHOWN_RATIO = 0.8;
     private final Context mContext;
     private final ExoMediaSourceFactory mMediaSourceFactory;
     private final TrackSelectorManager mTrackSelectorManager;
@@ -192,6 +200,7 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private boolean mIsTextureView;
     private final PlaybackHealth mHealth = new PlaybackHealth();
+    private final StartClock mStartClock = new StartClock();
     @Nullable
     private AudioClockInfo mAudioClockInfo;
     private final Runnable mHealthCheck = this::checkHealth;
@@ -301,6 +310,10 @@ public class ExoPlayerController implements Player.EventListener {
      * An audio segment finished loading since the resume's seek, or a start's (see #maybeResumeFromKeyframe). Main thread only.
      */
     private boolean mIsAudioLoadedSinceResume;
+    /**
+     * How long the last audio segment took to load, -1 for none yet. Main thread only.
+     */
+    private long mLastAudioLoadMs = -1;
     /**
      * The keyframe a resume didn't go back to while its audio loaded (see #maybeResumeFromKeyframe), and the resume's position: gone
      * back to once the audio is in, if the decoder is still short of the position. -1 for none. Main thread only.
@@ -474,6 +487,7 @@ public class ExoPlayerController implements Player.EventListener {
             if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA
                     && (mediaLoadData.trackType == C.TRACK_TYPE_AUDIO || mediaLoadData.trackType == C.TRACK_TYPE_DEFAULT)) {
                 mIsAudioLoadedSinceResume = true;
+                mLastAudioLoadMs = loadEventInfo.loadDurationMs;
                 maybeResumeFromPendingKeyframe();
             }
 
@@ -638,11 +652,35 @@ public class ExoPlayerController implements Player.EventListener {
      * The player is a card's preview (see EmbedPlayerView), not the one the user watches: told in its failures
      */
     private boolean mIsEmbed;
+    /**
+     * A card's preview's (see setPreviewView), null for none
+     */
+    @Nullable
+    private PreviewView mPreviewView;
 
     /**
      * The source playing has no video the device decodes, and the listener was told (see PlayerEngineEventListener#onNoPlayableVideo)
      */
     private boolean mIsNoPlayableVideoTold;
+
+    /**
+     * The view a card's preview plays in, for a preview that has no surface (see checkHealth)
+     */
+    public interface PreviewView {
+        /**
+         * Its card has the focus, in a window that has it too: the user looks at it
+         */
+        boolean isWatched();
+
+        /**
+         * E.g. "0x0, not laid out, attached, window visible, surface view 0x0 visible"
+         */
+        String describe();
+    }
+
+    public void setPreviewView(@Nullable PreviewView previewView) {
+        mPreviewView = previewView;
+    }
 
     /**
      * Of the embed player's controller, right after it's made
@@ -924,8 +962,9 @@ public class ExoPlayerController implements Player.EventListener {
                 // A card's preview playing into no surface: nothing shows its picture, the user sees none of it, and no fix is made for
                 // it (see ErrorFixerController#onHealthFailure). 3DHY646B #1: a preview resumed at 0:05.3 after the user went back,
                 // its clock still for 5.2 s, recorded as a clock_crawl. The player's own screen with no surface is still told (MGVXCBXR:
-                // 6XaouLDdijk sat 31.7 s at 0:00.0).
-                if (mIsEmbed && !mHasSurface && isPictureKind(kind)) {
+                // 6XaouLDdijk sat 31.7 s at 0:00.0), and so is a preview whose card the user looks at (6VVX64KF #1: 6.4 s of sound and
+                // no picture, and nothing told why it had no surface: a SurfaceView makes none till it's laid out).
+                if (mIsEmbed && !mHasSurface && isPictureKind(kind) && (mPreviewView == null || !mPreviewView.isWatched())) {
                     Log.d(TAG, "A preview with no surface: %s not recorded", kind);
                     continue;
                 }
@@ -955,9 +994,21 @@ public class ExoPlayerController implements Player.EventListener {
                 recordHealthFailure(kind, sample);
             }
 
+            boolean isClockStill = mStartClock.onSample(sample);
+            long soundAtMs = mStartClock.takeSoundAtMs();
+            long playingSinceMs = StartPlaybackCheck.getPlayingSinceMs();
+
+            if (soundAtMs >= 0 && playingSinceMs >= 0 && !mIsEmbed) {
+                Plays.onSoundStarted(Math.max(0, soundAtMs - playingSinceMs), DeviceCapabilities.getMediaOutput(mContext));
+            }
+
             // Not over a failure's own fix
             if (kinds.isEmpty()) {
                 maybeThinFrames(sample);
+
+                if (isClockStill) {
+                    rebuildSound();
+                }
             }
 
             long soundBackMs = mHealth.takeSoundBackMs();
@@ -1102,6 +1153,18 @@ public class ExoPlayerController implements Player.EventListener {
         if (PlaybackHealth.KIND_START_FROZEN.equals(kind)) {
             failure.detail("frozenMs", mHealth.getStartFrozenMs());
             failure.detail("clockStill", mHealth.isStartClockStill());
+        }
+
+        if (mIsEmbed && !mHasSurface && mPreviewView != null) {
+            failure.detail("previewView", mPreviewView.describe());
+        }
+
+        // The start's sound was made again for its clock that stood still, and how long after it the clock moved: -1 when it hasn't
+        StartClock.Rebuild rebuild = isPictureKind(kind) ? mStartClock.getRebuild(sample.videoId) : null;
+
+        if (rebuild != null) {
+            failure.detail("soundRebuiltAfterMs", rebuild.afterMs);
+            failure.detail("clockMovedAfterRebuildMs", rebuild.movedAfterMs);
         }
 
         // The clock stood still with no AudioTrack position past 0: the player waited for its audio to start (9EABRFQF #1, D8W9FGTK #1)
@@ -1405,10 +1468,28 @@ public class ExoPlayerController implements Player.EventListener {
         }
     }
 
+    /**
+     * The start's clock doesn't move with the media loaded (see StartClock): the sound's AudioTrack is made again, by a seek to the next
+     * ms, inside the buffer (one to where it is does nothing, see ExoPlayerImplInternal#seekToInternal; a flush lets the track go, see
+     * DefaultAudioSink#flush)
+     */
+    private void rebuildSound() {
+        long positionMs = mPlayer.getCurrentPosition();
+        long durationMs = mPlayer.getDuration();
+
+        if (durationMs != C.TIME_UNSET && positionMs + 1 >= durationMs) {
+            return;
+        }
+
+        Log.d(TAG, "The start's clock stands still at %s ms with its media loaded: the sound is made again", positionMs);
+        setPositionMs(positionMs + 1);
+    }
+
     private void onStartFrames(@Nullable PlaybackHealth.StartFrames frames) {
         if (frames != null) {
-            VideoStarts.onFrames(frames);
+            VideoStarts.onFrames(frames, mStartClock.getRebuild(frames.videoId));
             maybeAddSpeedDrops(frames);
+            maybeForgiveDrops(frames);
             maybeWarnOfSound(frames);
         }
     }
@@ -1473,6 +1554,34 @@ public class ExoPlayerController implements Player.EventListener {
         String kind = FrameDropCodecs.kindOf(codec, size, format.frameRate, speed);
         int videos = FrameDropCodecs.add(mContext, kind, frames.videoId);
         Log.d(TAG, "The start dropped %s of %s frames at %sx: %s, on %s videos", frames.droppedFrames, total, speed, kind, videos);
+    }
+
+    /**
+     * The video's first 10 s dropped hardly a frame at the rate it's decoded at, at any speed: the kind it played on keeps up, and one
+     * video that dropped on it counts no more (see FrameDropCodecs#onPlayedClean). Of a whole 10 s at one speed, as #maybeAddSpeedDrops.
+     * Not a card's preview, nor tunneled (its frames aren't all counted), nor one thinned (other drops are counted for it, see
+     * FrameThinning).
+     */
+    private void maybeForgiveDrops(PlaybackHealth.StartFrames frames) {
+        float speed = PlaybackSpeed.get();
+        long total = frames.renderedFrames + frames.droppedFrames;
+        Format format = mPlayer != null ? mPlayer.getVideoFormat() : null;
+
+        if (mIsEmbed || format == null || speed <= 0 || frames.videoId == null || !frames.isWhole() || VideoDecoderState.isTunneling()
+                || total <= 0 || frames.droppedFrames > START_CLEAN_DROPS_RATIO * total || frames.droppedToKeyframes > 0
+                || mHealth.isSpeedChangedInPlay()) {
+            return;
+        }
+
+        String codec = format.codecs != null ? TrackSelectorUtil.codecNameShort(format.codecs) : null;
+        int size = Math.min(format.width, format.height);
+
+        if (codec == null || size <= 0 || format.frameRate <= 0 || FrameThinning.isThinned(codec, format.frameRate, speed)
+                || frames.renderedFrames < START_CLEAN_SHOWN_RATIO * format.frameRate * speed * frames.playedMs / 1_000) {
+            return;
+        }
+
+        FrameDropCodecs.onPlayedClean(mContext, FrameDropCodecs.kindOf(codec, size, format.frameRate, speed), frames.videoId);
     }
 
     /**
@@ -1668,6 +1777,7 @@ public class ExoPlayerController implements Player.EventListener {
         Connections.onPrepare();
         InitResends.onPrepare();
         mHealth.onPrepare();
+        mStartClock.onPrepare();
         // What holds the main thread while it starts (see MainThreadHolds#addDetails)
         MainThreadHolds.onPrepare();
         // Of this source: one gone now is still told (see #addSamplingDetails)
@@ -1986,11 +2096,12 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms", keyframeMs, resumeMs);
+        String decision = withAudioQueue(VideoStarts.KEYFRAME_GONE_BACK);
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         // After its seek, which ends the decision before
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, false, true);
+        tellKeyframeDecision(decision, false, true);
     }
 
     /**
@@ -2039,13 +2150,33 @@ public class ExoPlayerController implements Player.EventListener {
 
         Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs);
         String before = mKeyframeDecision;
-        boolean isMediaShort = mIsKeyframeMediaShort;
+        String decision = withAudioQueue(mIsKeyframeMediaShort ? VideoStarts.KEYFRAME_GONE_BACK + ", " + VideoStarts.KEYFRAME_MEDIA_SHORT
+                : VideoStarts.KEYFRAME_GONE_BACK);
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         mKeyframeDecision = before;
-        tellKeyframeDecision(isMediaShort ? VideoStarts.KEYFRAME_GONE_BACK + ", " + VideoStarts.KEYFRAME_MEDIA_SHORT
-                : VideoStarts.KEYFRAME_GONE_BACK, true, true);
+        tellKeyframeDecision(decision, true, true);
+    }
+
+    /**
+     * What the audio track holds as the resume goes back, before its seek, which drops it when it begins after the keyframe
+     */
+    private String withAudioQueue(String decision) {
+        long[] rangeUs = mPlayer.getQueuedRangeUs(C.TRACK_TYPE_AUDIO);
+
+        return rangeUs != null ? VideoStarts.describeKeyframeAudio(decision, rangeUs[0] / 1_000, rangeUs[1] / 1_000) : decision;
+    }
+
+    /**
+     * The audio from the keyframe on isn't loaded, and the seek back asks for it again: a segment's request, as long as the last one
+     * took. A server gives the audio segment the position is in, which may begin after the keyframe the video's begins with. 0 for
+     * loaded, or not known (e.g. HLS, or a live window, whose times are another).
+     */
+    private long getKeyframeAudioRequestMs(long keyframeMs) {
+        long[] rangeUs = mPlayer.isCurrentWindowDynamic() ? null : mPlayer.getQueuedRangeUs(C.TRACK_TYPE_AUDIO);
+
+        return rangeUs != null && rangeUs[0] > C.msToUs(keyframeMs) ? Math.max(0, mLastAudioLoadMs) : 0;
     }
 
     private void tellKeyframeDecision(String decision, boolean isRecheck) {
@@ -2109,11 +2240,12 @@ public class ExoPlayerController implements Player.EventListener {
 
         Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, its audio in", keyframeMs, resumeMs);
         String before = mKeyframeDecision;
+        String decision = withAudioQueue(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true));
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         mKeyframeDecision = before;
-        tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true), isRecheck, true);
+        tellKeyframeDecision(decision, isRecheck, true);
     }
 
     /**
@@ -2177,10 +2309,15 @@ public class ExoPlayerController implements Player.EventListener {
 
         // A keyframe the decoder gets to the position from sooner than going back costs isn't gone back to (see KeyframeResume). Asked
         // again once that time is up.
-        if (!KeyframeResume.isWorthIt(gapMs, frameRate, height, decodedFrames, decodingMs)) {
+        // Its audio from there isn't loaded: the request for it is part of what going back costs.
+        long audioRequestMs = getKeyframeAudioRequestMs(keyframeMs);
+
+        if (!KeyframeResume.isWorthIt(gapMs, frameRate, height, decodedFrames, decodingMs, audioRequestMs)) {
             long remainingMs = KeyframeResume.getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs);
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder gets there sooner", resumeMs, keyframeMs);
-            tellKeyframeDecision(VideoStarts.describeKeyframeNotWorthIt(remainingMs, isAfterAudio), isRecheck);
+            String decision = VideoStarts.describeKeyframeNotWorthIt(remainingMs, isAfterAudio);
+            tellKeyframeDecision(audioRequestMs > 0 ? withAudioQueue(decision) + ", " + audioRequestMs + " ms for its audio" : decision,
+                    isRecheck);
 
             if (mKeyframeRechecks < KeyframeResume.MAX_RECHECKS) {
                 Utils.removeCallbacks(mKeyframeRecheck);

@@ -148,6 +148,17 @@ public final class KeyframeResume {
     }
 
     /**
+     * As #isWorthIt(long, float, int, int, long), with what the seek back costs on top: C933VEE6 #3 went back to a keyframe its audio
+     * wasn't loaded from, and played 2.1 s later for the audio asked for again. So did 56 of 563 resumes that went back in the
+     * submissions to 2027-01-01, each 0.5 s or more, 100 s in all.
+     *
+     * @param audioRequestMs the audio from the keyframe on isn't loaded: what asking for it takes, 0 for loaded
+     */
+    public static boolean isWorthIt(long gapMs, float frameRate, int height, int decodedFrames, long decodingMs, long audioRequestMs) {
+        return getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs) >= MIN_SAVED_MS + audioRequestMs;
+    }
+
+    /**
      * When a resume not gone back to is asked again (see MAX_RECHECKS), from now: the remaining time it was told, and a margin
      *
      * @param remainingMs as getRemainingMs told it

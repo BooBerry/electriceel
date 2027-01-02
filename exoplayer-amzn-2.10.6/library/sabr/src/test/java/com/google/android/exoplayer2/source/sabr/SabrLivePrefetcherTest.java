@@ -262,7 +262,7 @@ public class SabrLivePrefetcherTest {
      * Its request, once the prefetch's thread opened it
      */
     private static DataSpec opened(RecordingDataSource source) throws InterruptedException {
-        for (int i = 0; i < 200 && source.dataSpec == null; i++) {
+        for (int i = 0; i < 1_500 && source.dataSpec == null; i++) {
             Thread.sleep(10);
         }
         return source.dataSpec;

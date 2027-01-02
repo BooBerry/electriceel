@@ -387,6 +387,7 @@
   <string name="msg_too_slow_for_format">اتصال (%s) برای کیفیت انتخاب‌شده خیلی کند است. برای پخش، کیفیت پایین‌تری انتخاب کنید.</string>
   <string name="msg_too_slow_for_minimum">کمترین رزولوشن را پایین بیاورید: اتصال (%1$s) برای %2$s خیلی کند است.</string>
   <string name="msg_playing_below_minimum">پخش با کیفیت %3$s: اتصال (%1$s) برای %2$s خیلی کند است.</string>
+  <string name="msg_size_beyond_decoder">پخش با کیفیت %2$s: این دستگاه نمی‌تواند %1$s را رمزگشایی کند.</string>
   <string name="msg_no_webview_sign_in">برای تماشای کامل وارد شوید: این دستگاه Android System WebView ندارد.</string>
   <string name="msg_no_webview">Android System WebView را نصب یا فعال کنید: بدون آن ویدیوها متوقف می‌شوند.</string>
   <string name="msg_device_sound_failing">دستگاه را راه‌اندازی مجدد کنید: صدای آن مشکل دارد و ممکن است قطع شود.</string>

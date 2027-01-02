@@ -188,6 +188,19 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     /**
+     * A new surface of the same kind: a decoder that didn't let the one before go holds it still. Between two engines (see
+     * PlaybackFragment#restartEngine).
+     */
+    protected void renewSurface() {
+        if (mVideoSurfaceWrapper == null) {
+            return;
+        }
+
+        replaceSurface(isTextureView() ? new TextureViewWrapper(getContext(), (ViewGroup) getView())
+                : new SurfaceViewWrapper(getContext(), (ViewGroup) getView()));
+    }
+
+    /**
      * The video goes to the given surface. The caller makes the player again, for it (see PlayerEngine#restartEngine).
      */
     private void replaceSurface(SurfaceWrapper surfaceWrapper) {

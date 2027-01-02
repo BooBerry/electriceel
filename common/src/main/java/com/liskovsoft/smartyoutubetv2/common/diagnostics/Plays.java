@@ -153,11 +153,20 @@ public final class Plays {
     public static final String REMADE_SCREEN_PAUSED = "screen paused";
     public static final String REMADE_ENGINE_RESTART = "engine restart";
     /**
-     * What turned the video off or on (see #onVideoOff): the player's Audio only button, or the app as it went behind another screen
+     * What turned the video off or on (see #onVideoOff): the player's Audio only button, the app as it went behind another screen, a
+     * format picked in the player (Disabled turns it off), or a preset
      */
     public static final String VIDEO_OFF_BY_BUTTON = "button";
     public static final String VIDEO_OFF_BY_BACKGROUND = "background";
+    public static final String VIDEO_OFF_BY_FORMAT = "format";
+    public static final String VIDEO_OFF_BY_PRESET = "preset";
     private static final int MAX_VIDEO_OFFS = 10;
+    /**
+     * What changed the network engine (see #onEngine): the user's pick, or the app's, for the video only
+     */
+    public static final String ENGINE_BY_USER = "user";
+    public static final String ENGINE_BY_FIX = "fix";
+    private static final int MAX_ENGINES = 10;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
@@ -499,6 +508,23 @@ public final class Plays {
         }
     }
 
+    private static final class Engine {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        final String engine;
+        final String by;
+        final long positionMs;
+
+        Engine(long ts, String engine, String by, long positionMs) {
+            this.ts = ts;
+            this.engine = engine;
+            this.by = by;
+            this.positionMs = positionMs;
+        }
+    }
+
     private static final class Play {
         final String videoId;
         final long startTs;
@@ -530,6 +556,16 @@ public final class Plays {
          * The last ones (see #onVideoOff)
          */
         final ArrayDeque<VideoOff> videoOffs = new ArrayDeque<>();
+        /**
+         * The last ones (see #onEngine)
+         */
+        final ArrayDeque<Engine> engines = new ArrayDeque<>();
+        /**
+         * How long after it began to play its sound began, -1 for not known, and where it goes, null for not known (see #onSoundStarted)
+         */
+        long soundAfterMs = -1;
+        @Nullable
+        String soundOutput;
         /**
          * How it ended, or was last seen (see END_BACKGROUND), null while it goes on
          */
@@ -982,7 +1018,7 @@ public final class Plays {
      * The video was turned off (only its sound plays), or on again, kept with the play. 7S3DHT55: 12 of 26 starts had no picture, and that
      * a play in the background had turned it off, and the user back on each time, was worked out from the AFR's holds.
      *
-     * @param by VIDEO_OFF_BY_BUTTON or VIDEO_OFF_BY_BACKGROUND
+     * @param by one of the VIDEO_OFF_BY_ constants
      */
     public static void onVideoOff(boolean isOff, String by, long positionMs) {
         Play play = sPlay;
@@ -997,6 +1033,48 @@ public final class Plays {
             play.videoOffs.removeFirst();
         }
 
+        write(play);
+    }
+
+    /**
+     * The network engine was changed, kept with the play: C933VEE6's changed five times in 24 min, and only the failures' and the
+     * starts' engine told it, not by whom.
+     *
+     * @param engine e.g. "okhttp" (see Utils#getNetworkEngineId)
+     * @param by ENGINE_BY_USER or ENGINE_BY_FIX
+     */
+    static void onEngine(String engine, String by, long positionMs) {
+        Play play = sPlay;
+
+        if (play == null) {
+            return;
+        }
+
+        play.engines.addLast(new Engine(sWallClock.now(), engine, by, positionMs));
+
+        if (play.engines.size() > MAX_ENGINES) {
+            play.engines.removeFirst();
+        }
+
+        write(play);
+    }
+
+    /**
+     * The sound of the play's start began to leave the output (see StartClock#takeSoundAtMs). DMXQ7KWJ #7, #38: the sound of two
+     * starts on a Bluetooth speaker came 5 s late or not at all, and nothing told when that of the other 163 had.
+     *
+     * @param output where it goes, e.g. "bluetooth_a2dp" (see DeviceCapabilities#getMediaOutput), null for not known
+     */
+    public static void onSoundStarted(long afterMs, @Nullable String output) {
+        Play play = sPlay;
+
+        // The start's alone: the play goes on over a reload
+        if (play == null || play.soundAfterMs >= 0) {
+            return;
+        }
+
+        play.soundAfterMs = afterMs;
+        play.soundOutput = output;
         write(play);
     }
 
@@ -1233,6 +1311,7 @@ public final class Plays {
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
      * "caller"}], "remakeCount", "remakes": [{"ts", "why", "goneMs", "positionMs"}], "videoOff": [{"ts", "off", "by", "positionMs"}],
+     * "engineChanges": [{"ts", "engine", "by", "positionMs"}], "sound": {"afterMs", "output"},
      * "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
      * #toJson(NextLog)}, "largePreviews": {"count", "lookups": [see LargePreviews#toJson]}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
      */
@@ -1344,6 +1423,28 @@ public final class Plays {
                 }
 
                 result.put("videoOff", videoOffs);
+            }
+
+            if (!play.engines.isEmpty()) {
+                JSONArray engines = new JSONArray();
+
+                for (Engine engine : play.engines) {
+                    JSONObject item = new JSONObject();
+                    item.put("ts", engine.ts);
+                    item.put("engine", engine.engine);
+                    item.put("by", engine.by);
+                    item.put("positionMs", engine.positionMs);
+                    engines.put(item);
+                }
+
+                result.put("engineChanges", engines);
+            }
+
+            if (play.soundAfterMs >= 0) {
+                JSONObject sound = new JSONObject();
+                sound.put("afterMs", play.soundAfterMs);
+                sound.put("output", play.soundOutput != null ? play.soundOutput : JSONObject.NULL);
+                result.put("sound", sound);
             }
 
             if (play.metadata != null && play.metadata.count > 0) {

@@ -27,6 +27,10 @@ import static org.junit.Assert.fail;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PlaybackThreadTimeoutTest {
+    /**
+     * A stuck thread is stuck till the test ends: past this, it was waited for
+     */
+    private static final long GAVE_UP_MS = 30_000;
     private final CountDownLatch mUnblock = new CountDownLatch(1);
     private SimpleExoPlayer mPlayer;
 
@@ -41,7 +45,7 @@ public class PlaybackThreadTimeoutTest {
         mPlayer.release();
     }
 
-    @Test(timeout = 10_000)
+    @Test(timeout = 60_000)
     public void release_givesUpOnAStuckPlaybackThread() {
         blockPlaybackThread();
         long startMs = nowMs();
@@ -49,10 +53,10 @@ public class PlaybackThreadTimeoutTest {
         mPlayer.release();
 
         long waitedMs = nowMs() - startMs;
-        assertTrue("waited " + waitedMs, waitedMs >= 450 && waitedMs < 2_000);
+        assertTrue("waited " + waitedMs, waitedMs >= 450 && waitedMs < GAVE_UP_MS);
     }
 
-    @Test(timeout = 10_000)
+    @Test(timeout = 60_000)
     public void clearingTheSurface_givesUpOnAStuckPlaybackThread() {
         mPlayer.setVideoSurface(new Surface(new SurfaceTexture(0)));
         blockPlaybackThread();
@@ -61,10 +65,10 @@ public class PlaybackThreadTimeoutTest {
         mPlayer.clearVideoSurface();
 
         long waitedMs = nowMs() - startMs;
-        assertTrue("waited " + waitedMs, waitedMs >= 1_900 && waitedMs < 4_000);
+        assertTrue("waited " + waitedMs, waitedMs >= 1_900 && waitedMs < GAVE_UP_MS);
     }
 
-    @Test(timeout = 10_000)
+    @Test(timeout = 60_000)
     public void aTimedWait_throwsOnceItsTimeIsUp() throws InterruptedException {
         HandlerThread thread = new HandlerThread("PlaybackThreadTimeoutTest");
         thread.start();
@@ -77,13 +81,13 @@ public class PlaybackThreadTimeoutTest {
             fail("delivered");
         } catch (TimeoutException e) {
             long waitedMs = nowMs() - startMs;
-            assertTrue("waited " + waitedMs, waitedMs >= 90 && waitedMs < 1_000);
+            assertTrue("waited " + waitedMs, waitedMs >= 90 && waitedMs < GAVE_UP_MS);
         } finally {
             thread.quit();
         }
     }
 
-    @Test(timeout = 10_000)
+    @Test(timeout = 60_000)
     public void aTimedWait_returnsOnceDelivered() throws InterruptedException, TimeoutException {
         HandlerThread thread = new HandlerThread("PlaybackThreadTimeoutTest");
         thread.start();

@@ -268,6 +268,14 @@ public class TrackSelectorUtil {
         return codec;
     }
 
+    /**
+     * The codec as the HDR presets name it (see AppDataSourceManager), AV1's or VP9's: a limit of this name takes HDR formats, one of the
+     * short name takes SDR ones only (see VideoTrack#inBounds)
+     */
+    public static String codecNameHdr(String codecNameFull) {
+        return CODEC_SHORT_AV1.equals(codecNameShort(codecNameFull)) ? CODEC_PREFIX_AV1 + "." + HDR_PROFILE_ENDING : CODEC_PREFIX_VP9_HDR;
+    }
+
     private static String fixShortCodecName(String shortCodecName) {
         if (shortCodecName == null) {
             return null;
@@ -560,6 +568,31 @@ public class TrackSelectorUtil {
         } catch (DecoderQueryException e) {
             return false;
         }
+    }
+
+    /**
+     * The device has decoders of the video's type, and none declares its size, e.g. 8K AV1 on a TV whose decoder declares 4096x2304
+     * (2VBBTSYQ: played with every format unlocked, it died 2-5 s in, each time). Some TVs declare their screen's only and play more
+     * (see #isFrameRateBeyondDecoder): it says something of a decoder that failed on it, not before. False when not known.
+     */
+    public static boolean isSizeBeyondDecoder(@Nullable Format format) {
+        if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || format.width <= 0 || format.height <= 0) {
+            return false;
+        }
+
+        List<MediaCodecInfo> decoders = getDecoderInfos(format.sampleMimeType);
+
+        if (decoders == null || decoders.isEmpty()) {
+            return false;
+        }
+
+        for (MediaCodecInfo decoder : decoders) {
+            if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, Format.NO_VALUE)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

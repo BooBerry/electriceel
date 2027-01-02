@@ -30,6 +30,11 @@ public final class LineCaps {
     private static final String KEY_LOWERED_TIME = "lowered_time";
     private static final String KEY_LOWERED_NETWORK = "lowered_network";
     /**
+     * Of the last cap let go before its time, till another lowering (see #getCleared)
+     */
+    private static final String KEY_CLEARED_BY = "cleared_by";
+    private static final String KEY_CLEARED_TIME = "cleared_time";
+    /**
      * The slowdowns of the last week, the newest last, each "<time> <network>" (see #countSlowdown)
      */
     private static final String KEY_SLOWDOWNS = "slowdowns";
@@ -85,7 +90,23 @@ public final class LineCaps {
                 .putString(KEY_NETWORK, network)
                 .putLong(KEY_LOWERED_TIME, sClock.now())
                 .putString(KEY_LOWERED_NETWORK, network)
+                .remove(KEY_CLEARED_BY)
+                .remove(KEY_CLEARED_TIME)
                 .apply();
+    }
+
+    /**
+     * The cap kept goes up to the limit given, as a raise of the video does (see ErrorFixerController#checkRaise): it holds as long as it
+     * did, and the lowering stays the last one. Nothing with no cap kept.
+     *
+     * @param limit as ExoFormatItem#fromVideoSpec reads it
+     */
+    public static synchronized void raise(@Nullable Context context, @Nullable String limit) {
+        if (context == null || limit == null || getPrefs(context).getString(KEY_LIMIT, null) == null) {
+            return;
+        }
+
+        getPrefs(context).edit().putString(KEY_LIMIT, limit).apply();
     }
 
     /**
@@ -181,6 +202,35 @@ public final class LineCaps {
         if (context != null) {
             getPrefs(context).edit().remove(KEY_LIMIT).remove(KEY_TIME).remove(KEY_KEEP_MS).remove(KEY_NETWORK).apply();
         }
+    }
+
+    /**
+     * See #forget(Context): let go before its time
+     *
+     * @param why what let it go, e.g. "a raise to 2160p" (see #getCleared)
+     */
+    public static synchronized void forget(@Nullable Context context, String why) {
+        if (context != null) {
+            forget(context);
+            getPrefs(context).edit().putString(KEY_CLEARED_BY, why).putLong(KEY_CLEARED_TIME, sClock.now()).apply();
+        }
+    }
+
+    /**
+     * What let the last cap go before its time, no lowering since, e.g. "a raise to 2160p 3 min ago": null for none within the time
+     * given. 22V0DZ2T #2-#4: each video began at 4K again minutes after a lowering, and nothing told why no cap held it.
+     */
+    @Nullable
+    public static synchronized String getCleared(@Nullable Context context, long withinMs) {
+        if (context == null) {
+            return null;
+        }
+
+        SharedPreferences prefs = getPrefs(context);
+        String why = prefs.getString(KEY_CLEARED_BY, null);
+        long agoMs = sClock.now() - prefs.getLong(KEY_CLEARED_TIME, 0);
+
+        return why != null && agoMs >= 0 && agoMs <= withinMs ? why + " " + agoMs / 60_000 + " min ago" : null;
     }
 
     private static boolean isSame(@Nullable String network, @Nullable String kept) {
