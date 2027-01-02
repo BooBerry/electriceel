@@ -6920,6 +6920,109 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * EE58: capped at 1080p30 by the video before, a preset of 1080p60: up to the video's 60 fps as the line keeps up, which ends the cap
+     */
+    @Test
+    public void aCappedFrameRateGoesBackUpToThePresets() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        FormatItem vp9Slow = videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 4_000_000, 1920, 1080, 30);
+        FormatItem vp9 = videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 6_000_000, 1920, 1080, 60);
+        FormatItem vp9Hdr = videoFormat("vp09.02.41.10.01.09.16.09.00", "video/x-vnd.on2.vp9", 7_000_000, 1920, 1080, 60);
+        FormatItem avcSlow = videoFormat("avc1.640028", "video/avc", 5_000_000, 1920, 1080, 30);
+        FormatItem avc = videoFormat("avc1.64002a", "video/avc", 9_000_000, 1920, 1080, 60);
+        FormatItem small = videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_000_000, 1280, 720, 30);
+
+        try {
+            // In the player's order, what plays, what it goes up to
+            Object[][] cases = {
+                    {Arrays.asList(vp9Hdr, avc, vp9, vp9Slow, small), vp9Slow, vp9},
+                    {Arrays.asList(vp9Slow, small), vp9Slow, null},
+                    {Arrays.asList(avc, vp9Slow, small), vp9Slow, null},
+                    {Arrays.asList(avc, avcSlow), avcSlow, avc},
+                    {Arrays.asList(vp9Slow, vp9, small), small, vp9},
+                    {Arrays.asList(vp9Slow, small), small, vp9Slow}};
+
+            for (Object[] testCase : cases) {
+                getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("1920,1080,60,vp9", true));
+                @SuppressWarnings("unchecked") List<FormatItem> formats = (List<FormatItem>) testCase[0];
+                FormatItem[] playing = {(FormatItem) testCase[1]};
+                TestController controller = new TestController(video("A"), null, playingPlayerStub(formats, playing));
+                ReflectionHelpers.setField(controller, "mIsLineCapRestored", true);
+                ReflectionHelpers.callInstanceMethod(ErrorFixerController.class, controller, "setLineCap",
+                        ReflectionHelpers.ClassParameter.from(FormatItem.class, ExoFormatItem.fromVideoSpec("1920,1080,30,vp9", false)),
+                        ReflectionHelpers.ClassParameter.from(String.class, "1920,1080,30,vp9"),
+                        ReflectionHelpers.ClassParameter.from(boolean.class, false));
+                getStartHeight(controller, "B", "UCtwo");
+                assertEquals(30, getPlayerData().getTempVideoFormat().getFrameRate(), 0);
+
+                // A line too slow for it
+                org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(125));
+                loadsLatelyAt(4_000_000, 2_500);
+                controller.checkRaise();
+                assertEquals(testCase[1], playing[0]);
+
+                loadsLatelyAt(4_000_000, 40_000);
+                controller.checkRaise();
+                boolean isRaised = testCase[2] != null;
+                assertEquals(isRaised ? testCase[2] : testCase[1], playing[0]);
+                assertEquals(isRaised, ReflectionHelpers.getField(controller, "mLineCap") == null);
+                assertEquals(isRaised, getPlayerData().getTempVideoFormat() == null);
+            }
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            LineCaps.forget(RuntimeEnvironment.getApplication());
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * EE59: what the line did to a video is over once another one opens: back in it, a pick is no cap, it may be raised again, and the
+     * user's minimum holds. Not while it's reloaded.
+     */
+    @Test
+    public void aStallIsOverOnceAnotherVideoOpens() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", true));
+
+        try {
+            for (boolean isLeft : new boolean[] {false, true}) {
+                playingAt(18_000_000, 2_000);
+                Video first = video("0N4ujc0HJus");
+                TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+                controller.onNewVideo(first);
+                controller.onPlay();
+                stallAgain(controller);
+                ReflectionHelpers.setField(controller, "mIsRaiseBlocked", true);
+                ReflectionHelpers.setField(controller, "mBelowMinimumVideoId", first.videoId);
+                ReflectionHelpers.setField(controller, "mLineCap", null);
+                LineCaps.forget(RuntimeEnvironment.getApplication());
+
+                if (isLeft) {
+                    getStartHeight(controller, "B", "UCtwo");
+                    assertEquals(-1, getStartHeight(controller, first.videoId, "UCtwo"));
+                } else {
+                    retry(controller);
+                }
+
+                assertEquals(!isLeft, ReflectionHelpers.callInstanceMethod(ErrorFixerController.class, controller, "isBelowMinimumAllowed"));
+                assertEquals(!isLeft, controller.onVideoFormatPicked(BITRATES.get(2)));
+                getPlayerData().setTempVideoFormat(null);
+                ReflectionHelpers.setField(controller, "mFormatPickedVideoId", null);
+                loadsLatelyAt(18_000_000, 2_000);
+                stallAgain(controller);
+                assertEquals(!isLeft, ReflectionHelpers.getField(controller, "mIsRaiseBlocked"));
+                ReflectionHelpers.setField(controller, "mLineCap", null);
+                LineCaps.forget(RuntimeEnvironment.getApplication());
+            }
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * After a pick of 1080p on a line too slow for 4K, asked for by the settings
      */
     private TestController cappedAt1080p() throws Exception {

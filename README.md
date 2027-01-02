@@ -6,43 +6,45 @@
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
 ## About this fork
-This is my own personal fork, made for my own use. I won't be providing builds or APKs of it: anyone who wants to try these changes will need to compile an APK themselves, from the `forbidden-fruit` branch. The downloads under [Installation](#installation) are the original Electric Eel, without the features below.
+This is my own personal fork, made for my own use. I won't be providing builds or APKs of it: anyone who wants to try these changes will need to compile an APK themselves, from the `forbidden-fruit` branch. The official downloads are the original Electric Eel, without the features below, and so are the updates the app offers: turn off its update checks in Settings > Updates.
 
 Some of the additional features are experimental, and some of them will never be added to upstream Electric Eel.
 
 ## Additional features in this "forbidden fruit" fork
-- Automatic video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for a video that keeps buffering, and back up a size at a time after two minutes without buffering on a line fast enough (Settings > Player > Video > Video presets, with Automatic: codec preference and Automatic: max resolution, greyed out unless Automatic is chosen). HDR videos can have a codec preference of their own, e.g. AV1 for all but HDR in VP9, on a box and display that play HDR in both (Automatic: codec preference for HDR). Automatic goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
+- Automatic video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for a video that keeps buffering (more on a line far too slow), and back up a size at a time after two minutes without buffering on a line fast enough (Settings > Player > Video > Video presets, with Automatic: codec preference and Automatic: max resolution, greyed out unless Automatic is chosen). HDR videos can have a codec preference of their own, e.g. AV1 for all but HDR in VP9, on a box and display that play HDR in both (Automatic: codec preference for HDR). Automatic goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
 - Automatic audio format: the best audio each video has, by the codec preferred (Opus or AAC) and then the bitrate, with Surround sound as an option (Settings > Player > Audio; Default stays the default). Prefer Voice boost and Prefer DRC apply to it too
-- Audio button in the player, like the Audio menu of YouTube's player: Voice boost, Stable volume (DRC), surround sound, codec preference and audio language, applied at once and kept for the next videos (Setup player buttons, off by default)
+- Audio button in the player, like the Audio menu of YouTube's player: Voice boost, Stable volume (DRC), surround sound, codec preference and audio language, applied at once and kept for the next videos (Settings > Player > General > Button options > Setup player buttons, off by default)
 - One-time sleep timer: pauses in 15, 30, 60 or 90 minutes or at the end of the video, whatever keys are pressed till then, with the volume fading out over the last 30 seconds; a key pressed while it fades turns it off (Advanced playback settings in the player, or Settings > Player > General > Sleep timer, beside the one that pauses when the remote isn't used)
 - Channel settings: a video quality, Voice boost, Stable volume or surround sound for one channel only (Advanced playback settings in the player > Settings of this channel; the list is in Settings > Player > General > Channel settings)
 - Night mode: between the hours set, Stable volume, a volume limit and optionally SDR instead of HDR (Settings > Player > General > Night mode, off by default)
-- Go back on resume: a resumed video starts 5 or 10 seconds before the place it was left at, or by how long ago that was (Settings > Player > General > Seek options, off by default)
-- A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p"
-- The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
-- The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > Time options > Top right corner date)
+- Go back on resume: a resumed video starts 5 or 10 seconds before the place it was left at, or up to 20 by how long ago that was (Settings > Player > General > Seek options, off by default)
+- Automatic tells when it lowers the quality for buffering, e.g. "Buffering: lowered to 1440p"
+- The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > General > Time options)
+- The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > General > Time options > Top right corner date)
 - Buffer before playback: 5 or 10 seconds loaded before a video starts, for a box whose first seconds load too slowly; after 9 seconds it stops waiting for more than the player needs to start, and Shorts, live streams and card previews don't wait. A video that stalls refills as much once before its quality is lowered (Settings > Player > Video, 2.5 seconds by default)
 - Live stream buffer: how far behind live a stream plays, by its latency mode (Automatic: 15 seconds for normal latency, 6 for low, 3 for ultra low; farther, up to 30, for a stream that buffers again within two minutes), or always 30, 15, 10, 5, 3 or 2 seconds. A stream plays no nearer than its latency mode lets it: about 2 seconds for ultra low latency, 3 for low latency, 5 to 6 for normal (Settings > Player > Video, Automatic by default)
-- Live indicator as a button (Setup player buttons, off by default)
-- Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
-- Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
-- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. The last 500 HDR videos are remembered, so their cards show the chip again right after the app restarts. Only for HDR the device plays as HDR, on a TV that shows HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > Card options, off by default)
+- Video buffer shows how many seconds each size loads ahead, e.g. "Medium (up to 30 seconds)" (Settings > Player > Video)
+- Live indicator as a button (Settings > Player > General > Button options > Setup player buttons, off by default)
+- Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > General > Misc options, off by default)
+- Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > General > Card options)
+- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. The last 500 HDR videos are remembered, so their cards show the chip again right after the app restarts. Only for HDR the device plays as HDR, on a TV that shows HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > General > Card options, off by default)
 - Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
-- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
+- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > General > Show options)
 - Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
-- Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > General > Button options > Controls open on)
+- Modern and Hybrid skins: choose where the modern player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > General > Button options > Controls open on)
 - Reset progress in the menu of a video with progress on it: no progress bar, and it plays from the start, without leaving your history (can be turned off with the other context menu items)
 - Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > General > Stats overlay > Hold for stats: Off, OK or Play/pause, off by default)
 - The stats overlay is shorter: short values share a row (e.g. "OkHttp / SABR / IPv4/IPv6"), and a row without a value isn't shown, nor AFR's while it's off (Settings > Player > General > Stats overlay > Full stats overlay brings the long one back, off by default). It also shows the container of the video and the audio, e.g. "mp4 / webm"
 - On a live stream, the stats overlay shows its latency mode (and how long its segments are), how far behind live it plays, and how far the Live stream buffer sets it, e.g. "low (2s) / 6.4s / 6s (auto)"
 - A live stream that buffers for 8 seconds says whose side it's on: the streamer's or YouTube's (the server has no new video yet; the quality isn't lowered for it), or the loading. The stats overlay shows how many times it stalled, and why the last time, e.g. "2 / stream late, 4.2s"
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
+- Modern player: the Subscribe button comes right after the description
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
 - Settings logging: records which settings change and what changed them, to find out why one doesn't stay as set. Kept on the device, never sent (Settings > Debugging, off by default)
 - Settings can be moved in the sidebar, like the other sections (Settings > User interface > Sidebar > Allow moving Settings, off by default)
 - Modern and Hybrid skins: the sidebar's icons can stay in place when it opens, instead of moving up (Settings > User interface > Sidebar > Keep the icons in place, off by default)
 - Search inside the page you're on can be turned off: the search button, box and mic then search YouTube in History, Subscriptions, Watch later and My videos too (Settings > Search > General, on by default)
-- Try the next decoder when one fails: a video whose decoder can't start plays on the next one, usually the software decoder (Settings > Player > Developer options, off by default)
+- Try the next decoder when one fails: a video whose decoder can't start plays on the next one, usually the software decoder (Settings > Player > General > Developer options, off by default)
 - Automatic takes the real format over YouTube's AI-upscaled one of the same resolution
 - The HLS Premium formats aren't merged in when the video already has YouTube's own (DASH and SABR)
 
@@ -138,29 +140,6 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Not supported on phones and tablets  
 - Comment functionality is unstable  
 - Voice search and casting performance may be inferior to official apps, depending on your device  
-
-## Installation
-
-### Discoverium
-You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), and then install `Electric Eel` via it.
-
-[Discoverium](https://github.com/cygnusx-1-org/Discoverium/) now has `Android TV` support.
-
-### LocalSend
-A method of installation the first time is to use [LocalSend](https://localsend.org/).
-
-### Downloader codes
-<a href="https://play.google.com/store/apps/details?id=com.esaba.downloader&hl=en_US"><picture><source height="72px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Downloader.png" /><img height="72px" src="/assets/icons/Downloader.png" /></picture></a>
-
-**8248268** `ElectricEel_stable_arm64-v8a.apk`
-
-**5531853** `ElectricEel_stable_armeabi-v7a.apk`
-
-## Updating
-
-The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. It checks again once an hour while it's on the screen, and when it comes back to the screen after more than an hour, e.g. when the TV wakes up. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
-
-If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
 
 ## Donations
 [<img src="./assets/badges/buymeacoffee_badge.png"

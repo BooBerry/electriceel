@@ -5106,9 +5106,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             reapplyDecoderErrorFallback();
         } else {
             mDecoderErrorVideoId = item != null ? item.videoId : null;
-            // FIX (fork): its pick is gone with it (see VideoStateController#onNewVideo): opened again, it was taken for picked still, and
-            // neither capped nor lowered for a slow line
-            mFormatPickedVideoId = null;
+            forgetLineOfVideo();
             restoreStallClientSwitch(item);
             releaseStopTitle();
             mPausedSinceMs = -1;
@@ -5144,6 +5142,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         limitToDisplayAtStart(item != null ? item.videoId : null);
+    }
+
+    /**
+     * FIX (fork): what the line did to the video before, and the user's pick in it (gone too, see VideoStateController#onNewVideo): opened
+     * again after another one, it was taken for picked still, and neither capped nor lowered for a slow line; its stall of then made the
+     * next videos' cap of a pick; it wasn't raised again, and was lowered below the user's minimum at once. The cap stays (see LineCaps).
+     */
+    private void forgetLineOfVideo() {
+        mFormatPickedVideoId = null;
+        mLineStallVideoId = null;
+        mLineStalled = null;
+        mRaiseVideoId = null;
+        mRaiseTo = null;
+        mLineLimit = null;
+        mMinimumStallVideoId = null;
+        mBelowMinimumVideoId = null;
     }
 
     /**
@@ -6594,8 +6608,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         int upSize = isSlowerOfSize ? toSize : findNextSizeUp(videoFormats, size, toSize);
         // FIX: the last step is to the very one it was lowered from, not the first of its size and codec (e.g. at a lower frame rate)
         int toIndex = upSize >= toSize ? videoFormats.indexOf(raiseTo) : -1;
-        FormatItem up = toIndex >= 0 ? videoFormats.get(toIndex)
-                : upSize > 0 && !isSlowerOfSize ? findOfSize(videoFormats, upSize, raiseTo) : null;
+        FormatItem up = toIndex >= 0 ? videoFormats.get(toIndex) : null;
+
+        // FIX (fork): raised to what's asked for (see #applyLineCap), a preset, which isn't one of the video's formats
+        if (up == null && upSize >= toSize) {
+            up = findFasterOfSize(videoFormats, raiseTo, isSlowerOfSize ? playing : null);
+        }
+
+        if (up == null && upSize > 0 && !isSlowerOfSize) {
+            up = findOfSize(videoFormats, upSize, raiseTo);
+        }
+
         // What it ran at in this video when that's more than it says (see FormatAttempts#getShownKbps): PEXQ65WF #12-#14, a live
         // stream's 1080p60 declared at 2056 kbps had run 11.2 Mbps, was raised to on a line keeping up with 7.5 Mbps, and stalled at once
         int bitrate = up != null ? Math.max(getBitrate(up), FormatAttempts.getShownKbps(up) * 1_000) : -1;
@@ -10253,6 +10276,38 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return ofCodec != null ? ofCodec : result;
+    }
+
+    /**
+     * Of the size of the one asked for, the highest frame rate up to its, in its codec, else the one playing. Null for none, or a frame
+     * rate that isn't known.
+     *
+     * @param playing of the same size, at a lower frame rate: null for a smaller one
+     */
+    @Nullable
+    private static FormatItem findFasterOfSize(List<FormatItem> videoFormats, FormatItem asked, @Nullable FormatItem playing) {
+        int size = Math.max(asked.getWidth(), asked.getHeight());
+        float minRate = playing != null ? playing.getFrameRate() + 1 : 0;
+
+        for (String codec : new String[] {getCodecName(asked), getCodecName(playing)}) {
+            FormatItem result = null;
+
+            for (FormatItem format : videoFormats) {
+                float frameRate = format.getFrameRate();
+
+                if (codec != null && codec.equals(getCodecName(format)) && Math.max(format.getWidth(), format.getHeight()) == size
+                        && frameRate > minRate && frameRate <= asked.getFrameRate() + 1
+                        && (result == null || frameRate > result.getFrameRate())) {
+                    result = format;
+                }
+            }
+
+            if (result != null) {
+                return result;
+            }
+        }
+
+        return null;
     }
 
     /**
